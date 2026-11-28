@@ -202,7 +202,7 @@ function styledSentence(text,style=speechStyle){
   const ending=plainPredicateEndings.find(([polite])=>body.endsWith(polite));
   if(ending)body=body.slice(0,-ending[0].length)+ending[1];
  }
- if(style==='casual')body=body.replace(/([てで])いる$/u,'$1る');
+ if(style==='casual')body=body.replace(/([てで])い(る|た|なかった|ない)$/u,'$1$2');
  return body+(question?'？':style==='casual'?'よ。':'。');
 }
 function sentenceFor(s){return styledSentence(s.text||'');}
@@ -217,8 +217,8 @@ function makeRow(id,spec,extra={}){
    // Both the plain written question with か and the conversational question are valid.
    if(text.endsWith('？'))refs.push(text.slice(0,-1)+'か。');
    if(speechStyle==='casual'){
-    refs.push(text.replace(/([てで])いる(?=よ?[。？?]?$)/u,'$1る'));
-    refs.push(text.replace(/([てで])る(?=よ?[。？?]?$)/u,'$1いる'));
+    refs.push(text.replace(/([てで])い(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1$2'));
+    refs.push(text.replace(/([てで])(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1い$2'));
    }
   }
  }

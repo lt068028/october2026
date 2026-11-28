@@ -18,11 +18,14 @@ document.addEventListener('DOMContentLoaded', () => {
     practice71Normalize = function(text) {
         if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
         const collapsed = DrillAnswer.collapseAdjacentRepeats(text);
-        const value = practice71ToHiragana(
+        let value = practice71ToHiragana(
             String(collapsed ?? '').normalize('NFKC').replace(/私/g, 'わたし')
         )
             .replace(/[\s、。．,.!?！？「」『』]/g, '')
             .replace(/(?:よね|よ|ね)$/, '');
+        if (style() === 'casual') {
+            value = DrillAnswer.canonicalizeCasualProgressive(value);
+        }
 
         for (const [object, verb] of targets) {
             const pattern = new RegExp(

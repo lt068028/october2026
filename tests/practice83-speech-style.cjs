@@ -27,7 +27,7 @@ const plainGolden=[
   let source=fs.readFileSync(file);
   if(file.endsWith('practice8.3.js')){
    const s=source.toString(),i=s.lastIndexOf('})();');
-   source=s.slice(0,i)+"window.audit83={\n rowsFor,makeRow,matchesAnswer,keyFor,modelHTML,displayKana,saved,choices,views,showResult,\n getStyle:()=>speechStyle,\n busy:(kind,value)=>{if(kind==='preparing')preparing=value;else session=value?{key:'test-only',manual:true,stopping:false}:null;sync();},\n collect:()=>{\n  const original=[currentD1Set,currentD2Set,currentD3Set,currentD4Set],groups=[];\n  [d1Sets,d2Sets,d3Sets,d4Sets].forEach((sets,di)=>sets.forEach((set,idx)=>{\n   if(di===0)currentD1Set=idx;if(di===1)currentD2Set=idx;if(di===2)currentD3Set=idx;if(di===3)currentD4Set=idx;\n   groups.push(rowsFor(di).flat());\n  }));\n  [currentD1Set,currentD2Set,currentD3Set,currentD4Set]=original;return groups;\n },\n examples:()=>[exSets1,exSets2,exSets3,exSets4].flatMap((sets,si)=>sets.flatMap((s,i)=>[\n  makeRow('ex'+(si+1)+'-'+i+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),\n  makeRow('ex'+(si+1)+'-'+i+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),\n  makeRow('ex'+(si+1)+'-'+i+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})\n ]))\n};"+s.slice(i);
+   source=s.slice(0,i)+"window.audit83={\n rowsFor,makeRow,matchesAnswer,styledSentence,keyFor,modelHTML,displayKana,saved,choices,views,showResult,\n getStyle:()=>speechStyle,\n busy:(kind,value)=>{if(kind==='preparing')preparing=value;else session=value?{key:'test-only',manual:true,stopping:false}:null;sync();},\n collect:()=>{\n  const original=[currentD1Set,currentD2Set,currentD3Set,currentD4Set],groups=[];\n  [d1Sets,d2Sets,d3Sets,d4Sets].forEach((sets,di)=>sets.forEach((set,idx)=>{\n   if(di===0)currentD1Set=idx;if(di===1)currentD2Set=idx;if(di===2)currentD3Set=idx;if(di===3)currentD4Set=idx;\n   groups.push(rowsFor(di).flat());\n  }));\n  [currentD1Set,currentD2Set,currentD3Set,currentD4Set]=original;return groups;\n },\n examples:()=>[exSets1,exSets2,exSets3,exSets4].flatMap((sets,si)=>sets.flatMap((s,i)=>[\n  makeRow('ex'+(si+1)+'-'+i+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),\n  makeRow('ex'+(si+1)+'-'+i+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),\n  makeRow('ex'+(si+1)+'-'+i+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})\n ]))\n};"+s.slice(i);
   }
   return route.fulfill({body:source,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
@@ -102,6 +102,23 @@ const plainGolden=[
    check(variants.ongoing,false,'progressive is not simple present');
    if(style==='casual')check(variants.contracted,true,'Casual contraction');
    if(style==='casual')check(await page.evaluate(()=>audit83.matchesAnswer('コイが、泳いでいるよ。',audit83.collect().flat().find(r=>r.text.startsWith('コイが')))),true,'uncontracted Casual alternative remains accepted');
+   if(style==='casual'){
+    const progressiveForms=await page.evaluate(()=>{
+     const a=audit83;
+     const specs=[
+      ['泳いでいる。','泳いでるよ。','泳いでいるよ。'],
+      ['泳いでいた。','泳いでたよ。','泳いでいたよ。'],
+      ['泳いでいない。','泳いでないよ。','泳いでいないよ。'],
+      ['泳いでいなかった。','泳いでなかったよ。','泳いでいなかったよ。']
+     ];
+     return specs.map(([source,contracted,expanded],i)=>{
+      const row=a.makeRow('casual-progressive-contract-'+i,{text:source,cueIds:[]});
+      return {model:row.text,contracted:a.matchesAnswer(contracted,row),expanded:a.matchesAnswer(expanded,row)};
+     });
+    });
+    check(progressiveForms.map(r=>r.model),['泳いでるよ。','泳いでたよ。','泳いでないよ。','泳いでなかったよ。'],'P8.3 Casual model uses all four contracted forms');
+    check(progressiveForms.map(r=>[r.contracted,r.expanded]),[[true,true],[true,true],[true,true],[true,true]],'P8.3 accepts both forms for all four Casual contractions');
+   }
    await page.locator('#drill1 .example-box button').first().click();
    check(await page.evaluate(()=>t.spoken.at(-1).text),data.examples[0].text,'Example TTS matches canonical model');
    for(let di=0;di<4;di++)for(let set=0;set<[2,2,2,3][di];set++){

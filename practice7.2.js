@@ -138,7 +138,10 @@ document.addEventListener('DOMContentLoaded', () => {
     practice7Normalize = text => {
         if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
         const collapsed = DrillAnswer.collapseAdjacentRepeats(text);
-        const value = flat(String(collapsed ?? '').replace(/私/g, 'わたし'));
+        let value = flat(String(collapsed ?? '').replace(/私/g, 'わたし'));
+        if (style() === 'casual') {
+            value = DrillAnswer.canonicalizeCasualProgressive(value);
+        }
 
         for (const item of targets) {
             const stem = flat(item.stem);

@@ -72,6 +72,11 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     check(await p.evaluate(a=>qaMatch(a),'昨夜友達に会って'+ending),false,'p73 night is not morning');
     check(await p.evaluate(a=>qaMatch(a,2),'今朝出かけて'+ending),false,'p73 morning is not night');
    }
+   await p.locator('#speechStyleControl [data-value="casual"]').click();
+   check(await p.evaluate(a=>qaMatch(a),'会ってた'),true,'p73 Casual contracted past affirmative accepted');
+   check(await p.evaluate(a=>qaMatch(a),'会っていた'),true,'p73 Casual non-contracted past affirmative accepted');
+   check(await p.evaluate(a=>qaMatch(a,0,'no'),'会ってなかった'),true,'p73 Casual contracted past negative accepted');
+   check(await p.evaluate(a=>qaMatch(a,0,'no'),'会っていなかった'),true,'p73 Casual non-contracted past negative accepted');
    await p.locator('#speechStyleControl [data-value="formal"]').click();
    for(const a of ['会っていました','はい会っていました','会ってました','友達と会っていました','今日の午前中友達と会っていました','今日の午前中会っていました','今日の午前中今日の午前中会っていました','友達に友達に会っていました','はいはい会っていました'])check(await p.evaluate(a=>qaMatch(a),a),true,'p73 allowed '+a);
    for(const a of ['今日の午後会っていました','昨日の夜会っていました','今日の午前中昨日の夜会っていました','会っていました？','会っていましたか','はい','えーと、はい、'])check(await p.evaluate(a=>qaMatch(a),a),false,'p73 reject '+a);
@@ -104,6 +109,19 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    check(await p.evaluate(()=>practice71Normalize('いいえ読んでません')===practice71Normalize('いいえ読んでいません')),true,'p71 てません omission accepted');
    check(await p.evaluate(()=>practice71Normalize('えーと、はい、')===practice71Normalize('はい読んでいます')),false,'p71 filler + response word only rejected');
    check(await p.evaluate(()=>practice71Normalize('はい読んでいません')===practice71Normalize('はい読んでいます')),false,'p71 polarity contradiction rejected');
+   await p.locator('#speechStyleControl [data-value="casual"]').click();
+   const canonical = await p.evaluate(() => [
+    DrillAnswer.canonicalizeCasualProgressive('読んでる'),
+    DrillAnswer.canonicalizeCasualProgressive('泳いでた'),
+    DrillAnswer.canonicalizeCasualProgressive('読んでない'),
+    DrillAnswer.canonicalizeCasualProgressive('泳いでなかった')
+   ]);
+   check(canonical.join('|'),'読んでいる|泳いでいた|読んでいない|泳いでいなかった','four Casual progressive contractions share expanded comparison forms');
+   check(await p.evaluate(()=>DrillAnswer.canonicalizeCasualProgressive('読んでません')),'読んでません','てません is not contracted by the four-form rule');
+   for (const [actual,expanded] of [
+    ['はい本を読んでるよ','はい本を読んでいるよ'],
+    ['ううん読んでないよ','ううん読んでいないよ']
+   ]) check(await p.evaluate(({actual,expanded})=>practice71Normalize(actual)===practice71Normalize(expanded),{actual,expanded}),true,'p71 Casual contracted/non-contracted answer equivalence '+actual);
   }
   if(name==='practice7.2'){
    check(await p.evaluate(()=>practice7Normalize('はい私は家の電話番号を覚えています')===practice7Normalize('はい覚えています')),true,'p72 full first-person response');
@@ -113,6 +131,12 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    check(await p.evaluate(()=>practice7Normalize('えーと、はい、')===practice7Normalize('はいお父さんは太っています')),false,'p72 filler + response word only rejected');
    check(await p.evaluate(()=>practice7Normalize('私を家の電話番号を覚えています')===practice7Normalize('はい覚えています')),false,'p72 self subject を rejected');
    check(await p.evaluate(()=>practice7Normalize('私は太っています')===practice7Normalize('はい太っています')),false,'p72 cannot replace father subject with self');
+   await p.locator('#speechStyleControl [data-value="casual"]').click();
+   for (const [actual,expanded] of [
+    ['うん太ってるよ','うん太っているよ'],
+    ['ううん太ってないよ','ううん太っていないよ']
+   ]) check(await p.evaluate(({actual,expanded})=>practice7Normalize(actual)===practice7Normalize(expanded),{actual,expanded}),true,'p72 Casual contracted/non-contracted answer equivalence '+actual);
+   check(await p.evaluate(()=>practice7Normalize('知ってないよ')===practice7Normalize('知らないよ')),false,'p72 知る negative exception remains');
   }
   if(name==='practice1.2'){
    await p.locator('#speechStyleControl [data-value="formal"]').click();

@@ -2230,6 +2230,9 @@ function qa73NormalizeTime(text) {
 normalize = function (text) {
     if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
     let value = qa73NormalizeTime(String(text ?? '').replace(/私/g, 'わたし'));
+    if (speechStyle === 'casual') {
+        value = DrillAnswer.canonicalizeCasualProgressive(value);
+    }
 
     // 「会う」の相手を示す「友達に／友達と」を同じ判定にする（共通代替表現ストア参照）。
     if (

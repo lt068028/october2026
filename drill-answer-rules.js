@@ -49,6 +49,11 @@ window.DrillAnswer = (() => {
             .replace(/[\p{P}\p{Z}\s]/gu, '').replace(/(?:よね|よ|ね)$/, '');
         return body.endsWith('か');
     }
+    // Comparison-only canonical form for the four Casual progressive contractions.
+    // Call only in Casual after punctuation and sentence-final particles are normalized.
+    function canonicalizeCasualProgressive(text) {
+        return String(text ?? '').replace(/([てで])(なかった|ない|る|た)(?=か?$)/u, '$1い$2');
+    }
     function collapseAdjacentRepeats(text) {
         let s = String(text ?? '').normalize('NFKC');
         let prev;
@@ -110,6 +115,7 @@ window.DrillAnswer = (() => {
         numbers,
         kanjiNumbers,
         formAllowed,
+        canonicalizeCasualProgressive,
         collapseAdjacentRepeats,
         SPEECH_FILLERS,
         stripSpeechFillers,
