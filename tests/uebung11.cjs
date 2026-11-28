@@ -33,7 +33,7 @@ assert.ok(html.includes('Auto-Compare'), 'HTML must display Auto-Compare');
 assert.ok(!html.includes('Autoplay'), 'HTML must not contain legacy Autoplay text');
 assert.ok(html.includes('id="voiceSelect"'), 'HTML must have Voice selector');
 assert.ok(html.includes('drill-audio-session.js'), 'HTML must load drill-audio-session.js');
-assert.ok(html.includes('uebung1.1.js'), 'HTML must load uebung1.1.js');
+assert.match(html, /<script\s+src="uebung1\.1\.js\?v=[^"]+"><\/script>/, 'HTML must load uebung1.1.js with a cache-busting version');
 
 // 4. Check CSS additions in style.css
 const css = fs.readFileSync(cssPath, 'utf8');
@@ -2290,47 +2290,57 @@ async function runRecordingLifecycleTests() {
         assert.notStrictEqual(offColorAudit.pbBg, offColorAudit.stopBg, 'D1.1 Auto-Compare OFF keeps neutral background');
 
         // Cumulative Copy (Drill 1..targetIdx) & #copyAllBtn removal
-        const cumulativeCopyD11 = await page.evaluate(async () => {
-            const savedBackup = new Map(saved);
-            saved.clear();
-            updateCopyButtons();
-            const copyBtns = drillsData.map(d => document.querySelector(`.uebung-copy-area[data-drill="${d.number}"] .uebung-copy-button`));
-            const allDisabledWhenEmpty = copyBtns.every(b => b && b.disabled);
-
-            saved.set(drillsData[0].items[0].id, { raw: 'Ähm, ich bin nach Hause gegangen.', judgment: 'accepted' });
-            saved.set(drillsData[2].items[0].id, { raw: 'Öhm, ich bin nach Berlin...', judgment: 'mismatch' });
-            updateCopyButtons();
-
-            const origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
-            const copied = [];
-            navigator.clipboard.writeText = async t => { copied.push(t); };
-            for (const btn of [copyBtns[0], copyBtns[2]]) {
-                btn.click();
-                await new Promise(r => setTimeout(r, 10));
-            }
-            navigator.clipboard.writeText = origWrite;
-
-            saved.clear();
-            savedBackup.forEach((v, k) => saved.set(k, v));
-            updateCopyButtons();
-            return {
-                noCopyAllBtn: !document.getElementById('copyAllBtn') && !document.querySelector('.uebung-copy-all-area'),
-                perDrillCount: copyBtns.filter(Boolean).length,
-                allDisabledWhenEmpty,
-                d1Enabled: !copyBtns[0].disabled,
-                d2Disabled: copyBtns[1].disabled,
-                d3Enabled: !copyBtns[2].disabled,
-                d4Disabled: copyBtns[3].disabled,
-                copied,
-            };
+        // Use the real recording flow so this test does not reach into initGermanDrill's private saved Map.
+        await page.reload();
+        await page.waitForFunction(() => document.readyState === 'complete' && document.querySelectorAll('.uebung-copy-button').length === 4);
+        await page.locator('#togglePlaybackMode').evaluate(toggle => {
+            if (toggle.checked) toggle.click();
         });
+
+        const copyButtonsAfterReload = page.locator('.uebung-copy-button');
+        const allDisabledWhenEmpty = await copyButtonsAfterReload.evaluateAll(buttons =>
+            buttons.every(button => button.disabled)
+        );
+
+        const recordCopyAnswer = async (drillNo, transcript) => {
+            await clickRecordInDrill(drillNo);
+            await advanceToElapsed(1000);
+            await setSpeaking(true);
+            await page.clock.runFor(400);
+            await triggerRecognition(transcript);
+            await setSpeaking(false);
+            await page.clock.runFor(2200);
+        };
+
+        await recordCopyAnswer(1, 'Ähm, ich fliege nach Berlin.');
+        const d1OnlyState = await copyButtonsAfterReload.evaluateAll(buttons => buttons.map(button => button.disabled));
+
+        await recordCopyAnswer(3, 'Ich fliege nach Berlin.');
+        const copyState = await copyButtonsAfterReload.evaluateAll(buttons => buttons.map(button => button.disabled));
+
+        await copyButtonsAfterReload.nth(0).click();
+        await page.waitForFunction(() => window.t.clipboardWrites.length === 1);
+        await copyButtonsAfterReload.nth(2).click();
+        await page.waitForFunction(() => window.t.clipboardWrites.length === 2);
+        const copied = await page.evaluate(() => [...window.t.clipboardWrites]);
+
+        const cumulativeCopyD11 = {
+            noCopyAllBtn: !await page.locator('#copyAllBtn, .uebung-copy-all-area').count(),
+            perDrillCount: await copyButtonsAfterReload.count(),
+            allDisabledWhenEmpty,
+            d1OnlyState,
+            copyState,
+            copied
+        };
         assert.strictEqual(cumulativeCopyD11.noCopyAllBtn, true, 'D1.1 removes #copyAllBtn and .uebung-copy-all-area');
         assert.strictEqual(cumulativeCopyD11.perDrillCount, 4, 'D1.1 keeps all 4 per-Drill Copy buttons');
         assert.strictEqual(cumulativeCopyD11.allDisabledWhenEmpty, true, 'D1.1 all Copy buttons disabled when 0 recordings');
-        assert.strictEqual(cumulativeCopyD11.d1Enabled && cumulativeCopyD11.d2Disabled && cumulativeCopyD11.d3Enabled && cumulativeCopyD11.d4Disabled, true, 'D1.1 Copy buttons enable per-Drill (D1 & D3 only)');
+        assert.deepStrictEqual(cumulativeCopyD11.d1OnlyState, [false, true, true, true], 'D1.1 enables only Drill 1 Copy after a Drill 1 answer');
+        assert.deepStrictEqual(cumulativeCopyD11.copyState, [false, true, false, true], 'D1.1 enables Drill 1 and Drill 3 Copy only after Drill 3 answer');
         assert.strictEqual(cumulativeCopyD11.copied[0].includes('Deutsche Übung 1.1 — Drill 1:') && !cumulativeCopyD11.copied[0].includes('Drill 3:'), true, 'D1.1 Drill 1 Copy outputs Drill 1 only');
-        assert.strictEqual(cumulativeCopyD11.copied[1].includes('Deutsche Übung 1.1 — Drill 1:') && cumulativeCopyD11.copied[1].includes('Deutsche Übung 1.1 — Drill 3:') && !cumulativeCopyD11.copied[1].includes('Drill 2:'), true, 'D1.1 Drill 3 Copy outputs Drill 1 + Drill 3');
-
+        assert.strictEqual(cumulativeCopyD11.copied[0].includes('Ähm, ich fliege nach Berlin.'), true, 'D1.1 Copy preserves raw STT including the filler');
+        assert.strictEqual(cumulativeCopyD11.copied[1].includes('Deutsche Übung 1.1 — Drill 1:') && cumulativeCopyD11.copied[1].includes('Deutsche Übung 1.1 — Drill 3:') && !cumulativeCopyD11.copied[1].includes('Drill 2:'), true, 'D1.1 Drill 3 Copy outputs Drill 1 + Drill 3 and skips empty Drill 2');
+        assert.strictEqual(cumulativeCopyD11.copied[1].includes('Ich fliege nach Berlin.'), true, 'D1.1 cumulative Copy includes the raw Drill 3 STT');
         // TTS pause/cancel order & Relay 5s start timeout abort tests
         const ttsRelayAudit = await page.evaluate(async () => {
             let pausedState = true;
