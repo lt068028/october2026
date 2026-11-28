@@ -216,7 +216,10 @@ function makeRow(id,spec,extra={}){
   for(const text of [...refs]){
    // Both the plain written question with か and the conversational question are valid.
    if(text.endsWith('？'))refs.push(text.slice(0,-1)+'か。');
-   if(speechStyle==='casual')refs.push(text.replace(/([てで])いる(?=よ?[。？?]?$)/u,'$1る'));
+   if(speechStyle==='casual'){
+    refs.push(text.replace(/([てで])いる(?=よ?[。？?]?$)/u,'$1る'));
+    refs.push(text.replace(/([てで])る(?=よ?[。？?]?$)/u,'$1いる'));
+   }
   }
  }
  r.refs=[...new Set(refs)];

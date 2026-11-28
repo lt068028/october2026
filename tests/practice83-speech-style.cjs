@@ -102,6 +102,7 @@ const plainGolden=[
    check(variants.ongoing,false,'progressive is not simple present');
    if(style==='casual')check(variants.contracted,true,'Casual contraction');
    if(style==='casual')check(await page.evaluate(()=>audit83.matchesAnswer('コイが、泳いでいるよ。',audit83.collect().flat().find(r=>r.text.startsWith('コイが')))),true,'uncontracted Casual alternative remains accepted');
+   if(style==='casual')check(await page.evaluate(()=>audit83.matchesAnswer('コイが、泳いでいるよ。',audit83.collect().flat().find(r=>r.text.startsWith('コイが')))),true,'uncontracted Casual alternative remains accepted');
    await page.locator('#drill1 .example-box button').first().click();
    check(await page.evaluate(()=>t.spoken.at(-1).text),data.examples[0].text,'Example TTS matches canonical model');
    for(let di=0;di<4;di++)for(let set=0;set<[2,2,2,3][di];set++){
