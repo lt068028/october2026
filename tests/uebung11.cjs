@@ -1509,6 +1509,69 @@ async function runRecordingLifecycleTests() {
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .drill-listen-btn')?.classList.contains('is-playing')), false, 'Drill model natural end must clear is-playing');
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .drill-record-btn')?.disabled), false, 'Drill model natural end must re-enable controls');
 
+        // Temporary CI diagnostics for post-playback tooltip suppression (remove after diagnosis).
+        await page.evaluate(() => {
+            const api = window.DrillTooltips;
+            const tracker = { activeTokens: new Set(), tokenEvents: [], pointerouts: [] };
+            if (api?.beginAudioAction && api?.endAudioAction) {
+                const originalBegin = api.beginAudioAction;
+                const originalEnd = api.endAudioAction;
+                api.beginAudioAction = function (...args) {
+                    const token = Reflect.apply(originalBegin, this, args);
+                    tracker.activeTokens.add(token);
+                    tracker.tokenEvents.push({ action: 'begin', token, activeCount: tracker.activeTokens.size });
+                    return token;
+                };
+                api.endAudioAction = function (token) {
+                    if (token === undefined) tracker.activeTokens.clear();
+                    else tracker.activeTokens.delete(token);
+                    tracker.tokenEvents.push({ action: 'end', token: token ?? null, activeCount: tracker.activeTokens.size });
+                    return Reflect.apply(originalEnd, this, [token]);
+                };
+            }
+            document.addEventListener('pointerout', event => {
+                if (!event.target.closest?.('#drill1 .play-recording-btn')) return;
+                const className = typeof event.target.className === 'string'
+                    ? event.target.className
+                    : event.target.className?.baseVal || '';
+                tracker.pointerouts.push({
+                    target: event.target.tagName + (className ? '.' + className.trim().replace(/\\s+/g, '.') : ''),
+                    relatedTarget: event.relatedTarget ? event.relatedTarget.tagName + (event.relatedTarget.id ? '#' + event.relatedTarget.id : '') : null,
+                    isTrusted: event.isTrusted
+                });
+            }, true);
+            window.__d1TooltipSuppressionDiag = () => {
+                const button = document.querySelector('#drill1 .drill-row .play-recording-btn');
+                const host = button?.closest('.custom-tip-wrap, .tooltip-wrap') || button;
+                const active = document.activeElement;
+                return {
+                    suppressed: {
+                        button: button?.hasAttribute('data-tip-action-suppressed') ?? null,
+                        host: host?.hasAttribute('data-tip-action-suppressed') ?? null
+                    },
+                    hover: {
+                        button: button?.matches(':hover') ?? null,
+                        host: host?.matches(':hover') ?? null
+                    },
+                    focusVisible: {
+                        button: button?.matches(':focus-visible') ?? null,
+                        host: host?.matches(':focus-visible') ?? null,
+                        descendant: host?.querySelector(':focus-visible') !== null
+                    },
+                    activeElement: active ? {
+                        tag: active.tagName,
+                        id: active.id || null,
+                        className: typeof active.className === 'string' ? active.className : null,
+                        isPlayRecordingButton: active === button
+                    } : null,
+                    pointerout: { count: tracker.pointerouts.length, last: tracker.pointerouts.slice(-5) },
+                    audioTokensObserved: {
+                        activeCount: tracker.activeTokens.size,
+                        recentEvents: tracker.tokenEvents.slice(-10)
+                    }
+                };
+            };
+        });
         // Start recorded playback, verify natural end + late stale event immunity
         await page.locator('#drill1 .drill-row .play-recording-btn').click();
         await page.clock.runFor(50);
@@ -1520,10 +1583,13 @@ async function runRecordingLifecycleTests() {
         // Now fire natural end on active recorded audio -> restores cleanly
         await page.evaluate(idx => { window.t.audios[idx]?.onended?.(); }, recPlayAudioIdx);
         await page.clock.runFor(50);
+        console.log('[D1 TOOLTIP DIAG 1 - recorded playback natural end]', JSON.stringify(await page.evaluate(() => window.__d1TooltipSuppressionDiag?.() ?? null)));
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .play-recording-btn')?.classList.contains('is-playing')), false, 'Recorded playback natural end must clear is-playing');
         assert.equal(await page.evaluate(() => document.getElementById('voiceSelect')?.disabled), false, 'Recorded playback natural end must release disabled lock');
         await page.mouse.move(0, 0);
+        console.log('[D1 TOOLTIP DIAG 2 - immediately after page.mouse.move(0, 0)]', JSON.stringify(await page.evaluate(() => window.__d1TooltipSuppressionDiag?.() ?? null)));
         await page.clock.runFor(1);
+        console.log('[D1 TOOLTIP DIAG 3 - immediately after page.clock.runFor(1)]', JSON.stringify(await page.evaluate(() => window.__d1TooltipSuppressionDiag?.() ?? null)));
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .play-recording-btn')?.hasAttribute('data-tip-action-suppressed')), false, 'Pointer leave after recorded playback must release tooltip suppression without moving focus');
         await page.locator('#drill1 .drill-row .play-recording-btn').hover();
         assert.equal(await page.locator('#drill1 .drill-row .play-recording-btn .custom-tip-box').evaluate(e => getComputedStyle(e).visibility === 'visible'), true, 'Re-hovering play-recording-btn after pointer leave must show tooltip again');
