@@ -297,18 +297,31 @@ const root=path.resolve(__dirname,'..'),key='october2026.practice12.displaySize'
  check(scrollTracking.afterTop < scrollTracking.beforeTop, true, `Scroll repositions active tooltip to follow anchor (${JSON.stringify(scrollTracking)})`);
 
  // 7.3 Viewport resize tracking while tooltip is active
- const beforeResizeRect = await testPage.evaluate(() => {
-   const tip = document.querySelector('#drill1 .drill-listen-btn.custom-tip-wrap .custom-tip-box');
-   const r = tip.getBoundingClientRect();
-   return { left: r.left, top: r.top };
+ const beforeResizeState = await testPage.evaluate(() => {
+   const anchor = document.querySelector('#drill1 .drill-listen-btn.custom-tip-wrap');
+   const tip = anchor.querySelector('.custom-tip-box');
+   const rect = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height }; };
+   return { anchor:rect(anchor), tip:rect(tip) };
  });
  await testPage.setViewportSize({ width: 700, height: 800 });
- const afterResizeCheck = await testPage.evaluate(() => {
-   const tip = document.querySelector('#drill1 .drill-listen-btn.custom-tip-wrap .custom-tip-box');
-   const r = tip.getBoundingClientRect();
-   return { left: r.left, inViewport: r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight };
+ const afterResizeState = await testPage.evaluate(() => {
+   const anchor = document.querySelector('#drill1 .drill-listen-btn.custom-tip-wrap');
+   const tip = anchor.querySelector('.custom-tip-box');
+   const rect = el => { const r = el.getBoundingClientRect(); return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height }; };
+   const a = rect(anchor), t = rect(tip), margin = 12;
+   const expectedLeft = Math.max(margin, Math.min(a.left + (a.width - t.width) / 2, innerWidth - t.width - margin));
+   let expectedTop = a.top - t.height - 8;
+   if (expectedTop < margin) expectedTop = a.bottom + 8;
+   if (expectedTop + t.height > innerHeight - margin && a.top - t.height - 8 >= margin) expectedTop = a.top - t.height - 8;
+   expectedTop = Math.max(margin, Math.min(expectedTop, innerHeight - t.height - margin));
+   return {
+     anchor:a, tip:t, expectedLeft, expectedTop,
+     inViewport:t.left >= margin && t.right <= innerWidth - margin && t.top >= margin && t.bottom <= innerHeight - margin
+   };
  });
- check(afterResizeCheck.left !== beforeResizeRect.left && afterResizeCheck.inViewport, true, 'Viewport resize repositions active tooltip within viewport');
+ check(afterResizeState.anchor.width > 0 && afterResizeState.anchor.height > 0, true, `Anchor remains measurable after viewport resize (${JSON.stringify({before:beforeResizeState.anchor,after:afterResizeState.anchor})})`);
+ check(Math.abs(afterResizeState.tip.left - afterResizeState.expectedLeft) <= 1.5 && Math.abs(afterResizeState.tip.top - afterResizeState.expectedTop) <= 1.5, true, `Tooltip position is recalculated from the resized anchor (${JSON.stringify(afterResizeState)})`);
+ check(afterResizeState.inViewport, true, `Tooltip remains within viewport boundaries after resize (${JSON.stringify(afterResizeState)})`);
  await testPage.setViewportSize({ width: 900, height: 1100 });
  await testPage.evaluate(() => document.activeElement?.blur());
 

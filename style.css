@@ -4536,7 +4536,7 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-    max-width: calc(100% - var(--p82-japanese-width) - 12px);
+    max-width: calc(100% - var(--p82-japanese-width) - 6px);
     box-sizing: border-box;
     white-space: nowrap;
     font-family: 'Lato', sans-serif;
