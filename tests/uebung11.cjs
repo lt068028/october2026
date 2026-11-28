@@ -1512,7 +1512,54 @@ async function runRecordingLifecycleTests() {
         // Temporary CI diagnostics for post-playback tooltip suppression (remove after diagnosis).
         await page.evaluate(() => {
             const api = window.DrillTooltips;
-            const tracker = { activeTokens: new Set(), tokenEvents: [], pointerouts: [] };
+            const tracker = { activeTokens: new Set(), tokenEvents: [], pointerEvents: [], releaseCalls: [], eventSeq: 0 };
+            const button = document.querySelector('#drill1 .drill-row .play-recording-btn');
+            const host = button?.closest('.custom-tip-wrap, .tooltip-wrap') || button;
+            const describeNode = node => {
+                if (!node) return null;
+                const className = typeof node.className === 'string'
+                    ? node.className
+                    : node.className?.baseVal || '';
+                return {
+                    tag: node.tagName || node.nodeName,
+                    id: node.id || null,
+                    className: className.trim() || null
+                };
+            };
+            const pointerEventTypes = ['pointerout', 'pointerleave', 'mouseout', 'mouseleave'];
+            pointerEventTypes.forEach(type => {
+                document.addEventListener(type, event => {
+                    const eventHost = event.target?.closest?.('.custom-tip-wrap, .tooltip-wrap');
+                    if (eventHost !== host && !host?.contains(event.target)) return;
+                    tracker.pointerEvents.push({
+                        seq: ++tracker.eventSeq,
+                        type,
+                        target: describeNode(event.target),
+                        relatedTarget: describeNode(event.relatedTarget),
+                        eventPhase: event.eventPhase,
+                        bubbles: event.bubbles,
+                        isTrusted: event.isTrusted,
+                        pointerType: event.pointerType ?? null
+                    });
+                }, true);
+            });
+            if (host) {
+                const originalRemoveAttribute = host.removeAttribute;
+                host.removeAttribute = function (name) {
+                    if (name === 'data-tip-action-suppressed') {
+                        tracker.releaseCalls.push({
+                            seq: ++tracker.eventSeq,
+                            attribute: name,
+                            suppressedBeforeCall: this.hasAttribute(name),
+                            hover: this.matches(':hover'),
+                            focusVisible: this.matches(':focus-visible') || Boolean(this.querySelector(':focus-visible')),
+                            activeAudioTokensObserved: tracker.activeTokens.size,
+                            lastPointerEvents: tracker.pointerEvents.slice(-6)
+                        });
+                    }
+                    return Reflect.apply(originalRemoveAttribute, this, [name]);
+                };
+            }
             if (api?.beginAudioAction && api?.endAudioAction) {
                 const originalBegin = api.beginAudioAction;
                 const originalEnd = api.endAudioAction;
@@ -1529,17 +1576,6 @@ async function runRecordingLifecycleTests() {
                     return Reflect.apply(originalEnd, this, [token]);
                 };
             }
-            document.addEventListener('pointerout', event => {
-                if (!event.target.closest?.('#drill1 .play-recording-btn')) return;
-                const className = typeof event.target.className === 'string'
-                    ? event.target.className
-                    : event.target.className?.baseVal || '';
-                tracker.pointerouts.push({
-                    target: event.target.tagName + (className ? '.' + className.trim().replace(/\\s+/g, '.') : ''),
-                    relatedTarget: event.relatedTarget ? event.relatedTarget.tagName + (event.relatedTarget.id ? '#' + event.relatedTarget.id : '') : null,
-                    isTrusted: event.isTrusted
-                });
-            }, true);
             window.__d1TooltipSuppressionDiag = () => {
                 const button = document.querySelector('#drill1 .drill-row .play-recording-btn');
                 const host = button?.closest('.custom-tip-wrap, .tooltip-wrap') || button;
@@ -1564,7 +1600,8 @@ async function runRecordingLifecycleTests() {
                         className: typeof active.className === 'string' ? active.className : null,
                         isPlayRecordingButton: active === button
                     } : null,
-                    pointerout: { count: tracker.pointerouts.length, last: tracker.pointerouts.slice(-5) },
+                    pointerEvents: { count: tracker.pointerEvents.length, events: tracker.pointerEvents },
+                    hostReleaseCallback: { count: tracker.releaseCalls.length, calls: tracker.releaseCalls },
                     audioTokensObserved: {
                         activeCount: tracker.activeTokens.size,
                         recentEvents: tracker.tokenEvents.slice(-10)
