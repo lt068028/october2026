@@ -1783,7 +1783,12 @@ async function runRecordingLifecycleTests() {
         await page.locator('#drill1 .drill-row .drill-listen-btn').first().click();
         await page.evaluate(() => {
             const u = window.t.utterances.at(-1);
-            u?.onerror?.({ error: 'synthesis-failed' });
+            if (!u || typeof u.dispatchEvent !== 'function') {
+                throw new Error('Latest speech utterance is not an EventTarget');
+            }
+            const errorEvent = new Event('error');
+            Object.defineProperty(errorEvent, 'error', { value: 'synthesis-failed' });
+            u.dispatchEvent(errorEvent);
         });
         await page.clock.runFor(50);
         const errorNoticeState = await page.evaluate(() => {
