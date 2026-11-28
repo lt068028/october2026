@@ -1530,7 +1530,7 @@ async function runRecordingLifecycleTests() {
         await page.mouse.move(0, 0);
 
         // Re-click the SAME playing button -> must ONLY stop, NOT restart
-        await page.locator('#drill1 .drill-row .drill-listen-btn').click();
+        await page.locator('#drill1 .drill-row .drill-listen-btn').first().click();
         await page.clock.runFor(50);
         await page.locator('#drill1 .drill-row .drill-listen-btn.is-playing').click();
         await page.clock.runFor(50);
