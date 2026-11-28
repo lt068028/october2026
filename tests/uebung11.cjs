@@ -1686,6 +1686,20 @@ async function runRecordingLifecycleTests() {
         assert.equal(visualAudit.hoverIsFilled, true, 'Hover icon must use chatHintHalfFilled Filled icon');
         assert.equal(visualAudit.hoverAmberColor, 'rgb(251, 191, 36)', 'Selected Hover icon must use #fbbf24');
         assert.equal(visualAudit.autostopAmberColor, 'rgb(251, 191, 36)', 'Autostop icon must use #fbbf24');
+        const autostopThemeColors = await page.evaluate(() => {
+            const root = document.documentElement, body = document.body;
+            const previousTheme = root.getAttribute('data-theme');
+            const previousDark = body.classList.contains('dark-mode');
+            const color = () => window.getComputedStyle(document.querySelector('#labelAutoRecord .uebung-setting-icon')).color;
+            root.setAttribute('data-theme', 'light'); body.classList.remove('dark-mode');
+            const light = color();
+            root.setAttribute('data-theme', 'dark'); body.classList.add('dark-mode');
+            const dark = color();
+            if (previousTheme === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', previousTheme);
+            body.classList.toggle('dark-mode', previousDark);
+            return { light, dark };
+        });
+        assert.deepEqual(autostopThemeColors, { light: 'rgb(251, 191, 36)', dark: 'rgb(251, 191, 36)' }, 'D1.1 Autostop icon stays amber in Light and Dark themes');
         assert.equal(visualAudit.inactiveFlagDimmed, true, 'Inactive flag SVG must be dimmed');
         assert.equal(visualAudit.inactiveBtnNotDimmed, true, 'Inactive variety button text must stay full opacity');
         assert.equal(visualAudit.hasFilledTtsWarning, true, '#germanTtsNotice must render warningFilled SVG');

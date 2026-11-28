@@ -1222,11 +1222,11 @@ function measureExampleColumns(){
  for(const [drillId,widthVar,anchorIndex] of [['drill1','--p82-ex1-concept-width',1],['drill2','--p82-ex2-concept-width',0]]){
   const intro=document.querySelector('#'+drillId+' .example-box');if(!intro)continue;
   const labels=[...intro.querySelectorAll('.p82-concept-label')];
-  // Ex1 uses row 2 (〜ません/〜ない + None) and Ex2 uses row 1 (何か + Unspecified) as the 12px anchor.
+  // Ex1 uses row 2 (〜ません/〜ない + None) and Ex2 uses row 1 (何か + Unspecified) as the 6px anchor.
   const anchor=labels[anchorIndex];if(!anchor)continue;
   let japaneseWidth=0;
   for(const label of labels){const width=intrinsic(label.querySelector('.p82-concept-japanese'));label.style.setProperty('--p82-japanese-width',width+'px');japaneseWidth=Math.max(japaneseWidth,width);}
-  const natural=intrinsic(anchor.querySelector('.p82-concept-japanese'))+intrinsic(anchor.querySelector('.p82-concept-english'))+12;
+  const natural=intrinsic(anchor.querySelector('.p82-concept-japanese'))+intrinsic(anchor.querySelector('.p82-concept-english'))+6;
   intro.style.setProperty(widthVar,natural+'px');intro.style.setProperty('--p82-concept-natural',natural+'px');
   const style=getComputedStyle(intro),available=intro.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),gap=parseFloat(style.columnGap);
   const max=selector=>Math.max(...[...intro.querySelectorAll(selector)].map(e=>intrinsic(e)));
@@ -1234,7 +1234,7 @@ function measureExampleColumns(){
   // Retain an ellipsis-sized, focusable English target before moving a model.
   const englishStyle=getComputedStyle(anchor.querySelector('.p82-concept-english'));
   const englishMinimum=parseFloat(englishStyle.fontSize)*1.5+['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+parseFloat(englishStyle[key]),0);
-  const minimumLabel=japaneseWidth+12+englishMinimum;
+  const minimumLabel=japaneseWidth+6+englishMinimum;
   const translationMinimum=parseFloat(getComputedStyle(intro.querySelector('.p82-model-translation')).fontSize)*1.5+4;
   const fixed=cue+arrow+button;
   const inline=available>=minimumLabel+fixed+4*gap+model+translationMinimum;

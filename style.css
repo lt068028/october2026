@@ -6212,16 +6212,16 @@ html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .settings-onoff in
     outline-color: #60a5fa;
 }
 :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-    color: #475569;
+    color: #fbbf24;
 }
 @media (prefers-color-scheme: dark) {
     :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-        color: #cbd5e1;
+        color: #fbbf24;
     }
 }
 body.dark-mode:is(:is(.practice82-page, .uebung11-page), .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon,
 html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-    color: #cbd5e1;
+    color: #fbbf24;
 }
 :is(.practice82-page, .uebung11-page) .p82-guide-top-grid {
     max-width: 820px;

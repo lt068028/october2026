@@ -245,20 +245,38 @@ const root=path.resolve(__dirname,'..'),key='october2026.practice12.displaySize'
    const mo = new MutationObserver(() => { mutations++; });
    mo.observe(tip, { attributes: true, attributeFilter: ['style'] });
    mainEl.style.paddingTop = '80px';
-   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+   const repositioned = await new Promise(resolve => {
+     let finished = false;
+     const finish = value => {
+       if (finished) return;
+       finished = true;
+       clearTimeout(timeout);
+       requestObserver.disconnect();
+       resolve(value);
+     };
+     const requestObserver = new MutationObserver(() => {
+       const top = parseFloat(tip.style.getPropertyValue('--tip-top'));
+       if (Number.isFinite(top) && Math.abs(top - beforeTop) > 0.5) {
+         requestAnimationFrame(() => requestAnimationFrame(() => finish(true)));
+       }
+     });
+     requestObserver.observe(tip, { attributes: true, attributeFilter: ['style'] });
+     const timeout = setTimeout(() => finish(false), 1000);
+   });
    const afterTop = parseFloat(tip.style.getPropertyValue('--tip-top'));
-   const mutationsAfterFirstPass = mutations;
+   const mutationsAfterReposition = mutations;
    await new Promise(r => setTimeout(r, 80));
+   const afterSettleTop = parseFloat(tip.style.getPropertyValue('--tip-top'));
    const mutationsAfterSettle = mutations;
    const r = tip.getBoundingClientRect();
    const inViewport = r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight;
    mo.disconnect();
    mainEl.style.paddingTop = '';
    await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-   return { beforeTop, afterTop, inViewport, mutationsAfterFirstPass, mutationsAfterSettle };
+   return { repositioned, beforeTop, afterTop, afterSettleTop, inViewport, mutationsAfterReposition, mutationsAfterSettle };
  });
- check(roTracking.afterTop > roTracking.beforeTop && roTracking.inViewport, true, `ResizeObserver on main auto-repositions tooltip without manual repositionAll (${JSON.stringify(roTracking)})`);
- check(roTracking.mutationsAfterSettle === roTracking.mutationsAfterFirstPass && roTracking.mutationsAfterSettle <= 2, true, `ResizeObserver converges without re-trigger loop (${JSON.stringify(roTracking)})`);
+ check(roTracking.repositioned && roTracking.afterTop > roTracking.beforeTop && roTracking.inViewport, true, `ResizeObserver repositions tooltip after content resize and keeps it in viewport (${JSON.stringify(roTracking)})`);
+ check(Math.abs(roTracking.afterSettleTop - roTracking.afterTop) <= 0.5 && roTracking.mutationsAfterSettle === roTracking.mutationsAfterReposition && roTracking.mutationsAfterSettle <= 2, true, `ResizeObserver converges without repeated repositioning (${JSON.stringify(roTracking)})`);
 
  // 7.2 Scroll tracking while tooltip is active
  const scrollTracking = await testPage.evaluate(async () => {

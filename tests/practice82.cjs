@@ -10,7 +10,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
  await p.goto('http://p82.test/practice8.2.html');
  eq(errors,[],'initial render');eq(await p.locator('h1').textContent(),'Practice 8.2: 何か・何も・何でも','page title');
-  eq(await p.locator('#labelAutoRecord .custom-tip-box').innerHTML(),'ON: Stops automatically after 2s of silence.<br>OFF: Uses the stop button.','Autostop hover tooltip breaks before OFF');
+  eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>el.innerText),'ON: Stops automatically after 2s of silence.\nOFF: Uses the stop button.','Autostop hover tooltip shows standard text with OFF on a new line');
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>getComputedStyle(el).textAlign),'left','Autostop hover tooltip text is left-aligned');
  eq(await p.locator('.example-box').count(),4,'four Example groups');
  eq(await p.locator('#drill3 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
@@ -962,6 +962,21 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       anyNotAllowed: disabledCursors.some(c => c.cursor === 'not-allowed')
     };
   });
+
+  const autostopThemeColors = await p.evaluate(() => {
+    const root = document.documentElement, body = document.body;
+    const previousTheme = root.getAttribute('data-theme');
+    const previousDark = body.classList.contains('dark-mode');
+    const color = () => getComputedStyle(document.querySelector('#labelAutoRecord svg')).color;
+    root.setAttribute('data-theme', 'light'); body.classList.remove('dark-mode');
+    const light = color();
+    root.setAttribute('data-theme', 'dark'); body.classList.add('dark-mode');
+    const dark = color();
+    if (previousTheme === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', previousTheme);
+    body.classList.toggle('dark-mode', previousDark);
+    return { light, dark };
+  });
+  eq(autostopThemeColors, { light: 'rgb(251, 191, 36)', dark: 'rgb(251, 191, 36)' }, 'P8.2 Autostop icon stays amber in Light and Dark themes');
 
   eq(fluentUiAudit.backMatch, true, 'Back link uses Fluent Arrow Hook Down Left 24 Regular SVG (20px) with no legacy emoji');
   eq(fluentUiAudit.descsCount, 5, 'All 5 instruction blocks (Drills 1-4 and Drill 5 English cues) are present');
