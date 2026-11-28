@@ -1523,6 +1523,7 @@ async function runRecordingLifecycleTests() {
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .play-recording-btn')?.classList.contains('is-playing')), false, 'Recorded playback natural end must clear is-playing');
         assert.equal(await page.evaluate(() => document.getElementById('voiceSelect')?.disabled), false, 'Recorded playback natural end must release disabled lock');
         await page.mouse.move(0, 0);
+        await page.clock.runFor(1);
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .play-recording-btn')?.hasAttribute('data-tip-action-suppressed')), false, 'Pointer leave after recorded playback must release tooltip suppression without moving focus');
         await page.locator('#drill1 .drill-row .play-recording-btn').hover();
         assert.equal(await page.locator('#drill1 .drill-row .play-recording-btn .custom-tip-box').evaluate(e => getComputedStyle(e).visibility === 'visible'), true, 'Re-hovering play-recording-btn after pointer leave must show tooltip again');
