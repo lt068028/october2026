@@ -7,10 +7,10 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
 const examplePlainAnswers=['先生が、教える。','りんごが、ある。','本屋の店員が、親切だ。','このRPGが、おもしろい。','２番が、来る。','４ページが、わからない。','スペイン語の本が、ない。','その部屋が、静かだ。','水曜日が、ひまだ。'];
 const plainGolden=[
  ['だれが、てつだう？','田中さんが、りょうりする。'],
- ['何が、こうえんにいる？','コイが、泳いでいる。'],
+ ['何が、こうえんにいる？','コイが、泳いでるよ。'],
  ['だれが、勉強が得意？','山本さんが、歌うのがきらいだ。'],
  ['何が、楽しい？','英語のクラスが、難しい。'],
- ['どれが、はじまっている？','ダンスのイベントが、おわっている。'],
+ ['どれが、はじまっている？','ダンスのイベントが、おわってるよ。'],
  ['どこが、作る？','田中さんのチームが、休む。'],
  ['どれが、高い？','妹のペンが、新しい。'],
  ['どこが、ちかい？','駅のトイレが、きれいだ。'],
@@ -101,6 +101,7 @@ const plainGolden=[
    check(variants.wrongPolarity,false,'opposite polarity rejected');
    check(variants.ongoing,false,'progressive is not simple present');
    if(style==='casual')check(variants.contracted,true,'Casual contraction');
+   if(style==='casual')check(await page.evaluate(()=>audit83.matchesAnswer('コイが、泳いでいるよ。',audit83.collect().flat().find(r=>r.text.startsWith('コイが')))),true,'uncontracted Casual alternative remains accepted');
    await page.locator('#drill1 .example-box button').first().click();
    check(await page.evaluate(()=>t.spoken.at(-1).text),data.examples[0].text,'Example TTS matches canonical model');
    for(let di=0;di<4;di++)for(let set=0;set<[2,2,2,3][di];set++){

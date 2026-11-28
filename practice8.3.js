@@ -202,6 +202,7 @@ function styledSentence(text,style=speechStyle){
   const ending=plainPredicateEndings.find(([polite])=>body.endsWith(polite));
   if(ending)body=body.slice(0,-ending[0].length)+ending[1];
  }
+ if(style==='casual')body=body.replace(/([てで])いる$/u,'$1る');
  return body+(question?'？':style==='casual'?'よ。':'。');
 }
 function sentenceFor(s){return styledSentence(s.text||'');}
