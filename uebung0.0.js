@@ -1742,7 +1742,6 @@ if (typeof module !== "undefined" && module.exports) {
         drillsData,
         evaluateGermanAnswer,
         normalizeGerman,
-        getModel,
         getModel
     };
 }
