@@ -475,7 +475,7 @@ async function setupPage(browser, pageName, width = 1440) {
                         model: row.text,
                         questionModel: state.rowsFor(1)[0][0].text,
                         drill1Models: state.rowsFor(0).flat().map(item => item.text),
-                        statuses: [state.evaluateAnswer('はい。', row), state.evaluateAnswer('いいえ、まだ飲んでいません。', row)],
+                        statuses: [state.evaluateAnswer('はい。', row), state.evaluateAnswer('いいえ、まだ飲んでいません。', row), state.evaluateAnswer('えーと', row)],
                         accepted: Array.from({ length: 8 }, (_, mask) =>
                             ['はい', 'もう', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲みました。'
                         ).map(answer => state.matchesAnswer(answer, row)),
@@ -493,7 +493,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
                 check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストをします', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
                 check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 Yes accepts all combinations of its optional elements');
-                check(JSON.stringify(yesResults.statuses) === JSON.stringify(['incomplete', 'mismatch']), 'Practice 0.0 Yes distinguishes a missing predicate from the opposite polarity');
+                check(JSON.stringify(yesResults.statuses) === JSON.stringify(['incomplete', 'mismatch', 'incomplete']), 'Practice 0.0 Yes distinguishes a missing predicate from the opposite polarity');
                 await page.evaluate(() => window.practice00State.render());
                 check(await page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]').getAttribute('aria-pressed') === 'true', 'Practice 0.0 Y/N selection persists when Drill sections re-render');
                 check(JSON.stringify(yesResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 Yes rejects missing mandatory predicate and the opposite response');
@@ -523,7 +523,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[1][1];
                     return {
                         model: row.text,
-                        statuses: [state.evaluateAnswer('2020年から。', row), state.evaluateAnswer('ウィーンに住んでいます。', row)],
+                        statuses: [state.evaluateAnswer('2020年から。', row), state.evaluateAnswer('ウィーンに住んでいます。', row), state.evaluateAnswer('はい。', row)],
                         accepted: ['2020年から、ウィーンに住んでいます。', '2020年からです。']
                             .map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['2020年から。', 'ウィーンに住んでいます。']
@@ -532,7 +532,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(secondAnswer.model === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 retains the full model answer');
                 check(JSON.stringify(secondAnswer.accepted) === JSON.stringify([true, true]), 'Practice 0.0 Dr2-2 accepts both the full model and approved short answer');
-                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements as Incomplete');
+                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'incomplete', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements as Incomplete');
                 check(JSON.stringify(secondAnswer.rejected) === JSON.stringify([false, false]), 'Practice 0.0 Dr2-2 rejects answers outside its registered alternatives');
 
                 const judgmentUi = await page.evaluate(() => {
