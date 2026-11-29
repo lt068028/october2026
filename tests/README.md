@@ -312,7 +312,7 @@ node tests/relay-zero-gap.cjs
 
 - **`node tests/uebung11.cjs`**
   - **対象**: Deutsche Übung 0.0（`uebung0.0.html`）および Deutsche Übung 1.1（`uebung1.1.html`）
-  - **D0.0検証内容**: Drill 1既存データの維持、Drill 2の4疑問文、DE / AT / CH の地域別モデル文・Cue切替（Natel/Handy、Erdäpfel/Kartoffeln、Marille/Aprikose、地域別の仕事表現）、Tooltipの性・数表示と単数／複数語彙登録、`e+` / `d+`、English Cuesの全Drill対応、地域別ブラウザ音声ロケール選択・フォールバック、累積Copyの構造、および`yn: true`指定行に限るY/NボタンのCueセル内配置・選択状態。
+  - **D0.0検証内容**: Drill 1既存データの維持、Drill 2の4疑問文、DE / AT / CH の地域別モデル文・Cue切替（Natel/Handy、Erdäpfel/Kartoffeln、Marille/Aprikose、地域別の仕事表現）、Tooltipの性・数表示と単数／複数語彙登録、`e+` / `d+`、English Cuesの全Drill対応、地域別ブラウザ音声ロケール選択・フォールバック、累積Copyの構造。
   - **D1.1検証内容**: 静的構造、Global Settings 24px / Drill 20px Fluent SVG・`Auto-Compare` 表記・左詰め標準英文ツールチップ、4 Drills（各Ex 1問＋練習3問・全16問動詞重複なし、SVO発話順キュー・主語明示 `Ich`/`Du`/`Er`/`Ihr`）、German variety設定（DE / AT / CH）および地域別名詞交代（`Krankenhaus`/`Spital` 3モード対語直下表示）・DE/AT/CH ベクターSVG国旗・右端シンプル地域補足、`zum`/`zur` に対する非縮約形（`zu dem`/`zu der`）の厳格許容、3状態判定（`Accepted` / `Incomplete` / `Mismatch`）、空STT時の録音データ破棄、単語単位差分・赤字（`.result-incorrect`）・細字欠落 `＿`（`.result-missing`）・Footprints 25×25px+`…` 描画、`Playing...` 廃止・`Auto-Compare` ON リレー再生制御（`keepButtons: true`・全終了経路復元・二重イベント/旧イベント防止）・1行目限定ホバー、`drill-audio-session.js` のボタン限定 `cursor: default`、各Drillの既存CopyボタンからDrill 1〜押下対象Drillまでをページ順・回答済みDrillのみ累積コピー（ボタンラベル `Copied` 2秒自動復帰・`✅`/`👣`/`🔥`マーカー・raw STTのみ・再生維持）、HTML/JS/CSS設計契約の検証。（※`docs/GERMAN_DRILL_SPEC.md` は共通仕様・コード・テストへの移行と廃止可否の確認中。現在の規則の正本として恒久維持する前提ではない）
   - **Germanフィラー `oh` の保持**：`Oh`／`oh` をフィラーとして除去せず、原文を維持する否定テストを `tests/uebung11.cjs` に含む。
   - **実行場面**: ドイツ語ドリルページの新規作成・修正時。
@@ -327,7 +327,7 @@ node tests/relay-zero-gap.cjs
     - **JS例外なし**: 全11ページでの実行時未処理エラー0件を確認。
     - **スラッシュキュー仕様**: 全角 `／` の完全排除、日本語キューのスペース規則維持、English Cues ON時の半角スラッシュ（`word / word`）描画確認。
     - **Vocab / Script切替**: Vocab OFF/Hover/Display時のレイアウト、With漢字／Hiragana Only切替時の状態維持。
-    - **回答選択と局所更新**: 7.1 Drill 2のDOM維持局所更新、7.2の属性同期、1.2の選択状態保持。
+    - **回答選択と局所更新**: Practice 0.0 Dr2-1のY/Nボタン同一Cueセル内・右寄せ配置と選択動作、7.1 Drill 2のDOM維持局所更新、7.2の属性同期、1.2の選択状態保持。
     - **音声排他制御**: モデル音声再生発火、録音開始時の先行音声Cancel、操作ロック解放。
     - **レイアウト検証**: PC（1440px）およびタブレット（600px）幅での横スクロールはみ出しなし、キュー要素の画面外クリップなし、1文字縦落ちなしを要素バウンディングボックスで実測。
     - **注意（375pxについて）**: 本テストのコード内には過去の検証条件として375pxが含まれていますが、現在の正式サポート範囲はPC・タブレットです。375pxの合格を日常の必須要件として扱わないでください。

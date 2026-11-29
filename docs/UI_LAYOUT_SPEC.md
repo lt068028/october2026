@@ -150,7 +150,7 @@
 - 選択中のoutlineはLight `2px solid #64748b`、Dark `2px solid #94a3b8`、outline-offset 1px。HoverはLight `brightness(0.96)`、Dark `brightness(1.1)`。
 - 選択ボタンは`data-answer="yes|no"`、適切な`aria-label`、`aria-pressed`を設定する。Example音声ボタンにも肯定／否定モデルを示すアクセシブル名と`data-answer`を設定し、SVGは`aria-hidden="true"`とする。
 - **DrillのY/N選択ボタンはCue本文の直後に、同じ`.drill-cue-cell`内でYes→Noの順に配置する。** 録音・再生操作／結果列には配置しない。Practice 8.2 Drill 3の`practice8.2.js`における`cue.append(choose)`と同じ配置を基準とする。
-- 目なしSmile/Frownを使う対象はPractice 1.2、7.1〜7.3、8.1〜8.3、およびDeutsche Übung 0.0のうち`yn: true`を明示した回答行とする。疑問文であることだけを理由にY/Nボタンを追加しない。他ページへは別途承認なく新設しない。
+- 目なしSmile/Frownを使う対象はPractice 0.0 Drill 2-1の回答行、Practice 1.2、7.1〜7.3、8.1〜8.3とする。Practice 0.0ではDr2-1以外へ自動拡張しない。疑問文であることだけを理由にY/Nボタンを追加しない。他ページへは別途承認なく新設しない。
 
 ## 9. Feedback状態アイコン
 

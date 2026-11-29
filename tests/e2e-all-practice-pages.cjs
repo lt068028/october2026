@@ -466,6 +466,23 @@ async function setupPage(browser, pageName, width = 1440) {
                 const yesButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]');
                 const noButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="no"]');
                 check(await yesButton.count() === 1 && await noButton.count() === 1, 'Practice 0.0 Dr2-1 exposes Y/N choices');
+                const ynPlacement = await page.evaluate(() => {
+                    const row = document.querySelector('#drill2 [data-row="dr2-1-a"]');
+                    const cue = row?.querySelector('.drill-cue-cell');
+                    const yes = cue?.querySelector('.answer-choice[data-answer="yes"]');
+                    const no = cue?.querySelector('.answer-choice[data-answer="no"]');
+                    const style = cue ? getComputedStyle(cue) : null;
+                    return {
+                        sameCueCell: Boolean(cue && yes?.parentElement === cue && no?.parentElement === cue),
+                        order: Boolean(yes && no && (yes.compareDocumentPosition(no) & Node.DOCUMENT_POSITION_FOLLOWING)),
+                        display: style?.display || '',
+                        justifyContent: style?.justifyContent || '',
+                        contentLayout: row?.closest('.recording-table')?.dataset.contentLayout || ''
+                    };
+                });
+                check(ynPlacement.sameCueCell, 'Practice 0.0 Dr2-1 Y/N buttons are inside the answer Cue cell');
+                check(ynPlacement.order, 'Practice 0.0 Dr2-1 Y/N buttons are ordered Yes then No');
+                check(ynPlacement.contentLayout !== 'stacked' && ynPlacement.display === 'flex' && ynPlacement.justifyContent === 'flex-end', 'Practice 0.0 Dr2-1 Y/N buttons are right-aligned in the Cue cell, matching Practice 8.2 Drill 3');
                 await yesButton.click();
                 check(await yesButton.getAttribute('aria-pressed') === 'true', 'Practice 0.0 Dr2-1 Yes selection is active');
                 const yesResults = await page.evaluate(() => {

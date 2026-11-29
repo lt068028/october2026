@@ -21,9 +21,6 @@ const d00 = require(path.join(root, 'uebung0.0.js'));
 const d00Drill2 = d00.drillsData.find(drill => drill.number === 2);
 assert.ok(d00Drill2, 'D0.0 must register Drill 2');
 assert.equal(d00Drill2.items.length, 4, 'D0.0 Drill 2 must contain exactly four questions');
-assert.equal(d00Drill2.items[0].id, 'd2_1', 'D0.0 Y/N selection must target Drill 2 Item 1');
-assert.equal(d00Drill2.items[0].yn, true, 'D0.0 Drill 2 Item 1 must render Y/N answer buttons');
-assert.ok(d00Drill2.items.slice(1).every(item => item.yn !== true), 'D0.0 Y/N answer buttons must not appear on Drill 2 Items 2–4');
 assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {}).every(model => model.endsWith('?'))), 'All D0.0 Drill 2 regional models must be questions');
 assert.deepEqual(
     d00Drill2.items.map(item => item.id),
@@ -83,29 +80,7 @@ assert.ok(d00Source.includes('function targetLocaleForVariety(variety)') && d00S
 assert.ok(d00Source.includes('function selectVoiceForVariety(variety)') && d00Source.includes('const deMatch = voices.find'), 'D0.0 must preserve regional voice selection fallback');
 assert.ok(d00Source.includes('.slice(0, targetIdx >= 0 ? targetIdx + 1 : drillsData.length)'), 'D0.0 Drill 2 Copy must accumulate Drill 1 and Drill 2');
 assert.ok(d00Html.includes('id="germanVarietyControl"') && ['DE', 'AT', 'CH'].every(value => d00Html.includes(`data-value="${value}"`)), 'D0.0 must preserve the DE/AT/CH variety selector');
-assert.ok(
-    d00Html.indexOf('answer-icons.js?v=20261111-eyeless-approved') >= 0 &&
-    d00Html.indexOf('answer-icons.js?v=20261111-eyeless-approved') < d00Html.indexOf('uebung0.0.js'),
-    'D0.0 must load the approved answer icon helper before its page script'
-);
 assert.match(d00Html, /<script\\s+src="uebung0\\.0\\.js\\?v=[^"]+"><\\/script>/, 'D0.0 must load its versioned page script');
-
-const d00CueAppendIndex = d00Source.indexOf('cueTd.append(cueSpan);');
-const d00YnBranchIndex = d00Source.indexOf('if (item.yn === true && window.AnswerIcons?.create)');
-const d00ControlsColumnIndex = d00Source.indexOf('// Controls', d00YnBranchIndex);
-assert.ok(
-    d00CueAppendIndex >= 0 &&
-    d00YnBranchIndex > d00CueAppendIndex &&
-    d00ControlsColumnIndex > d00YnBranchIndex &&
-    d00Source.includes('cueTd.append(ynControls);'),
-    'D0.0 Y/N buttons must be appended after cue text in the same Cue cell, before the recording-controls column'
-);
-assert.ok(
-    d00Source.includes('ynSelections.set(item.id, value);') &&
-    d00Source.includes('choose.setAttribute("aria-pressed"') &&
-    d00Source.includes('choose.dataset.response = item.id;'),
-    'D0.0 Y/N buttons must select a response and expose answer/pressed state without starting audio'
-);
 
 assert.equal(d00.drillsData[0].items.length, 2, 'D0.0 existing Drill 1 must retain its two items');
 assert.equal(d00.drillsData[0].items[0].model, 'Ich mache einen Test.', 'D0.0 existing Drill 1 first model must remain unchanged');

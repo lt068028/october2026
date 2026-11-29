@@ -7244,11 +7244,24 @@ html[data-theme="dark"] .stt-guide-standalone .p82-guide-boundary-arrow {
     pointer-events: none !important;
 }
 
-/* Deutsche Übung 0.0: optional Y/N answer controls stay after the cue in its cell. */
-.uebung00-page .d00-yn-controls {
-    display: inline-flex;
+/* Practice 0.0: match the Practice 8.2 Drill 3 Y/N answer-row placement. */
+body.site-scale.practice00-page #drill2 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) {
+    display: flex;
     align-items: center;
-    vertical-align: middle;
-    margin-left: 8px;
-    white-space: nowrap;
+    justify-content: flex-end;
+}
+body.site-scale.practice00-page #drill2 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) > .answer-choice:last-of-type {
+    margin-right: 4px;
+}
+body.site-scale.practice00-page #drill2 .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell, .p81-controls) {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+body.site-scale.practice00-page #drill2 .answer-choice {
+    box-sizing: border-box;
+    padding: 4px 8px;
+    min-height: calc(26px * var(--practice12-scale));
+    line-height: 1;
+    margin-top: 0;
+    margin-bottom: 0;
 }
