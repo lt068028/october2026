@@ -1,8 +1,8 @@
 # October2026 共通UI・レイアウト仕様（UI_LAYOUT_SPEC）
 
-> **文書バージョン：V5.4（2026-11-29 疑問文Cueマーカーの言語共通適用条件を明文化）**
+> **文書バージョン：V5.5（2026-11-29 疑問文Cueマーカーの共通適用・D0.0反映）**
 >
-> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、およびY/N選択ボタンの共通配置・CSS実装条件、疑問文Cueマーカーの言語共通適用条件を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
+> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、およびY/N選択ボタンの共通配置・CSS実装条件、疑問文Cueマーカーの言語共通適用条件とDeutsche Übung 0.0への適用を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
 > - Q/A Filled：ユーザー承認済み（2026-11-16確認）。
 > - この文書への掲載・承認は、すべての既存ページの実装適合やProductionでの実機確認を意味しない。
 
@@ -122,7 +122,7 @@
 - A省略はSmile/Frown付き回答と、承認済みのページ固有構造に限る。通常の返答行のAは維持する。Practice 8.3のQ→Q→なしはPRACTICE8_SPEC.mdの固有例外に従う。
 - 次の表示概念を厳格に区別する：
   1. **Q/A役割アイコン**：会話役割を示す（Q＝Chat Help 24 Filled／A＝Chat 24 Filled）。
-  2. **疑問文Cueマーカー（.p82-question-marker等の独立要素）**：課題指示により疑問文を作るCue行を示す。Q図柄（Chat Help 24 Filled）を再利用し、Q/A役割とは別DOM要素として扱い、支援技術から重複読上げされないようaria-hidden="true"とする。
+  2. **疑問文Cueマーカー（例：.p82-question-marker、.uebung00-question-marker）**：課題指示が疑問文の作成を求めるCue行、または表示上の単独疑問文を示す文属性マーカー。Q図柄（Chat Help 24 Filled）を再利用し、Q/A役割とは別DOM要素として扱い、支援技術から重複読上げされないようaria-hidden="true"とする。言語を理由に適用対象から除外しない。
   3. **QuestionIndicator（.question-indicator / .stop-indicator-wrap）**：録音対象文が疑問文であることを停止ボタン右側で示す別機能のインジケーターであり、上記2種と混同しない（図柄：Chat Help Filled 16×16px・グレー色・4px間隔・停止ボタンとの一体配置）。
 
 ### 7.2 Fluent Filledアイコン・適用契約
@@ -133,7 +133,7 @@
 - Q/A役割アイコンは会話上の質問・回答役割が定義された行に適用し、言語を適用除外条件にしない。CompositionにQ/A役割表示を新設しない。
 - 疑問文Cueマーカーは、疑問文を作るよう課題指示されたCue行に適用し、Q/A役割表示や停止ボタン右側のQuestionIndicatorと混在・代用しない。必要な採用範囲はページ／課題データの指定に基づき、言語固有の除外を設けない。
 - QuestionIndicatorは停止ボタン右側に16×16px、既存グレー色・4px間隔・停止ボタンとの一体配置を維持する。適用ページは各ページの録音対象文データ・既存仕様に従う。
-- **Practice 8.2 Drill 2 の既存配置**：Practice 8.2 Drill 2では、疑問文Cueマーカーをキュー左側に各行1個ずつ配置し、右側のQuestionIndicatorを使用しない。これは既存配置例であり、疑問文Cueマーカーの適用をPractice 8.2に限定する意味ではない。
+- **既存の疑問文Cueマーカー配置**：Practice 8.2 Drill 2では、疑問文Cueマーカーをキュー左側に各行1個ずつ配置し、右側のQuestionIndicatorを使用しない。Deutsche Übung 0.0 Drill 2では、質問作成課題の指示に対応し、Example Cueおよび4つの設問Cueの左側に同じ図柄の独立要素（`.uebung00-question-marker`、`aria-hidden="true"`）を各1個配置する。いずれもQ/A会話役割や停止ボタン右側のQuestionIndicatorとは区別する。
 ### 7.3 人物ラベル
 
 - 人物指定がある行だけに角丸の人物ラベルを表示する。会話役割Q/Aとは別の要素として扱い、役割→人物→キューの順序を保つ。
