@@ -74,8 +74,6 @@ function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
 function mismatchReasonFor(raw,r){
  if(r?.pending)return 'pending';
  if(!DrillAnswer.formAllowed(raw,speechStyle))return 'form';
- const value=normalizeToken(raw),rule=r?.answerRule;
- if(rule?.type==='optional-prefix'&&!value.includes(normalizeToken(rule.required)))return 'incomplete';
  return evaluateAnswer(raw,r)==='incomplete'?'incomplete':'text';
 }
 function evaluateAnswer(raw,r){
