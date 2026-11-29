@@ -473,8 +473,9 @@ async function setupPage(browser, pageName, width = 1440) {
                         model: row.text,
                         questionModel: state.rowsFor(1)[0][0].text,
                         drill1Models: state.rowsFor(0).flat().map(item => item.text),
-                        accepted: ['飲みました。', 'はい、飲みました。', 'もう、コーヒーを飲みました。', 'はい、もう、コーヒーを飲みました。']
-                            .map(answer => state.matchesAnswer(answer, row)),
+                        accepted: Array.from({ length: 8 }, (_, mask) =>
+                            ['はい', 'もう', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲みました。'
+                        ).map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['はい。', 'いいえ、まだ飲んでいません。', 'はい、もう、コーヒーを。']
                             .map(answer => state.matchesAnswer(answer, row))
                     };
@@ -488,7 +489,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 await page.waitForTimeout(30);
                 check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
                 check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストをします', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
-                check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true]), 'Practice 0.0 Yes accepts the model and specified optional-element combinations');
+                check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 Yes accepts all combinations of its optional elements');
                 await page.evaluate(() => window.practice00State.render());
                 check(await page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]').getAttribute('aria-pressed') === 'true', 'Practice 0.0 Y/N selection persists when Drill sections re-render');
                 check(JSON.stringify(yesResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 Yes rejects missing mandatory predicate and the opposite response');
@@ -500,14 +501,15 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[0][1];
                     return {
                         model: row.text,
-                        accepted: ['飲んでいません。', 'いいえ、まだ飲んでいません。', 'まだ、コーヒーを飲んでいません。']
-                            .map(answer => state.matchesAnswer(answer, row)),
+                        accepted: Array.from({ length: 8 }, (_, mask) =>
+                            ['いいえ', 'まだ', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲んでいません。'
+                        ).map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['いいえ。', '飲みました。', 'まだ、コーヒーを。']
                             .map(answer => state.matchesAnswer(answer, row))
                     };
                 });
                 check(noResults.model === 'いいえ、まだ、飲んでいません。', 'Practice 0.0 No selects the negative model answer');
-                check(JSON.stringify(noResults.accepted) === JSON.stringify([true, true, true]), 'Practice 0.0 No accepts the model and specified optional-element combinations');
+                check(JSON.stringify(noResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 No accepts all combinations of its optional elements');
                 check(JSON.stringify(noResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 No rejects missing mandatory predicate and the opposite response');
 
                 const secondAnswer = await page.evaluate(() => {
