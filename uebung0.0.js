@@ -15,7 +15,8 @@ const drillsData = [
             cue: "Das / sein / e+ Test",
             cueParts: ["Das", "sein", "Test"],
             articleMarkers: [null, null, "e+"],
-            hints: ["This", "to be", "a test"],
+            hints: ["this", "be", "test"],
+            hintGenders: [null, null, "m"],
             model: "Das ist ein Test."
         },
         items: [
@@ -24,7 +25,8 @@ const drillsData = [
                 cue: "Ich / machen / e+ Test",
                 cueParts: ["Ich", "machen", "Test"],
                 articleMarkers: [null, null, "e+"],
-                hints: ["I", "to take", "a test"],
+                hints: ["I", "take", "test"],
+                hintGenders: [null, null, "m"],
                 englishCueParts: [
                     { text: "I" },
                     { text: "take" },
@@ -37,7 +39,8 @@ const drillsData = [
                 cue: "Ich / beginnen / e+ Test",
                 cueParts: ["Ich", "beginnen", "Test"],
                 articleMarkers: [null, null, "e+"],
-                hints: ["I", "to start", "a test"],
+                hints: ["I", "start", "test"],
+                hintGenders: [null, null, "m"],
                 englishCueParts: [
                     { text: "I" },
                     { text: "start" },
@@ -52,6 +55,23 @@ const drillsData = [
 function getCueArticlePrefix(item, index) {
     const marker = item?.articleMarkers?.[index];
     return marker === "e+" || marker === "d+" ? marker + " " : "";
+}
+
+function formatTooltipHint(hint, gender) {
+    const escaped = String(hint).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+    const genderColors = {
+        m: "var(--semantic-positive-color)",
+        f: "var(--semantic-negative-color)",
+        n: "var(--status-accepted-color)",
+        pl: "var(--warning-color)"
+    };
+    const color = genderColors[gender];
+    const marker = color
+        ? '[<span style="color: ' + color + '; font-weight: 700;">' + gender + '</span>] '
+        : "";
+    return marker + escaped;
 }
 
 function normalizeGerman(text) {
@@ -258,9 +278,9 @@ function initGermanDrill() {
                     if (!hint) {
                         partHtml = part;
                     } else if (hintMode === "paren") {
-                        partHtml = part + ' <span class="vocab-inline">(' + hint + ')</span>';
+                        partHtml = part + ' <span class="vocab-inline">(' + formatTooltipHint(hint, item.hintGenders?.[idx]) + ')</span>';
                     } else {
-                        partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + hint + '</span></span>';
+                        partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + formatTooltipHint(hint, item.hintGenders?.[idx]) + '</span></span>';
                     }
                 }
                 const articlePrefix = getCueArticlePrefix(item, idx);
@@ -1752,6 +1772,7 @@ if (typeof module !== "undefined" && module.exports) {
         evaluateGermanAnswer,
         normalizeGerman,
         getModel,
-        getCueArticlePrefix
+        getCueArticlePrefix,
+        formatTooltipHint
     };
 }
