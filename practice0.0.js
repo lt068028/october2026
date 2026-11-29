@@ -38,6 +38,7 @@ const sections=[
  {
   title:'Drill 1: Test Sentences',
   instruction:'Use the cues to say each model sentence.',
+  copyFocus:'Cue-based model sentence production',
   cards:[
    [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします'}],
    [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます'}]
@@ -46,6 +47,7 @@ const sections=[
  {
   title:'Drill 2: Questions & Answers',
   instruction:'Use the cues to ask and answer each question.',
+  copyFocus:'Question formation and responses',
   cards:[
    [
     {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
@@ -1202,7 +1204,7 @@ function init() {
 
 
 /* Practice 0.0: Copy my sentences */
-const COPY82_HEADERS = sections.map(section => 'Practice 0.0 — ' + section.title);
+const COPY82_HEADERS = sections.map(section => 'Practice 0.0 — ' + section.title + ' — ' + section.copyFocus);
 function getCopy82Date() {
     const now = new Date();
     return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
@@ -1217,7 +1219,7 @@ function entriesFor82(si) {
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
-            entries.push(rowNum + '. ' + raw);
+            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + raw);
         });
     });
     return entries;
@@ -1234,11 +1236,11 @@ function buildCumulativeCopyText82(targetSi) {
 }
 function updateCopyButtons82() {
     for (let si = 0; si < sections.length; si += 1) {
-        const hasCumulativeEntries = Boolean(buildCumulativeCopyText82(si));
+        const hasOwn = entriesFor82(si).length > 0;
         const area = document.querySelector('.p82-copy-area[data-drill-index="' + si + '"]');
         const button = area?.querySelector('.p82-copy-button');
         if (!button) continue;
-        button.disabled = Boolean(session || preparing) || !hasCumulativeEntries;
+        button.disabled = Boolean(session || preparing) || !hasOwn;
         button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     }
 }
