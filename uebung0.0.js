@@ -1478,11 +1478,17 @@ function initGermanDrill() {
             });
             if (!widthChanged) return;
 
+            const measureCueCellWidth = cell => {
+                const content = document.createElement("span");
+                content.className = "drill-cue-measure-content";
+                cell.childNodes.forEach(child => content.append(child.cloneNode(true)));
+                return measureIntrinsicWidth(content, cell, "inline-block");
+            };
+
             const cues = section.querySelectorAll(".drill-row .drill-cue-cell");
             let max = 0;
             cues.forEach(cell => {
-                const span = cell.querySelector(".cue-content") || cell;
-                const w = measureIntrinsicWidth(span, cell, "inline-block");
+                const w = measureCueCellWidth(cell);
                 if (w > max) max = w;
             });
             const cueWidth = max > 0 ? Math.ceil(max) + 8 : 0;

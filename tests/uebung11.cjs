@@ -88,6 +88,12 @@ assert.deepEqual(d00Drill2.items.map(item => item.articleMarkers), [
 ], 'Article markers must remain attached to their corresponding noun cues');
 assert.ok(d00Source.includes('function createQuestionCueMarker()'), 'D0.0 must create the Fluent Filled question Cue marker');
 assert.equal(d00Source.split('if (drill.questionCue)').length - 1, 2, 'D0.0 question Cue marker must be generated for both Example and Drill rows');
+assert.ok(
+    d00Source.includes('cell.childNodes.forEach(child => content.append(child.cloneNode(true)))') &&
+    d00Source.includes('const w = measureCueCellWidth(cell);') &&
+    !d00Source.includes('const span = cell.querySelector(".cue-content") || cell;'),
+    'D0.0 Drill Cue width measurement must include all Cue-cell children, including sibling markers'
+);
 assert.ok(d00Source.includes('window.FluentIcons.create("question", 24, "uebung00-question-marker-svg", "filled")'), 'D0.0 question marker must use the shared Fluent Filled Q SVG');
 assert.ok(d00Css.includes('.uebung00-page .uebung00-question-marker') && d00Css.includes('var(--conversation-role-filled-color)'), 'D0.0 question marker must use the shared Q color and scoped layout CSS');
 assert.ok(d00Html.includes('fluent-icons.js'), 'D0.0 must load the shared Fluent icon library');
