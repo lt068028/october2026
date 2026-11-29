@@ -12,6 +12,80 @@ const feedbackCssPath = path.join(root, 'feedback-status-icons.css');
 const feedbackJsPath = path.join(root, 'feedback-status-icons.js');
 const indexPath = path.join(root, 'index.html');
 
+console.log('Testing Deutsche Übung 0.0 and 1.1 static and structural contracts...');
+
+// 0. Deutsche Übung 0.0: Drill 2 regional vocabulary and existing shared behavior
+const d00Html = fs.readFileSync(path.join(root, 'uebung0.0.html'), 'utf8');
+const d00Source = fs.readFileSync(path.join(root, 'uebung0.0.js'), 'utf8');
+const d00 = require(path.join(root, 'uebung0.0.js'));
+const d00Drill2 = d00.drillsData.find(drill => drill.number === 2);
+assert.ok(d00Drill2, 'D0.0 must register Drill 2');
+assert.equal(d00Drill2.items.length, 4, 'D0.0 Drill 2 must contain exactly four questions');
+assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {}).every(model => model.endsWith('?'))), 'All D0.0 Drill 2 regional models must be questions');
+assert.deepEqual(
+    d00Drill2.items.map(item => item.id),
+    ['d2_1', 'd2_2', 'd2_3', 'd2_4'],
+    'D0.0 Drill 2 must preserve the four requested question identifiers'
+);
+
+const d00RegionalExpectations = {
+    DE: [
+        'Hast du dein Handy dabei?',
+        'Kaufst du heute Kartoffeln?',
+        'Möchtest du eine Aprikose?',
+        'Gehst du heute zur Arbeit?'
+    ],
+    AT: [
+        'Hast du dein Handy dabei?',
+        'Kaufst du heute Erdäpfel?',
+        'Möchtest du eine Marille?',
+        'Gehst du heute in die Arbeit?'
+    ],
+    CH: [
+        'Hast du dein Natel dabei?',
+        'Kaufst du heute Kartoffeln?',
+        'Möchtest du eine Aprikose?',
+        'Gehst du heute auf die Arbeit?'
+    ]
+};
+for (const [variety, expectedModels] of Object.entries(d00RegionalExpectations)) {
+    assert.deepEqual(
+        d00Drill2.items.map(item => d00.getModel(item, variety)),
+        expectedModels,
+        `D0.0 Drill 2 must use the requested ${variety} regional models`
+    );
+}
+
+const [phone, potatoes, apricot, work] = d00Drill2.items;
+assert.deepEqual(phone.regionalCuePlaces, { DE: 'Handy', AT: 'Handy', CH: 'Natel' }, 'D0.0 phone cue must switch Handy/Natel by region');
+assert.deepEqual(potatoes.regionalCuePlaces, { DE: 'Kartoffeln', AT: 'Erdäpfel', CH: 'Kartoffeln' }, 'D0.0 potato cue must switch Erdäpfel/Kartoffeln by region');
+assert.deepEqual(apricot.regionalCuePlaces, { DE: 'Aprikose', AT: 'Marille', CH: 'Aprikose' }, 'D0.0 apricot cue must switch Marille/Aprikose by region');
+assert.deepEqual(work.regionalCuePlaces, { DE: 'zur Arbeit', AT: 'in die Arbeit', CH: 'auf die Arbeit' }, 'D0.0 work cue must switch the regional phrase');
+assert.equal(d00.getCueArticlePrefix(phone, 1), 'd+ ', 'D0.0 phone cue must retain d+');
+assert.equal(d00.getCueArticlePrefix(apricot, 1), 'e+ ', 'D0.0 apricot cue must retain e+');
+
+assert.equal(d00.getRegionalVocabularyDetail(phone, 1, 'CH'), 'Sg.: das Natel [n]', 'D0.0 CH tooltip must register das Natel [n]');
+assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'), 'Sg.: der Erdapfel [m]; Pl.: die Erdäpfel [pl]', 'D0.0 AT potato tooltip must register singular and plural forms');
+assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'DE'), 'Sg.: die Kartoffel [f]; Pl.: die Kartoffeln [pl]', 'D0.0 DE potato tooltip must register singular and plural forms');
+assert.equal(d00.getRegionalVocabularyDetail(apricot, 1, 'AT'), 'Sg.: die Marille [f]', 'D0.0 AT tooltip must register die Marille [f]');
+assert.equal(d00.getRegionalVocabularyDetail(work, 3, 'CH'), 'Sg.: die Arbeit [f]', 'D0.0 work tooltip must register die Arbeit [f]');
+const potatoTooltip = d00.formatTooltipHint('potatoes', 'pl', 'tooltip', d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'));
+assert.ok(potatoTooltip.includes('d00-gender-marker-tooltip-pl') && potatoTooltip.includes('der Erdapfel [m]') && potatoTooltip.includes('die Erdäpfel [pl]'), 'D0.0 potato tooltip must show plural marker and both regional forms');
+
+assert.ok(d00Source.includes('const regionalIndex = Number.isInteger(item.regionalCueIndex)'), 'D0.0 cue renderer must support the configured regional cue index');
+assert.ok(d00Source.includes('getRegionalVocabularyDetail(item, idx, currentVariety)'), 'D0.0 Tooltip and Display must use registered regional vocabulary details');
+assert.ok(d00Source.includes('Use English cues for all drills.'), 'D0.0 English Cues must cover both drills');
+assert.ok(d00Source.includes('function targetLocaleForVariety(variety)') && d00Source.includes('variety === "AT" ? "de-AT"') && d00Source.includes('variety === "CH" ? "de-CH"'), 'D0.0 must preserve regional browser voice locale selection');
+assert.ok(d00Source.includes('function selectVoiceForVariety(variety)') && d00Source.includes('const deMatch = voices.find'), 'D0.0 must preserve regional voice selection fallback');
+assert.ok(d00Source.includes('.slice(0, targetIdx >= 0 ? targetIdx + 1 : drillsData.length)'), 'D0.0 Drill 2 Copy must accumulate Drill 1 and Drill 2');
+assert.ok(d00Html.includes('id="germanVarietyControl"') && ['DE', 'AT', 'CH'].every(value => d00Html.includes(`data-value="${value}"`)), 'D0.0 must preserve the DE/AT/CH variety selector');
+assert.match(d00Html, /<script\\s+src="uebung0\\.0\\.js\\?v=[^"]+"><\\/script>/, 'D0.0 must load its versioned page script');
+
+assert.equal(d00.drillsData[0].items.length, 2, 'D0.0 existing Drill 1 must retain its two items');
+assert.equal(d00.drillsData[0].items[0].model, 'Ich mache einen Test.', 'D0.0 existing Drill 1 first model must remain unchanged');
+assert.equal(d00.drillsData[0].items[1].model, 'Ich beginne einen Test.', 'D0.0 existing Drill 1 second model must remain unchanged');
+assert.ok(!d00Source.includes('regionalCuePlaces[currentVariety] || rawPart') || d00Source.includes('const regionalIndex = Number.isInteger(item.regionalCueIndex)'), 'D0.0 regional rendering must not retain the fixed-index-only path');
+
 console.log('Testing Deutsche Übung 1.1 static and structural contracts...');
 
 // 1. Check file existence
