@@ -57,19 +57,20 @@ function getCueArticlePrefix(item, index) {
     return marker === "e+" || marker === "d+" ? marker + " " : "";
 }
 
-function formatTooltipHint(hint, gender) {
+function formatTooltipHint(hint, gender, displayContext = "tooltip") {
     const escaped = String(hint).replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[ch]);
-    const genderColors = {
-        m: "var(--semantic-positive-color)",
-        f: "var(--semantic-negative-color)",
-        n: "var(--status-accepted-color)",
-        pl: "var(--warning-color)"
+    const genderMarkers = {
+        m: "m",
+        f: "f",
+        n: "n",
+        pl: "pl"
     };
-    const color = genderColors[gender];
-    const marker = color
-        ? '[<span style="color: ' + color + '; font-weight: 700;">' + gender + '</span>] '
+    const marker = genderMarkers[gender]
+        ? '[<span class="d00-gender-marker d00-gender-marker-' +
+            (displayContext === "inline" ? "inline" : "tooltip") + "-" +
+            genderMarkers[gender] + '">' + gender + '</span>] '
         : "";
     return marker + escaped;
 }
@@ -278,7 +279,7 @@ function initGermanDrill() {
                     if (!hint) {
                         partHtml = part;
                     } else if (hintMode === "paren") {
-                        partHtml = part + ' <span class="vocab-inline">(' + formatTooltipHint(hint, item.hintGenders?.[idx]) + ')</span>';
+                        partHtml = part + ' <span class="vocab-inline">(' + formatTooltipHint(hint, item.hintGenders?.[idx], "inline") + ')</span>';
                     } else {
                         partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + formatTooltipHint(hint, item.hintGenders?.[idx]) + '</span></span>';
                     }

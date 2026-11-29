@@ -1285,6 +1285,41 @@ input:checked + .slider:before {
     opacity: 1;
 }
 
+/* D0.0 gender markers: tooltip colors mirror --tooltip-bg; inline colors follow the page background. */
+.uebung00-page {
+    --d00-tooltip-marker-m: #63D6F5;
+    --d00-tooltip-marker-f: #FF8AA5;
+    --d00-tooltip-marker-n: #86EFAC;
+    --d00-tooltip-marker-pl: #FBBF24;
+    --d00-inline-marker-m: #0057E7;
+    --d00-inline-marker-f: #E11D48;
+    --d00-inline-marker-n: #15803D;
+    --d00-inline-marker-pl: #D97706;
+}
+@media (prefers-color-scheme: dark) {
+    .uebung00-page {
+        --d00-tooltip-marker-m: #0057E7;
+        --d00-tooltip-marker-f: #E11D48;
+        --d00-tooltip-marker-n: #15803D;
+        --d00-tooltip-marker-pl: #D97706;
+        --d00-inline-marker-m: #63D6F5;
+        --d00-inline-marker-f: #FF8AA5;
+        --d00-inline-marker-n: #86EFAC;
+        --d00-inline-marker-pl: #FBBF24;
+    }
+}
+.uebung00-page .d00-gender-marker {
+    font-weight: 700;
+}
+.uebung00-page .d00-gender-marker-tooltip-m { color: var(--d00-tooltip-marker-m); }
+.uebung00-page .d00-gender-marker-tooltip-f { color: var(--d00-tooltip-marker-f); }
+.uebung00-page .d00-gender-marker-tooltip-n { color: var(--d00-tooltip-marker-n); }
+.uebung00-page .d00-gender-marker-tooltip-pl { color: var(--d00-tooltip-marker-pl); }
+.uebung00-page .d00-gender-marker-inline-m { color: var(--d00-inline-marker-m); }
+.uebung00-page .d00-gender-marker-inline-f { color: var(--d00-inline-marker-f); }
+.uebung00-page .d00-gender-marker-inline-n { color: var(--d00-inline-marker-n); }
+.uebung00-page .d00-gender-marker-inline-pl { color: var(--d00-inline-marker-pl); }
+
 .tooltip-wrap {
     position: relative;
     display: inline-block;
