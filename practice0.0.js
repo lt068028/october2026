@@ -1230,11 +1230,11 @@ function buildCumulativeCopyText82(targetSi) {
 }
 function updateCopyButtons82() {
     for (let si = 0; si < sections.length; si += 1) {
-        const hasOwn = entriesFor82(si).length > 0;
+        const hasCumulativeEntries = Boolean(buildCumulativeCopyText82(si));
         const area = document.querySelector('.p82-copy-area[data-drill-index="' + si + '"]');
         const button = area?.querySelector('.p82-copy-button');
         if (!button) continue;
-        button.disabled = Boolean(session || preparing) || !hasOwn;
+        button.disabled = Boolean(session || preparing) || !hasCumulativeEntries;
         button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     }
 }
