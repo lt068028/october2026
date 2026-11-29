@@ -57,6 +57,7 @@ for (const [variety, expectedModels] of Object.entries(d00RegionalExpectations))
 }
 
 const [phone, potatoes, apricot, work] = d00Drill2.items;
+assert.equal(d00.getRegionalVocabularyDetail(d00Drill2.example, 1, 'CH'), 'Sg.: das Natel [n]', 'D0.0 Drill 2 Example must use the same regional vocabulary Tooltip data');
 assert.deepEqual(phone.regionalCuePlaces, { DE: 'Handy', AT: 'Handy', CH: 'Natel' }, 'D0.0 phone cue must switch Handy/Natel by region');
 assert.deepEqual(potatoes.regionalCuePlaces, { DE: 'Kartoffeln', AT: 'Erdäpfel', CH: 'Kartoffeln' }, 'D0.0 potato cue must switch Erdäpfel/Kartoffeln by region');
 assert.deepEqual(apricot.regionalCuePlaces, { DE: 'Aprikose', AT: 'Marille', CH: 'Aprikose' }, 'D0.0 apricot cue must switch Marille/Aprikose by region');
