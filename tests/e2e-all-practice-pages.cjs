@@ -435,6 +435,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     const d2 = state.rowsFor(1);
                     return {
                         drills: document.querySelectorAll('#drill1, #drill2').length,
+                        copyAreas: document.querySelectorAll('#drill1 .p82-copy-area, #drill2 .p82-copy-area').length,
                         d1Cards: d1.length,
                         d2Cards: d2.length,
                         d2Rows: d2.map(card => card.length),
@@ -445,6 +446,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     };
                 });
                 check(structure.drills === 2, 'Practice 0.0 renders two independent Drill sections');
+                check(structure.copyAreas === 2, 'Practice 0.0 mounts a Copy area for each Drill');
                 check(structure.d1Cards === 2 && structure.d2Cards === 2, 'Practice 0.0 keeps two Drill 1 cards and registers two Drill 2 cards');
                 check(JSON.stringify(structure.d2Rows) === JSON.stringify([2, 2]), 'Practice 0.0 Drill 2 registers separate Q/A rows for both questions');
                 check(structure.q1 === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 Dr2-1 question model is registered');
