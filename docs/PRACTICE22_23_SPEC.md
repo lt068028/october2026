@@ -179,7 +179,7 @@ D4はD3の「どの＋名詞」と分離した人物課題とし、Exampleは設
 
 - English Cuesの適用対象はD1〜D3の問題キューとする。D3 Dayの返答キューは`Saturday`／`Sunday`とする。
 - `ここ` の `here` には位置ラベルを付けず、`そこ／あそこ` の `there` には位置ラベル（`near X` / `near Y` / `Z's location; far from X & Y`）を付ける。Drill 1には場所Cueを追加しない。
-- D1（Country／Cities／Time）は国名・都市名・時刻等の問題情報を切り替え、場所を表す「あそこ」等の英語Cueは追加しない。D2／D3の所在・場所Cueに「あそこ」が現れる場合は`there`とし、`over there`にはしない。
+- D1（Country／Cities／Time）は国名・都市名・時刻等の問題情報を切り替え、場所を表す「あそこ」等の英語Cueは追加しない。D2／D3の所在・場所Cueには、`PROJECT_SPEC.md` §7.1のユーザー指定表現を適用する。位置ラベルと適用対象は本ページの規則に従う。
 - 切替操作・スクロール・録音状態の保持等は [PROJECT_SPEC.md](PROJECT_SPEC.md) §7.1に従う。
 
 ## 4. 話者・対象物の表示条件
