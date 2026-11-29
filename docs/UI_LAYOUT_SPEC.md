@@ -112,26 +112,28 @@
 
 ## 7. 会話役割・人物ラベル・疑問文アイコン
 
-### 7.1 Q/Aの意味と3種の疑問文関連表示の分離定義
+### 7.1 Q/Aの意味と疑問文マーカーの区別
 
 - Q/Aは文法形式ではなく、会話における質問・回答という発話の役割を示す。通常の質問→回答はQ→Aとする。
-- 単独の疑問文作成や、回答のない質問形式比較にはQ/Aを付けない。疑問文であることだけから会話役割のQを自動推定しない。
+- Q/A役割アイコン（.conversation-role / .conversation-role-circle）と、単独の疑問文・質問作成Cueに付ける疑問文マーカーは用途を区別する。両者は同じQ図柄を使っても意味・DOM・適用条件を混同しない。
+- **疑問文作成Cueの共通マーカー：** 課題指示がCueから疑問文を作ることを明示している場合、対象Cue行にQの疑問文マーカーを付ける。これは会話上のQ役割ではなく、当該Cueから質問文を作成する課題属性を示す。言語を理由に対象から除外しない。課題が疑問文作成を要求していない場合、単独疑問文・疑問文モデルが存在するだけでは自動付与しない。
+- Q/A役割アイコンは、質問役・回答役が定義された会話／応答構造に付ける。言語を理由に対象から除外しない。ただし会話役割が存在しない単独文作成課題へQ/A役割を作り出すことはしない。
 - Smile/Frown付きの回答行・回答群ではAを省略し、質問のQは維持する。Y/N文法だけを理由にAを省略しない。
-- A省略はSmile/Frown付き回答と、承認済みのページ固有構造に限る。通常の返答行のAは維持する。Practice 8.3のQ→Q→なしは[PRACTICE8_SPEC.md](PRACTICE8_SPEC.md)の固有例外に従う。
-- 次の3種類の表示概念を厳格に区別し、DOM要素・責務・適用対象を混同しない：
-  1. **Q/A役割アイコン（`.conversation-role` / `.conversation-role-circle`）**：会話における質問・回答の役割を示す（図柄：Q＝`Chat Help 24 Filled`／A＝`Chat 24 Filled`、対象：Practice 1.2、2.1〜2.3、7.1〜7.3、8.1〜8.3の既存の会話・応答行）。
-  2. **疑問文マーカー（`.p82-question-marker`）**：単独の疑問文・回答のない質問形式比較において、文そのものが疑問文であることを示す文属性マーカー（図柄：`Chat Help 24 Filled` を再利用し既存Q/Aと同じ左側配置基準・サイズ・色で独立要素として置くが、会話の質問役を意味せず Q/A 役割とも `QuestionIndicator` とも別の DOM 要素・`aria-hidden="true"` として扱う。対象：Practice 8.2 Drill 2 のキュー左側8行）。
-  3. **`QuestionIndicator`（`.question-indicator` / `.stop-indicator-wrap`）**：録音対象文が疑問文であることを停止ボタン右側で示す別機能のインジケーターであり、Q/A役割表示や疑問文マーカーと混同しない（図柄：`Chat Help Filled` 16×16px・グレー色・4px間隔・停止ボタンとの一体配置。対象：Practice 1.2、2.1〜2.3、7.1〜7.3、8.1、8.3、Composition 1 の既存の疑問文録音行の停止ボタン右側。Practice 1.1 および Practice 8.2 では使用しない）。
+- A省略はSmile/Frown付き回答と、承認済みのページ固有構造に限る。通常の返答行のAは維持する。Practice 8.3のQ→Q→なしはPRACTICE8_SPEC.mdの固有例外に従う。
+- 次の表示概念を厳格に区別する：
+  1. **Q/A役割アイコン**：会話役割を示す（Q＝Chat Help 24 Filled／A＝Chat 24 Filled）。
+  2. **疑問文Cueマーカー（.p82-question-marker等の独立要素）**：課題指示により疑問文を作るCue行を示す。Q図柄（Chat Help 24 Filled）を再利用し、Q/A役割とは別DOM要素として扱い、支援技術から重複読上げされないようaria-hidden="true"とする。
+  3. **QuestionIndicator（.question-indicator / .stop-indicator-wrap）**：録音対象文が疑問文であることを停止ボタン右側で示す別機能のインジケーターであり、上記2種と混同しない（図柄：Chat Help Filled 16×16px・グレー色・4px間隔・停止ボタンとの一体配置）。
 
-### 7.2 Fluent Filledアイコン
+### 7.2 Fluent Filledアイコン・適用契約
 
-- QはMicrosoft Fluent UI System Icons `Chat Help 24 Filled`、Aは`Chat 24 Filled`を使用する。ユーザー承認済み仕様である。
-- アイコン色はLight `#71839A`／Dark `#D9DDE3`。`currentColor`を使い、追加ストローク、丸囲み、背景、バッジ、影を付けない。
+- QはMicrosoft Fluent UI System Icons Chat Help 24 Filled、AはChat 24 Filledを使用する。ユーザー承認済み仕様である。
+- アイコン色はLight #71839A／Dark #D9DDE3。currentColorを使い、追加ストローク、丸囲み、背景、バッジ、影を付けない。
 - 役割のアクセシブル名は親コンテナに残し、内側のSVGは支援技術から重複して読まれないようにする。空の継続役割欄は必要な場合にレイアウト領域だけを保ち、SVGを生成しない。
-- Q/A役割表示の対象はPractice 1.2、2.1〜2.3、7.1〜7.3、8.1〜8.3の既存の役割行。CompositionにQ/A役割表示を新設しない。
-- 停止ボタン右の疑問文マーク（`QuestionIndicator`）は`Chat Help Filled`を16×16pxで表示し、既存のグレー色・4px間隔・停止ボタンとの一体配置を維持する（対象：Practice 1.2、2.1〜2.3、7.1〜7.3、8.1、8.3、Composition 1）。
-- **Practice 8.2 Drill 2 の左側疑問文マーカー（2026-11-18確定）**：Practice 8.2 Drill 2（何を vs 何か・全8行）では、右側の `QuestionIndicator` を使用せず、キュー左側に `Chat Help 24 Filled` 図柄を再利用した独立要素（`.p82-question-marker`、`aria-hidden="true"`）を各行1個ずつ配置する。Q/A役割アイコンと同じサイズ・色・左側余白基準で整列させるが、会話役割（`Question`）は付与しない。
-
+- Q/A役割アイコンは会話上の質問・回答役割が定義された行に適用し、言語を適用除外条件にしない。CompositionにQ/A役割表示を新設しない。
+- 疑問文Cueマーカーは、疑問文を作るよう課題指示されたCue行に適用し、Q/A役割表示や停止ボタン右側のQuestionIndicatorと混在・代用しない。必要な採用範囲はページ／課題データの指定に基づき、言語固有の除外を設けない。
+- QuestionIndicatorは停止ボタン右側に16×16px、既存グレー色・4px間隔・停止ボタンとの一体配置を維持する。適用ページは各ページの録音対象文データ・既存仕様に従う。
+- **Practice 8.2 Drill 2 の既存配置**：Practice 8.2 Drill 2では、疑問文Cueマーカーをキュー左側に各行1個ずつ配置し、右側のQuestionIndicatorを使用しない。これは既存配置例であり、疑問文Cueマーカーの適用をPractice 8.2に限定する意味ではない。
 ### 7.3 人物ラベル
 
 - 人物指定がある行だけに角丸の人物ラベルを表示する。会話役割Q/Aとは別の要素として扱い、役割→人物→キューの順序を保つ。
