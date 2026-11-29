@@ -462,6 +462,8 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[0][1];
                     return {
                         model: row.text,
+                        questionModel: state.rowsFor(1)[0][0].text,
+                        drill1Models: state.rowsFor(0).flat().map(item => item.text),
                         accepted: ['飲みました。', 'はい、飲みました。', 'もう、コーヒーを飲みました。', 'はい、もう、コーヒーを飲みました。']
                             .map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['はい。', 'いいえ、まだ飲んでいません。', 'はい、もう、コーヒーを。']
@@ -469,7 +471,11 @@ async function setupPage(browser, pageName, width = 1440) {
                     };
                 });
                 check(yesResults.model === 'はい、もう、飲みました。', 'Practice 0.0 Yes selects the affirmative model answer');
+                check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
+                check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストをします', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
                 check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true]), 'Practice 0.0 Yes accepts the model and specified optional-element combinations');
+                await page.evaluate(() => window.practice00State.render());
+                check(await page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]').getAttribute('aria-pressed') === 'true', 'Practice 0.0 Y/N selection persists when Drill sections re-render');
                 check(JSON.stringify(yesResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 Yes rejects missing mandatory predicate and the opposite response');
 
                 await noButton.click();
