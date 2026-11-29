@@ -264,6 +264,7 @@ function initGermanDrill() {
 
     const saved = new Map(); // key -> { url, raw, correct, modelText, supplement, variety }
     const views = new Map(); // key -> { item, rec, listen, result, correction }
+    const ynSelections = new Map(); // item.id -> "yes" | "no"
 
     const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName";
     let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
@@ -1470,7 +1471,12 @@ function initGermanDrill() {
             let max = 0;
             cues.forEach(cell => {
                 const span = cell.querySelector(".cue-content") || cell;
-                const w = measureIntrinsicWidth(span, cell, "inline-block");
+                const textWidth = measureIntrinsicWidth(span, cell, "inline-block");
+                const ynControls = cell.querySelector(".d00-yn-controls");
+                const ynWidth = ynControls
+                    ? measureIntrinsicWidth(ynControls, cell, "inline-flex") + 8
+                    : 0;
+                const w = textWidth + ynWidth;
                 if (w > max) max = w;
             });
             const cueWidth = max > 0 ? Math.ceil(max) + 8 : 0;
@@ -1626,6 +1632,33 @@ function initGermanDrill() {
                 const cueSpan = node("span", "cue-content");
                 cueSpan.innerHTML = formatCue(item, true);
                 cueTd.append(cueSpan);
+
+                // Drill Y/N answer buttons follow the cue in the same Cue cell.
+                // Only rows explicitly marked with yn: true receive these controls.
+                if (item.yn === true && window.AnswerIcons?.create) {
+                    const ynControls = node("span", "d00-yn-controls");
+                    ynControls.setAttribute("role", "group");
+                    ynControls.setAttribute("aria-label", "Choose yes or no");
+
+                    ["yes", "no"].forEach(value => {
+                        const label = value === "yes" ? "Yes" : "No";
+                        const choose = button(window.AnswerIcons.create(value), label, () => {
+                            if (session || preparing) return;
+                            ynSelections.set(item.id, value);
+                            ynControls.querySelectorAll(".answer-choice").forEach(answerButton => {
+                                answerButton.setAttribute("aria-pressed", String(answerButton.dataset.answer === value));
+                            });
+                        });
+                        choose.classList.add("answer-choice");
+                        choose.dataset.answer = value;
+                        choose.dataset.response = item.id;
+                        choose.setAttribute("aria-label", label);
+                        choose.setAttribute("aria-pressed", String(ynSelections.get(item.id) === value));
+                        ynControls.append(choose);
+                    });
+
+                    cueTd.append(ynControls);
+                }
 
                 // Controls
                 const ctrlTd = node("td", "recording-controls-cell");

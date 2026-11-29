@@ -149,7 +149,8 @@
 - 選択中のYesはLight背景`#4ade80`・枠`#22c55e`・文字`#14532d`、Dark背景`#14532d`・枠`#15803d`・文字`#bbf7d0`。NoはLight背景`#fca5a5`・枠`#ef4444`・文字`#7f1d1d`、Dark背景`#7f1d1d`・枠`#b91c1c`・文字`#fecaca`。
 - 選択中のoutlineはLight `2px solid #64748b`、Dark `2px solid #94a3b8`、outline-offset 1px。HoverはLight `brightness(0.96)`、Dark `brightness(1.1)`。
 - 選択ボタンは`data-answer="yes|no"`、適切な`aria-label`、`aria-pressed`を設定する。Example音声ボタンにも肯定／否定モデルを示すアクセシブル名と`data-answer`を設定し、SVGは`aria-hidden="true"`とする。
-- 目なしSmile/Frownを使う既存対象はPractice 1.2、7.1〜7.3、8.1〜8.3。別ページへ新設しない。
+- **DrillのY/N選択ボタンはCue本文の直後に、同じ`.drill-cue-cell`内でYes→Noの順に配置する。** 録音・再生操作／結果列には配置しない。Practice 8.2 Drill 3の`practice8.2.js`における`cue.append(choose)`と同じ配置を基準とする。
+- 目なしSmile/Frownを使う対象はPractice 1.2、7.1〜7.3、8.1〜8.3、およびDeutsche Übung 0.0のうち`yn: true`を明示した回答行とする。疑問文であることだけを理由にY/Nボタンを追加しない。他ページへは別途承認なく新設しない。
 
 ## 9. Feedback状態アイコン
 

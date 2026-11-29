@@ -7243,3 +7243,12 @@ html[data-theme="dark"] .stt-guide-standalone .p82-guide-boundary-arrow {
     opacity: 0 !important;
     pointer-events: none !important;
 }
+
+/* Deutsche Übung 0.0: optional Y/N answer controls stay after the cue in its cell. */
+.uebung00-page .d00-yn-controls {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-left: 8px;
+    white-space: nowrap;
+}
