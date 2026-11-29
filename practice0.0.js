@@ -1202,7 +1202,7 @@ function init() {
 
 
 /* Practice 0.0: Copy my sentences */
-const COPY82_HEADERS = ['Practice 0.0 — Drill 1: Test Sentences','Practice 0.0 — Drill 2: Questions & Answers'];
+const COPY82_HEADERS = sections.map(section => 'Practice 0.0 — ' + section.title);
 function getCopy82Date() {
     const now = new Date();
     return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
