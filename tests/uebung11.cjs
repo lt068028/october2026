@@ -1675,7 +1675,10 @@ async function runRecordingLifecycleTests() {
             return {
                 hoverIsFilled: Boolean(hoverIcon?.classList.contains('fluent-icon-chatHintHalfFilled')) && Boolean(hoverIcon?.classList.contains('fluent-icon-filled')),
                 hoverAmberColor: hoverSvgRectColor,
-                autostopAmberColor: autostopIcon ? window.getComputedStyle(autostopIcon).color : null,
+                autostopSlateColor: autostopIcon ? window.getComputedStyle(autostopIcon).color : null,
+                autoCompareSlateColor: document.querySelector('#labelAutoPlay .p82-setting-icon')
+                    ? window.getComputedStyle(document.querySelector('#labelAutoPlay .p82-setting-icon')).color
+                    : null,
                 inactiveFlagDimmed: inactiveFlag ? window.getComputedStyle(inactiveFlag).opacity === '0.55' : false,
                 inactiveBtnNotDimmed: inactiveFlagBtn ? window.getComputedStyle(inactiveFlagBtn).opacity === '1' : false,
                 hasFilledTtsWarning: Boolean(ttsWarnIcon),
@@ -1685,21 +1688,28 @@ async function runRecordingLifecycleTests() {
         });
         assert.equal(visualAudit.hoverIsFilled, true, 'Hover icon must use chatHintHalfFilled Filled icon');
         assert.equal(visualAudit.hoverAmberColor, 'rgb(251, 191, 36)', 'Selected Hover icon must use #fbbf24');
-        assert.equal(visualAudit.autostopAmberColor, 'rgb(251, 191, 36)', 'Autostop icon must use #fbbf24');
-        const autostopThemeColors = await page.evaluate(() => {
+        assert.equal(visualAudit.autostopSlateColor, 'rgb(71, 85, 105)', 'Autostop icon must use Light Slate #475569');
+        assert.equal(visualAudit.autoCompareSlateColor, 'rgb(71, 85, 105)', 'Auto-Compare icon must use Light Slate #475569');
+        const settingIconThemeColors = await page.evaluate(() => {
             const root = document.documentElement, body = document.body;
             const previousTheme = root.getAttribute('data-theme');
             const previousDark = body.classList.contains('dark-mode');
-            const color = () => window.getComputedStyle(document.querySelector('#labelAutoRecord .uebung-setting-icon')).color;
+            const colors = () => ({
+                autostop: window.getComputedStyle(document.querySelector('#labelAutoRecord .p82-setting-icon')).color,
+                autoCompare: window.getComputedStyle(document.querySelector('#labelAutoPlay .p82-setting-icon')).color
+            });
             root.setAttribute('data-theme', 'light'); body.classList.remove('dark-mode');
-            const light = color();
+            const light = colors();
             root.setAttribute('data-theme', 'dark'); body.classList.add('dark-mode');
-            const dark = color();
+            const dark = colors();
             if (previousTheme === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', previousTheme);
             body.classList.toggle('dark-mode', previousDark);
             return { light, dark };
         });
-        assert.deepEqual(autostopThemeColors, { light: 'rgb(251, 191, 36)', dark: 'rgb(251, 191, 36)' }, 'D1.1 Autostop icon stays amber in Light and Dark themes');
+        assert.deepEqual(settingIconThemeColors, {
+            light: { autostop: 'rgb(71, 85, 105)', autoCompare: 'rgb(71, 85, 105)' },
+            dark: { autostop: 'rgb(203, 213, 225)', autoCompare: 'rgb(203, 213, 225)' }
+        }, 'D1.1 Autostop and Auto-Compare icons use Slate in Light and Dark themes');
         assert.equal(visualAudit.inactiveFlagDimmed, true, 'Inactive flag SVG must be dimmed');
         assert.equal(visualAudit.inactiveBtnNotDimmed, true, 'Inactive variety button text must stay full opacity');
         assert.equal(visualAudit.hasFilledTtsWarning, true, '#germanTtsNotice must render warningFilled SVG');
