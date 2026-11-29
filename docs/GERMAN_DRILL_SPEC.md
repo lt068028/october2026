@@ -1,6 +1,6 @@
 # German Drills（Deutsche Übung）暫定参照メモ
 
-**文書状態：暫定（2026-11-26更新）**<br>
+**文書状態：暫定（2026-11-30更新）**<br>
 **用途：共通仕様・現行コード・テストへ移行するまでの確認用。恒久的な独立正本として維持する前提ではない。**<br>
 **現行実装の参照先：`uebung1.1.html` / `uebung1.1.js` および対応テスト**
 
@@ -109,7 +109,7 @@
       - 未録音時：`span.result-text.not-recorded-yet` ("… Not yet")
       - 録音後はAccepted／Incomplete／Mismatchの3状態で扱う。
         - Accepted：raw認識テキスト ＋ ✅（選択外地域の許容文発話時は補足バッジを付与）。
-        - Incomplete：evaluateGermanAnswer()が、登録済み許容候補文の先頭から単語単位で完全一致する厳密なprefix（候補より短く、各単語が同じ順序で一致）と判定した場合に限る。単語の一部だけの一致や、単に意味上途中に見える発話はIncompleteとしない。視覚表示はUI_LAYOUT_SPEC.md §9の共通契約に従い、Mismatch差分・Keep going!は表示しない。
+        - Incomplete：PROJECT_SPEC.md §6.4.1の共通三段判定に従い、正規化後の回答文字列が登録済み正解候補の先頭部分と一致する場合に限る。単語境界は条件とせず、単語途中までの一致もIncompleteとする。視覚表示はUI_LAYOUT_SPEC.md §9の共通契約に従い、Mismatch差分・Keep going!は表示しない。
         - **現行コードとの差**：現行のuebung1.1.jsは認識テキスト末尾へ常に「…」を付加しており、末尾に既存の「…」または「...」がある場合の重複抑止が未反映である。後続の最小コード修正でUI_LAYOUT_SPEC.md §9の共通条件へ合わせる。今回の文書改訂ではアプリコードを変更しない。
         - Mismatch：生テキストのうち不一致箇所のみを赤字（result-incorrect）で表示し、❌マークは付与しない。訂正ガイダンスは🔥 Keep going!とする。
       - 録音再生ボタン `▶️`：音声データが存在する場合に結果行へ表示
@@ -251,32 +251,38 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
     - 録音エラー：Recording error. / Could not start recording.
     - 認識エラー：Recognition error.（空STTとなるため録音音声保存・再生ボタンなし）
 
-### 5.3 回答判定エンジン（`evaluateGermanAnswer`）とフィードバック契約 【現行仕様】
-- **正規化関数**:
+### 5.3 回答判定エンジン（`evaluateG### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通仕様・実装修正対象】
+
+回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。本節では、Deutsche Übung 1.1に固有の正規化・正解候補生成および表示差分だけを定める。ドイツ語であることを理由に、単語単位prefix等の別の判定方式を設けない。
+
+- **比較用正規化関数**：
   ```javascript
   function normalizeGerman(text) {
       if (!text) return "";
       return text
           .toLowerCase()
-          .replace(/[.,/#!$%^&*;:{}=\-_`~()?"'„“…]/g, "")
-          .replace(/\s+/g, " ")
+          .replace(/[.,/#!$%^&*;:{}=\\-_\\x60~()?"'„“…]/g, "")
+          .replace(/\\s+/g, " ")
           .trim();
   }
   ```
-- **3状態判定の基準（`Accepted` / `Incomplete` / `Mismatch`、`PROJECT_SPEC.md` §6.4.1 準拠）**:
-  1. **`accepted`（正解受容）**:
-     - モデル文との完全一致、地域変種・別解リスト（`allowedAnswers`）との一致、およびキューの学習目標（動詞・目的地・対応する前置詞）を満たし、主語・語順（SVO、倒置OVS `Nach Graz fahre ich.` 等）・時制（現在形、現在完了形Perfekt `Ich bin nach Graz gefahren.`、過去形Präteritum `Ich fuhr nach Graz.`）が文法的に正しく一致している発話。
-     - UI表示：生認識テキスト ＋ ` ✅`（選択外地域文の場合は推奨モデル補足バッジを表示）。訂正ボックスは非表示。
-  2. **`incomplete`（途中・不足）**:
-     - 正規化後の認識文が、登録済み許容候補文のいずれかに対する**単語単位の厳密なprefix**である場合に限る。認識文の単語数は候補文より少なく、先頭から各単語が順序どおり完全一致していなければならない。単語途中までの一致や、任意の不足文を意味だけでIncompleteに分類しない。
-     - UI表示（Footprints、末尾「…」、Tooltip、差分・励まし文の非表示）はUI_LAYOUT_SPEC.md §9に従う。
-  3. **`mismatch`（明示的不一致）**:
-     - 主語と動詞の人称変化の不一致（例: `Er fahren nach Graz.` → `fahren` が不一致）、目的地に対する前置詞の誤り（例: `Ich fahre zu Graz.` → `zu` が不一致）、キューと異なる目的地・名詞の発話（例: `Ich fahre nach Berlin.` → `berlin` が不一致）、キューと異なる移動動詞語幹の使用（例: `Ich gehe nach Graz.` → `gehe` が不一致）。
-     - UI表示：生認識テキストのうち特定された不一致箇所のみを赤字（`<span class="result-incorrect">`）で表示。訂正ボックスには `🔥 Keep going!` のみを表示する。
+  この関数は比較用文字列を作るために用い、raw STT・表示用STT・保存済み回答を書き換えない。
 
----
+- **ドイツ語固有の正解候補生成**：
+  - モデル文、地域別モデル、allowedAnswers および getAllowedCandidateSentences(item, variety) が生成する登録済み文候補を、設問の正解候補集合として扱う。
+  - 主語・動詞活用・目的地・前置詞・地域変種・承認された語順・時制等のドイツ語固有条件は、正解候補の生成・登録側で表現する。
+  - 候補生成はドイツ語固有でよいが、候補と学習者回答を三状態へ分類する処理は共通契約から変更しない。
 
-## 6. ドイツ語地域設定（German Variety: DE / AT / CH）
+- **共通三段判定の適用**：
+  1. **accepted（正解受容）**：正規化後の学習者回答が、登録済み正解候補のいずれかと完全一致する場合。モデル文・地域別許容文・登録済み文法候補を含む。
+  2. **incomplete（途中回答）**：完全一致ではなく、正規化後の学習者回答が空でない場合に、いずれかの正規化済み正解候補が学習者回答の文字列で始まる場合。**文字列単位のprefix照合**であり、単語境界や単語の完全一致を要求しない。例えば正解候補が `Ich fahre nach Graz.` の場合、句読点等を正規化した `ich fahre nach gra` はIncompleteとなる。
+  3. **mismatch（不一致）**：AcceptedにもIncompleteにも該当しない回答。例えば同じ正解候補に対する `fahre nach` は候補文の先頭から始まらないためMismatchとなる。単に意味上途中に見えることを理由にIncompleteへ変更しない。
+  - 完全一致を先に確認し、その後にprefixを確認する。Incompleteの判定に単語数の下限・単語単位prefix・任意の短文保留等を追加しない。
+  - 空入力・未録音・有効なSTTがない状態は、学習者向け三段判定を出す対象ではない。これをPendingやUndetermined等の第四の判定状態として扱わない。
+
+- **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は UI_LAYOUT_SPEC.md §9に従い、生認識テキストの不一致箇所のみを赤字（result-incorrect）で示し、訂正ボックスには 🔥 Keep going! のみを表示する。
+
+- **現行実装・テストとの差**：現行の uebung1.1.js はIncompleteを単語単位の厳密prefixで判定しており、Ich fahre nach Gra をMismatchとする tests/uebung11.cjs の期待値も残っている。これは上記共通仕様と不一致である。後続のコード・テスト改修では文字列prefix判定へ揃え、この期待値をIncompleteへ更新する。本仕様改訂は仕様側の登録であり、今回コード・テストは変更しない。 Variety: DE / AT / CH）
 
 ### 6.1 地域変種の仕様 【実装済み】
 - ドイツ語圏の主要3地域を切り替えるセグメントコントロール：

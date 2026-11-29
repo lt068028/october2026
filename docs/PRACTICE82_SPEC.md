@@ -1,6 +1,6 @@
 # Practice 8.2 — 何か・何も・何でも（PRACTICE82_SPEC）
 
-> **文書状態：確定（文書改訂：2026-11-27、最終UL済み：2026-11-27）**
+> **文書状態：確定（文書改訂：2026-11-30、最終UL済み：2026-11-30）**
 >
 > - GitHub掲載状態：掲載済み（main）
 > - 文書全体の最終承認：ユーザー承認済み（2026-11-16）。
@@ -48,7 +48,7 @@ Ex1の何でもは「Anything / Whatever」、Beyond Wordsは「anything / whate
 
 ## 判定結果アイコンのページ固有調整
 
-Incompleteの共通視覚契約（Footprints SVG、サイズ・色・位置、Tooltip、末尾「…」の表示条件、保存値との分離）はUI_LAYOUT_SPEC.md §9を正本とする。Practice 8.2固有の判定条件は本書の各Drill規定とpractice8.2.jsの登録データを参照し、共通の表示契約から判定ロジックを推定しない。
+回答のAccepted／Incomplete／Mismatchへの分類順序・境界は、PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」を正本とし、全言語・全ページで同じ方式を用いる。Practice 8.2固有の事項は、各Drillの正解候補登録（practice8.2.jsのr.refs）、設問固有の許容条件および比較用正規化に限る。Practice 8.2だけの独立した三段判定方式は設けない。Incompleteの共通視覚契約（Footprints SVG、サイズ・色・位置、Tooltip、末尾「…」の表示条件、保存値との分離）はUI_LAYOUT_SPEC.md §9を正本とする。
 
 Practice 8.2では、Accepted／Mismatchのアイコン寸法に限り、共通標準（Accepted 22px／Mismatch 20px）に対するページ固有の視覚調整を維持する。
 
@@ -81,7 +81,7 @@ Practice 8.2では、Accepted／Mismatchのアイコン寸法に限り、共通�
 - **文末終助詞の許容範囲**：
   - 文末の終助詞は `よね / よ / ね` のみを許容対象として正規化し、疑問の `か` は許容対象から除外する（平叙文モデルに「か」が付加された場合は Mismatch とする）。Formal 疑問文で「か」を要求し、Informal / Casual 疑問文で「か」を新たに許容する変更は行わない。
 - **Mismatch 判定理由の分離と差分ハイライト（`--error-text`）**：
-  - 判定理由を `text`（文字列距離不一致）、`form`（Formal 文体での疑問符・終助詞制約違反）、`pending`（回答選択未完了）に分離する。
+  - Mismatchの内部理由を `text`（文字列距離不一致）、`form`（Formal 文体での疑問符・終助詞制約違反）、回答選択未完了（現行コードの内部理由名は `pending`）に分離する。ここでの `pending` は未選択状態を示す内部理由名であり、Accepted／Incomplete／Mismatchとは別の判定状態ではない。
   - `text`：最小距離の許容候補（`r.refs`）との差分を `STTDisplay.projectDiff()` で表示文字列へ投影し、誤り文字および欠落記号（`＿`）を `--error-text` で示す。
   - `form`：原因となる疑問符（`?` / `？`）が表示文字列に存在する場合はその疑問符のみを `--error-text` で示し、存在しない場合は無関係な一致文字を赤字にせず独立した形式不一致表示を行う。
   - `pending` および旧データ等で差分が空の場合：無関係な一致文字や全文を赤字にしない。
