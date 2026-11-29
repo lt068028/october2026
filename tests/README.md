@@ -58,7 +58,7 @@
 
 ### 1.7 テスト作成・改訂時の検証対象および共通テスト整合規定（2026-11-18追記）
 
-- **画面上の最終描画結果・算出スタイルの直接検証**：機能・表示修正のテストでは、内部変数やクラス付与だけでなく、学習者の画面に最終的に描画される DOM 要素・テキスト・算出スタイル（`getComputedStyle`）を直接検証すること。
+- **画面上の最終描画結果・算出スタイル・要素間の幾何関係の直接検証**：機能・表示修正のテストでは、内部変数やクラス付与だけでなく、学習者の画面に最終的に描画される DOM 要素・テキスト・算出スタイル（`getComputedStyle`）を直接検証すること。幅計測に基づいて列・トラック幅や段組みを決める場合は、計測対象が同じ表示単位の全要素（兄弟要素のアイコン・マーカー・ラベル等を含む）を含むことに加え、計測値→CSS変数／レイアウトトラック→隣接要素の位置という伝達経路を確認する。実ブラウザ検証では、対象ページを実際に開き、対象要素と隣接要素の矩形・間隔・重なりを測定し、必要な幅・表示切替条件を確認する。静的ソースコード検査は補助として使用できるが、最終描画・要素間の位置関係を確認した代わりにはならない。
 - **仕様改訂時の個別テスト・共通テスト同時整合確認**：仕様書の動作ルールを改訂した際は、対象ページの個別テストだけでなく、そのページを対象に含む共通テスト（Group 2 等）の期待値との整合確認を同時に行うこと。
 
 ---
@@ -312,7 +312,7 @@ node tests/relay-zero-gap.cjs
 
 - **`node tests/uebung11.cjs`**
   - **対象**: Deutsche Übung 0.0（`uebung0.0.html`）および Deutsche Übung 1.1（`uebung1.1.html`）
-  - **D0.0検証内容**: Drill 1既存データの維持、Drill 2の4疑問文・German共通Cue提示順（主語→動詞→目的語／補語→時間→場所）、Exampleおよび4設問CueのQマーカーと、Qマーカー等を含むCueセル全体の幅計測構造、DE / AT / CH の地域別モデル文・Cue切替（Natel/Handy、Erdäpfel/Kartoffeln、Marille/Aprikose、地域別の仕事表現）、Tooltipの性・数表示と単数／複数語彙登録、`e+` / `d+`、English Cuesの全Drill対応、地域別ブラウザ音声ロケール選択・フォールバック、累積Copyの構造。
+  - **D0.0検証内容**: Drill 1既存データの維持、Drill 2の4疑問文・German共通Cue提示順（主語→動詞→目的語／補語→時間→場所）、Exampleおよび4設問CueのQマーカーと、Qマーカー等を含むCueセル全体の幅計測コード構造（静的確認。実ブラウザでの要素間の位置・重なり検証は未実装）、DE / AT / CH の地域別モデル文・Cue切替（Natel/Handy、Erdäpfel/Kartoffeln、Marille/Aprikose、地域別の仕事表現）、Tooltipの性・数表示と単数／複数語彙登録、`e+` / `d+`、English Cuesの全Drill対応、地域別ブラウザ音声ロケール選択・フォールバック、累積Copyの構造。
   - **D1.1検証内容**: 静的構造、Global Settings 24px / Drill 20px Fluent SVG・`Auto-Compare` 表記・左詰め標準英文ツールチップ、4 Drills（各Ex 1問＋練習3問・全16問動詞重複なし、PROJECT_SPEC.md §3.1のGerman共通Cue提示順に適合、主語明示 `Ich`/`Du`/`Er`/`Ihr`）、German variety設定（DE / AT / CH）および地域別名詞交代（`Krankenhaus`/`Spital` 3モード対語直下表示）・DE/AT/CH ベクターSVG国旗・右端シンプル地域補足、`zum`/`zur` に対する非縮約形（`zu dem`/`zu der`）の厳格許容、3状態判定（`Accepted` / `Incomplete` / `Mismatch`）、空STT時の録音データ破棄、単語単位差分・赤字（`.result-incorrect`）・細字欠落 `＿`（`.result-missing`）・Footprints 25×25px+`…` 描画、`Playing...` 廃止・`Auto-Compare` ON リレー再生制御（`keepButtons: true`・全終了経路復元・二重イベント/旧イベント防止）・1行目限定ホバー、`drill-audio-session.js` のボタン限定 `cursor: default`、各Drillの既存CopyボタンからDrill 1〜押下対象Drillまでをページ順・回答済みDrillのみ累積コピー（ボタンラベル `Copied` 2秒自動復帰・`✅`/`👣`/`🔥`マーカー・raw STTのみ・再生維持）、HTML/JS/CSS設計契約の検証。（※`docs/GERMAN_DRILL_SPEC.md` は共通仕様・コード・テストへの移行と廃止可否の確認中。現在の規則の正本として恒久維持する前提ではない）
   - **Germanフィラー `oh` の保持**：`Oh`／`oh` をフィラーとして除去せず、原文を維持する否定テストを `tests/uebung11.cjs` に含む。
   - **実行場面**: ドイツ語ドリルページの新規作成・修正時。
