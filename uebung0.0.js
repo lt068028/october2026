@@ -46,13 +46,14 @@ const drillsData = [
         title: "Drill 2: Regional Vocabulary",
         instruction: "Use the cues to ask each question.",
         learningFocus: "Questions and Regional Vocabulary",
+        questionCue: true,
         example: {
             cue: "Hast du dein Handy dabei?",
-            cueParts: ["Du", "Handy", "dabei haben"],
-            articleMarkers: [null, "d+", null],
-            hints: ["you", "cell phone", "have with you"],
-            hintGenders: [null, "n", null],
-            regionalCueIndex: 1,
+            cueParts: ["Du", "dabei haben", "Handy"],
+            articleMarkers: [null, null, "d+"],
+            hints: ["you", "have with you", "cell phone"],
+            hintGenders: [null, null, "n"],
+            regionalCueIndex: 2,
             regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
             regionalVocabulary: {
                 DE: { singular: { form: "das Handy", gender: "n" } },
@@ -69,12 +70,12 @@ const drillsData = [
         items: [
             {
                 id: "d2_1",
-                cue: "Du / d+ Handy / dabei haben",
-                cueParts: ["Du", "Handy", "dabei haben"],
-                articleMarkers: [null, "d+", null],
-                hints: ["you", "cell phone", "have with you"],
-                hintGenders: [null, "n", null],
-                regionalCueIndex: 1,
+                cue: "Du / dabei haben / d+ Handy",
+                cueParts: ["Du", "dabei haben", "Handy"],
+                articleMarkers: [null, null, "d+"],
+                hints: ["you", "have with you", "cell phone"],
+                hintGenders: [null, null, "n"],
+                regionalCueIndex: 2,
                 regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
                 regionalVocabulary: {
                     DE: { singular: { form: "das Handy", gender: "n" } },
@@ -90,10 +91,10 @@ const drillsData = [
             },
             {
                 id: "d2_2",
-                cue: "Du / heute / Kartoffeln / kaufen",
-                cueParts: ["Du", "heute", "Kartoffeln", "kaufen"],
+                cue: "Du / kaufen / Kartoffeln / heute",
+                cueParts: ["Du", "kaufen", "Kartoffeln", "heute"],
                 articleMarkers: [null, null, null, null],
-                hints: ["you", "today", "potatoes", "buy"],
+                hints: ["you", "buy", "potatoes", "today"],
                 hintGenders: [null, null, "pl", null],
                 regionalCueIndex: 2,
                 regionalCuePlaces: { DE: "Kartoffeln", AT: "Erdäpfel", CH: "Kartoffeln" },
@@ -120,12 +121,12 @@ const drillsData = [
             },
             {
                 id: "d2_3",
-                cue: "Du / Marille / möchten",
-                cueParts: ["Du", "Marille", "möchten"],
-                articleMarkers: [null, "e+", null],
-                hints: ["you", "apricot", "want"],
-                hintGenders: [null, "f", null],
-                regionalCueIndex: 1,
+                cue: "Du / möchten / e+ Marille",
+                cueParts: ["Du", "möchten", "Marille"],
+                articleMarkers: [null, null, "e+"],
+                hints: ["you", "want", "apricot"],
+                hintGenders: [null, null, "f"],
+                regionalCueIndex: 2,
                 regionalCuePlaces: { DE: "Aprikose", AT: "Marille", CH: "Aprikose" },
                 regionalVocabulary: {
                     DE: { singular: { form: "die Aprikose", gender: "f" } },
@@ -141,10 +142,10 @@ const drillsData = [
             },
             {
                 id: "d2_4",
-                cue: "Du / heute / gehen / zur Arbeit",
-                cueParts: ["Du", "heute", "gehen", "zur Arbeit"],
+                cue: "Du / gehen / heute / zur Arbeit",
+                cueParts: ["Du", "gehen", "heute", "zur Arbeit"],
                 articleMarkers: [null, null, null, null],
-                hints: ["you", "today", "go", "to work"],
+                hints: ["you", "go", "today", "to work"],
                 hintGenders: [null, null, null, "f"],
                 regionalCueIndex: 3,
                 regionalCuePlaces: {
@@ -384,6 +385,17 @@ function initGermanDrill() {
         wrap.className = "uebung-flag-icon";
         wrap.innerHTML = createFlagSvgMarkup(variety);
         return wrap.firstElementChild;
+    }
+
+    function createQuestionCueMarker() {
+        const wrap = node("span", "uebung00-question-marker");
+        wrap.setAttribute("aria-hidden", "true");
+        const icon = node("span", "uebung00-question-marker-icon");
+        if (window.FluentIcons) {
+            icon.append(window.FluentIcons.create("question", 24, "uebung00-question-marker-svg", "filled"));
+        }
+        wrap.append(icon);
+        return wrap;
     }
 
     function formatCue(item, isDrill = true) {
@@ -1556,6 +1568,7 @@ function initGermanDrill() {
             const exCueTd = node("td", "prompt-label drill-cue-cell");
             const exCueSpan = node("span", "cue-content");
             exCueSpan.innerHTML = formatCue(drill.example, false);
+            if (drill.questionCue) exCueTd.append(createQuestionCueMarker());
             exCueTd.append(exCueSpan);
 
             // Arrow
@@ -1625,6 +1638,7 @@ function initGermanDrill() {
                 const cueTd = node("td", "prompt-label drill-cue-cell");
                 const cueSpan = node("span", "cue-content");
                 cueSpan.innerHTML = formatCue(item, true);
+                if (drill.questionCue) cueTd.append(createQuestionCueMarker());
                 cueTd.append(cueSpan);
 
                 // Controls
