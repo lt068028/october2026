@@ -39,6 +39,127 @@ const drillsData = [
                 model: "Ich beginne einen Test."
             }
         ]
+    },
+    {
+        id: "drill2",
+        number: 2,
+        title: "Drill 2: Regional Vocabulary",
+        instruction: "Use the cues to ask each question.",
+        learningFocus: "Questions and Regional Vocabulary",
+        example: {
+            cue: "Hast du dein Handy dabei?",
+            cueParts: ["Du", "Handy", "dabei haben"],
+            articleMarkers: [null, "d+", null],
+            hints: ["you", "cell phone", "have with you"],
+            hintGenders: [null, "n", null],
+            regionalCueIndex: 1,
+            regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
+            regionalModels: {
+                DE: "Hast du dein Handy dabei?",
+                AT: "Hast du dein Handy dabei?",
+                CH: "Hast du dein Natel dabei?"
+            },
+            model: "Hast du dein Handy dabei?"
+        },
+        items: [
+            {
+                id: "d2_1",
+                cue: "Du / d+ Handy / dabei haben",
+                cueParts: ["Du", "Handy", "dabei haben"],
+                articleMarkers: [null, "d+", null],
+                hints: ["you", "cell phone", "have with you"],
+                hintGenders: [null, "n", null],
+                regionalCueIndex: 1,
+                regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
+                regionalVocabulary: {
+                    DE: { singular: { form: "das Handy", gender: "n" } },
+                    AT: { singular: { form: "das Handy", gender: "n" } },
+                    CH: { singular: { form: "das Natel", gender: "n" } }
+                },
+                regionalModels: {
+                    DE: "Hast du dein Handy dabei?",
+                    AT: "Hast du dein Handy dabei?",
+                    CH: "Hast du dein Natel dabei?"
+                },
+                model: "Hast du dein Handy dabei?"
+            },
+            {
+                id: "d2_2",
+                cue: "Du / heute / Kartoffeln / kaufen",
+                cueParts: ["Du", "heute", "Kartoffeln", "kaufen"],
+                articleMarkers: [null, null, null, null],
+                hints: ["you", "today", "potatoes", "buy"],
+                hintGenders: [null, null, "pl", null],
+                regionalCueIndex: 2,
+                regionalCuePlaces: { DE: "Kartoffeln", AT: "Erdäpfel", CH: "Kartoffeln" },
+                regionalVocabulary: {
+                    DE: {
+                        singular: { form: "die Kartoffel", gender: "f" },
+                        plural: { form: "die Kartoffeln", gender: "pl" }
+                    },
+                    AT: {
+                        singular: { form: "der Erdapfel", gender: "m" },
+                        plural: { form: "die Erdäpfel", gender: "pl" }
+                    },
+                    CH: {
+                        singular: { form: "die Kartoffel", gender: "f" },
+                        plural: { form: "die Kartoffeln", gender: "pl" }
+                    }
+                },
+                regionalModels: {
+                    DE: "Kaufst du heute Kartoffeln?",
+                    AT: "Kaufst du heute Erdäpfel?",
+                    CH: "Kaufst du heute Kartoffeln?"
+                },
+                model: "Kaufst du heute Kartoffeln?"
+            },
+            {
+                id: "d2_3",
+                cue: "Du / Marille / möchten",
+                cueParts: ["Du", "Marille", "möchten"],
+                articleMarkers: [null, "e+", null],
+                hints: ["you", "apricot", "want"],
+                hintGenders: [null, "f", null],
+                regionalCueIndex: 1,
+                regionalCuePlaces: { DE: "Aprikose", AT: "Marille", CH: "Aprikose" },
+                regionalVocabulary: {
+                    DE: { singular: { form: "die Aprikose", gender: "f" } },
+                    AT: { singular: { form: "die Marille", gender: "f" } },
+                    CH: { singular: { form: "die Aprikose", gender: "f" } }
+                },
+                regionalModels: {
+                    DE: "Möchtest du eine Aprikose?",
+                    AT: "Möchtest du eine Marille?",
+                    CH: "Möchtest du eine Aprikose?"
+                },
+                model: "Möchtest du eine Aprikose?"
+            },
+            {
+                id: "d2_4",
+                cue: "Du / heute / gehen / zur Arbeit",
+                cueParts: ["Du", "heute", "gehen", "zur Arbeit"],
+                articleMarkers: [null, null, null, null],
+                hints: ["you", "today", "go", "to work"],
+                hintGenders: [null, null, null, "f"],
+                regionalCueIndex: 3,
+                regionalCuePlaces: {
+                    DE: "zur Arbeit",
+                    AT: "in die Arbeit",
+                    CH: "auf die Arbeit"
+                },
+                regionalVocabulary: {
+                    DE: { singular: { form: "die Arbeit", gender: "f" } },
+                    AT: { singular: { form: "die Arbeit", gender: "f" } },
+                    CH: { singular: { form: "die Arbeit", gender: "f" } }
+                },
+                regionalModels: {
+                    DE: "Gehst du heute zur Arbeit?",
+                    AT: "Gehst du heute in die Arbeit?",
+                    CH: "Gehst du heute auf die Arbeit?"
+                },
+                model: "Gehst du heute zur Arbeit?"
+            }
+        ]
     }
 ];
 
@@ -47,8 +168,8 @@ function getCueArticlePrefix(item, index) {
     return marker === "e+" || marker === "d+" ? marker + " " : "";
 }
 
-function formatTooltipHint(hint, gender, displayContext = "tooltip") {
-    const escaped = String(hint).replace(/[&<>"']/g, ch => ({
+function formatTooltipHint(hint, gender, displayContext = "tooltip", vocabularyDetail = "") {
+    const escapeText = value => String(value).replace(/[&<>"']/g, ch => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[ch]);
     const genderMarkers = {
@@ -62,7 +183,22 @@ function formatTooltipHint(hint, gender, displayContext = "tooltip") {
             (displayContext === "inline" ? "inline" : "tooltip") + "-" +
             genderMarkers[gender] + '">' + gender + '</span>] '
         : "";
-    return marker + escaped;
+    const detail = vocabularyDetail ? ' <span class="d00-vocabulary-detail">(' + escapeText(vocabularyDetail) + ')</span>' : "";
+    return marker + escapeText(hint) + detail;
+}
+
+function getRegionalVocabularyDetail(item, index, variety = "DE") {
+    if (index !== (item?.regionalCueIndex ?? 2)) return "";
+    const vocabulary = item?.regionalVocabulary?.[variety];
+    if (!vocabulary) return "";
+    return ["singular", "plural"]
+        .filter(form => vocabulary[form])
+        .map(form => {
+            const entry = vocabulary[form];
+            const label = form === "singular" ? "Sg." : "Pl.";
+            return label + ": " + entry.form + " [" + entry.gender + "]";
+        })
+        .join("; ");
 }
 
 function normalizeGerman(text) {
@@ -263,10 +399,12 @@ function initGermanDrill() {
         }
         if (item.cueParts && item.hints && item.cueParts.length === item.hints.length) {
             const parts = item.cueParts.map((rawPart, idx) => {
-                const isRegionalPlace = idx === 2 && Boolean(item.regionalCuePlaces);
+                const regionalIndex = Number.isInteger(item.regionalCueIndex) ? item.regionalCueIndex : 2;
+                const isRegionalPlace = idx === regionalIndex && Boolean(item.regionalCuePlaces);
                 const part = isRegionalPlace
                     ? (item.regionalCuePlaces[currentVariety] || rawPart)
                     : rawPart;
+                const vocabularyDetail = getRegionalVocabularyDetail(item, idx, currentVariety);
                 let partHtml;
                 if (hintMode === "off") {
                     partHtml = part;
@@ -275,19 +413,12 @@ function initGermanDrill() {
                     if (!hint) {
                         partHtml = part;
                     } else if (hintMode === "paren") {
-                        partHtml = part + ' <span class="vocab-inline">(' + formatTooltipHint(hint, item.hintGenders?.[idx], "inline") + ')</span>';
+                        partHtml = part + ' <span class="vocab-inline">(' + formatTooltipHint(hint, item.hintGenders?.[idx], "inline", vocabularyDetail) + ')</span>';
                     } else {
-                        partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + formatTooltipHint(hint, item.hintGenders?.[idx]) + '</span></span>';
+                        partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + formatTooltipHint(hint, item.hintGenders?.[idx], "tooltip", vocabularyDetail) + '</span></span>';
                     }
                 }
-                const articlePrefix = getCueArticlePrefix(item, idx);
-                if (isRegionalPlace) {
-                    const altHtml = currentVariety === "DE"
-                        ? '<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">' + createFlagSvgMarkup("AT") + createFlagSvgMarkup("CH") + '</span><span class="uebung-cue-alt-text">das Spital</span></span>'
-                        : '<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">' + createFlagSvgMarkup("DE") + '</span><span class="uebung-cue-alt-text">das Krankenhaus</span></span>';
-                    return articlePrefix + '<span class="uebung-cue-place-stack">' + partHtml + altHtml + '</span>';
-                }
-                return articlePrefix + partHtml;
+                return getCueArticlePrefix(item, idx) + partHtml;
             });
             return parts.join(" / ");
         }
@@ -1607,7 +1738,7 @@ function initGermanDrill() {
         const panel = node("section", "info-panel info-panel-task1 drill-cue-panel");
         const copy = node("div", "drill-cue-copy");
         const description = node("span", "info-panel-desc drill-cue-description");
-        description.append(createEnglishCueLightbulb(), document.createTextNode("Use English cues for Drill 1."));
+        description.append(createEnglishCueLightbulb(), document.createTextNode("Use English cues for all drills."));
         copy.append(
             node("span", "info-panel-title drill-cue-title", "Drill X: Practice with English cues"),
             description
@@ -1770,6 +1901,7 @@ if (typeof module !== "undefined" && module.exports) {
         normalizeGerman,
         getModel,
         getCueArticlePrefix,
-        formatTooltipHint
+        formatTooltipHint,
+        getRegionalVocabularyDetail
     };
 }
