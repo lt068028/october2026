@@ -1592,11 +1592,11 @@ function initGermanDrill() {
         const description = node("span", "info-panel-desc drill-cue-description");
         description.append(createEnglishCueLightbulb(), document.createTextNode("Use English cues for Drill 1."));
         copy.append(
-            node("span", "info-panel-title drill-cue-title", "Drill 1: Practice with English cues"),
+            node("span", "info-panel-title drill-cue-title", "Drill X: Practice with English cues"),
             description
         );
 
-        const toggle = node("button", "drill-cue-button", englishCues ? "Display Japanese Cues" : "Display English Cues");
+        const toggle = node("button", "drill-cue-button", englishCues ? "Display German Cues" : "Display English Cues");
         toggle.type = "button";
         toggle.classList.toggle("is-english", Boolean(englishCues));
         toggle.setAttribute("aria-pressed", String(Boolean(englishCues)));
