@@ -141,7 +141,7 @@ const drillsData = [
                 cueParts: ["Er", "spazieren", "der Park"],
             placeGender: "m",
             cueDisplayPlace: "d+ Park",
-                hints: ["He", "take a walk", "park"],
+                hints: ["He", "to take a walk", "park"],
                 model: "Er spaziert zum Park."
             }
         ]

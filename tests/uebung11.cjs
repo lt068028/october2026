@@ -115,7 +115,7 @@ assert.ok(js.includes('node("span", "info-panel-title drill-cue-title", "Drill 5
 assert.ok(js.includes('view.cueSpan.innerHTML = englishCues ? formatEnglishCue(item) : formatCue(item, true);'), 'D1.1 English Cues toggle must update existing Drill cue nodes in place');
 assert.ok(js.includes('cueToggle.disabled = busy;'), 'D1.1 English Cues toggle must be disabled only during recording preparation/recording');
 assert.ok(!js.includes('stopAllPlayback();\n            englishCues = !englishCues;') && !js.includes('englishCues = !englishCues;\n            renderAll();'), 'D1.1 English Cues toggle must not stop playback or re-render all drills');
-assert.ok(js.includes('hints: ["He", "take a walk", "park"]'), 'D1.1 Drill 3 item 3 must use the approved cue/tooltip wording take a walk');
+assert.ok(js.includes('hints: ["He", "to take a walk", "park"]'), 'D1.1 Drill 3 item 3 must use the approved cue/tooltip wording take a walk');
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .example-box .drill-example-table'), 'style.css must have Drills 1–4 Ex grid rules');
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table'), 'style.css must have Drills 1–4 Dr grid rules');
 
@@ -869,7 +869,7 @@ async function runRecordingLifecycleTests() {
         assert.deepEqual(englishCueTexts, [
             "I / fly / Berlin", "I / travel / Italy", "I / move / Vienna (city in Austria)",
             "You / fly / d+ Turkey", "You / travel / d+ USA", "You / come / d+ Iraq",
-            "He / drive / d+ hospital", "He / run / d+ train station", "He / take a walk / d+ park",
+            "He / drive / d+ hospital", "He / run / d+ train station", "He / to take a walk / d+ park",
             "You all / run / d+ bank", "You all / cycle / d+ pharmacy", "You all / drive / d+ school"
         ], "D1.1 English Cues must render the 12 approved practice cues and article markers");
         const exampleCuesAfter = await page.locator("#drillsContainer .example-box .cue-content").evaluateAll(nodes =>
