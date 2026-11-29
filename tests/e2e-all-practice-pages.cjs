@@ -1,5 +1,5 @@
-// E2E Test Suite for all 11 Practice pages:
-// Practice 1.1, 1.2, 2.1, 2.2, 2.3, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3
+// E2E Test Suite for all 12 Practice pages:
+// Practice 0.0, 1.1, 1.2, 2.1, 2.2, 2.3, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3
 // Verifies:
 // 1. Page loading without unhandled errors
 // 2. Slash cue standardization (Japanese: halfwidth / with preserved spacing; English: halfwidth / with " / " spacing)
@@ -133,6 +133,19 @@ function mock() {
 }
 
 const PAGES = [
+    {
+        name: 'practice0.0',
+        title: 'Practice 0.0',
+        hasSlash: true,
+        slashSpacing: 'spaced',
+        sampleJaCues: ['テスト / する'],
+        sampleEnCues: ['test / do'],
+        hasEnglishCues: true,
+        hasAudio: true,
+        listenSelector: '.drill-listen-btn',
+        hasSpeechStyle: true,
+        skipMobile: true
+    },
     {
         name: 'practice1.1',
         title: 'Practice 1.1',
@@ -291,7 +304,7 @@ async function setupPage(browser, pageName, width = 1440) {
 
 (async () => {
     const chromiumPath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
-    console.log(`Starting E2E Suite for all 11 Practice pages with chromium at ${chromiumPath}...`);
+    console.log(`Starting E2E Suite for all 12 Practice pages with chromium at ${chromiumPath}...`);
 
     const browser = await chromium.launch({
         executablePath: chromiumPath,
@@ -587,9 +600,30 @@ async function setupPage(browser, pageName, width = 1440) {
                 }
             }
 
+            if (config.hasSpeechStyle) {
+                const expectedModel = 'テストをします';
+                const spokenByStyle = [];
+                for (const style of ['formal', 'informal', 'casual']) {
+                    const option = page.locator('#speechStyleControl [data-value="' + style + '"]');
+                    await option.click();
+                    check(await option.getAttribute('aria-pressed') === 'true', 'Practice 0.0 Speech Style ' + style + ' is selectable');
+                    const listen = page.locator(config.listenSelector).first();
+                    await listen.click();
+                    await page.waitForTimeout(30);
+                    const spoken = await page.evaluate(() => window.t.spoken.at(-1)?.text);
+                    spokenByStyle.push(spoken);
+                    await page.evaluate(() => {
+                        const utterance = window.t.spoken.at(-1);
+                        if (utterance?.onend) utterance.onend();
+                    });
+                    await page.waitForTimeout(30);
+                }
+                check(spokenByStyle.every(text => text === expectedModel), 'Practice 0.0 fixed Model TTS is unchanged across Speech Styles');
+            }
+
             // 7. Audio Lifecycle & Model TTS Verification
             if (config.hasAudio) {
-                const listenBtn = page.locator('button').filter({ hasText: /^🔊きく/ }).first();
+                const listenBtn = page.locator(config.listenSelector || 'button').filter(config.listenSelector ? {} : { hasText: /^🔊きく/ }).first();
                 if (await listenBtn.count() > 0) {
                     const beforeSpoken = await page.evaluate(() => window.t.spoken.length);
                     await listenBtn.click();
@@ -603,7 +637,7 @@ async function setupPage(browser, pageName, width = 1440) {
             }
 
             // 8. Responsive Viewports Validation (375px, 600px, 1440px)
-            for (const width of [375, 600, 1440]) {
+            for (const width of (config.skipMobile ? [600, 1440] : [375, 600, 1440])) {
                 await page.setViewportSize({ width, height: 900 });
                 await page.waitForTimeout(150);
 
@@ -650,7 +684,7 @@ async function setupPage(browser, pageName, width = 1440) {
         console.log(`Slash Cue Verifications:    ${report.slashChecked}`);
         console.log(`Responsive Tests Executed:  ${report.responsiveChecked}`);
         console.log(`Audio/Interruption Tests:   ${report.audioChecked}`);
-        console.log(`ALL 11 PRACTICE PAGES PASSED E2E REGRESSION VALIDATION!`);
+        console.log(`ALL 12 PRACTICE PAGES PASSED E2E REGRESSION VALIDATION!`);
         console.log(`======================================================\n`);
 
     } finally {
