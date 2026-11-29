@@ -7274,3 +7274,42 @@ body.site-scale.practice00-page #drill2 .answer-choice {
     margin-top: 0;
     margin-bottom: 0;
 }
+
+ 
+/* Deutsche Übung 0.0 Drill 2: question Cue marker (shared Fluent Chat Help Filled visual contract). */
+.uebung00-page .uebung00-question-marker {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-right: 8px;
+    white-space: nowrap;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+.uebung00-page .uebung00-question-marker-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    box-sizing: border-box;
+    width: calc(1.35em + 2px);
+    height: calc(1.35em + 2px);
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: .85em;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.uebung00-page .uebung00-question-marker-icon::before {
+    content: '\200b';
+}
+.uebung00-page .uebung00-question-marker-icon > svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--conversation-role-filled-color);
+}
