@@ -251,22 +251,11 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
     - 録音エラー：Recording error. / Could not start recording.
     - 認識エラー：Recognition error.（空STTとなるため録音音声保存・再生ボタンなし）
 
-### 5.3 回答判定エンジン（`evaluateG### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通仕様・実装修正対象】
+### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通仕様・実装修正対象】
 
 回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。本節では、Deutsche Übung 1.1に固有の正規化・正解候補生成および表示差分だけを定める。ドイツ語であることを理由に、単語単位prefix等の別の判定方式を設けない。
 
-- **比較用正規化関数**：
-  ```javascript
-  function normalizeGerman(text) {
-      if (!text) return "";
-      return text
-          .toLowerCase()
-          .replace(/[.,/#!$%^&*;:{}=\\-_\\x60~()?"'„“…]/g, "")
-          .replace(/\\s+/g, " ")
-          .trim();
-  }
-  ```
-  この関数は比較用文字列を作るために用い、raw STT・表示用STT・保存済み回答を書き換えない。
+- **比較用正規化**：現行の `normalizeGerman(text)` は、小文字化、句読点等の除去、連続空白の単一空白化、前後空白の除去を行う。この比較用正規化はraw STT・表示用STT・保存済み回答を書き換えない。学習者回答と各正解候補に同じ正規化を適用して比較する。
 
 - **ドイツ語固有の正解候補生成**：
   - モデル文、地域別モデル、allowedAnswers および getAllowedCandidateSentences(item, variety) が生成する登録済み文候補を、設問の正解候補集合として扱う。
@@ -282,7 +271,10 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
 
 - **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は UI_LAYOUT_SPEC.md §9に従い、生認識テキストの不一致箇所のみを赤字（result-incorrect）で示し、訂正ボックスには 🔥 Keep going! のみを表示する。
 
-- **現行実装・テストとの差**：現行の uebung1.1.js はIncompleteを単語単位の厳密prefixで判定しており、Ich fahre nach Gra をMismatchとする tests/uebung11.cjs の期待値も残っている。これは上記共通仕様と不一致である。後続のコード・テスト改修では文字列prefix判定へ揃え、この期待値をIncompleteへ更新する。本仕様改訂は仕様側の登録であり、今回コード・テストは変更しない。 Variety: DE / AT / CH）
+- **現行実装・テストとの差**：現行の uebung1.1.js はIncompleteを単語単位の厳密prefixで判定しており、Ich fahre nach Gra をMismatchとする tests/uebung11.cjs の期待値も残っている。これは上記共通仕様と不一致である。後続のコード・テスト改修では文字列prefix判定へ揃え、この期待値をIncompleteへ更新する。本仕様改訂は仕様側の登録であり、今回コード・テストは変更しない。
+---
+
+## 6. ドイツ語地域設定（German Variety: DE / AT / CH）
 
 ### 6.1 地域変種の仕様 【実装済み】
 - ドイツ語圏の主要3地域を切り替えるセグメントコントロール：
