@@ -325,6 +325,32 @@ const root=path.resolve(__dirname,'..'),key='october2026.practice12.displaySize'
  await testPage.setViewportSize({ width: 900, height: 1100 });
  await testPage.evaluate(() => document.activeElement?.blur());
 
+ // P8.2 STT guide mini icons keep their dark currentColor on the unchanged white surface.
+ await testPage.emulateMedia({ colorScheme: 'light' });
+ const p82MiniLight = await testPage.evaluate(() => {
+   const buttons = [...document.querySelectorAll('.practice82-page .p82-stt-guide-inline .p82-guide-mini-btn')];
+   return buttons.map(button => ({
+     color: getComputedStyle(button).color,
+     background: getComputedStyle(button).backgroundColor,
+     svgFill: getComputedStyle(button.querySelector('svg path')).fill
+   }));
+ });
+ check(p82MiniLight.length, 3, 'P8.2 inline STT guide has three mini icons');
+ check(p82MiniLight.every(item => item.background === 'rgb(255, 255, 255)' && item.color === 'rgb(51, 51, 51)'), true, 'P8.2 mini icon surface and light-theme color remain unchanged');
+
+ await testPage.emulateMedia({ colorScheme: 'dark' });
+ const p82MiniDark = await testPage.evaluate(() => {
+   const buttons = [...document.querySelectorAll('.practice82-page .p82-stt-guide-inline .p82-guide-mini-btn')];
+   return buttons.map(button => ({
+     color: getComputedStyle(button).color,
+     background: getComputedStyle(button).backgroundColor,
+     svgFill: getComputedStyle(button.querySelector('svg path')).fill
+   }));
+ });
+ check(p82MiniDark.length, 3, 'P8.2 dark-theme inline STT guide has three mini icons');
+ check(p82MiniDark.every(item => item.background === 'rgb(255, 255, 255)' && item.color === 'rgb(30, 41, 59)' && item.svgFill === 'rgb(30, 41, 59)'), true, 'P8.2 dark-theme mini icons remain dark on the unchanged white surface');
+ await testPage.emulateMedia({ colorScheme: 'light' });
+
  // 7.4 Guide tooltip tracking on P8.2 and D1.1 (scroll, viewport resize, and content area ResizeObserver)
  const p82GuideHost = testPage.locator('.practice82-page .p82-guide-tip-wrap').first();
  await p82GuideHost.click();
