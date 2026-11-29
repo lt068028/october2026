@@ -451,6 +451,15 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(structure.q2 === 'いつから、ウィーンに、住んでいますか。', 'Practice 0.0 Dr2-2 question model is registered');
                 check(structure.a2 === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 answer model is registered');
                 check(structure.pendingYn === true, 'Practice 0.0 Dr2-1 response waits for Y/N selection');
+                const drill2CueText = await page.locator('#drill2 .p81-cue-words').allTextContents();
+                check(drill2CueText.some(text => text.includes('もう') && text.includes('コーヒー') && text.includes('飲む')), 'Practice 0.0 Dr2-1 Japanese cues are displayed');
+                check(drill2CueText.some(text => text.includes('2020年') && text.includes('ウィーン') && text.includes('住む')), 'Practice 0.0 Dr2-2 answer cues are displayed');
+                const englishToggle = page.locator('.drill-cue-button').first();
+                await englishToggle.click();
+                const drill2EnglishCues = await page.locator('#drill2 .p81-cue-words').allTextContents();
+                check(drill2EnglishCues.some(text => text.includes('already') && text.includes('coffee') && text.includes('drink')), 'Practice 0.0 English Cues include Dr2-1');
+                check(drill2EnglishCues.some(text => text.includes('2020') && text.includes('Vienna') && text.includes('live')), 'Practice 0.0 English Cues include Dr2-2');
+                await englishToggle.click();
 
                 const yesButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]');
                 const noButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="no"]');
@@ -471,6 +480,12 @@ async function setupPage(browser, pageName, width = 1440) {
                     };
                 });
                 check(yesResults.model === 'はい、もう、飲みました。', 'Practice 0.0 Yes selects the affirmative model answer');
+                const selectedListen = page.locator('#drill2 [data-row="dr2-1-a"] .drill-listen-btn');
+                await selectedListen.click();
+                await page.waitForTimeout(30);
+                check(await page.evaluate(() => window.t.spoken.at(-1)?.text) === 'はい、もう、飲みました。', 'Practice 0.0 selected Yes model is used for TTS');
+                await page.evaluate(() => window.t.spoken.at(-1)?.onend?.());
+                await page.waitForTimeout(30);
                 check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
                 check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストをします', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
                 check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true]), 'Practice 0.0 Yes accepts the model and specified optional-element combinations');
