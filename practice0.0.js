@@ -58,7 +58,7 @@ const sections=[
    ],
    [
     {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:['2020年から','住んでいます','です']}}
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:['ウィーンに住んでいます。','住んでいます。']}}
    ]
   ]
  }
@@ -87,15 +87,15 @@ function evaluateAnswer(raw,r){
  if(rule.type==='exact'){
   if(rule.accepted.some(answer=>normalizeToken(answer)===value))return 'accepted';
   if(rule.accepted.some(answer=>normalizeToken(answer).startsWith(value)))return 'incomplete';
-  if(rule.incompleteElements?.some(part=>value.includes(normalizeToken(part))))return 'incomplete';
+  if(rule.incompleteElements?.some(part=>normalizeToken(part)===value))return 'incomplete';
   return 'mismatch';
  }
  if(rule.type==='optional-prefix'){
   if(rule.opposite&&value.includes(normalizeToken(rule.opposite)))return 'mismatch';
-  const required=normalizeToken(rule.required);
-  if(!value.includes(required))return 'incomplete';
   const prefix=rule.optional.map(token=>'(?:'+normalizeToken(token)+')?').join('');
-  return new RegExp('^'+prefix+required+'$','u').test(value)?'accepted':'mismatch';
+  if(new RegExp('^'+prefix+normalizeToken(rule.required)+'$','u').test(value))return 'accepted';
+  if(new RegExp('^'+prefix+'$','u').test(value))return 'incomplete';
+  return 'mismatch';
  }
  return 'mismatch';
 }
