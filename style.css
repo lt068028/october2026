@@ -6364,15 +6364,15 @@ html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .p82-top-right-col
     display: block;
 }
 
-/* P8.2 only: the guide mini-icon surface stays white in dark mode.
+/* Integrated guide: the mini-icon surface stays white in dark mode.
    Keep the existing currentColor SVG dark instead of recoloring the SVG itself. */
 @media (prefers-color-scheme: dark) {
-    .practice82-page .p82-stt-guide-inline .p82-guide-mini-btn {
+    :is(.practice82-page, .uebung11-page) .p82-stt-guide-inline .p82-guide-mini-btn {
         color: #1e293b;
     }
 }
-body.dark-mode.practice82-page .p82-stt-guide-inline .p82-guide-mini-btn,
-html[data-theme="dark"] .practice82-page .p82-stt-guide-inline .p82-guide-mini-btn {
+body.dark-mode:is(.practice82-page, .uebung11-page) .p82-stt-guide-inline .p82-guide-mini-btn,
+html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .p82-stt-guide-inline .p82-guide-mini-btn {
     color: #1e293b;
 }
 :is(.practice82-page, .uebung11-page) .p82-stt-guide-inline .p82-guide-mini-info {
@@ -7023,6 +7023,15 @@ html[data-theme="dark"] .stt-guide-standalone .p82-guide-goal-half {
     width: 18px;
     height: 18px;
     display: block;
+}
+@media (prefers-color-scheme: dark) {
+    .stt-guide-standalone .p82-guide-mini-btn {
+        color: #1e293b;
+    }
+}
+body.dark-mode .stt-guide-standalone .p82-guide-mini-btn,
+html[data-theme="dark"] .stt-guide-standalone .p82-guide-mini-btn {
+    color: #1e293b;
 }
 .stt-guide-standalone .p82-guide-mini-info {
     position: absolute;

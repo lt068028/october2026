@@ -4,6 +4,7 @@ const {createHash}=require('node:crypto');
 const root=path.resolve(__dirname,'..'),out=process.env.QA_OUTPUT||'/tmp/qa-icons';fs.mkdirSync(out,{recursive:true});
 const source=fs.readFileSync(path.join(__dirname,'audio-relay.cjs'),'utf8'),mock=source.slice(source.indexOf('function mock()'),source.indexOf('(async()=>'));
 const names=(process.env.QA_PAGES||'practice1.2 practice2.1 practice2.2 practice2.3 practice7.1 practice7.2 practice7.3 practice8.1 practice8.2 practice8.3').split(/[ ,]+/);
+const guideNames=(process.env.QA_GUIDE_PAGES||'practice0.0 practice1.1 practice1.2 practice2.1 practice2.2 practice2.3 practice7.1 practice7.2 practice7.3 practice8.1 practice8.2 practice8.3 composition1 pronunciation2 uebung0.0 uebung1.1').split(/[ ,]+/);
 const filledPaths={question:'45ed9a94cd9ec310a0854c13cda744cb8e1e1b7e0a9a05878f3acc33f4c8943c',answer:'9623f63254eddc804a234947b1c5ae9494d16b5d5f6630000ce85f0aa4e2dc36'};
 let checks=0;const failures=[],observations=[];function check(ok,label,data){checks++;if(!ok)failures.push({label,data});}
 async function settle(p){await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));}
@@ -38,4 +39,29 @@ async function audit(p,key,dark){const a=await inspect(p);check(!a.overflow,key+
  const state=await inspect(p);check(state.results.some(s=>s.includes('▶')||s.includes('play-recording')||s.includes('recorded-play')),name+' saved recording rendered');for(const width of [1440,600,375,1440]){await p.setViewportSize({width,height:1100});const next=await audit(p,name+'/saved-state/'+width,true);check(JSON.stringify([next.forms,next.results])===JSON.stringify([state.forms,state.results]),name+' input and saved results survive resize '+width);}
  if(['practice8.3','practice2.2'].includes(name)){await p.setViewportSize({width:1440,height:1100});await p.emulateMedia({colorScheme:'light'});await settle(p);await p.locator('.example-box:has(.conversation-role-icon)').first().screenshot({path:path.join(out,name+'-after-desktop.png')});await p.setViewportSize({width:375,height:1100});await p.emulateMedia({colorScheme:'dark'});await settle(p);await p.locator('.example-box:has(.conversation-role-icon)').first().screenshot({path:path.join(out,name+'-after-mobile-dark.png')});}
  check(!p.errors.length,name+' runtime errors',p.errors);await p.close();await baseline?.close();console.log('ICONS',name);fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({checks,failures,observations},null,2));
- }}finally{await b.close();}console.log(JSON.stringify({checks,failures:failures.length,first:failures.slice(0,4)},null,2));if(failures.length)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});
+ } for(const guideName of guideNames){
+  const guidePage=await open(b,guideName);
+  for(const width of [600,1440])for(const theme of ['light','system-dark','body-dark','html-dark']){
+   await guidePage.setViewportSize({width,height:1100});
+   await guidePage.emulateMedia({colorScheme:theme==='system-dark'?'dark':'light'});
+   await guidePage.evaluate(theme=>{
+    document.body.classList.remove('dark-mode');
+    document.documentElement.removeAttribute('data-theme');
+    if(theme==='body-dark')document.body.classList.add('dark-mode');
+    if(theme==='html-dark')document.documentElement.dataset.theme='dark';
+   },theme);
+   const mini=await guidePage.locator('.p82-guide-mini-btn').evaluateAll(elements=>elements.map(element=>{
+    const svg=element.querySelector('svg'),path=svg?.querySelector('path');
+    return {background:getComputedStyle(element).backgroundColor,color:getComputedStyle(element).color,svgColor:svg?getComputedStyle(svg).color:null,pathFill:path?getComputedStyle(path).fill:null,pathFillAttribute:path?.getAttribute('fill')};
+   }));
+   check(mini.length===3,guideName+'/'+width+'/'+theme+' all three STT guide mini icons present',mini);
+   const expectedColor=theme==='light'?'rgb(51, 51, 51)':'rgb(30, 41, 59)';
+   for(let i=0;i<mini.length;i++){
+    const item=mini[i],key=guideName+'/'+width+'/'+theme+'/mini-'+(i+1);
+    check(item.background==='rgb(255, 255, 255)',key+' white mini-icon surface retained',item);
+    check(item.color===expectedColor,key+' mini-icon foreground matches its fixed surface',item);
+    check(item.svgColor===expectedColor&&item.pathFill===expectedColor&&item.pathFillAttribute==='currentColor',key+' SVG retains currentColor and follows the visible foreground',item);
+   }
+  }
+  await guidePage.close();
+ } }finally{await b.close();}console.log(JSON.stringify({checks,failures:failures.length,first:failures.slice(0,4)},null,2));if(failures.length)process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1;});

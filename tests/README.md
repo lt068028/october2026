@@ -211,7 +211,7 @@ node tests/relay-zero-gap.cjs
   - **実行場面**: 人物ラベルや話者表示の変更時。
 - **`node tests/qa-icons.cjs` / `node tests/qa-role-policy.cjs` / `node tests/eyeless-answer-icons.cjs` / `node tests/fluent-filled.cjs`**
   - **対象**: 会話表示を使用する対象ページ群
-  - **検証内容**: Microsoft Fluent アイコンパス、SVGレンダリング、アスペクト比、明暗テーマ色、排他ポリシー。
+  - **検証内容**: Microsoft Fluent アイコンパス、SVGレンダリング、アスペクト比、明暗テーマ色、排他ポリシー。STT学習ガイドの全配置ページでは、ミニアイコンの白い表示面と`currentColor` SVG前景色をLight／Dark（OSテーマ・`body.dark-mode`・`data-theme`）で検証。
   - **実行場面**: 会話アイコンSVGや表示スタイルの変更時。
 - **`node tests/question-indicator.cjs`**
   - **対象**: Practice 1.1, 1.2, 2.1, 2.2, 2.3, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, Composition 1
