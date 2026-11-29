@@ -251,9 +251,9 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
     - 録音エラー：Recording error. / Could not start recording.
     - 認識エラー：Recognition error.（空STTとなるため録音音声保存・再生ボタンなし）
 
-### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通仕様・実装修正対象】
+### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通分類関数へ移行済み／検証待ち】
 
-回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。本節では、Deutsche Übung 1.1に固有の正規化・正解候補生成および表示差分だけを定める。ドイツ語であることを理由に、単語単位prefix等の別の判定方式を設けない。
+回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。実際の分類は drill-answer-rules.js の DrillAnswer.classifyThreeStage() が担い、本ページのJavaScriptでは独自の三段分類を行わない。本節では、Deutsche Übung 1.1に固有の正規化・正解候補生成およびMismatch時の表示差分だけを定める。
 
 - **比較用正規化**：現行の `normalizeGerman(text)` は、小文字化、句読点等の除去、連続空白の単一空白化、前後空白の除去を行う。この比較用正規化はraw STT・表示用STT・保存済み回答を書き換えない。学習者回答と各正解候補に同じ正規化を適用して比較する。
 

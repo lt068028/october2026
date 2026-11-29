@@ -729,45 +729,28 @@ function evaluateGermanAnswer(raw, item, variety = "DE") {
     }
 
     const recModel = getModel(item, variety);
-    const normRec = normalizeGerman(recModel);
-
-    // 1. Accepted: Exact model match
-    if (normRaw === normRec) {
-        return { judgment: "accepted", redPart: null, supplement: null, reason: "exact_model", diffTokens: null };
-    }
-
-    // 2. Accepted: Allowed answers check (e.g. regional differences like zur Schule / in die Schule)
     const allowed = getAllowed(item, variety);
-    if (allowed.some(ans => normalizeGerman(ans) === normRaw)) {
-        const flag = variety === "AT" ? "🇦🇹 " : (variety === "CH" ? "🇨🇭 " : "🇩🇪 ");
-        return { judgment: "accepted", redPart: null, supplement: flag + recModel, reason: "allowed_answer", diffTokens: null };
-    }
-
-    const words = normRaw.split(" ");
-    const spec = getItemGrammarSpec(item);
     const candidates = getAllowedCandidateSentences(item, variety);
+    const classification = DrillAnswer.classifyThreeStage(raw, candidates, normalizeGerman);
 
-    // 3. Accepted: Exact registered grammatical candidates only.
-    // Candidate generation already accounts for the item's registered subject, verb forms,
-    // allowed regional destinations, contractions, Perfekt / Präteritum, and inversion.
-    // Compare the whole normalized sentence so unrelated trailing or inserted words cannot pass.
-    if (candidates.includes(normRaw)) {
-        return { judgment: "accepted", redPart: null, supplement: null, reason: "valid_motion_sentence", diffTokens: null };
+    if (classification.judgment === "accepted") {
+        const isModel = normRaw === normalizeGerman(recModel);
+        const isRegisteredAlternative = !isModel && allowed.some(ans => normalizeGerman(ans) === normRaw);
+        const flag = variety === "AT" ? "🇦🇹 " : (variety === "CH" ? "🇨🇭 " : "🇩🇪 ");
+        return {
+            judgment: "accepted",
+            redPart: null,
+            supplement: isRegisteredAlternative ? flag + recModel : null,
+            reason: isModel ? "exact_model" : (isRegisteredAlternative ? "allowed_answer" : "valid_motion_sentence"),
+            diffTokens: null
+        };
     }
 
-    // 4. Incomplete: True token-level prefix match against any allowed candidate
-    const isPrefixMatch = candidates.some(cand => {
-        const targetTokens = cand.split(" ").filter(Boolean);
-        return words.length > 0 &&
-            words.length < targetTokens.length &&
-            words.every((w, idx) => w === targetTokens[idx]);
-    });
-
-    if (isPrefixMatch) {
+    if (classification.judgment === "incomplete") {
         return { judgment: "incomplete", redPart: null, supplement: null, reason: "incomplete_prefix", diffTokens: null };
     }
 
-    // 5. Mismatch: Word-level diff against best candidate
+    // Token-level comparison remains a display aid for Mismatch only.
     const diffTokens = selectBestMismatchDiff(raw, item, variety);
     return { judgment: "mismatch", redPart: null, supplement: null, reason: "mismatch_diff", diffTokens };
 }

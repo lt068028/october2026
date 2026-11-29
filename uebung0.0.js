@@ -231,10 +231,18 @@ function evaluateGermanAnswer(raw, item, variety = "DE") {
     if (!normRaw) {
         return { judgment: "empty", redPart: null, supplement: null, reason: "empty", diffTokens: null };
     }
-    if (normRaw === normalizeGerman(getModel(item, variety))) {
-        return { judgment: "accepted", redPart: null, supplement: null, reason: "exact_model", diffTokens: null };
-    }
-    return { judgment: "pending", redPart: null, supplement: null, reason: "allowed_answers_unconfirmed", diffTokens: null };
+    const classification = DrillAnswer.classifyThreeStage(
+        raw,
+        [getModel(item, variety)],
+        normalizeGerman
+    );
+    return {
+        judgment: classification.judgment,
+        redPart: null,
+        supplement: null,
+        reason: classification.reason,
+        diffTokens: null
+    };
 }
 
 function initSttGuideD00() {
@@ -1256,9 +1264,6 @@ function initGermanDrill() {
 
             if (judgment === "accepted") {
                 FeedbackStatus.appendAccepted(v.result, val.raw);
-                v.correction.hidden = true;
-            } else if (judgment === "pending") {
-                v.result.textContent = val.raw;
                 v.correction.hidden = true;
             } else if (judgment === "incomplete") {
                 const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

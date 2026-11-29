@@ -111,6 +111,28 @@ window.DrillAnswer = (() => {
         }
         return [...results];
     }
+    // The single three-state classifier. Pages supply their accepted candidates and
+    // comparison normalizer; optional mandatory-format validation runs before matching.
+    function classifyThreeStage(raw, candidates, normalize, isFormatAllowed) {
+        if (typeof normalize !== 'function') {
+            throw new TypeError('classifyThreeStage requires a comparison normalizer.');
+        }
+        const normalizedInput = normalize(raw);
+        if (!normalizedInput) return null;
+        if (typeof isFormatAllowed === 'function' && !isFormatAllowed(raw)) {
+            return { judgment: 'mismatch', reason: 'format_constraint' };
+        }
+        const normalizedCandidates = (Array.isArray(candidates) ? candidates : [])
+            .map(candidate => normalize(candidate))
+            .filter(Boolean);
+        if (normalizedCandidates.includes(normalizedInput)) {
+            return { judgment: 'accepted', reason: 'exact_match' };
+        }
+        if (normalizedCandidates.some(candidate => candidate.startsWith(normalizedInput))) {
+            return { judgment: 'incomplete', reason: 'string_prefix' };
+        }
+        return { judgment: 'mismatch', reason: 'no_candidate_prefix' };
+    }
     return {
         numbers,
         kanjiNumbers,
@@ -122,5 +144,6 @@ window.DrillAnswer = (() => {
         isResponseWordOnly,
         COMMON_YN_ALTERNATIVES,
         expandYnAlternatives,
+        classifyThreeStage,
     };
 })();

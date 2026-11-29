@@ -295,5 +295,49 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   }
   assert.deepEqual(errors,[],name+' browser errors');await p.close();
  }
+ const p00=await browser.newPage(),p00Errors=[];
+ p00.on('pageerror',e=>p00Errors.push(e.message));
+ await p00.route('http://answers.test/**',r=>{
+  const file=path.join(root,new URL(r.request().url()).pathname);
+  if(!fs.existsSync(file))return r.fulfill({status:404,body:''});
+  const s=fs.readFileSync(file,'utf8');
+  return r.fulfill({body:s,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
+ });
+ await p00.goto('http://answers.test/practice0.0.html');
+ const p00Judgments=await p00.evaluate(()=>{
+  const state=window.practice00State;
+  const unselected=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
+  state.choices.set('dr2-1-a','yes');
+  const rows=state.rowsFor(1)[0];
+  const yes=rows.find(row=>row.id==='dr2-1-a');
+  const question=rows.find(row=>row.id==='dr2-1-q');
+  const exact=DrillAnswer.classifyThreeStage('one two',['one two'],x=>x);
+  const partial=DrillAnswer.classifyThreeStage('one tw',['one two'],x=>x);
+  const fragment=DrillAnswer.classifyThreeStage('two',['one two'],x=>x);
+  const trailing=DrillAnswer.classifyThreeStage('one two three',['one two'],x=>x);
+  const format=DrillAnswer.classifyThreeStage('one two',['one two'],x=>x,()=>false);
+  return {
+   unselected:state.evaluateAnswer('はい',unselected),
+   accepted:state.evaluateAnswer('はい、もう、飲みました。',yes),
+   partialWord:state.evaluateAnswer('はい、もう、飲み',yes),
+   responseOnly:state.evaluateAnswer('はい',yes),
+   opposite:state.evaluateAnswer('いいえ、まだ、飲んでいません。',yes),
+   extra:state.evaluateAnswer('はい、もう、飲みました、今日',yes),
+   internal:state.evaluateAnswer('もう、はい',yes),
+   questionFormat:state.evaluateAnswer('もう、コーヒーを飲みました?',question),
+   questionExact:state.evaluateAnswer('もう、コーヒーを、飲みましたか？',question),
+   helper:{exact:exact.judgment,partial:partial.judgment,fragment:fragment.judgment,trailing:trailing.judgment,format:format.judgment,empty:DrillAnswer.classifyThreeStage('  ',['one two'],x=>x.trim())}
+  };
+ });
+ const expectedP00={
+  unselected:null,accepted:'accepted',partialWord:'incomplete',responseOnly:'incomplete',
+  opposite:'mismatch',extra:'mismatch',internal:'mismatch',
+  questionFormat:'mismatch',questionExact:'accepted',
+  helper:{exact:'accepted',partial:'incomplete',fragment:'mismatch',trailing:'mismatch',format:'mismatch',empty:null}
+ };
+ assert.deepEqual(p00Judgments,expectedP00,'Practice 0.0 and shared classifier must follow the common three-stage contract');
+ assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
+ count+=2;
+ await p00.close();
  await browser.close();console.log('PASS answer rules',count);
 })().catch(e=>{console.error(e);process.exit(1)});

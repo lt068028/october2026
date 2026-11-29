@@ -4,6 +4,8 @@ const path = require('path');
 const assert = require('assert/strict');
 
 const root = path.resolve(__dirname, '..');
+global.window = global;
+require(path.join(root, 'drill-answer-rules.js'));
 const htmlPath = path.join(root, 'uebung1.1.html');
 const jsPath = path.join(root, 'uebung1.1.js');
 const enginePath = path.join(root, 'drill-audio-session.js');
@@ -126,6 +128,15 @@ assert.equal(d00.drillsData[0].items.length, 2, 'D0.0 existing Drill 1 must reta
 assert.equal(d00.drillsData[0].items[0].model, 'Ich mache einen Test.', 'D0.0 existing Drill 1 first model must remain unchanged');
 assert.equal(d00.drillsData[0].items[1].model, 'Ich beginne einen Test.', 'D0.0 existing Drill 1 second model must remain unchanged');
 assert.ok(!d00Source.includes('regionalCuePlaces[currentVariety] || rawPart') || d00Source.includes('const regionalIndex = Number.isInteger(item.regionalCueIndex)'), 'D0.0 regional rendering must not retain the fixed-index-only path');
+
+// D0.0 uses the common string-prefix classifier for the selected regional model.
+const d00Phone = d00Drill2.items[0];
+assert.equal(d00.evaluateGermanAnswer('Hast du dein Handy dabei?', d00Phone, 'DE').judgment, 'accepted', 'D0.0 exact regional model must be accepted');
+assert.equal(d00.evaluateGermanAnswer('Hast du dein Hand', d00Phone, 'DE').judgment, 'incomplete', 'D0.0 partial final word must be incomplete');
+assert.equal(d00.evaluateGermanAnswer('du dein', d00Phone, 'DE').judgment, 'mismatch', 'D0.0 internal fragment must be mismatch');
+assert.equal(d00.evaluateGermanAnswer('Hast du dein Handy dabei heute', d00Phone, 'DE').judgment, 'mismatch', 'D0.0 extra trailing word must be mismatch');
+assert.equal(d00.evaluateGermanAnswer('Hast du dein Natel dabei?', d00Phone, 'CH').judgment, 'accepted', 'D0.0 selected CH model must be accepted');
+assert.equal(d00.evaluateGermanAnswer('Hast du dein Nat', d00Phone, 'CH').judgment, 'incomplete', 'D0.0 CH model partial final word must be incomplete');
 
 console.log('Testing Deutsche Übung 1.1 static and structural contracts...');
 
@@ -419,12 +430,14 @@ const resCase10 = evaluateGermanAnswer("Ich möchte nach Salzburg fahren.", item
 assert.equal(resCase10.judgment, "mismatch", "Complex/modal structure must be mismatch");
 assert.ok(resCase10.diffTokens.some(t => t.status === "incorrect" && t.text === "möchte"), "Modal 'möchte' must be flagged incorrect");
 
-// Case 11: Incomplete (true token-level prefix match) vs Mismatch boundaries
+// Case 11: Common string-prefix rule, including a partial final word.
 const resCase11Inc = evaluateGermanAnswer("Ich fahre nach", itemSalzburg, "DE");
-assert.equal(resCase11Inc.judgment, "incomplete", "True prefix 'Ich fahre nach' must be incomplete");
+assert.equal(resCase11Inc.judgment, "incomplete", "String prefix 'Ich fahre nach' must be incomplete");
 
 const resCase11Cut = evaluateGermanAnswer("Ich fahre nach Salz", itemSalzburg, "DE");
-assert.equal(resCase11Cut.judgment, "mismatch", "Cut-off token 'Ich fahre nach Salz' must be mismatch");
+assert.equal(resCase11Cut.judgment, "incomplete", "Partial final word 'Salz' must be incomplete");
+const resCase11Partial = evaluateGermanAnswer("Ich fahre nach Gra", itemSalzburg, "DE");
+assert.equal(resCase11Partial.judgment, "incomplete", "Partial final word 'Gra' must be incomplete");
 const resCase11Extra = evaluateGermanAnswer("Ich fahre nach Salzburg und", itemSalzburg, "DE");
 assert.equal(resCase11Extra.judgment, "mismatch", "Extra trailing word must be mismatch");
 const resCase11Mid1 = evaluateGermanAnswer("fahre nach", itemSalzburg, "DE");

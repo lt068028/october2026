@@ -34,6 +34,13 @@ function displayKana(text){let value=String(text);for(const [k,h] of dictionary)
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\p{P}\p{Z}\s]/gu,''),'ja');}
 function normalize(text){return normalizeToken(text);}
+function makeOptionalAnswerCandidates(required, optionalParts) {
+ const normalizedRequired=normalizeToken(required);
+ const normalizedParts=optionalParts.map(normalizeToken);
+ return Array.from({length:1<<normalizedParts.length},(_,mask)=>
+  normalizedParts.filter((_,index)=>mask&(1<<index)).join('')+normalizedRequired
+ );
+}
 const sections=[
  {
   title:'Drill 1: Test Sentences',
@@ -51,9 +58,9 @@ const sections=[
   cards:[
    [
     {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
-    {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,pending:true,responseRules:{
-     yes:{model:'はい、もう、飲みました。',answerRule:{type:'optional-prefix',required:'飲みました',opposite:'飲んでいません',optional:['はい','もう','コーヒーを']}},
-     no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'optional-prefix',required:'飲んでいません',opposite:'飲みました',optional:['いいえ','まだ','コーヒーを']}}
+    {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,unselected:true,responseRules:{
+     yes:{model:'はい、もう、飲みました。',answerRule:{type:'exact',accepted:makeOptionalAnswerCandidates('飲みました',['はい','もう','コーヒーを'])}},
+     no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'exact',accepted:makeOptionalAnswerCandidates('飲んでいません',['いいえ','まだ','コーヒーを'])}}
     }}
    ],
    [
@@ -68,39 +75,21 @@ function sentenceFor(spec){return spec.model;}
 function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
  if(!spec.yn)return makeRow(spec.id,spec);
  const answer=choices.get(spec.id);
- if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{pending:true});
- return makeRow(spec.id,{...spec,...spec.responseRules[answer],answer},{kind:'A',qa:'response',yn:true,pending:false});
+ if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{unselected:true});
+ return makeRow(spec.id,{...spec,...spec.responseRules[answer],answer},{kind:'A',qa:'response',yn:true,unselected:false});
 }));}
-function mismatchReasonFor(raw,r){
- if(r?.pending)return 'pending';
- if(!DrillAnswer.formAllowed(raw,speechStyle))return 'form';
- return evaluateAnswer(raw,r)==='incomplete'?'incomplete':'text';
-}
 function evaluateAnswer(raw,r){
- if(!r||r.pending||!r.answerRule)return 'pending';
- const value=normalizeToken(raw);
- if(!DrillAnswer.formAllowed(raw,speechStyle))return 'mismatch';
- if(DrillAnswer.isResponseWordOnly(raw))return 'incomplete';
- if(!value)return String(raw??'').trim()?'incomplete':'mismatch';
- const rule=r.answerRule;
- if(rule.type==='exact'){
-  if(rule.accepted.some(answer=>normalizeToken(answer)===value))return 'accepted';
-  if(rule.accepted.some(answer=>normalizeToken(answer).includes(value)))return 'incomplete';
-  return 'mismatch';
- }
- if(rule.type==='optional-prefix'){
-  if(rule.opposite&&value.includes(normalizeToken(rule.opposite)))return 'mismatch';
-  const optionalTokens=rule.optional.map(normalizeToken);
-  const prefix=optionalTokens.map(token=>'(?:'+token+')?').join('');
-  if(new RegExp('^'+prefix+normalizeToken(rule.required)+'$','u').test(value))return 'accepted';
-  const optionalPrefixes=Array.from({length:1<<optionalTokens.length},(_,mask)=>optionalTokens.filter((_,index)=>mask&(1<<index)).join(''));
-  if(optionalPrefixes.some(candidate=>candidate.startsWith(value)))return 'incomplete';
-  return 'mismatch';
- }
- return 'mismatch';
+ if(!r||r.unselected||!r.answerRule)return null;
+ const result=DrillAnswer.classifyThreeStage(
+  raw,
+  r.answerRule.accepted||[],
+  normalizeToken,
+  text=>DrillAnswer.formAllowed(text,speechStyle)
+ );
+ return result?.judgment||null;
 }
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
-function keyFor(r){return r.id+':'+(r.yn?(r.pending?'unselected':r.answer):'fixed');}
+function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
 function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
  const ids=r.cueIds||[];
@@ -907,7 +896,7 @@ function updateYnChoice(rowId, value) {
  const response=spec?.responseRules?.[value];
  if(!response)return;
  choices.set(rowId,value);
- const nextRow=makeRow(rowId,{...spec,...response,answer:value},{kind:'A',qa:'response',yn:true,pending:false});
+ const nextRow=makeRow(rowId,{...spec,...response,answer:value},{kind:'A',qa:'response',yn:true,unselected:false});
  const newKey=keyFor(nextRow);
  v.r=nextRow;
  if(oldKey!==newKey){views.delete(oldKey);views.set(newKey,v);}
@@ -921,7 +910,7 @@ function render(){
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
- if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.pending&&r.answer===value));cue.append(choose);}
+ if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
 }
@@ -1003,7 +992,7 @@ function sync() {
         }
     });
     views.forEach((v, key) => {
-        if (v.r.pending) {
+        if (v.r.unselected) {
             for (const b of [v.listen, v.rec]) {
                 b.disabled = true;
                 b.dataset.selectionHelp = v.r.qa === 'response' ? 'Choose Yes/No first.' : v.r.comparison ? 'Choose an adjective that matches the label.' : 'Choose an expression first.';
@@ -1028,7 +1017,7 @@ function sync() {
             } else {
                 v.rec.classList.remove('custom-tip-wrap');
             }
-            v.rec.disabled = Boolean(recBusy || exPlaying || drPlaying || v.r.pending);
+            v.rec.disabled = Boolean(recBusy || exPlaying || drPlaying || v.r.unselected);
         }
 
         const showAutostop = isCurrentRecording && Boolean(session?.recordingStarted && !session.manual && !session.stopping);
@@ -1042,7 +1031,7 @@ function sync() {
             v.autostopHost.classList.remove('custom-tip-wrap', 'p82-autostop-open');
         }
 
-        if (!v.r.pending) {
+        if (!v.r.unselected) {
             if (recBusy || exPlaying) {
                 v.listen.disabled = true;
             } else if (drPlaying) {
@@ -1065,7 +1054,7 @@ function sync() {
     });
 }
 function record(key,r) {
- if(session||preparing||r.pending)return;
+ if(session||preparing||r.unselected)return;
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Recognition||!window.MediaRecorder){showResult(key,'Speech recognition or recording is not supported.');return;}
  stopPlayback();preparing=true;sync();const targetResult=views.get(key)?.result;
@@ -1084,7 +1073,7 @@ function record(key,r) {
    const previous=saved.get(key)||{};
    if(!res.discard&&(res.hasValidStt||res.hasAudio)){
     if(res.url&&previous.url&&previous.url!==res.url){try{URL.revokeObjectURL(previous.url);}catch(_){}}
-    saved.set(key,{url:res.url||previous.url||null,raw:String(res.raw??''),modelText:r.text,modelHira:r.hira,judgment:'pending'});
+    saved.set(key,{url:res.url||previous.url||null,raw:String(res.raw??''),modelText:r.text,modelHira:r.hira,judgment:null,status:null});
    }
    showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
    sync();
@@ -1255,7 +1244,7 @@ function entriesFor82(si) {
     rowsFor(si).forEach(rows => {
         rows.forEach(r => {
             rowNum += 1;
-            if (r.pending) return;
+            if (r.unselected) return;
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
