@@ -27,11 +27,6 @@ const drillsData = [
                 articleMarkers: [null, null, "e+"],
                 hints: ["I", "take", "test"],
                 hintGenders: [null, null, "m"],
-                englishCueParts: [
-                    { text: "I" },
-                    { text: "take" },
-                    { text: "test" }
-                ],
                 model: "Ich mache einen Test."
             },
             {
@@ -41,11 +36,6 @@ const drillsData = [
                 articleMarkers: [null, null, "e+"],
                 hints: ["I", "start", "test"],
                 hintGenders: [null, null, "m"],
-                englishCueParts: [
-                    { text: "I" },
-                    { text: "start" },
-                    { text: "test" }
-                ],
                 model: "Ich beginne einen Test."
             }
         ]
@@ -256,13 +246,19 @@ function initGermanDrill() {
     }
 
     function formatCue(item, isDrill = true) {
-        if (isDrill && englishCues && Array.isArray(item.englishCueParts)) {
+        if (
+            isDrill &&
+            englishCues &&
+            Array.isArray(item.hints) &&
+            Array.isArray(item.cueParts) &&
+            item.cueParts.length === item.hints.length
+        ) {
             const escapeCueText = value => String(value).replace(/[&<>"']/g, ch => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
             })[ch]);
-            return item.englishCueParts.map((part, idx) => {
+            return item.hints.map((hint, idx) => {
                 const articlePrefix = getCueArticlePrefix(item, idx);
-                return '<span class="target-word">' + escapeCueText(articlePrefix + part.text) + '</span>';
+                return '<span class="target-word">' + escapeCueText(articlePrefix + hint) + '</span>';
             }).join(" / ");
         }
         if (item.cueParts && item.hints && item.cueParts.length === item.hints.length) {
