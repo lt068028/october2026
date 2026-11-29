@@ -523,6 +523,19 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(judgmentUi.rejectedShown, 'Practice 0.0 displays mismatch feedback for a response missing the required predicate');
                 check(judgmentUi.acceptedShown && judgmentUi.storedJudgment === 'accepted', 'Practice 0.0 displays accepted feedback and stores the accepted judgment');
 
+                const priorDrillCopy = await page.evaluate(() => {
+                    const state = window.practice00State;
+                    state.saved.clear();
+                    const d1 = state.rowsFor(0)[0][0];
+                    state.saved.set(state.keyFor(d1), { raw: 'DRILL1-ONLY-COPY' });
+                    state.sync();
+                    return {
+                        drill1Disabled: document.querySelector('#drill1 .p82-copy-button').disabled,
+                        drill2Disabled: document.querySelector('#drill2 .p82-copy-button').disabled
+                    };
+                });
+                check(priorDrillCopy.drill1Disabled === false && priorDrillCopy.drill2Disabled === false, 'Practice 0.0 Drill 2 cumulative Copy is enabled when Drill 1 has saved results');
+
                 const copyText = await page.evaluate(() => {
                     const state = window.practice00State;
                     const d1 = state.rowsFor(0)[0][0];
