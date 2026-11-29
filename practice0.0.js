@@ -1152,7 +1152,6 @@ function entriesFor82(si) {
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
-            const role = r.kind ? r.kind + ': ' : '';
             entries.push(rowNum + '. ' + raw);
         });
     });
