@@ -885,10 +885,12 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const autostopD = document.querySelector('#labelAutoRecord svg path')?.getAttribute('d');
     const autoplayD = document.querySelector('#labelAutoPlay svg path')?.getAttribute('d');
 
-    // Phase C: colors, amber selection, button height and overlap
+    // Phase C: Slate setting icons, Amber selection, button height and overlap
     const colorOf = v => { const pr = document.createElement('span'); pr.style.color = v; document.body.append(pr); const c = getComputedStyle(pr).color; pr.remove(); return c; };
     const svgColor = sel => getComputedStyle(document.querySelector(sel + ' svg')).color;
     const amber = 'rgb(251, 191, 36)';
+    const slateLight = 'rgb(71, 85, 105)';
+    const slateDark = 'rgb(203, 213, 225)';
     const segs = Array.from(document.querySelectorAll('.compact-settings .segmented-option'));
     const withIcon = segs.filter(b => b.querySelector('svg'));
     const heightOk = withIcon.every(b => Math.abs(b.getBoundingClientRect().height - 33.8) < 0.6);
@@ -928,8 +930,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const phaseC = {
       removedKeys: ['personAccounts','chatMultiple','lightbulb','localLanguageGlobeFilled','textEditStyle'].every(k => !(k in FI.PATHS)),
       preservedSharedKeys: ['playCircle','speaker','play','stop','localLanguageGlobe','chatHintHalf'].every(k => k in FI.PATHS),
-      autostopAmber: svgColor('#labelAutoRecord') === amber,
-      autoplayAmber: svgColor('#labelAutoPlay') === amber,
+      autostopSlate: svgColor('#labelAutoRecord') === slateLight,
+      autoplaySlate: svgColor('#labelAutoPlay') === slateLight,
       bulbsAmber: descs.every(d => d.color === amber),
       micIconPathMatch: Boolean(autostopD && autostopD === expectedMicD),
       stopKeyPreserved: Boolean(expectedStopD && FI.PATHS.stop === expectedStopD),
@@ -963,20 +965,26 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     };
   });
 
-  const autostopThemeColors = await p.evaluate(() => {
+  const settingIconThemeColors = await p.evaluate(() => {
     const root = document.documentElement, body = document.body;
     const previousTheme = root.getAttribute('data-theme');
     const previousDark = body.classList.contains('dark-mode');
-    const color = () => getComputedStyle(document.querySelector('#labelAutoRecord svg')).color;
+    const colors = () => ({
+      autostop: getComputedStyle(document.querySelector('#labelAutoRecord svg')).color,
+      autoCompare: getComputedStyle(document.querySelector('#labelAutoPlay svg')).color
+    });
     root.setAttribute('data-theme', 'light'); body.classList.remove('dark-mode');
-    const light = color();
+    const light = colors();
     root.setAttribute('data-theme', 'dark'); body.classList.add('dark-mode');
-    const dark = color();
+    const dark = colors();
     if (previousTheme === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', previousTheme);
     body.classList.toggle('dark-mode', previousDark);
     return { light, dark };
   });
-  eq(autostopThemeColors, { light: 'rgb(251, 191, 36)', dark: 'rgb(251, 191, 36)' }, 'P8.2 Autostop icon stays amber in Light and Dark themes');
+  eq(settingIconThemeColors, {
+    light: { autostop: 'rgb(71, 85, 105)', autoCompare: 'rgb(71, 85, 105)' },
+    dark: { autostop: 'rgb(203, 213, 225)', autoCompare: 'rgb(203, 213, 225)' }
+  }, 'P8.2 Autostop and Auto-Compare icons use Slate in Light and Dark themes');
 
   eq(fluentUiAudit.backMatch, true, 'Back link uses Fluent Arrow Hook Down Left 24 Regular SVG (20px) with no legacy emoji');
   eq(fluentUiAudit.descsCount, 5, 'All 5 instruction blocks (Drills 1-4 and Drill 5 English cues) are present');
@@ -996,21 +1004,22 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       filled: s.key !== 'hiragana' && s.key !== 'kanji' && s.key !== 'autoplay'
     }, `Global setting [${s.key}] renders official Fluent SVG with optical size and no legacy emoji`);
   }
-  eq(fluentUiAudit.phaseC, { removedKeys: true, preservedSharedKeys: true, autostopAmber: true, autoplayAmber: true, bulbsAmber: true, micIconPathMatch: true, stopKeyPreserved: true, autostopLabelLayoutOk: true, heightOk: true, noOverlap: true, selectedAmber: true, unselectedNotAmber: true }, 'Mic Filled path, preserved stop key, amber icons, and unchanged layout');
+  eq(fluentUiAudit.phaseC, { removedKeys: true, preservedSharedKeys: true, autostopSlate: true, autoplaySlate: true, bulbsAmber: true, micIconPathMatch: true, stopKeyPreserved: true, autostopLabelLayoutOk: true, heightOk: true, noOverlap: true, selectedAmber: true, unselectedNotAmber: true }, 'Mic Filled path, Slate Autostop/Auto-Compare icons, Amber bulbs/selected icons, and unchanged layout');
   await p.emulateMedia({ colorScheme: 'dark' });
-  const darkAmberAudit = await p.evaluate(() => {
+  const darkThemeColorAudit = await p.evaluate(() => {
     const amber = 'rgb(251, 191, 36)';
+    const slateDark = 'rgb(203, 213, 225)';
     const bulbs = Array.from(document.querySelectorAll('.info-panel-desc .p82-lightbulb-icon'));
     const color = sel => getComputedStyle(document.querySelector(sel + ' svg')).color;
     const selected = Array.from(document.querySelectorAll('.compact-settings .segmented-option[aria-pressed="true"] svg'));
     return {
       bulbs: bulbs.length === 5 && bulbs.every(el => getComputedStyle(el).color === amber),
-      autostop: color('#labelAutoRecord') === amber,
-      autoplay: color('#labelAutoPlay') === amber,
+      autostopSlate: color('#labelAutoRecord') === slateDark,
+      autoplaySlate: color('#labelAutoPlay') === slateDark,
       selected: selected.every(el => getComputedStyle(el).color === amber)
     };
   });
-  eq(darkAmberAudit, { bulbs: true, autostop: true, autoplay: true, selected: true }, 'Dark theme amber accents are applied to bulbs, switches, and selected icons');
+  eq(darkThemeColorAudit, { bulbs: true, autostopSlate: true, autoplaySlate: true, selected: true }, 'Dark theme keeps Amber bulbs/selected icons and Slate Autostop/Auto-Compare icons');
   await p.emulateMedia({ colorScheme: 'light' });
   eq(fluentUiAudit.vocabOffHasSvg, false, 'Vocabulary Display OFF remains text-only without icon');
   eq(fluentUiAudit.hasLocalLanguageZi, true, 'Secondary candidate localLanguageZi (Local Language Zi 24 Regular) is registered in FluentIcons');
