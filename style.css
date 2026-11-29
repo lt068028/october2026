@@ -5045,10 +5045,23 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     line-height: 1.4;
     min-width: 220px;
 }
-.uebung11-page .settings-onoff .custom-tip-box .tip-line {
-    display: block;
+/* Practice 8.2 and Deutsche Übung 1.1: Auto-Compare label/content alignment */
+:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box {
+    min-width: 220px;
 }
-.uebung11-page .settings-onoff .custom-tip-box .tip-line + .tip-line {
+:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-line {
+    display: inline-grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0.35em;
+    align-items: start;
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: top;
+}
+:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-description {
+    min-width: 0;
+}
+:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-line + br + .tip-line {
     margin-top: 3px;
 }
 .uebung11-page .undetermined-footprint {

@@ -428,7 +428,8 @@ console.log('Testing Deutsche Übung 1.1 hover and tooltip contracts...');
 
 // 8.1 Autostop & Auto-Compare multi-line setting tooltips in HTML + Fluent SVG icons
 assert.ok(html.includes('<strong>ON:</strong> Stops automatically after 2s of silence.<br><strong>OFF:</strong> Uses the stop button.'), 'Autostop must have standard multi-line tooltip');
-assert.ok(html.includes('<strong>ON:</strong> Auto-plays the model audio and your recording in sequence after recording.<br><strong>OFF:</strong> Uses the Play buttons separately.'), 'Auto-Compare must have standard multi-line tooltip');
+assert.ok(html.includes('<span class="tip-line"><strong>ON:</strong><span class="tip-description">Auto-plays the model audio and your recording in sequence after recording.</span></span><br><span class="tip-line"><strong>OFF:</strong><span class="tip-description">Uses the Play buttons separately.</span></span>'), 'Auto-Compare must use separate ON/OFF label and description rows with the original wording and explicit break');
+assert.ok(html.includes('id="labelAutoPlay" class="mode-label active-mode custom-tip-wrap" tabindex="0"'), 'Auto-Compare tooltip host must be keyboard-focusable');
 assert.ok(html.includes('fluent-icon-arrowHookDownLeft'), 'Back link must use Arrow Hook Down Left Fluent SVG');
 assert.ok(html.includes('fluent-icon-speaker'), 'Voice label must use Speaker 2 Fluent SVG');
 assert.ok(html.includes('fluent-icon-playCircle'), 'Auto-Compare must use Play Circle 24 Regular Fluent SVG');
@@ -459,8 +460,8 @@ assert.ok(feedbackJs.includes('Could not be evaluated reliably.'), 'Shared rende
 assert.ok(feedbackJs.includes("badge.className = 'feedback-status feedback-status-'"), 'Shared renderer must create the undetermined status class');
 
 // 8.4 CSS styling for multi-line and status tooltips
-assert.ok(css.includes('.uebung11-page .settings-onoff .custom-tip-box'), 'CSS must format settings tooltips');
-assert.ok(css.includes('.uebung11-page .settings-onoff .custom-tip-box .tip-line'), 'CSS must format tip-line blocks');
+assert.ok(css.includes('.uebung11-page .settings-onoff .custom-tip-box'), 'CSS must preserve D1.1 settings tooltip formatting');
+assert.ok(css.includes(':is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-line') && css.includes('grid-template-columns: max-content minmax(0, 1fr);'), 'Auto-Compare tooltip rows must share the label/content grid across P8.2 and D1.1');
 assert.ok(feedbackCss.includes('.feedback-status-undetermined:hover'), 'Feedback CSS must support the undetermined tooltip interaction');
 
 // 8.5 tooltip-layout.js preserves .uebung11-page introductory tooltips
@@ -699,6 +700,57 @@ async function runRecordingLifecycleTests() {
         await page.goto('http://uebung11.test/uebung1.1.html');
         await page.waitForFunction(() => document.readyState === 'complete');
         await page.clock.install();
+        const autoCompareHost = page.locator('#labelAutoPlay');
+        const autoCompareTip = autoCompareHost.locator('.custom-tip-box');
+        const auditAutoCompareAtWidth = async width => {
+            await page.setViewportSize({ width, height: 1100 });
+            await autoCompareHost.hover();
+            const metrics = await autoCompareTip.evaluate(tip => {
+                const lines = [...tip.querySelectorAll('.tip-line')];
+                const measure = line => {
+                    const label = line.querySelector('strong'), desc = line.querySelector('.tip-description');
+                    const labelRect = label.getBoundingClientRect(), descRect = desc.getBoundingClientRect();
+                    const range = document.createRange();
+                    range.selectNodeContents(desc);
+                    return {
+                        labelRight: labelRect.right,
+                        descLeft: descRect.left,
+                        gap: parseFloat(getComputedStyle(line).columnGap) || 0,
+                        descLineStarts: [...range.getClientRects()].map(rect => rect.left),
+                        descTop: descRect.top,
+                        descBottom: descRect.bottom
+                    };
+                };
+                const rect = tip.getBoundingClientRect(), style = getComputedStyle(tip);
+                return {
+                    visible: style.visibility === 'visible',
+                    tooltip: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom },
+                    brCount: tip.querySelectorAll(':scope > br').length,
+                    lineCount: lines.length,
+                    on: lines[0] ? measure(lines[0]) : null,
+                    off: lines[1] ? measure(lines[1]) : null
+                };
+            });
+            assert.equal(metrics.visible, true, 'Auto-Compare tooltip is visible on hover at ' + width + 'px');
+            assert.equal(metrics.lineCount, 2, 'ON and OFF use separate label/description rows at ' + width + 'px');
+            assert.equal(metrics.brCount, 1, 'Auto-Compare retains the explicit break before OFF at ' + width + 'px');
+            assert.ok(Math.abs(metrics.on.descLeft - metrics.on.labelRight - metrics.on.gap) < 1, 'ON description aligns after its label at ' + width + 'px');
+            assert.ok(metrics.on.descLineStarts.length >= 2, 'ON description wraps at ' + width + 'px');
+            assert.ok(metrics.on.descLineStarts.every(x => Math.abs(x - metrics.on.descLineStarts[0]) < 1), 'ON wrapped lines share one start position at ' + width + 'px');
+            assert.ok(Math.abs(metrics.off.descLeft - metrics.off.labelRight - metrics.off.gap) < 1, 'OFF description aligns after its label at ' + width + 'px');
+            assert.ok(metrics.off.descTop >= metrics.on.descBottom - 1, 'OFF remains below the ON description at ' + width + 'px');
+            assert.ok(metrics.tooltip.left >= 0 && metrics.tooltip.right <= width && metrics.tooltip.top >= 0 && metrics.tooltip.bottom <= 1100, 'Auto-Compare tooltip stays within the viewport at ' + width + 'px');
+            await page.mouse.move(2, 2);
+        };
+        for (const width of [600, 768, 1024, 1440]) await auditAutoCompareAtWidth(width);
+        await page.evaluate(() => document.getElementById('toggleRecordMode').focus());
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement?.id), 'labelAutoPlay', 'Tab moves focus to the Auto-Compare tooltip host');
+        assert.equal(await autoCompareTip.evaluate(el => getComputedStyle(el).visibility), 'visible', 'Auto-Compare tooltip is visible on Tab Focus');
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.mouse.move(2, 2);
+        await page.setViewportSize({ width: 1440, height: 1100 });
+
 
         const copyButtons = page.locator('.uebung-copy-button');
         assert.equal(await copyButtons.count(), 4, 'There must be one Copy button under each drill');

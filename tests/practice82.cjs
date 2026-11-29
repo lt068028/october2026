@@ -10,6 +10,56 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
  await p.goto('http://p82.test/practice8.2.html');
  eq(errors,[],'initial render');eq(await p.locator('h1').textContent(),'Practice 8.2: 何か・何も・何でも','page title');
+ const autoCompareHost=p.locator('#labelAutoPlay');
+ const autoCompareTip=autoCompareHost.locator('.custom-tip-box');
+ const auditAutoCompareAtWidth=async width=>{
+  await p.setViewportSize({width,height:1000});
+  await autoCompareHost.hover();
+  const m=await autoCompareTip.evaluate(tip=>{
+   const lines=[...tip.querySelectorAll('.tip-line')];
+   const measure=line=>{
+    const label=line.querySelector('strong'),desc=line.querySelector('.tip-description');
+    const lr=label.getBoundingClientRect(),dr=desc.getBoundingClientRect();
+    const range=document.createRange();range.selectNodeContents(desc);
+    const fragments=[...range.getClientRects()];
+    return {
+     labelRight:lr.right,descLeft:dr.left,
+     gap:parseFloat(getComputedStyle(line).columnGap)||0,
+     descLineStarts:fragments.map(r=>r.left),
+     descTop:dr.top,descBottom:dr.bottom
+    };
+   };
+   const r=tip.getBoundingClientRect(),cs=getComputedStyle(tip);
+   return {
+    visible:cs.visibility==='visible',
+    viewportWidth:innerWidth,
+    tooltip:{left:r.left,right:r.right,top:r.top,bottom:r.bottom},
+    brCount:tip.querySelectorAll(':scope > br').length,
+    on:lines[0]?measure(lines[0]):null,
+    off:lines[1]?measure(lines[1]):null,
+    lineCount:lines.length
+   };
+  });
+  eq(m.visible,true,'Auto-Compare tooltip is visible on hover at '+width+'px');
+  eq(m.lineCount,2,'ON and OFF each have a separate label/description row at '+width+'px');
+  eq(m.brCount,1,'Auto-Compare keeps the explicit line break before OFF at '+width+'px');
+  eq(Math.abs(m.on.descLeft-m.on.labelRight-m.on.gap)<1,true,'ON description starts after its label column at '+width+'px');
+  eq(m.on.descLineStarts.length>=2,true,'ON description wraps at '+width+'px');
+  eq(m.on.descLineStarts.every(x=>Math.abs(x-m.on.descLineStarts[0])<1),true,'ON wrapped lines share one description start position at '+width+'px');
+  eq(Math.abs(m.off.descLeft-m.off.labelRight-m.off.gap)<1,true,'OFF description starts after its label column at '+width+'px');
+  eq(m.off.descTop>=m.on.descBottom-1,true,'OFF remains below the ON description at '+width+'px');
+  eq(m.tooltip.left>=0&&m.tooltip.right<=width&&m.tooltip.top>=0&&m.tooltip.bottom<=1000,true,'Auto-Compare tooltip stays inside the viewport at '+width+'px');
+  await p.mouse.move(2,2);
+ };
+ for(const width of [600,768,1024,1440])await auditAutoCompareAtWidth(width);
+ await p.evaluate(()=>document.getElementById('toggleRecordMode').focus());
+ await p.keyboard.press('Tab');
+ eq(await p.evaluate(()=>document.activeElement?.id),'labelAutoPlay','Tab moves focus to the Auto-Compare tooltip host');
+ eq(await autoCompareTip.evaluate(el=>getComputedStyle(el).visibility),'visible','Auto-Compare tooltip is visible on Tab Focus');
+ await p.evaluate(()=>document.activeElement?.blur());
+ await p.mouse.move(2,2);
+ await p.setViewportSize({width:1440,height:1000});
+
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>({text:el.textContent.trim(),brCount:el.querySelectorAll('br').length})),{text:'ON: Stops automatically after 2s of silence.OFF: Uses the stop button.',brCount:1},'Autostop tooltip text and explicit line break are present in the DOM');
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>getComputedStyle(el).textAlign),'left','Autostop hover tooltip text is left-aligned');
  eq(await p.locator('.example-box').count(),4,'four Example groups');
@@ -1046,20 +1096,37 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       const el = document.querySelector(t.sel);
       if (!el) return { found: false };
       const cs = getComputedStyle(el);
-      const textMatch = el.textContent.trim().replace(/\s+/g, ' ') === t.text;
+      const renderedText = t.sel === '#labelAutoPlay .custom-tip-box'
+        ? [...el.querySelectorAll('.tip-line')].map(line => line.querySelector('strong').textContent + ' ' + line.querySelector('.tip-description').textContent).join('')
+        : el.textContent.trim().replace(/\s+/g, ' ');
+      const textMatch = renderedText === t.text;
       const hasBr = Boolean(el.querySelector('br'));
       const leftAligned = cs.textAlign === 'left';
       return { found: true, textMatch, brMatch: hasBr === t.br, leftAligned };
     });
 
-    const autoCompareLabel = document.querySelector('#labelAutoPlay')?.textContent.replace(/[\n\r]+/g, ' ').trim().startsWith('Auto-Compare');
+    const autoCompareHost = document.querySelector('#labelAutoPlay');
+    const autoCompareTip = autoCompareHost?.querySelector('.custom-tip-box');
+    const autoCompareRows = [...(autoCompareTip?.querySelectorAll('.tip-line') || [])];
+    const autoCompareStructure = Boolean(
+      autoCompareHost?.tabIndex === 0 &&
+      autoCompareRows.length === 2 &&
+      autoCompareRows[0].querySelector('strong')?.textContent === 'ON:' &&
+      autoCompareRows[0].querySelector('.tip-description')?.textContent === 'Auto-plays the model audio and your recording in sequence after recording.' &&
+      autoCompareRows[0].nextElementSibling?.tagName === 'BR' &&
+      autoCompareRows[1].querySelector('strong')?.textContent === 'OFF:' &&
+      autoCompareRows[1].querySelector('.tip-description')?.textContent === 'Uses the Play buttons separately.' &&
+      getComputedStyle(autoCompareRows[0]).display === 'inline-grid'
+    );
+    const autoCompareLabel = autoCompareHost?.textContent.replace(/[\n\r]+/g, ' ').trim().startsWith('Auto-Compare');
 
     return {
       allFound: results.every(r => r.found),
       allTextMatch: results.every(r => r.textMatch),
       allBrMatch: results.every(r => r.brMatch),
       allLeftAligned: results.every(r => r.leftAligned),
-      autoCompareLabel
+      autoCompareLabel,
+      autoCompareStructure
     };
   });
 
@@ -1068,8 +1135,9 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     allTextMatch: true,
     allBrMatch: true,
     allLeftAligned: true,
-    autoCompareLabel: true
-  }, 'All 11 Global Settings tooltips have left-aligned text, correct wording with -s, br where required, and Auto-Compare label');
+    autoCompareLabel: true,
+    autoCompareStructure: true
+  }, 'Global Settings tooltips retain left-aligned wording; Auto-Compare uses separate grid rows and a keyboard-focusable host');
 
   // Verify disabled Copy button opacity (0.55) and Mismatch error color consistency (Light/Dark)
   const copyOpacity = await p.evaluate(() => {
