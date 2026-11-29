@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     'aruku no kanji',
                     'the kanji for aruku (to walk)'
                 ],
-                ['しる', '知る', 'shiru', 'know']
+                ['しる', '知る', 'shiru', 'learn about']
             ],
             subject: '',
             object: '「歩く」の漢字',
