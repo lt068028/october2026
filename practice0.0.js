@@ -52,13 +52,13 @@ const sections=[
    [
     {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
     {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,pending:true,responseRules:{
-     yes:{model:'はい、もう、飲みました。',answerRule:{type:'optional-prefix',required:'飲みました',optional:['はい','もう','コーヒーを']}},
-     no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'optional-prefix',required:'飲んでいません',optional:['いいえ','まだ','コーヒーを']}}
+     yes:{model:'はい、もう、飲みました。',answerRule:{type:'optional-prefix',required:'飲みました',opposite:'飲んでいません',optional:['はい','もう','コーヒーを']}},
+     no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'optional-prefix',required:'飲んでいません',opposite:'飲みました',optional:['いいえ','まだ','コーヒーを']}}
     }}
    ],
    [
     {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:['2020年から','住んでいます','です']}}
    ]
   ]
  }
@@ -74,6 +74,9 @@ function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
 function mismatchReasonFor(raw,r){
  if(r?.pending)return 'pending';
  if(!DrillAnswer.formAllowed(raw,speechStyle))return 'form';
+ const value=normalizeToken(raw),rule=r?.answerRule;
+ if(rule?.type==='optional-prefix'&&!value.includes(normalizeToken(rule.required)))return 'incomplete';
+ if(rule?.type==='exact'&&rule.incompleteElements?.some(part=>value.includes(normalizeToken(part))))return 'incomplete';
  return 'text';
 }
 function evaluateAnswer(raw,r){
@@ -81,10 +84,18 @@ function evaluateAnswer(raw,r){
  const value=normalizeToken(raw);
  if(!value||!DrillAnswer.formAllowed(raw,speechStyle))return 'mismatch';
  const rule=r.answerRule;
- if(rule.type==='exact')return rule.accepted.some(answer=>normalizeToken(answer)===value)?'accepted':'mismatch';
+ if(rule.type==='exact'){
+  if(rule.accepted.some(answer=>normalizeToken(answer)===value))return 'accepted';
+  if(rule.accepted.some(answer=>normalizeToken(answer).startsWith(value)))return 'incomplete';
+  if(rule.incompleteElements?.some(part=>value.includes(normalizeToken(part))))return 'incomplete';
+  return 'mismatch';
+ }
  if(rule.type==='optional-prefix'){
+  if(rule.opposite&&value.includes(normalizeToken(rule.opposite)))return 'mismatch';
+  const required=normalizeToken(rule.required);
+  if(!value.includes(required))return 'incomplete';
   const prefix=rule.optional.map(token=>'(?:'+normalizeToken(token)+')?').join('');
-  return new RegExp('^'+prefix+normalizeToken(rule.required)+'$','u').test(value)?'accepted':'mismatch';
+  return new RegExp('^'+prefix+required+'$','u').test(value)?'accepted':'mismatch';
  }
  return 'mismatch';
 }
@@ -740,6 +751,20 @@ function findDiff(actual, reference) {
     };
 }
 
+const INCOMPLETE_TIPS = ['Getting closer!', 'Almost there!', 'Keep it up!', 'Nice flow!', 'Great start!'];
+const FOOTPRINTS_PATHS = [
+ 'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z',
+ 'M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z',
+ 'M16 17h4',
+ 'M4 13h4'
+];
+function createFootprintsSvg(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(key,value);
+ svg.classList.add('p82-incomplete-svg');
+ for(const d of FOOTPRINTS_PATHS){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);}
+ return svg;
+}
 function showResult(key,notice='') {
  const v=views.get(key);if(!v)return;const value=saved.get(key);
  v.result.classList.remove('not-recorded-yet','recording-status');v.result.replaceChildren();v.mainRow.replaceChildren(v.result);
@@ -749,7 +774,22 @@ function showResult(key,notice='') {
   const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
   const judgment=evaluateAnswer(value.raw,v.r);
   value.judgment=judgment;
+  value.status=judgment;
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
+  else if(judgment==='incomplete'){
+   const mark=node('span','p82-incomplete-mark custom-tip-wrap');
+   mark.tabIndex=0;
+   mark.append(createFootprintsSvg());
+   const tip=node('span','custom-tip-box',INCOMPLETE_TIPS[Math.floor(Math.random()*INCOMPLETE_TIPS.length)]);
+   tip.setAttribute('role','tooltip');
+   mark.append(tip);
+   const reroll=()=>{tip.textContent=INCOMPLETE_TIPS[Math.floor(Math.random()*INCOMPLETE_TIPS.length)];window.DrillTooltips?.position(mark,tip);};
+   mark.addEventListener('mouseenter',reroll);
+   mark.addEventListener('focus',reroll);
+   const cleanText=displayed.trimEnd();
+   const trailingEllipsis=/(?:…|\.\.\.)$/.test(cleanText)?cleanText:cleanText+'…';
+   v.result.append(mark,document.createTextNode(trailingEllipsis));
+  }
   else{
    v.result.textContent=displayed;
    if(judgment==='mismatch'){
@@ -1219,7 +1259,8 @@ function entriesFor82(si) {
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
-            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + raw);
+            const mark=r.answerRule?(entry.status==='accepted'?'✅ ':entry.status==='incomplete'?'👣 ':entry.status==='mismatch'?'🔥 ':''):'';
+            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + raw);
         });
     });
     return entries;
