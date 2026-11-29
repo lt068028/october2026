@@ -54,6 +54,11 @@ const drillsData = [
             hintGenders: [null, "n", null],
             regionalCueIndex: 1,
             regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
+            regionalVocabulary: {
+                DE: { singular: { form: "das Handy", gender: "n" } },
+                AT: { singular: { form: "das Handy", gender: "n" } },
+                CH: { singular: { form: "das Natel", gender: "n" } }
+            },
             regionalModels: {
                 DE: "Hast du dein Handy dabei?",
                 AT: "Hast du dein Handy dabei?",
