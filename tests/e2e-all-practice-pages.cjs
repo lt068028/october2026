@@ -558,7 +558,7 @@ async function setupPage(browser, pageName, width = 1440) {
                         drill2Disabled: document.querySelector('#drill2 .p82-copy-button').disabled
                     };
                 });
-                check(priorDrillCopy.drill1Disabled === false && priorDrillCopy.drill2Disabled === false, 'Practice 0.0 Drill 2 cumulative Copy is enabled when Drill 1 has saved results');
+                check(priorDrillCopy.drill1Disabled === false && priorDrillCopy.drill2Disabled === true, 'Practice 0.0 Copy buttons are enabled only by results in their own Drill');
 
                 const copyText = await page.evaluate(() => {
                     const state = window.practice00State;
@@ -573,6 +573,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(copyText.includes('Practice 0.0 — Drill 1: Test Sentences') && copyText.includes('Practice 0.0 — Drill 2: Questions & Answers'), 'Practice 0.0 cumulative Copy includes both Drill headers');
                 check(['DRILL1-COPY', 'DRILL2-Q-COPY', 'DRILL2-A-COPY', 'DRILL2-2-Q-COPY', 'DRILL2-2-A-COPY'].every(value => copyText.includes(value)), 'Practice 0.0 cumulative Copy includes saved results from both Drills');
+                check(copyText.includes('1. Q: DRILL2-Q-COPY') && copyText.includes('2. A: DRILL2-A-COPY') && copyText.includes('3. Q: DRILL2-2-Q-COPY') && copyText.includes('4. A: DRILL2-2-A-COPY'), 'Practice 0.0 cumulative Copy preserves Q/A row labels');
             }
 
             // 6. Page-Specific Behavioral Tests & Churn Verification
