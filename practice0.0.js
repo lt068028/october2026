@@ -35,31 +35,35 @@ function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\p{P}\p{Z}\s]/gu,''),'ja');}
 function normalize(text){return normalizeToken(text);}
 const sections=[
- {title:'Drill 1: Test Sentences',instruction:'Use the cues to say each model sentence.'},
- {title:'Drill 2: Questions & Answers',instruction:'Use the cues to ask and answer each question.'}
-];
-const drillSets=[
- [
-  [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします'}],
-  [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます'}]
- ],
- [
-  [
-   {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
-   {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,pending:true,responseRules:{
-    yes:{model:'はい、もう、飲みました。',answerRule:{type:'optional-prefix',required:'飲みました',optional:['はい','もう','コーヒーを']}},
-    no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'optional-prefix',required:'飲んでいません',optional:['いいえ','まだ','コーヒーを']}}
-   }}
-  ],
-  [
-   {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-   {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
+ {
+  title:'Drill 1: Test Sentences',
+  instruction:'Use the cues to say each model sentence.',
+  cards:[
+   [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします'}],
+   [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます'}]
   ]
- ]
+ },
+ {
+  title:'Drill 2: Questions & Answers',
+  instruction:'Use the cues to ask and answer each question.',
+  cards:[
+   [
+    {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
+    {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,pending:true,responseRules:{
+     yes:{model:'はい、もう、飲みました。',answerRule:{type:'optional-prefix',required:'飲みました',optional:['はい','もう','コーヒーを']}},
+     no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'optional-prefix',required:'飲んでいません',optional:['いいえ','まだ','コーヒーを']}}
+    }}
+   ],
+   [
+    {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
+   ]
+  ]
+ }
 ];
 function makeRow(id,spec,extra={}){const r={id,...spec,...extra};r.text=r.model||'';r.hira=displayKana(r.text);r.refs=r.text?[r.text,r.hira]:[];if(r.text)STTDisplay.register(r.text,r.hira);return r;}
 function sentenceFor(spec){return spec.model;}
-function rowsFor(si){return (drillSets[si]||[]).map(card=>card.map(spec=>{
+function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
  if(!spec.yn)return makeRow(spec.id,spec);
  const answer=choices.get(spec.id);
  if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{pending:true});
@@ -857,7 +861,7 @@ function updateYnChoice(rowId, value) {
  const entry=[...views.entries()].find(([,v])=>v.r.id===rowId);
  if(!entry)return;
  const [oldKey,v]=entry;
- const spec=drillSets.flat(2).find(item=>item.id===rowId);
+ const spec=sections.flatMap(section=>section.cards||[]).flat().find(item=>item.id===rowId);
  const response=spec?.responseRules?.[value];
  if(!response)return;
  choices.set(rowId,value);
