@@ -524,7 +524,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     return {
                         model: row.text,
                         statuses: [state.evaluateAnswer('2020年から。', row), state.evaluateAnswer('ウィーンに住んでいます。', row)],
-                        accepted: ['2020年から、ウィーンに住んでいます。', '2020年からです.']
+                        accepted: ['2020年から、ウィーンに住んでいます。', '2020年からです。']
                             .map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['2020年から。', 'ウィーンに住んでいます。']
                             .map(answer => state.matchesAnswer(answer, row))
