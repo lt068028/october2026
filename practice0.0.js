@@ -79,7 +79,9 @@ function mismatchReasonFor(raw,r){
 function evaluateAnswer(raw,r){
  if(!r||r.pending||!r.answerRule)return 'pending';
  const value=normalizeToken(raw);
- if(!value||!DrillAnswer.formAllowed(raw,speechStyle))return 'mismatch';
+ if(!DrillAnswer.formAllowed(raw,speechStyle))return 'mismatch';
+ if(DrillAnswer.isResponseWordOnly(raw))return 'incomplete';
+ if(!value)return String(raw??'').trim()?'incomplete':'mismatch';
  const rule=r.answerRule;
  if(rule.type==='exact'){
   if(rule.accepted.some(answer=>normalizeToken(answer)===value))return 'accepted';
