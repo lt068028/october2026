@@ -12,39 +12,47 @@ const drillsData = [
         instruction: "Use the cues to form a complete sentence.",
         learningFocus: "Test Sentences",
         example: {
-            cue: "Das / sein / ein Test",
-            cueParts: ["Das", "sein", "ein Test"],
+            cue: "Das / sein / e+ Test",
+            cueParts: ["Das", "sein", "Test"],
+            articleMarkers: [null, null, "e+"],
             hints: ["This", "to be", "a test"],
             model: "Das ist ein Test."
         },
         items: [
             {
                 id: "d1_1",
-                cue: "Ich / machen / einen Test",
-                cueParts: ["Ich", "machen", "einen Test"],
+                cue: "Ich / machen / e+ Test",
+                cueParts: ["Ich", "machen", "Test"],
+                articleMarkers: [null, null, "e+"],
                 hints: ["I", "to take", "a test"],
                 englishCueParts: [
                     { text: "I" },
                     { text: "take" },
-                    { text: "test", article: "E+" }
+                    { text: "test" }
                 ],
                 model: "Ich mache einen Test."
             },
             {
                 id: "d1_2",
-                cue: "Ich / beginnen / einen Test",
-                cueParts: ["Ich", "beginnen", "einen Test"],
+                cue: "Ich / beginnen / e+ Test",
+                cueParts: ["Ich", "beginnen", "Test"],
+                articleMarkers: [null, null, "e+"],
                 hints: ["I", "to start", "a test"],
                 englishCueParts: [
                     { text: "I" },
                     { text: "start" },
-                    { text: "test", article: "E+" }
+                    { text: "test" }
                 ],
                 model: "Ich beginne einen Test."
             }
         ]
     }
 ];
+
+function getCueArticlePrefix(item, index) {
+    const marker = item?.articleMarkers?.[index];
+    return marker === "e+" || marker === "d+" ? marker + " " : "";
+}
 
 function normalizeGerman(text) {
     if (!text) return "";
@@ -231,9 +239,9 @@ function initGermanDrill() {
             const escapeCueText = value => String(value).replace(/[&<>"']/g, ch => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
             })[ch]);
-            return item.englishCueParts.map(part => {
-                const articleMarker = part.article === "E+" || part.article === "D+" ? part.article + " " : "";
-                return '<span class="target-word">' + escapeCueText(articleMarker + part.text) + '</span>';
+            return item.englishCueParts.map((part, idx) => {
+                const articlePrefix = getCueArticlePrefix(item, idx);
+                return '<span class="target-word">' + escapeCueText(articlePrefix + part.text) + '</span>';
             }).join(" / ");
         }
         if (item.cueParts && item.hints && item.cueParts.length === item.hints.length) {
@@ -255,13 +263,14 @@ function initGermanDrill() {
                         partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + hint + '</span></span>';
                     }
                 }
+                const articlePrefix = getCueArticlePrefix(item, idx);
                 if (isRegionalPlace) {
                     const altHtml = currentVariety === "DE"
                         ? '<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">' + createFlagSvgMarkup("AT") + createFlagSvgMarkup("CH") + '</span><span class="uebung-cue-alt-text">das Spital</span></span>'
                         : '<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">' + createFlagSvgMarkup("DE") + '</span><span class="uebung-cue-alt-text">das Krankenhaus</span></span>';
-                    return '<span class="uebung-cue-place-stack">' + partHtml + altHtml + '</span>';
+                    return articlePrefix + '<span class="uebung-cue-place-stack">' + partHtml + altHtml + '</span>';
                 }
-                return partHtml;
+                return articlePrefix + partHtml;
             });
             return parts.join(" / ");
         }
@@ -1742,6 +1751,7 @@ if (typeof module !== "undefined" && module.exports) {
         drillsData,
         evaluateGermanAnswer,
         normalizeGerman,
-        getModel
+        getModel,
+        getCueArticlePrefix
     };
 }
