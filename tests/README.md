@@ -81,7 +81,7 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **CI 登録状況（全 85 テスト）**：`.github/workflows/test.yml` の Group 1〜5 に登録されている 70 テストが CI 実行対象です。残り 15 テスト（`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`）は **CI 対象外（個別補助検証）** です。
+- **CI 登録状況（全 86 テスト）**：`.github/workflows/test.yml` の Group 1〜5 に登録されている 70 テストが CI 実行対象です。残り 16 テスト（`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `practice96.cjs`, `qa-role-policy.cjs`）は **CI 対象外（個別補助検証）** です。
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.1 音声操作・録音・リレー・ライフサイクル
@@ -133,6 +133,11 @@ node tests/relay-zero-gap.cjs
   - **対象**: 認識対象7ページ
   - **検証内容**: 各文体での「よ／ね／よね」、Formal質問の「か」、数字の表記揺れ、主語と目的語の区別、時間条件、言い直し、Habit必須語の正誤判定（255項目）。
   - **実行場面**: 回答判定ルールや正規化ロジックの修正時。
+- **`node tests/practice96.cjs`**
+  - **対象**: Practice 9.6 試験実装 Drill 3
+  - **検証内容**: Ex／Dr1〜Dr4のモデル表示、Formal／Informal／Casualのモデル文とTTS、短答・全文回答のAllowed Answer SetとAccepted／Incomplete／Mismatch、Q/A録音・STT・録音再生、Script Mode／Speech Style切替時の保存状態、raw STT Copyと再生維持、否定SVGマーカー、強調色トークン、Tooltip（Hover／Focus／Escape／Touch）、600／900／1440pxのレイアウト。
+  - **CI登録**: 個別補助検証（現行Group 1〜5には未登録）。Workflowへの登録は別途ユーザー承認を要する。
+  - **実行場面**: Practice 9.6 Drill 3の試験実装を検証する場合。
 - **`node tests/stt-display.cjs`**
   - **対象**: 全10対象ページ
   - **検証内容**: 平仮名保持、課別カタカナ、専攻限定語彙、境界判定、同音語、全角記号・空白の処理、誤答差分の文字対応。

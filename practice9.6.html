@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice 9.6 — Drill 3</title>
+    <link rel="icon" type="image/svg+xml" href="favicon-jp.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261128-p96-drill3">
+    <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
+    <style>
+        .practice96-page .p96-example-section { margin: 12px 0 var(--example-drill-gap, 24px); }
+        .practice96-page .p96-example-section > h3 { margin: 0 0 8px; }
+        .practice96-page .p96-cue-words { display: block; min-width: 0; line-height: 1.5; }
+        .practice96-page .p96-cue-separator { white-space: pre; color: var(--text-secondary); }
+        .practice96-page .p96-negative-marker { display: inline-block; vertical-align: -0.08em; margin-inline: 2px; flex: 0 0 auto; }
+        .practice96-page .p96-model-text { display: block; margin-top: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+        .practice96-page .p96-tip-ja, .practice96-page .p96-tip-en { display: block; }
+        .practice96-page .p96-tip-ja { font-weight: 700; }
+        .practice96-page .p96-tip-en { margin-top: 2px; }
+        .practice96-page .vocab-inline { display: inline-flex; flex-direction: column; margin-inline-start: 5px; font-size: .82em; line-height: 1.25; vertical-align: middle; }
+        .practice96-page .p96-card { margin-bottom: 10px; }
+        .practice96-page .p96-drill-section { margin-top: var(--practice-section-gap, 24px); }
+        .practice96-page .p96-notice { display: block; margin-top: 4px; font-size: 18.2px; color: var(--text-secondary); }
+        .practice96-page .p96-top-right-col { display: flex; justify-content: flex-end; margin-top: 8px; }
+        .practice96-page .p96-copy-area { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin: 12px 0 4px; }
+        .practice96-page .p96-copy-button { display: inline-flex; align-items: center; gap: 6px; }
+        .practice96-page .p96-copy-icon { width: 20px; height: 20px; flex: 0 0 auto; }
+        .practice96-page .p96-copy-help { color: var(--text-secondary); font-size: .85em; }
+        .practice96-page .p96-incomplete { display: inline-flex; vertical-align: middle; color: var(--text-secondary); margin-inline-end: 4px; }
+        .practice96-page .p96-incomplete svg { display: block; }
+        .practice96-page .p96-relay-stop { cursor: pointer; }
+        .practice96-page .p96-cue-words .tooltip-wrap { white-space: nowrap; }
+        .practice96-page .p96-model-text .semantic-negative { color: var(--semantic-negative-color); font-weight: 700; }
+        .practice96-page .p96-model-text .grammar-highlight { color: var(--grammar-highlight-color); font-weight: 700; }
+        .practice96-page .settings-row { align-items: center; }
+        .practice96-page .settings-onoff { display: inline-flex; align-items: center; gap: 8px; }
+        @media (max-width: 900px) {
+            .practice96-page .settings-row { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body class="site-scale practice96-page" data-practice="9.6">
+    <div class="main-header page-header">
+        <div class="page-heading">
+            <h1>Practice 9.6</h1>
+            <a href="index.html" class="back-link custom-tip-wrap" data-tip-escape="true">
+                <span aria-hidden="true">↶</span> もどる
+                <span class="custom-tip-box">Return to Practice Menu.</span>
+            </a>
+        </div>
+        <div class="compact-settings">
+            <div class="settings-row">
+                <div class="control-item">
+                    <div id="scriptModeControl" class="segmented-control" role="group" aria-label="Script Mode">
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="hiragana" aria-pressed="false">
+                            Hiragana Only
+                            <span class="custom-tip-box">Displays model sentences in Hiragana.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap is-selected" data-value="kanji" aria-pressed="true">
+                            With漢字
+                            <span class="custom-tip-box">Displays model sentences with Kanji and Kana.</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <div id="speechStyleControl" class="segmented-control" role="group" aria-label="Speech Style">
+                        <button type="button" class="segmented-option custom-tip-wrap is-selected" data-value="formal" aria-pressed="true">
+                            Formal
+                            <span class="custom-tip-box">Polite speech.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="informal" aria-pressed="false">
+                            Informal
+                            <span class="custom-tip-box">Plain speech.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="casual" aria-pressed="false">
+                            Casual
+                            <span class="custom-tip-box">Relaxed speech.</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <div id="hintModeControl" class="segmented-control" role="group" aria-label="Vocabulary Display">
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="off" aria-pressed="false">
+                            OFF
+                            <span class="custom-tip-box">Hides vocabulary hints.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap is-selected" data-value="hover" aria-pressed="true">
+                            Hover
+                            <span class="custom-tip-box">Shows vocabulary hints on hover or touch.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="display" aria-pressed="false">
+                            Display
+                            <span class="custom-tip-box">Always shows vocabulary hints.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="p96-top-right-col">
+            <div class="control-group settings-group-right compact-settings">
+                <div class="control-item settings-onoff">
+                    <span id="labelAutoRecord" class="mode-label active-mode custom-tip-wrap" data-tip-escape="true">
+                        Autostop
+                        <span class="custom-tip-box"><strong>ON:</strong> Stops after 2 seconds of silence following speech. Recording stops if no speech starts within 5 seconds. <strong>OFF:</strong> Uses the stop button. All recordings stop after 20 seconds.</span>
+                    </span>
+                    <label class="switch">
+                        <input type="checkbox" id="toggleRecordMode" aria-label="Autostop" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="control-item settings-onoff">
+                    <span id="labelAutoPlay" class="mode-label active-mode custom-tip-wrap" data-tip-escape="true">
+                        Auto-Compare
+                        <span class="custom-tip-box"><strong>ON:</strong> Plays the model audio and your recording in sequence after recording. <strong>OFF:</strong> Uses the Play buttons separately.</span>
+                    </span>
+                    <label class="switch">
+                        <input type="checkbox" id="togglePlaybackMode" aria-label="Auto-Compare" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="drill96Container"></div>
+
+    <div class="voice-guide-footer">
+        <label for="voiceSelect" class="voice-select-label">Voice:</label>
+        <select id="voiceSelect" class="voice-select" aria-label="Voice"></select>
+        <span class="voice-help-icon custom-tip-wrap" tabindex="0" data-tip-escape="true" aria-label="Voice help">?
+            <span class="custom-tip-box">If no voices appear, you can add a Japanese voice in your device's Text-to-Speech settings.</span>
+        </span>
+    </div>
+
+    <script src="semantic-display.js?v=20261106-semantic-colors"></script>
+    <script src="fluent-icons.js?v=20261111-qa-allpages"></script>
+    <script src="conversation-display.js?v=20261111-qa-role-rules"></script>
+    <script src="drill-audio-session.js?v=20261128-d11-stage5"></script>
+    <script src="drill-answer-rules.js?v=20261126-copyall-nowrap"></script>
+    <script src="stt-display.js"></script>
+    <script src="feedback-status-icons.js?v=20261112-allpages"></script>
+    <script src="practice9.6.js?v=20261129-drill3-trial"></script>
+    <script src="settings-appearance.js"></script>
+    <script src="tooltip-layout.js?v=20261128-d11-stage5"></script>
+    <script src="content-layout.js?v=20261126-content-layout"></script>
+</body>
+</html>
