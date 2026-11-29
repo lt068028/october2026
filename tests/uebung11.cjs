@@ -21,6 +21,9 @@ const d00 = require(path.join(root, 'uebung0.0.js'));
 const d00Drill2 = d00.drillsData.find(drill => drill.number === 2);
 assert.ok(d00Drill2, 'D0.0 must register Drill 2');
 assert.equal(d00Drill2.items.length, 4, 'D0.0 Drill 2 must contain exactly four questions');
+assert.equal(d00Drill2.items[0].id, 'd2_1', 'D0.0 Y/N selection must target Drill 2 Item 1');
+assert.equal(d00Drill2.items[0].yn, true, 'D0.0 Drill 2 Item 1 must render Y/N answer buttons');
+assert.ok(d00Drill2.items.slice(1).every(item => item.yn !== true), 'D0.0 Y/N answer buttons must not appear on Drill 2 Items 2–4');
 assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {}).every(model => model.endsWith('?'))), 'All D0.0 Drill 2 regional models must be questions');
 assert.deepEqual(
     d00Drill2.items.map(item => item.id),

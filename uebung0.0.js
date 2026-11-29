@@ -69,6 +69,7 @@ const drillsData = [
         items: [
             {
                 id: "d2_1",
+                yn: true,
                 cue: "Du / d+ Handy / dabei haben",
                 cueParts: ["Du", "Handy", "dabei haben"],
                 articleMarkers: [null, "d+", null],
