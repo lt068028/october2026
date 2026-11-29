@@ -259,12 +259,13 @@
 | ④ Speech Style — Casual | `Home 24 Filled` | `homeFilled` (`filled`) | `0 0 24 24` | — | `24×24px`（枠内最大） |
 | ④ Vocabulary Display — Hover | `Chat Hint Half 24 Filled` | `chatHintHalfFilled` (`filled`) | `0 0 24 24` | 約20 | `24×24px` |
 | ④ Vocabulary Display — Display | `Edit Line Horizontal 3 24 Filled` | `editLineHorizontal3Filled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px` |
-| ④ Autostop | `Mic 24 Filled` | `micFilled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`、アンバーゴールド（`#fbbf24`） |
-| ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、アンバーゴールド（`#fbbf24`） |
+| ④ Autostop | `Mic 24 Filled` | `micFilled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
+| ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
-- **アンバーゴールド（`#fbbf24`）の統一適用**：説明文の電球5箇所、Autostop、Auto-Compareにはセグメントボタンの選択色と完全に同一の `#fbbf24` をLight/Dark問わず固定適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。
+- **アンバーゴールド（`#fbbf24`）の適用範囲**：説明文の電球5箇所にLight/Dark問わず適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。Autostop・Auto-Compareには適用しない。
+- **Autostop / Auto-Compare のアイコン色**：両アイコンはSlate系を使用し、Light `#475569` / Dark `#cbd5e1` とする。Light/Darkのテーマに応じて切り替え、アンバーゴールドにはしない。
 - **Global Settingsのホバー説明（全採用ページ共通／2026-11-19）**：
   - 対象はGlobal Settingsパネル内の設定項目およびVoiceヘルプの説明領域とする。Practice 8.2の11領域は初期リファレンスであり、同じ設定項目を採用する既存・新規ページにも適用する。既存ページは改修機会に順次移行し、新規ページは制作時から適用する。設定項目のないページへ項目を追加する義務はない。
   - 説明テキスト領域は左詰め（`text-align: left`）とする。対象はGlobal Settings内の説明に限り、設問内の語彙Hoverやその他の一般ツールチップへ自動拡張しない。
