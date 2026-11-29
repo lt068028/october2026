@@ -731,15 +731,15 @@ function createExampleArrowSvg(){
 function addExample(root,si){
  if(si!==0)return;
  const ex=node('div','example-box example-text-layout p81-example');
- const r=makeRow('example-model',{cueIds:['this','test'],model:'これはテストです',kind:'Model'});
- const row=node('div','p81-example-row'),kind=node('span','example-label-title p81-kind','Model');
+ const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。'});
+ const row=node('div','p81-example-row');
  const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
  const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
  const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
  const model=node('span','p81-model');model.innerHTML=modelHTML(r,{withWordTooltips:false});
- row.append(kind,cue,arrow,listen,model);ex.append(row);root.append(ex);
+ row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
 }
 function updateUnlearnedLexicon(){
  const kanjiGroup=$('unlearnedKanjiGroup'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
@@ -825,7 +825,7 @@ function renderEnglishCuePanel(){
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
  const cueDesc=node('span','info-panel-desc drill-cue-description');
  cueDesc.append(createLightbulbIcon(),document.createTextNode('Use English cues for Drill 1.'));
- copy.append(node('span','info-panel-title drill-cue-title','Drill 1: Practice with English cues'),cueDesc);
+ copy.append(node('span','info-panel-title drill-cue-title','Drill X: Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));
@@ -1153,7 +1153,7 @@ function entriesFor82(si) {
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
             const role = r.kind ? r.kind + ': ' : '';
-            entries.push(rowNum + '. ' + role + raw);
+            entries.push(rowNum + '. ' + raw);
         });
     });
     return entries;
