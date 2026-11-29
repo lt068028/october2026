@@ -457,7 +457,8 @@ assert.ok(html.includes('fluent-icon-playCircle'), 'Auto-Compare must use Play C
 assert.ok(html.includes('fluent-icon-micFilled'), 'Autostop must use Mic 24 Filled Fluent SVG');
 assert.ok(html.includes('fluent-icon-chatHintHalfFilled'), 'Hover must use Chat Hint Half 24 Filled Fluent SVG');
 assert.ok(html.includes('fluent-icon-editLineHorizontal3Filled'), 'Display must use Edit Line Horizontal 3 24 Filled Fluent SVG');
-assert.ok(js.includes('fluent-icon-lightbulb'), 'Instruction panel must use outline Lightbulb Fluent SVG');
+assert.ok(js.includes('FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular")'), 'D1.1 Drill 5 must request the Regular Lightbulb Fluent SVG');
+assert.ok(fluentJs.includes('"lightbulb": "M12.000008,2.00139734'), 'fluent-icons.js must provide the official Regular Lightbulb path');
 assert.ok(!js.includes('b.textContent = "Playing..."'), 'Must abolish Playing... text during Drill model playback');
 assert.ok(js.includes('key === "d1_1" ? "Play your recorded voice." : ""'), 'Recorded play hover must be restricted to Drill 1 Item 1 only');
 assert.ok(js.includes('createFlagSvgMarkup'), 'Must render DE/AT/CH vector SVG flags');
@@ -849,6 +850,12 @@ async function runRecordingLifecycleTests() {
         const englishCueToggle = page.locator("#drill5Container .drill-cue-button");
         assert.equal(await page.locator("#drill5Container .drill-cue-title").textContent(), "Drill 5: Practice with English cues");
         assert.equal(await page.locator("#drill5Container").count(), 1);
+        const drill5Lightbulb = page.locator("#drill5Container .drill-cue-description svg");
+        assert.equal(await drill5Lightbulb.getAttribute("class"), "p82-lightbulb-icon fluent-icon fluent-icon-lightbulb",
+            "D1.1 Drill 5 renders the Regular Lightbulb variant, not Filled");
+        assert.equal(await drill5Lightbulb.locator("path").getAttribute("d"),
+            await page.evaluate(() => window.FluentIcons.PATHS.lightbulb),
+            "D1.1 Drill 5 renders the registered Regular Lightbulb path");
         const exampleCuesBefore = await page.locator("#drillsContainer .example-box .cue-content").evaluateAll(nodes =>
             nodes.map(node => [...node.querySelectorAll(".target-word")].map(word => word.textContent).join(" / "))
         );
