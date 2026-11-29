@@ -5322,11 +5322,6 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     color: #fbbf24;
 }
 
-.uebung11-page .compact-settings #labelAutoRecord .uebung-setting-icon,
-.uebung11-page .compact-settings #labelAutoPlay .uebung-setting-icon {
-    color: #fbbf24;
-}
-
 .uebung11-page .compact-settings button:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"]):not(.is-selected) .uebung-setting-icon,
 .uebung11-page .compact-settings .settings-onoff:has(input:disabled:not(:checked)) .uebung-setting-icon {
     opacity: 0.55;
@@ -5903,11 +5898,6 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
 .practice82-page .compact-settings .segmented-option:is(.is-selected, .active, [aria-pressed="true"]) .p82-setting-icon {
     color: #fbbf24;
 }
-/* Autostop Mic Filled／Autoplayも電球・選択中アイコンと同一のアンバーゴールド（#fbbf24） */
-.practice82-page .compact-settings #labelAutoRecord .p82-setting-icon.fluent-icon-micFilled,
-.practice82-page .compact-settings #labelAutoPlay .p82-setting-icon {
-    color: #fbbf24;
-}
 .practice82-page .compact-settings button:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"]):not(.is-selected) .p82-setting-icon,
 .practice82-page .compact-settings .settings-onoff:has(input:disabled:not(:checked)) .p82-setting-icon {
     opacity: 0.55;
@@ -6212,16 +6202,16 @@ html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .settings-onoff in
     outline-color: #60a5fa;
 }
 :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-    color: #fbbf24;
+    color: #475569;
 }
 @media (prefers-color-scheme: dark) {
     :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-        color: #fbbf24;
+        color: #cbd5e1;
     }
 }
 body.dark-mode:is(:is(.practice82-page, .uebung11-page), .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon,
 html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
-    color: #fbbf24;
+    color: #cbd5e1;
 }
 :is(.practice82-page, .uebung11-page) .p82-guide-top-grid {
     max-width: 820px;
