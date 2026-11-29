@@ -58,7 +58,7 @@ const sections=[
    ],
    [
     {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:[]}}
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
    ]
   ]
  }
