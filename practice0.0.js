@@ -58,7 +58,7 @@ const sections=[
    ],
    [
     {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:['ウィーンに住んでいます。','住んでいます。']}}
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。'],incompleteElements:[]}}
    ]
   ]
  }
@@ -76,8 +76,7 @@ function mismatchReasonFor(raw,r){
  if(!DrillAnswer.formAllowed(raw,speechStyle))return 'form';
  const value=normalizeToken(raw),rule=r?.answerRule;
  if(rule?.type==='optional-prefix'&&!value.includes(normalizeToken(rule.required)))return 'incomplete';
- if(rule?.type==='exact'&&rule.incompleteElements?.some(part=>value.includes(normalizeToken(part))))return 'incomplete';
- return 'text';
+ return evaluateAnswer(raw,r)==='incomplete'?'incomplete':'text';
 }
 function evaluateAnswer(raw,r){
  if(!r||r.pending||!r.answerRule)return 'pending';
@@ -86,15 +85,16 @@ function evaluateAnswer(raw,r){
  const rule=r.answerRule;
  if(rule.type==='exact'){
   if(rule.accepted.some(answer=>normalizeToken(answer)===value))return 'accepted';
-  if(rule.accepted.some(answer=>normalizeToken(answer).startsWith(value)))return 'incomplete';
-  if(rule.incompleteElements?.some(part=>normalizeToken(part)===value))return 'incomplete';
+  if(rule.accepted.some(answer=>normalizeToken(answer).includes(value)))return 'incomplete';
   return 'mismatch';
  }
  if(rule.type==='optional-prefix'){
   if(rule.opposite&&value.includes(normalizeToken(rule.opposite)))return 'mismatch';
-  const prefix=rule.optional.map(token=>'(?:'+normalizeToken(token)+')?').join('');
+  const optionalTokens=rule.optional.map(normalizeToken);
+  const prefix=optionalTokens.map(token=>'(?:'+token+')?').join('');
   if(new RegExp('^'+prefix+normalizeToken(rule.required)+'$','u').test(value))return 'accepted';
-  if(new RegExp('^'+prefix+'$','u').test(value))return 'incomplete';
+  const optionalPrefixes=Array.from({length:1<<optionalTokens.length},(_,mask)=>optionalTokens.filter((_,index)=>mask&(1<<index)).join(''));
+  if(optionalPrefixes.some(candidate=>candidate.startsWith(value)))return 'incomplete';
   return 'mismatch';
  }
  return 'mismatch';
