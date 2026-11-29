@@ -825,7 +825,7 @@ function renderEnglishCuePanel(){
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
  const cueDesc=node('span','info-panel-desc drill-cue-description');
  cueDesc.append(createLightbulbIcon(),document.createTextNode('Use English cues for Drill 1.'));
- copy.append(node('span','info-panel-title drill-cue-title','Drill 2: Practice with English cues'),cueDesc);
+ copy.append(node('span','info-panel-title drill-cue-title','Drill 1: Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));
@@ -1136,7 +1136,7 @@ function init() {
 }
 
 
-/* Practice 8.2: Copy my sentences */
+/* Practice 0.0: Copy my sentences */
 const COPY82_HEADERS = ['Practice 0.0 — Drill 1: Test Sentences'];
 function getCopy82Date() {
     const now = new Date();
@@ -1251,14 +1251,14 @@ showResult = function(...args) {
 };
 window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, sync, render };
 
-function initSttGuide82() {
+function initSttGuide00() {
     window.DrillTooltips?.initGuideTooltips({
         selector: '.practice82-page .p82-guide-tip-wrap',
         ignoreSelector: '#p82SttGuideBtn, #p82SttGuideClose',
     });
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSttGuide82);
-else initSttGuide82();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSttGuide00);
+else initSttGuide00();
 
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
