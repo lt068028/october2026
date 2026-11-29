@@ -347,7 +347,7 @@ Formalの質問として判定する対象は、ページ仕様に別の明示�
 | どのトイレ | `which restroom` | 対象を尋ねる語句 |
 | 泳いでいる | `be swimming` | 進行中の動作を表す場合 |
 | ドイツ語 `Ihr` | `You all` | 二人称複数の主語として用いる場合 |
-| そこ／あそこ（場所を表す語句） | `there` | 場所を示す意味で使う場合。Practice 2.3の場所Cueでは `over there` にしない |
+| そこ／あそこ（Practice 2.3の所在・場所Cue） | `there` | Practice 2.3のD2／D3で所在・場所を示す場合。`over there`にはしない |
 
 **機能上の役割と表示**
 
