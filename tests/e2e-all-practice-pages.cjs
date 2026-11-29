@@ -475,6 +475,7 @@ async function setupPage(browser, pageName, width = 1440) {
                         model: row.text,
                         questionModel: state.rowsFor(1)[0][0].text,
                         drill1Models: state.rowsFor(0).flat().map(item => item.text),
+                        statuses: [state.evaluateAnswer('はい。', row), state.evaluateAnswer('いいえ、まだ飲んでいません。', row)],
                         accepted: Array.from({ length: 8 }, (_, mask) =>
                             ['はい', 'もう', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲みました。'
                         ).map(answer => state.matchesAnswer(answer, row)),
@@ -492,6 +493,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
                 check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストをします', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
                 check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 Yes accepts all combinations of its optional elements');
+                check(JSON.stringify(yesResults.statuses) === JSON.stringify(['incomplete', 'mismatch']), 'Practice 0.0 Yes distinguishes a missing predicate from the opposite polarity');
                 await page.evaluate(() => window.practice00State.render());
                 check(await page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]').getAttribute('aria-pressed') === 'true', 'Practice 0.0 Y/N selection persists when Drill sections re-render');
                 check(JSON.stringify(yesResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 Yes rejects missing mandatory predicate and the opposite response');
@@ -503,6 +505,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[0][1];
                     return {
                         model: row.text,
+                        statuses: [state.evaluateAnswer('いいえ。', row), state.evaluateAnswer('飲みました。', row)],
                         accepted: Array.from({ length: 8 }, (_, mask) =>
                             ['いいえ', 'まだ', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲んでいません。'
                         ).map(answer => state.matchesAnswer(answer, row)),
@@ -512,6 +515,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(noResults.model === 'いいえ、まだ、飲んでいません。', 'Practice 0.0 No selects the negative model answer');
                 check(JSON.stringify(noResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 No accepts all combinations of its optional elements');
+                check(JSON.stringify(noResults.statuses) === JSON.stringify(['incomplete', 'mismatch']), 'Practice 0.0 No distinguishes a missing predicate from the opposite polarity');
                 check(JSON.stringify(noResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 No rejects missing mandatory predicate and the opposite response');
 
                 const secondAnswer = await page.evaluate(() => {
@@ -519,7 +523,8 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[1][1];
                     return {
                         model: row.text,
-                        accepted: ['2020年から、ウィーンに住んでいます。', '2020年からです。']
+                        statuses: [state.evaluateAnswer('2020年から。', row), state.evaluateAnswer('ウィーンに住んでいます。', row)],
+                        accepted: ['2020年から、ウィーンに住んでいます。', '2020年からです.']
                             .map(answer => state.matchesAnswer(answer, row)),
                         rejected: ['2020年から。', 'ウィーンに住んでいます。']
                             .map(answer => state.matchesAnswer(answer, row))
@@ -527,25 +532,34 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(secondAnswer.model === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 retains the full model answer');
                 check(JSON.stringify(secondAnswer.accepted) === JSON.stringify([true, true]), 'Practice 0.0 Dr2-2 accepts both the full model and approved short answer');
+                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements as Incomplete');
                 check(JSON.stringify(secondAnswer.rejected) === JSON.stringify([false, false]), 'Practice 0.0 Dr2-2 rejects answers outside its registered alternatives');
 
                 const judgmentUi = await page.evaluate(() => {
                     const state = window.practice00State;
                     const row = state.rowsFor(1)[0][1];
                     const key = state.keyFor(row);
+                    state.saved.set(key, { raw: 'いいえ、飲みました。', modelText: row.text, judgment: 'pending' });
+                    state.showResult(key);
+                    const mismatchShown = Boolean(document.querySelector('#drill2 [data-row="dr2-1-a"] .feedback-retry-label'));
                     state.saved.set(key, { raw: 'いいえ。', modelText: row.text, judgment: 'pending' });
                     state.showResult(key);
-                    const rejected = document.querySelector('#drill2 [data-row="dr2-1-a"] .feedback-status-mismatch, #drill2 [data-row="dr2-1-a"] .feedback-retry-label');
+                    const incompleteShown = Boolean(document.querySelector('#drill2 [data-row="dr2-1-a"] .p82-incomplete-mark'));
+                    const incompleteStatus = state.saved.get(key)?.status;
                     state.saved.set(key, { raw: '飲んでいません。', modelText: row.text, judgment: 'pending' });
                     state.showResult(key);
                     return {
-                        rejectedShown: Boolean(rejected),
+                        mismatchShown,
+                        incompleteShown,
+                        incompleteStatus,
                         acceptedShown: Boolean(document.querySelector('#drill2 [data-row="dr2-1-a"] .feedback-status-accepted')),
-                        storedJudgment: state.saved.get(key)?.judgment
+                        storedJudgment: state.saved.get(key)?.judgment,
+                        storedStatus: state.saved.get(key)?.status
                     };
                 });
-                check(judgmentUi.rejectedShown, 'Practice 0.0 displays mismatch feedback for a response missing the required predicate');
-                check(judgmentUi.acceptedShown && judgmentUi.storedJudgment === 'accepted', 'Practice 0.0 displays accepted feedback and stores the accepted judgment');
+                check(judgmentUi.mismatchShown, 'Practice 0.0 displays mismatch feedback for an opposite-polarity response');
+                check(judgmentUi.incompleteShown && judgmentUi.incompleteStatus === 'incomplete', 'Practice 0.0 displays the Incomplete footprint for a response missing the predicate');
+                check(judgmentUi.acceptedShown && judgmentUi.storedJudgment === 'accepted' && judgmentUi.storedStatus === 'accepted', 'Practice 0.0 displays accepted feedback and stores the accepted judgment');
 
                 const priorDrillCopy = await page.evaluate(() => {
                     const state = window.practice00State;
@@ -565,15 +579,15 @@ async function setupPage(browser, pageName, width = 1440) {
                     const d1 = state.rowsFor(0)[0][0];
                     const d2 = state.rowsFor(1);
                     state.saved.set(state.keyFor(d1), { raw: 'DRILL1-COPY' });
-                    state.saved.set(state.keyFor(d2[0][0]), { raw: 'DRILL2-Q-COPY' });
-                    state.saved.set(state.keyFor(d2[0][1]), { raw: 'DRILL2-A-COPY' });
-                    state.saved.set(state.keyFor(d2[1][0]), { raw: 'DRILL2-2-Q-COPY' });
-                    state.saved.set(state.keyFor(d2[1][1]), { raw: 'DRILL2-2-A-COPY' });
+                    state.saved.set(state.keyFor(d2[0][0]), { raw: 'DRILL2-Q-COPY', status: 'accepted' });
+                    state.saved.set(state.keyFor(d2[0][1]), { raw: 'DRILL2-A-COPY', status: 'incomplete' });
+                    state.saved.set(state.keyFor(d2[1][0]), { raw: 'DRILL2-2-Q-COPY', status: 'mismatch' });
+                    state.saved.set(state.keyFor(d2[1][1]), { raw: 'DRILL2-2-A-COPY', status: 'accepted' });
                     return state.buildCumulativeCopyText82(1);
                 });
                 check(copyText.includes('Practice 0.0 — Drill 1: Test Sentences') && copyText.includes('Practice 0.0 — Drill 2: Questions & Answers'), 'Practice 0.0 cumulative Copy includes both Drill headers');
                 check(['DRILL1-COPY', 'DRILL2-Q-COPY', 'DRILL2-A-COPY', 'DRILL2-2-Q-COPY', 'DRILL2-2-A-COPY'].every(value => copyText.includes(value)), 'Practice 0.0 cumulative Copy includes saved results from both Drills');
-                check(copyText.includes('1. Q: DRILL2-Q-COPY') && copyText.includes('2. A: DRILL2-A-COPY') && copyText.includes('3. Q: DRILL2-2-Q-COPY') && copyText.includes('4. A: DRILL2-2-A-COPY'), 'Practice 0.0 cumulative Copy preserves Q/A row labels');
+                check(copyText.includes('1. Q: ✅ DRILL2-Q-COPY') && copyText.includes('2. A: 👣 DRILL2-A-COPY') && copyText.includes('3. Q: 🔥 DRILL2-2-Q-COPY') && copyText.includes('4. A: ✅ DRILL2-2-A-COPY'), 'Practice 0.0 cumulative Copy preserves Q/A labels and three-state markers');
             }
 
             // 6. Page-Specific Behavioral Tests & Churn Verification
