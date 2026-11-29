@@ -16,10 +16,10 @@ function W(id,kanji,hira,romaji,meaning,cue,english) {
 }
 
 W('this','これ','これ','kore','this','これ','this');
-W('test','テスト','テスト','tesuto','test');
+W('test','テスト','てすと','tesuto','test');
 W('do','する','する','suru','to do');
 W('begin','はじめる','はじめる','hajimeru','to begin');
-const dictionary=[['これ','これ'],['テスト','テスト'],['する','する'],['はじめる','はじめる']];
+const dictionary=[['これ','これ'],['テスト','てすと'],['する','する'],['はじめる','はじめる']];
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\p{P}\p{Z}\s]/gu,''),'ja');}
