@@ -1285,6 +1285,39 @@ input:checked + .slider:before {
     opacity: 1;
 }
 
+/* Deutsche Übung 1.1: gender markers use colors selected for the actual Tooltip background. */
+.uebung11-page {
+    --d11-tooltip-marker-m: #63D6F5;
+    --d11-tooltip-marker-f: #FF8AA5;
+    --d11-tooltip-marker-n: #86EFAC;
+    --d11-tooltip-marker-pl: #FBBF24;
+    --d11-inline-marker-m: #0057E7;
+    --d11-inline-marker-f: #E11D48;
+    --d11-inline-marker-n: #15803D;
+    --d11-inline-marker-pl: #D97706;
+}
+@media (prefers-color-scheme: dark) {
+    .uebung11-page {
+        --d11-tooltip-marker-m: #0057E7;
+        --d11-tooltip-marker-f: #E11D48;
+        --d11-tooltip-marker-n: #15803D;
+        --d11-tooltip-marker-pl: #D97706;
+        --d11-inline-marker-m: #63D6F5;
+        --d11-inline-marker-f: #FF8AA5;
+        --d11-inline-marker-n: #86EFAC;
+        --d11-inline-marker-pl: #FBBF24;
+    }
+}
+.uebung11-page .d11-gender-marker { font-weight: 700; }
+.uebung11-page .d11-gender-marker-hover-m { color: var(--d11-tooltip-marker-m); }
+.uebung11-page .d11-gender-marker-hover-f { color: var(--d11-tooltip-marker-f); }
+.uebung11-page .d11-gender-marker-hover-n { color: var(--d11-tooltip-marker-n); }
+.uebung11-page .d11-gender-marker-hover-pl { color: var(--d11-tooltip-marker-pl); }
+.uebung11-page .d11-gender-marker-paren-m { color: var(--d11-inline-marker-m); }
+.uebung11-page .d11-gender-marker-paren-f { color: var(--d11-inline-marker-f); }
+.uebung11-page .d11-gender-marker-paren-n { color: var(--d11-inline-marker-n); }
+.uebung11-page .d11-gender-marker-paren-pl { color: var(--d11-inline-marker-pl); }
+
 /* D0.0 gender markers: tooltip colors mirror --tooltip-bg; inline colors follow the page background. */
 .uebung00-page {
     --d00-tooltip-marker-m: #63D6F5;

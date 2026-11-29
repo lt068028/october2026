@@ -363,28 +363,28 @@ drillsData.forEach((drill, dIdx) => {
 // B: All 16 items (48 hint elements) must match approved clean hint strings without grammar/gender/subject spoilers
 const expectedHintsByDrill = [
     [
-        ["I", "to drive", "Salzburg (city in Austria)"],
-        ["I", "to fly", null],
-        ["I", "to travel", "Italy"],
-        ["I", "to move", "Vienna (city in Austria)"]
+        ["I", "drive", "Salzburg (city in Austria)"],
+        ["I", "fly", null],
+        ["I", "travel", "Italy"],
+        ["I", "move", "Vienna (city in Austria)"]
     ],
     [
-        ["You", "to drive", "Switzerland"],
-        ["You", "to fly", "Turkey"],
-        ["You", "to travel", "USA"],
-        ["You", "to come", "Iraq"]
+        ["You", "drive", "Switzerland"],
+        ["You", "fly", "Turkey"],
+        ["You", "travel", "USA"],
+        ["You", "come", "Iraq"]
     ],
     [
-        ["He", "to go", "supermarket"],
-        ["He", "to drive", "hospital"],
-        ["He", "to run", "train station"],
+        ["He", "go", "supermarket"],
+        ["He", "drive", "hospital"],
+        ["He", "run", "train station"],
         ["He", "to take a walk", "park"]
     ],
     [
-        ["You all", "to go", "post office"],
-        ["You all", "to run", "bank"],
-        ["You all", "to cycle", "pharmacy"],
-        ["You all", "to drive", "school"]
+        ["You all", "go", "post office"],
+        ["You all", "run", "bank"],
+        ["You all", "cycle", "pharmacy"],
+        ["You all", "drive", "school"]
     ]
 ];
 drillsData.forEach((drill, dIdx) => {
@@ -394,6 +394,20 @@ drillsData.forEach((drill, dIdx) => {
         assert.deepEqual(it.hints, expectedHintsByDrill[dIdx][iIdx], `Drill ${dIdx + 1} item ${iIdx} hints must match approved 48-element contract`);
     });
 });
+
+// B2: Cue display markers and gender metadata remain separate from grammar/judgment data.
+const expectedDisplayPlaces = [
+    ["d+ Schweiz", "f"], ["d+ Türkei", "f"], ["d+ USA", "pl"], ["d+ Irak", "m"],
+    ["d+ Supermarkt", "m"], ["d+ Krankenhaus", "n"], ["d+ Bahnhof", "m"], ["d+ Park", "m"],
+    ["d+ Post", "f"], ["d+ Bank", "f"], ["d+ Apotheke", "f"], ["d+ Schule", "f"]
+];
+const markedItems = drillsData.slice(1).flatMap(d => [d.example, ...d.items]);
+assert.deepEqual(markedItems.map(x => [x.cueDisplayPlace || x.regionalCueDisplayPlaces?.DE, x.placeGender]), expectedDisplayPlaces,
+    "All article-bearing destination cues use approved display marker and gender/number metadata");
+assert.equal(drillsData[1].example.cueParts[2], "die Schweiz", "Grammar cueParts retain die Schweiz");
+assert.equal(drillsData[1].example.cueDisplayPlace, "d+ Schweiz", "Display-only Cue uses d+ Schweiz");
+assert.deepEqual(drillsData[2].items[0].regionalCuePlaces, { DE: "das Krankenhaus", AT: "das Spital", CH: "das Spital" }, "Regional source vocabulary remains unchanged");
+assert.deepEqual(drillsData[2].items[0].regionalCueDisplayPlaces, { DE: "d+ Krankenhaus", AT: "d+ Spital", CH: "d+ Spital" }, "Regional display Cue uses d+ marker");
 
 // C: Playback generation and order in playRecording
 assert.ok(js.includes('let playbackGeneration = 0;'), 'Must track playbackGeneration');
@@ -2220,7 +2234,7 @@ async function runRecordingLifecycleTests() {
             });
         }
 
-        // Verify Berlin has no tooltip while Ich (I) and fliegen (to fly) keep theirs, and Drill 4 Ihr has You all
+        // Verify Berlin has no tooltip while Ich (I) and fliegen (fly) keep theirs, and Drill 4 Ihr has You all
         const berlinAndIhrCheck = await page.evaluate(() => {
             const d1Row1 = document.querySelector('#drill1 .drill-row .drill-cue-cell .cue-content');
             const d1Tips = d1Row1 ? [...d1Row1.querySelectorAll('.tooltip-wrap')].map(w => ({
@@ -2235,7 +2249,7 @@ async function runRecordingLifecycleTests() {
         });
         assert.deepEqual(berlinAndIhrCheck.d1Tips, [
             { word: 'Ich', tip: 'I' },
-            { word: 'fliegen', tip: 'to fly' }
+            { word: 'fliegen', tip: 'fly' }
         ], 'Berlin has no tooltip while Ich and fliegen retain theirs');
         assert.ok(berlinAndIhrCheck.d1Text.includes('Berlin'), 'Berlin cue text remains rendered');
         assert.deepEqual(berlinAndIhrCheck.d4SubjectTips, [

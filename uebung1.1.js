@@ -14,7 +14,7 @@ const drillsData = [
         example: {
             cue: "Ich / fahren / Salzburg",
             cueParts: ["Ich", "fahren", "Salzburg"],
-            hints: ["I", "to drive", "Salzburg (city in Austria)"],
+            hints: ["I", "drive", "Salzburg (city in Austria)"],
             model: "Ich fahre nach Salzburg."
         },
         items: [
@@ -22,21 +22,21 @@ const drillsData = [
                 id: "d1_1",
                 cue: "Ich / fliegen / Berlin",
                 cueParts: ["Ich", "fliegen", "Berlin"],
-                hints: ["I", "to fly", null],
+                hints: ["I", "fly", null],
                 model: "Ich fliege nach Berlin."
             },
             {
                 id: "d1_2",
                 cue: "Ich / reisen / Italien",
                 cueParts: ["Ich", "reisen", "Italien"],
-                hints: ["I", "to travel", "Italy"],
+                hints: ["I", "travel", "Italy"],
                 model: "Ich reise nach Italien."
             },
             {
                 id: "d1_3",
                 cue: "Ich / ziehen / Wien",
                 cueParts: ["Ich", "ziehen", "Wien"],
-                hints: ["I", "to move", "Vienna (city in Austria)"],
+                hints: ["I", "move", "Vienna (city in Austria)"],
                 model: "Ich ziehe nach Wien."
             }
         ]
@@ -50,7 +50,9 @@ const drillsData = [
         example: {
             cue: "Du / fahren / die Schweiz",
             cueParts: ["Du", "fahren", "die Schweiz"],
-            hints: ["You", "to drive", "Switzerland"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Schweiz",
+            hints: ["You", "drive", "Switzerland"],
             model: "Du fährst in die Schweiz."
         },
         items: [
@@ -58,21 +60,27 @@ const drillsData = [
                 id: "d2_1",
                 cue: "Du / fliegen / die Türkei",
                 cueParts: ["Du", "fliegen", "die Türkei"],
-                hints: ["You", "to fly", "Turkey"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Türkei",
+                hints: ["You", "fly", "Turkey"],
                 model: "Du fliegst in die Türkei."
             },
             {
                 id: "d2_2",
                 cue: "Du / reisen / die USA",
                 cueParts: ["Du", "reisen", "die USA"],
-                hints: ["You", "to travel", "USA"],
+            placeGender: "pl",
+            cueDisplayPlace: "d+ USA",
+                hints: ["You", "travel", "USA"],
                 model: "Du reist in die USA."
             },
             {
                 id: "d2_3",
                 cue: "Du / kommen / der Irak",
                 cueParts: ["Du", "kommen", "der Irak"],
-                hints: ["You", "to come", "Iraq"],
+            placeGender: "m",
+            cueDisplayPlace: "d+ Irak",
+                hints: ["You", "come", "Iraq"],
                 model: "Du kommst in den Irak."
             }
         ]
@@ -86,7 +94,9 @@ const drillsData = [
         example: {
             cue: "Er / gehen / der Supermarkt",
             cueParts: ["Er", "gehen", "der Supermarkt"],
-            hints: ["He", "to go", "supermarket"],
+            placeGender: "m",
+            cueDisplayPlace: "d+ Supermarkt",
+            hints: ["He", "go", "supermarket"],
             model: "Er geht zum Supermarkt."
         },
         items: [
@@ -94,12 +104,18 @@ const drillsData = [
                 id: "d3_1",
                 cue: "Er / fahren / das Krankenhaus",
                 cueParts: ["Er", "fahren", "das Krankenhaus"],
+            placeGender: "n",
                 regionalCuePlaces: {
                     DE: "das Krankenhaus",
                     AT: "das Spital",
                     CH: "das Spital"
                 },
-                hints: ["He", "to drive", "hospital"],
+                regionalCueDisplayPlaces: {
+                    DE: "d+ Krankenhaus",
+                    AT: "d+ Spital",
+                    CH: "d+ Spital"
+                },
+                hints: ["He", "drive", "hospital"],
                 regionalModels: {
                     DE: "Er fährt zum Krankenhaus.",
                     AT: "Er fährt zum Spital.",
@@ -114,13 +130,17 @@ const drillsData = [
                 id: "d3_2",
                 cue: "Er / rennen / der Bahnhof",
                 cueParts: ["Er", "rennen", "der Bahnhof"],
-                hints: ["He", "to run", "train station"],
+            placeGender: "m",
+            cueDisplayPlace: "d+ Bahnhof",
+                hints: ["He", "run", "train station"],
                 model: "Er rennt zum Bahnhof."
             },
             {
                 id: "d3_3",
                 cue: "Er / spazieren / der Park",
                 cueParts: ["Er", "spazieren", "der Park"],
+            placeGender: "m",
+            cueDisplayPlace: "d+ Park",
                 hints: ["He", "to take a walk", "park"],
                 model: "Er spaziert zum Park."
             }
@@ -135,7 +155,9 @@ const drillsData = [
         example: {
             cue: "Ihr / gehen / die Post",
             cueParts: ["Ihr", "gehen", "die Post"],
-            hints: ["You all", "to go", "post office"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Post",
+            hints: ["You all", "go", "post office"],
             model: "Ihr geht zur Post."
         },
         items: [
@@ -143,21 +165,27 @@ const drillsData = [
                 id: "d4_1",
                 cue: "Ihr / laufen / die Bank",
                 cueParts: ["Ihr", "laufen", "die Bank"],
-                hints: ["You all", "to run", "bank"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Bank",
+                hints: ["You all", "run", "bank"],
                 model: "Ihr lauft zur Bank."
             },
             {
                 id: "d4_2",
                 cue: "Ihr / radeln / die Apotheke",
                 cueParts: ["Ihr", "radeln", "die Apotheke"],
-                hints: ["You all", "to cycle", "pharmacy"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Apotheke",
+                hints: ["You all", "cycle", "pharmacy"],
                 model: "Ihr radelt zur Apotheke."
             },
             {
                 id: "d4_3",
                 cue: "Ihr / fahren / die Schule",
                 cueParts: ["Ihr", "fahren", "die Schule"],
-                hints: ["You all", "to drive", "school"],
+            placeGender: "f",
+            cueDisplayPlace: "d+ Schule",
+                hints: ["You all", "drive", "school"],
                 regionalModels: {
                     DE: "Ihr fahrt zur Schule.",
                     AT: "Ihr fahrt in die Schule.",
@@ -898,8 +926,8 @@ function initGermanDrill() {
             const parts = item.cueParts.map((rawPart, idx) => {
                 const isRegionalPlace = idx === 2 && Boolean(item.regionalCuePlaces);
                 const part = isRegionalPlace
-                    ? (item.regionalCuePlaces[currentVariety] || rawPart)
-                    : rawPart;
+                    ? (item.regionalCueDisplayPlaces?.[currentVariety] || item.regionalCuePlaces[currentVariety] || rawPart)
+                    : (idx === 2 ? (item.cueDisplayPlace || rawPart) : rawPart);
                 let partHtml;
                 if (hintMode === "off") {
                     partHtml = part;
@@ -907,10 +935,17 @@ function initGermanDrill() {
                     const hint = item.hints[idx];
                     if (!hint) {
                         partHtml = part;
-                    } else if (hintMode === "paren") {
-                        partHtml = `${part} <span class="vocab-inline">(${hint})</span>`;
                     } else {
-                        partHtml = `<span class="tooltip-wrap" tabindex="0"><span class="target-word">${part}</span><span class="tooltip-tip">${hint}</span></span>`;
+                        const gender = idx === 2 ? item.placeGender : null;
+                        const marker = gender
+                            ? '[<span class="d11-gender-marker d11-gender-marker-' + hintMode + '-' + gender + '">' + gender + '</span>] '
+                            : "";
+                        const displayHint = marker + hint;
+                        if (hintMode === "paren") {
+                            partHtml = part + ' <span class="vocab-inline">(' + displayHint + ')</span>';
+                        } else {
+                            partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + displayHint + '</span></span>';
+                        }
                     }
                 }
                 if (isRegionalPlace) {
