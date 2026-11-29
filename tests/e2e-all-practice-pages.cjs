@@ -452,9 +452,8 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(structure.a2 === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 answer model is registered');
                 check(structure.pendingYn === true, 'Practice 0.0 Dr2-1 response waits for Y/N selection');
 
-                const response = page.locator('#drill2 [data-response="dr2-1-a"]');
-                const yesButton = response.locator('.answer-choice[data-answer="yes"]');
-                const noButton = response.locator('.answer-choice[data-answer="no"]');
+                const yesButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]');
+                const noButton = page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="no"]');
                 check(await yesButton.count() === 1 && await noButton.count() === 1, 'Practice 0.0 Dr2-1 exposes Y/N choices');
                 await yesButton.click();
                 check(await yesButton.getAttribute('aria-pressed') === 'true', 'Practice 0.0 Dr2-1 Yes selection is active');
