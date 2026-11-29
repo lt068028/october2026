@@ -171,7 +171,7 @@ Practice 8.3のEnglish Cuesは [PROJECT_SPEC.md](PROJECT_SPEC.md) §7.1に従い
 | どの時間 | `which time` |
 | きらい | `dislike` |
 
-`there is (living things)`、`that watch over there`、`expensive / high`、`clean / beautiful`等の追加説明・同義語併記はしない。なお、日本語側Vocab Tooltipの意味情報とEnglish Cueは一般原則として別々に管理するが、上記5語（得意・上手・近い・どのトイレ・泳いでいる）についてはユーザー指定により双方の英語表現を一致させる。
+`there is (living things)`、`that watch over there`、`expensive / high`、`clean / beautiful`等の追加説明・同義語併記はしない。TooltipとEnglish Cueは機能上の役割・表示方法を区別するが、英語表現の選定原則は `PROJECT_SPEC.md` §7.1で共通化する。上記5語（得意・上手・近い・どのトイレ・泳いでいる）は、同節のユーザー指定表現をTooltipとCueの双方に適用する。
 
 ## 4. Practice 8固有の表示例外
 
