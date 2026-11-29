@@ -2268,19 +2268,7 @@ function initGermanDrill() {
     }
 
     function createEnglishCueLightbulb() {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-        svg.setAttribute("width", "20");
-        svg.setAttribute("height", "20");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("aria-hidden", "true");
-        svg.setAttribute("class", "p82-lightbulb-icon fluent-icon fluent-icon-lightbulb");
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M12 2a7.25 7.25 0 0 1 4.48 12.94c-.28.22-.48.54-.55.89l-.45 2.17H8.52l-.45-2.17a1.75 1.75 0 0 0-.55-.89A7.25 7.25 0 0 1 12 3.5ZM8.76 19h6.48l-.24 1.15A2.25 2.25 0 0 1 12.8 22h-1.6a2.25 2.25 0 0 1-2.2-1.85L8.76 19Zm1.83 1.5c.14.3.44.5.81.5h1.2c.37 0 .67-.2.81-.5h-2.82Z");
-        path.setAttribute("fill", "currentColor");
-        svg.append(path);
-        return svg;
+        return window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular");
     }
 
     function renderEnglishCuePanel() {
