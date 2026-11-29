@@ -141,7 +141,7 @@ const drillsData = [
                 cueParts: ["Er", "spazieren", "der Park"],
             placeGender: "m",
             cueDisplayPlace: "d+ Park",
-                hints: ["He", "to take a walk", "park"],
+                hints: ["He", "take a walk", "park"],
                 model: "Er spaziert zum Park."
             }
         ]
@@ -788,6 +788,7 @@ function initGermanDrill() {
     // -------------------------------------------------------------
     let currentVariety = "DE"; // 'DE', 'AT', 'CH'
     let hintMode = "hover"; // 'off', 'hover', 'paren'
+    let englishCues = false;
     let manual = false; // true = manual stop, false = autostop ON
     let autoplay = true; // true = relay model + user voice
 
@@ -961,6 +962,26 @@ function initGermanDrill() {
         return item.cue;
     }
 
+    function formatEnglishCue(item) {
+        if (!item.cueParts || !item.hints || item.cueParts.length !== item.hints.length) return item.cue;
+        return item.cueParts.map((rawPart, idx) => {
+            const isRegionalPlace = idx === 2 && Boolean(item.regionalCuePlaces);
+            const germanPlaceCue = isRegionalPlace
+                ? (item.regionalCueDisplayPlaces?.[currentVariety] || item.regionalCuePlaces[currentVariety] || rawPart)
+                : (idx === 2 ? (item.cueDisplayPlace || rawPart) : rawPart);
+            const hint = item.hints[idx] || rawPart;
+            const articleMarker = idx === 2 ? (germanPlaceCue.match(/^(d\+|e\+)\s*/)?.[1] || "") : "";
+            const englishPart = articleMarker ? articleMarker + " " + hint : hint;
+            if (isRegionalPlace) {
+                const altHtml = currentVariety === "DE"
+                    ? `<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">${createFlagSvgMarkup("AT")}${createFlagSvgMarkup("CH")}</span><span class="uebung-cue-alt-text">das Spital</span></span>`
+                    : `<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">${createFlagSvgMarkup("DE")}</span><span class="uebung-cue-alt-text">das Krankenhaus</span></span>`;
+                return `<span class="uebung-cue-place-stack">${englishPart}${altHtml}</span>`;
+            }
+            return englishPart;
+        }).join(" / ");
+    }
+
     function wrapAudioIcon(iconNode) {
         const span = node("span", "ex-audio-icon");
         if (iconNode) span.append(iconNode);
@@ -982,6 +1003,8 @@ function initGermanDrill() {
         const busy = Boolean(session || preparing);
         const playing = Boolean(playingButton || activeExButton || relayKey);
         const locked = busy || playing;
+        const cueToggle = document.querySelector("#drill5Container .drill-cue-button");
+        if (cueToggle) cueToggle.disabled = busy;
         const relayView = relayKey ? views.get(relayKey) : null;
         const relayPlayBtn = relayView?.mainRow?.querySelector(".play-recording-btn");
 
@@ -2148,7 +2171,7 @@ function initGermanDrill() {
                 // Cue
                 const cueTd = node("td", "prompt-label drill-cue-cell");
                 const cueSpan = node("span", "cue-content");
-                cueSpan.innerHTML = formatCue(item, true);
+                cueSpan.innerHTML = englishCues ? formatEnglishCue(item) : formatCue(item, true);
                 cueTd.append(cueSpan);
 
                 // Controls
@@ -2219,6 +2242,7 @@ function initGermanDrill() {
 
                 views.set(item.id, {
                     item,
+                    cueSpan,
                     rec: recBtn,
                     listen: listenBtn,
                     result,
@@ -2239,7 +2263,61 @@ function initGermanDrill() {
         });
 
         alignDrill1Cues(true);
+        renderEnglishCuePanel();
         sync();
+    }
+
+    function createEnglishCueLightbulb() {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("class", "p82-lightbulb-icon fluent-icon fluent-icon-lightbulb");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M12 2a7.25 7.25 0 0 1 4.48 12.94c-.28.22-.48.54-.55.89l-.45 2.17H8.52l-.45-2.17a1.75 1.75 0 0 0-.55-.89A7.25 7.25 0 0 1 12 3.5ZM8.76 19h6.48l-.24 1.15A2.25 2.25 0 0 1 12.8 22h-1.6a2.25 2.25 0 0 1-2.2-1.85L8.76 19Zm1.83 1.5c.14.3.44.5.81.5h1.2c.37 0 .67-.2.81-.5h-2.82Z");
+        path.setAttribute("fill", "currentColor");
+        svg.append(path);
+        return svg;
+    }
+
+    function renderEnglishCuePanel() {
+        const container = document.getElementById("drill5Container");
+        if (!container) return;
+        container.replaceChildren();
+        const panel = node("section", "info-panel info-panel-task1 drill-cue-panel");
+        const copy = node("div", "drill-cue-copy");
+        const description = node("span", "info-panel-desc drill-cue-description");
+        description.append(createEnglishCueLightbulb(), document.createTextNode("Use English cues for Drills 1–4."));
+        copy.append(node("span", "info-panel-title drill-cue-title", "Drill 5: Practice with English cues"), description);
+        const toggle = node("button", "drill-cue-button", englishCues ? "Display German Cues" : "Display English Cues");
+        toggle.type = "button";
+        toggle.classList.toggle("is-english", Boolean(englishCues));
+        toggle.setAttribute("aria-pressed", String(Boolean(englishCues)));
+        toggle.disabled = Boolean(session || preparing);
+        toggle.onclick = () => {
+            if (session || preparing) return;
+            englishCues = !englishCues;
+            drillsData.forEach(drill => drill.items.forEach(item => {
+                const view = views.get(item.id);
+                if (view?.cueSpan) view.cueSpan.innerHTML = englishCues ? formatEnglishCue(item) : formatCue(item, true);
+            }));
+            toggle.textContent = englishCues ? "Display German Cues" : "Display English Cues";
+            toggle.classList.toggle("is-english", englishCues);
+            toggle.setAttribute("aria-pressed", String(englishCues));
+            alignDrillCues(true);
+            requestAnimationFrame(() => {
+                const target = document.querySelector("#drillsContainer .info-panel:not(.drill-cue-panel)");
+                if (!target) return;
+                const style = getComputedStyle(target);
+                const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.5;
+                window.scrollTo({ top: Math.max(0, window.scrollY + target.getBoundingClientRect().top - line), behavior: "smooth" });
+            });
+        };
+        panel.append(copy, toggle);
+        container.append(panel);
     }
 
     // -------------------------------------------------------------

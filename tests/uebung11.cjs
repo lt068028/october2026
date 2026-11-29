@@ -109,6 +109,13 @@ assert.ok(js.includes('node("table", "drill-example-table")'), 'All Ex tables mu
 assert.ok(!js.includes('example-label-title", "Ex: "'), 'Ex: title must be removed from all examples (Drills 1–4)');
 assert.ok(js.includes('tooltip-wrap') && js.includes('target-word'), 'Drills 1–4 cues must use tooltip-wrap with target-word in hover mode');
 assert.ok(js.includes('alignDrillCues') && js.includes('alignDrill1Cues'), 'JS must include alignDrillCues and backward-compatible alignDrill1Cues');
+assert.ok(html.includes('id="drill5Container"'), 'HTML must include the Drill 5 English Cues operation container');
+assert.ok(js.includes('function formatEnglishCue(item)') && js.includes('let englishCues = false;'), 'D1.1 must provide a page-local English Cues display state and formatter');
+assert.ok(js.includes('node("span", "info-panel-title drill-cue-title", "Drill 5: Practice with English cues")'), 'D1.1 English Cues control must be labelled Drill 5');
+assert.ok(js.includes('view.cueSpan.innerHTML = englishCues ? formatEnglishCue(item) : formatCue(item, true);'), 'D1.1 English Cues toggle must update existing Drill cue nodes in place');
+assert.ok(js.includes('cueToggle.disabled = busy;'), 'D1.1 English Cues toggle must be disabled only during recording preparation/recording');
+assert.ok(!js.includes('stopAllPlayback();\n            englishCues = !englishCues;') && !js.includes('englishCues = !englishCues;\n            renderAll();'), 'D1.1 English Cues toggle must not stop playback or re-render all drills');
+assert.ok(js.includes('hints: ["He", "take a walk", "park"]'), 'D1.1 Drill 3 item 3 must use the approved cue/tooltip wording take a walk');
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .example-box .drill-example-table'), 'style.css must have Drills 1–4 Ex grid rules');
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table'), 'style.css must have Drills 1–4 Dr grid rules');
 
@@ -530,7 +537,9 @@ async function runRecordingLifecycleTests() {
                 deny: false,
                 recordError: false,
                 emptyChunks: false,
-                failCreateObjectURL: false
+                failCreateObjectURL: false,
+                holdGetUserMedia: false,
+                resolveGetUserMedia: null
             };
 
             const originalCreateObjectURL = URL.createObjectURL.bind(URL);
@@ -587,13 +596,17 @@ async function runRecordingLifecycleTests() {
                 value: {
                     getUserMedia: () => new Promise((resolve, reject) => {
                         if (window.t.deny) return reject(new DOMException('Denied', 'NotAllowedError'));
-                        const track = {
-                            readyState: 'live',
-                            stop() { this.readyState = 'ended'; },
-                            addEventListener() {}
+                        const grant = () => {
+                            const track = {
+                                readyState: 'live',
+                                stop() { this.readyState = 'ended'; },
+                                addEventListener() {}
+                            };
+                            window.t.tracks.push(track);
+                            resolve({ getTracks: () => [track] });
                         };
-                        window.t.tracks.push(track);
-                        resolve({ getTracks: () => [track] });
+                        if (window.t.holdGetUserMedia) window.t.resolveGetUserMedia = grant;
+                        else grant();
                     })
                 }
             });
@@ -828,12 +841,104 @@ async function runRecordingLifecycleTests() {
         const triggerRecognition = (text) => page.evaluate(t => {
             const rec = window.t.recognitions.at(-1);
             if (rec?.onresult) {
-                rec.onresult({
-                    resultIndex: 0,
-                    results: [[{ transcript: t, isFinal: true }]]
-                });
+                rec.onresult({ resultIndex: 0, results: [[{ transcript: t, isFinal: true }]] });
             }
         }, text);
+
+        // English Cues: operation-only panel, Example exclusion, regional display and audio continuity.
+        const englishCueToggle = page.locator("#drill5Container .drill-cue-button");
+        assert.equal(await page.locator("#drill5Container .drill-cue-title").textContent(), "Drill 5: Practice with English cues");
+        assert.equal(await page.locator("#drill5Container").count(), 1);
+        const exampleCuesBefore = await page.locator("#drillsContainer .example-box .cue-content").evaluateAll(nodes =>
+            nodes.map(node => [...node.querySelectorAll(".target-word")].map(word => word.textContent).join(" / "))
+        );
+        assert.equal(exampleCuesBefore.length, 4, "D1.1 retains exactly four Example cue rows");
+        await englishCueToggle.click();
+        const englishCueTexts = await page.locator("#drillsContainer .drill-row .cue-content").evaluateAll(nodes => nodes.map(node => {
+            const clone = node.cloneNode(true);
+            clone.querySelector(".uebung-cue-alt-line")?.remove();
+            return clone.textContent.replace(/\\s+/g, " ").trim();
+        }));
+        assert.deepEqual(englishCueTexts, [
+            "I / fly / Berlin", "I / travel / Italy", "I / move / Vienna (city in Austria)",
+            "You / fly / d+ Turkey", "You / travel / d+ USA", "You / come / d+ Iraq",
+            "He / drive / d+ hospital", "He / run / d+ train station", "He / take a walk / d+ park",
+            "You all / run / d+ bank", "You all / cycle / d+ pharmacy", "You all / drive / d+ school"
+        ], "D1.1 English Cues must render the 12 approved practice cues and article markers");
+        const exampleCuesAfter = await page.locator("#drillsContainer .example-box .cue-content").evaluateAll(nodes =>
+            nodes.map(node => [...node.querySelectorAll(".target-word")].map(word => word.textContent).join(" / "))
+        );
+        assert.deepEqual(exampleCuesAfter, exampleCuesBefore, "All four Examples remain German Cues in English Cues mode");
+        assert.equal(await page.locator("#drillsContainer .drill-row .cue-content .tooltip-wrap, #drillsContainer .drill-row .cue-content .vocab-inline, #drillsContainer .drill-row .cue-content .d11-gender-marker").count(), 0,
+            "English Cues do not duplicate tooltip hints or gender/number markers");
+
+        for (const [region, expectedAlt] of [["DE", "das Spital"], ["AT", "das Krankenhaus"], ["CH", "das Krankenhaus"]]) {
+            await page.locator(`#germanVarietyControl [data-value="${region}"]`).click();
+            const regionalCue = page.locator("#drill3 .drill-row .cue-content").first();
+            const primary = await regionalCue.locator(".uebung-cue-place-stack").first().evaluate(stack => stack.firstChild.textContent.trim());
+            const alternative = await regionalCue.locator(".uebung-cue-alt-text").textContent();
+            assert.equal(primary, "d+ hospital", `D1.1 ${region} keeps the English primary cue`);
+            assert.equal(alternative, expectedAlt, `D1.1 ${region} updates the German regional alternative`);
+            assert.equal(await page.locator("#drill5Container .drill-cue-button").getAttribute("aria-pressed"), "true",
+                `D1.1 ${region} preserves English Cues mode after renderAll`);
+        }
+
+        // TTS must continue while the cue DOM is updated in place in both directions.
+        await page.locator("#drill1 .drill-row .drill-listen-btn").first().click();
+        await page.waitForFunction(() => window.t.utterances.length > 0 && window.speechSynthesis.speaking);
+        const utteranceCountDuringTts = await page.evaluate(() => window.t.utterances.length);
+        await page.locator("#drill5Container .drill-cue-button").click();
+        let ttsContinued = await page.evaluate(() => ({ speaking: window.speechSynthesis.speaking, count: window.t.utterances.length, playing: document.querySelector("#drill1 .drill-listen-btn")?.classList.contains("is-playing") }));
+        assert.equal(ttsContinued.speaking, true, "D1.1 English-to-German cue switching does not cancel TTS");
+        assert.equal(ttsContinued.count, utteranceCountDuringTts, "D1.1 cue switching does not start a replacement utterance");
+        assert.equal(ttsContinued.playing, true, "D1.1 TTS button remains in its playing state");
+        await page.locator("#drill5Container .drill-cue-button").click();
+        ttsContinued = await page.evaluate(() => ({ speaking: window.speechSynthesis.speaking, count: window.t.utterances.length }));
+        assert.equal(ttsContinued.speaking, true, "D1.1 German-to-English cue switching also leaves TTS running");
+        assert.equal(ttsContinued.count, utteranceCountDuringTts, "D1.1 second cue switch does not restart TTS");
+        await page.locator("#drill1 .drill-row .drill-listen-btn").first().click();
+
+        // Disable Auto-Compare and use manual stop so the recording test is deterministic.
+        const autoCompareToggle = page.locator("#togglePlaybackMode");
+        if (await autoCompareToggle.isChecked()) await autoCompareToggle.click();
+        const recordModeToggle = page.locator("#toggleRecordMode");
+        if (await recordModeToggle.isChecked()) await recordModeToggle.click();
+        await page.evaluate(() => { window.t.holdGetUserMedia = true; });
+        await page.locator("#drill1 .drill-row .drill-record-btn").first().click();
+        await page.waitForFunction(() => document.querySelector("#drill5Container .drill-cue-button")?.disabled &&
+            document.querySelector("#drill1 .recording-result")?.textContent.includes("Preparing microphone"));
+        assert.equal(await page.locator("#drill5Container .drill-cue-button").isDisabled(), true,
+            "D1.1 English Cues toggle is disabled while microphone permission/preparation is pending");
+        await page.evaluate(() => { window.t.holdGetUserMedia = false; window.t.resolveGetUserMedia?.(); window.t.resolveGetUserMedia = null; });
+        await page.waitForFunction(() => window.t.recorders.at(-1)?.state === "recording");
+        assert.equal(await page.locator("#drill5Container .drill-cue-button").isDisabled(), true,
+            "D1.1 English Cues toggle remains disabled during active recording");
+        await advanceToElapsed(1000);
+        await setSpeaking(true);
+        await page.clock.runFor(400);
+        await triggerRecognition("Ich fliege nach Berlin.");
+        await setSpeaking(false);
+        await getStopBtn().click();
+        await page.clock.runFor(2200);
+        assert.equal(await page.locator("#drill5Container .drill-cue-button").isDisabled(), false,
+            "D1.1 English Cues toggle is re-enabled after recording completes");
+
+        // Recording playback must continue through both cue-switch directions.
+        const recordingPlayButton = page.locator("#drill1 .play-recording-btn").first();
+        assert.equal(await recordingPlayButton.count(), 1, "D1.1 saved recording exposes its playback button");
+        await recordingPlayButton.click();
+        await page.waitForFunction(() => window.t.audios.length > 0 && !window.t.audios.at(-1).paused);
+        const recordingAudioCount = await page.evaluate(() => window.t.audios.length);
+        await page.locator("#drill5Container .drill-cue-button").click();
+        let recordingContinued = await page.evaluate(() => ({ count: window.t.audios.length, paused: window.t.audios.at(-1)?.paused, playing: document.querySelector("#drill1 .play-recording-btn")?.classList.contains("is-playing") }));
+        assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 cue switching does not replace the recording Audio object");
+        assert.equal(recordingContinued.paused, false, "D1.1 cue switching does not pause recording playback");
+        assert.equal(recordingContinued.playing, true, "D1.1 recording playback button remains in its playing state");
+        await page.locator("#drill5Container .drill-cue-button").click();
+        recordingContinued = await page.evaluate(() => ({ count: window.t.audios.length, paused: window.t.audios.at(-1)?.paused }));
+        assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 second cue switch keeps the same recording Audio object");
+        assert.equal(recordingContinued.paused, false, "D1.1 second cue switch also leaves recording playback running");
+        await recordingPlayButton.click();
 
         // =========================================================================
         // 19 Scenarios based on Section 7 Requirements
