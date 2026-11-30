@@ -15,6 +15,13 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   return {gaps:[...diff.gaps],red:[...diff.red],cost:diff.cost};
  });
  eq(sharedDiffAudit,{gaps:[0],red:[],cost:1},'P8.2 projects the shared mismatch diff into the displayed Japanese text');
+ const formMissingMarker=await p.evaluate(()=>{
+  const a=window.audit82,r=a.rowsFor(0)[0][0],key=a.keyFor(r);
+  a.saved.set(key,{raw:'飲みます?',refs:['何か飲みます'],status:'mismatch',mismatchReason:'form',url:'blob:form-missing'});
+  a.render();
+  return document.querySelector('tr[data-row="'+r.id+'"] .result-text')?.textContent||'';
+ });
+ eq(formMissingMarker.includes('＿'),true,'P8.2 retains missing marker when a formal-format Mismatch also has a missing required token');
  const playbackAlignment=await p.evaluate(()=>{
   const fixture=document.createElement('div');fixture.className='recording-controls';
   const result=document.createElement('div');result.className='recording-result';result.style.width='240px';result.style.maxWidth='240px';
