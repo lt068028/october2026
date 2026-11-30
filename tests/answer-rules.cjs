@@ -326,58 +326,102 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    internal:state.evaluateAnswer('もう、はい',yes),
    questionFormat:state.evaluateAnswer('もう、コーヒーを飲みました?',question),
    questionExact:state.evaluateAnswer('もう、コーヒーを、飲みましたか？',question),
-   helper:{exact:exact.judgment,partial:partial.judgment,fragment:fragment.judgment,trailing:trailing.judgment,format:format.judgment,empty:DrillAnswer.classifyThreeStage('  ',['one two'],x=>x.trim())}
+   helper:{exact:exact.judgment,partial:partial.judgment,fragment:fragment.judgment,trailing:trailing.judgment,format:format.judgment,empty:DrillAnswer.classifyThreeStage('  ',['one two'],x=>x.trim())},
+   sharedDiff:{
+    replacement:(()=>{const d=DrillAnswer.computeMismatchDiff(['a','x'],[['a','b']]);return [d.cost,[...d.redTokenIndexes],[...d.missingTokenIndexes]];})(),
+    missing:(()=>{const d=DrillAnswer.computeMismatchDiff(['a','c'],[['a','b','c']]);return [d.cost,[...d.redTokenIndexes],[...d.missingTokenIndexes]];})(),
+    bestCandidate:(()=>{const d=DrillAnswer.computeMismatchDiff(['a','b'],[['a','c','c','c'],['a','b','c']]);return [d.candidateIndex,d.cost,[...d.missingTokenIndexes]];})()
+   }
   };
  });
  const expectedP00={
   unselected:null,accepted:'accepted',partialWord:'incomplete',responseOnly:'incomplete',
   opposite:'mismatch',extra:'mismatch',internal:'mismatch',
   questionFormat:'mismatch',questionExact:'accepted',
-  helper:{exact:'accepted',partial:'incomplete',fragment:'mismatch',trailing:'mismatch',format:'mismatch',empty:null}
+  helper:{exact:'accepted',partial:'incomplete',fragment:'mismatch',trailing:'mismatch',format:'mismatch',empty:null},
+  sharedDiff:{
+   replacement:[1,[1],[]],
+   missing:[1,[],[1]],
+   bestCandidate:[1,1,[2]]
+  }
  };
  assert.deepEqual(p00Judgments,expectedP00,'Practice 0.0 and shared classifier must follow the common three-stage contract');
  const p00Feedback=await p00.evaluate(()=>{
   const state=window.practice00State;
-  const noRule=state.rowsFor(0)[0][0],noRuleKey=state.keyFor(noRule);
-  state.saved.set(noRuleKey,{raw:'テストをします',modelText:noRule.text,modelHira:noRule.hira,status:null,judgment:null,url:null});
-  state.showResult(noRuleKey);
-  const noRuleResult=document.querySelector('[data-row="drill-1-1"] .result-text');
-  const question=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-q'),key=state.keyFor(question);
-  const saveRaw=raw=>{state.saved.set(key,{raw,modelText:question.text,modelHira:question.hira,status:null,judgment:null,url:null});state.showResult(key);return document.querySelector('[data-row="dr2-1-q"] .result-text');};
-  const acceptedResult=saveRaw(question.text),acceptedStatus=state.saved.get(key).status,acceptedCopy=state.entriesFor82(1)[0];
-  const incompleteResult=saveRaw('もう、コーヒーを'),incompleteStatus=state.saved.get(key).status,incompleteCopy=state.entriesFor82(1)[0];
-  const incompleteSvg=incompleteResult.querySelector('.p82-incomplete-svg');
+  const save=(row,raw)=>{
+   const key=state.keyFor(row);
+   state.saved.set(key,{raw,modelText:row.text,modelHira:row.hira,status:null,judgment:null,url:null});
+   state.showResult(key);
+   return {key,result:document.querySelector('[data-row="'+row.id+'"] .result-text'),status:state.saved.get(key).status};
+  };
+  const firstModel=state.rowsFor(0)[0][0],secondModel=state.rowsFor(0)[1][0];
+  const drill1Accepted=save(firstModel,firstModel.text),drill1Copy=state.entriesFor82(0)[0];
+  const secondAccepted=state.evaluateAnswer(secondModel.text,secondModel);
+  const firstIncomplete=state.evaluateAnswer('テストをし',firstModel),firstMismatch=state.evaluateAnswer('テストを食べます',firstModel);
+
+  const question=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-q');
+  const saveQuestion=raw=>save(question,raw);
+  const accepted=saveQuestion(question.text),acceptedCopy=state.entriesFor82(1)[0];
+  const incomplete=saveQuestion('もう、コーヒーを'),incompleteCopy=state.entriesFor82(1)[0];
+  const incompleteSvg=incomplete.result.querySelector('.p82-incomplete-svg');
   const incompleteStyle=incompleteSvg?getComputedStyle(incompleteSvg):null;
-  const mismatchRaw='もう、コーヒー、食べましたか。';
-  const mismatchResult=saveRaw(mismatchRaw),mismatchStatus=state.saved.get(key).status,mismatchCopy=state.entriesFor82(1)[0];
-  const start=mismatchResult.querySelector('.p00-mismatch-start'),rest=mismatchResult.querySelector('.p00-mismatch-rest');
-  const fire=mismatchResult.querySelector('.feedback-retry-fire'),keep=mismatchResult.querySelector('.p00-mismatch-keep-going');
-  const content=mismatchResult.querySelector('.p00-mismatch-content');
-  const correction=mismatchResult.closest('.recording-result')?.querySelector('.correction-box');
+  const mismatchRaw='えーと、もう、コーヒー、食べましたか。';
+  const mismatch=saveQuestion(mismatchRaw),mismatchCopy=state.entriesFor82(1)[0];
+  const start=mismatch.result.querySelector('.p00-mismatch-start'),rest=mismatch.result.querySelector('.p00-mismatch-rest');
+  const fire=mismatch.result.querySelector('.feedback-retry-fire'),keep=mismatch.result.querySelector('.p00-mismatch-keep-going');
+  const content=mismatch.result.querySelector('.p00-mismatch-content');
+  const correction=mismatch.result.closest('.recording-result')?.querySelector('.correction-box');
   const before=(a,b)=>Boolean(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));
-  const copyText=state.buildCumulativeCopyText82(1),noRuleCopy=state.entriesFor82(0)[0]||'';
+  const mismatchErrorText=[...mismatch.result.querySelectorAll('.p00-mismatch-error')].map(e=>e.textContent).join('');
+  const fillerMarked=[...mismatch.result.querySelectorAll('.p00-mismatch-error')].some(e=>e.textContent.includes('えーと'));
+  const line=mismatch.result.closest('.recording-controls');
+  const oldWidth=line.style.width,oldMaxWidth=line.style.maxWidth;
+  line.style.setProperty('width','900px','important');
+  line.style.setProperty('max-width','none','important');
+  const wideKeep=keep.getBoundingClientRect(),wideStart=start.getBoundingClientRect(),wideRest=[...rest.getClientRects()];
+  line.style.setProperty('width','360px','important');
+  const narrowKeep=keep.getBoundingClientRect(),narrowRest=[...rest.getClientRects()];
+  line.style.width=oldWidth;line.style.maxWidth=oldMaxWidth;
+
+  state.updateYnChoice('dr2-1-a','yes');
+  const response=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
+  const responseRaw='はい、もう、コーヒーを、食べました。';
+  const responseResult=save(response,responseRaw);
+  const responseErrors=[...responseResult.result.querySelectorAll('.p00-mismatch-error')].map(e=>e.textContent).join('');
+  const responseCoffeeMarked=[...responseResult.result.querySelectorAll('.p00-mismatch-error')].some(e=>e.textContent.includes('コーヒー'));
+  const copyText=state.buildCumulativeCopyText82(1);
   return {
-   noRuleStatus:state.saved.get(noRuleKey).status,noRuleHasMismatch:noRuleResult.querySelector('.p00-mismatch-content,.feedback-retry-fire')!==null,noRuleCopy,
-   acceptedStatus,acceptedHasCheck:acceptedResult.querySelector('.feedback-status-accepted')!==null,acceptedCopy,
-   incompleteStatus,incompleteHasFootprints:Boolean(incompleteSvg),
+   drill1Status:drill1Accepted.status,drill1HasCheck:drill1Accepted.result.querySelector('.feedback-status-accepted')!==null,
+   drill1Copy,secondAccepted,firstIncomplete,firstMismatch,
+   acceptedStatus:accepted.status,acceptedHasCheck:accepted.result.querySelector('.feedback-status-accepted')!==null,acceptedCopy,
+   incompleteStatus:incomplete.status,incompleteHasFootprints:Boolean(incompleteSvg),
    footprintsSize:incompleteSvg?[incompleteSvg.getAttribute('width'),incompleteSvg.getAttribute('height'),incompleteStyle.width,incompleteStyle.height]:null,
-   incompleteHasMismatch:incompleteResult.querySelector('.p00-mismatch-content,.p00-mismatch-error,.p00-mismatch-missing,.feedback-retry-label')!==null,incompleteCopy,
-   mismatchStatus,mismatchHasError:mismatchResult.querySelector('.p00-mismatch-error')!==null,mismatchMissing:mismatchResult.querySelector('.p00-mismatch-missing')?.textContent||'',
+   incompleteHasMismatch:incomplete.result.querySelector('.p00-mismatch-content,.p00-mismatch-error,.p00-mismatch-missing,.feedback-retry-label')!==null,incompleteCopy,
+   mismatchStatus:mismatch.status,mismatchHasError:mismatchErrorText.length>0,mismatchErrorText,mismatchMissing:mismatch.result.querySelector('.p00-mismatch-missing')?.textContent||'',
+   fillerMarked,displayKeepsFiller:mismatch.result.textContent.includes('えーと'),
    mismatchOrder:before(fire,rest)&&before(rest,keep),fireMargin:fire?getComputedStyle(fire).marginRight:'',keepMargin:keep?getComputedStyle(keep).marginLeft:'',
    keepNoWrap:keep?getComputedStyle(keep).whiteSpace:'',mismatchRightAlign:content?getComputedStyle(content).textAlign:'',
+   wideKeepSameLine:wideRest.length>0&&Math.abs(wideKeep.top-wideRest[0].top)<1&&Math.abs(wideStart.top-wideKeep.top)<1,
+   narrowKeepWrapped:narrowRest.length>0&&narrowKeep.top>narrowRest[narrowRest.length-1].top+1,
    correctionHidden:correction?.hidden===true,mismatchCopy,
    rawPreserved:copyText.includes(mismatchRaw)&&!copyText.includes('＿')&&!copyText.includes('Keep going!'),
-   learningFocus:copyText.includes('Question formation and responses')
+   learningFocus:copyText.includes('Question formation and responses'),
+   responseStatus:responseResult.status,responseErrorText:responseErrors,responseCoffeeMarked
   };
  });
  const expectedP00Feedback={
-  noRuleStatus:null,noRuleHasMismatch:false,noRuleCopy:'1. テストをします',
+  drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストをします',
+  secondAccepted:'accepted',firstIncomplete:'incomplete',firstMismatch:'mismatch',
   acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
   incompleteStatus:'incomplete',incompleteHasFootprints:true,footprintsSize:['25','25','25px','25px'],incompleteHasMismatch:false,incompleteCopy:'1. Q: 👣 もう、コーヒーを',
-  mismatchStatus:'mismatch',mismatchHasError:true,mismatchMissing:'＿',mismatchOrder:true,fireMargin:'4px',keepMargin:'6px',keepNoWrap:'nowrap',mismatchRightAlign:'right',correctionHidden:true,
-  mismatchCopy:'1. Q: 🔥 もう、コーヒー、食べましたか。',rawPreserved:true,learningFocus:true
+  mismatchStatus:'mismatch',mismatchHasError:true,mismatchErrorText:'食べ',mismatchMissing:'＿',
+  fillerMarked:false,displayKeepsFiller:true,
+  mismatchOrder:true,fireMargin:'4px',keepMargin:'6px',keepNoWrap:'nowrap',mismatchRightAlign:'right',
+  wideKeepSameLine:true,narrowKeepWrapped:true,correctionHidden:true,
+  mismatchCopy:'1. Q: 🔥 えーと、もう、コーヒー、食べましたか。',rawPreserved:true,learningFocus:true,
+  responseStatus:'mismatch',responseErrorText:'食べ',responseCoffeeMarked:false
  };
- assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 feedback rendering and Copy markers must reflect the saved three-stage judgment');
+ assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 candidate-aware feedback, leading filler diff, responsive Mismatch layout and Copy must match the common contract');
  count+=1;
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;

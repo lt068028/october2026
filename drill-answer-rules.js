@@ -111,6 +111,43 @@ window.DrillAnswer = (() => {
         }
         return [...results];
     }
+    // Shared mismatch diff: pages supply normalized display-aligned tokens, while
+    // this function owns edit-distance alignment, best-candidate selection, and the
+    // distinction between incorrect input tokens and missing candidate tokens.
+    function computeMismatchDiff(actualTokens, candidateTokenLists) {
+        if (!Array.isArray(actualTokens) || !Array.isArray(candidateTokenLists)) {
+            throw new TypeError('computeMismatchDiff requires token arrays.');
+        }
+        const actual = actualTokens.map(token => String(typeof token === 'string' ? token : token?.value ?? token?.c ?? ''));
+        let best = null;
+        candidateTokenLists.forEach((candidateList, candidateIndex) => {
+            if (!Array.isArray(candidateList)) return;
+            const candidate = candidateList.map(token => String(typeof token === 'string' ? token : token?.value ?? token?.c ?? ''));
+            const n = actual.length, m = candidate.length;
+            const costs = Array.from({length:n+1}, () => Array(m+1).fill(0));
+            for (let i=0;i<=n;i++) costs[i][0]=i;
+            for (let j=0;j<=m;j++) costs[0][j]=j;
+            for (let i=1;i<=n;i++) for (let j=1;j<=m;j++) {
+                costs[i][j]=Math.min(costs[i-1][j]+1,costs[i][j-1]+1,costs[i-1][j-1]+(actual[i-1]===candidate[j-1]?0:1));
+            }
+            if (best && costs[n][m] >= best.cost) return;
+            const redTokenIndexes=new Set(), missingTokenIndexes=new Set();
+            let i=n,j=m;
+            while(i||j) {
+                if(i&&j&&costs[i][j]===costs[i-1][j-1]+(actual[i-1]===candidate[j-1]?0:1)) {
+                    if(actual[i-1]!==candidate[j-1]) redTokenIndexes.add(i-1);
+                    i--;j--;
+                } else if(j&&costs[i][j]===costs[i][j-1]+1) {
+                    missingTokenIndexes.add(i);j--;
+                } else if(i) {
+                    redTokenIndexes.add(i-1);i--;
+                } else break;
+            }
+            best={candidateIndex,cost:costs[n][m],redTokenIndexes,missingTokenIndexes};
+        });
+        return best;
+    }
+
     // The single three-state classifier. Pages supply their accepted candidates and
     // comparison normalizer; optional mandatory-format validation runs before matching.
     function classifyThreeStage(raw, candidates, normalize, isFormatAllowed) {
@@ -144,6 +181,7 @@ window.DrillAnswer = (() => {
         isResponseWordOnly,
         COMMON_YN_ALTERNATIVES,
         expandYnAlternatives,
+        computeMismatchDiff,
         classifyThreeStage,
     };
 })();

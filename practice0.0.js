@@ -30,6 +30,13 @@ STTDisplay.register('飲みました','のみました');
 STTDisplay.register('飲んでいません','のんでいません');
 STTDisplay.register('住んでいます','すんでいます');
 const dictionary=[['これ','これ'],['テスト','てすと'],['する','する'],['はじめる','はじめる'],['コーヒー','こーひー'],['飲みました','のみました'],['飲んでいません','のんでいません'],['ウィーン','うぃーん'],['住んでいます','すんでいます'],['2020年','2020ねん']];
+const JA_FILLER_PREFIX_RE = new RegExp(
+ '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
+);
+function leadingFillerLength(text){
+ const match=String(text??'').normalize('NFKC').match(JA_FILLER_PREFIX_RE);
+ return match?Array.from(match[0]).length:0;
+}
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\p{P}\p{Z}\s]/gu,''),'ja');}
@@ -47,8 +54,8 @@ const sections=[
   instruction:'Use the cues to say each model sentence.',
   copyFocus:'Cue-based model sentence production',
   cards:[
-   [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします'}],
-   [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます'}]
+   [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします',answerRule:{type:'exact',accepted:['テストをします']}}],
+   [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます',answerRule:{type:'exact',accepted:['テストをはじめます']}}]
   ]
  },
  {
@@ -631,113 +638,36 @@ function playRecording(key, b) {
 }
 
 function diffTokens(text) {
-    const chars = Array.from(
-        String(text).normalize('NFKC')
-    );
-    const tokens = [];
-
-    const units = dictionary.map(x => x[0])
-        .sort((a, b) => b.length - a.length);
-
-    for (let i = 0; i < chars.length;) {
-        const rest = chars.slice(i).join('');
-        const unit = units.find(w => rest.startsWith(w))
-            || chars[i];
-        const end = i + Array.from(unit).length;
-
-        // 語の途中の「よ・ね」は削除しない（文末の「よ・ね」はトークン化完了後に末尾から除外する）。
-        for (const c of normalizeToken(unit)) {
-            tokens.push({ c, start: i, end });
-        }
-
-        i = end;
-    }
-
-    while (
-        tokens.length &&
-        /[よね]/.test(tokens[tokens.length - 1].c)
-    ) {
-        tokens.pop();
-    }
-
-    return { chars, tokens };
+ const chars=Array.from(String(text).normalize('NFKC'));
+ const tokens=[];
+ const units=dictionary.map(x=>x[0]).sort((a,b)=>b.length-a.length);
+ const skip=leadingFillerLength(chars.join(''));
+ for(let i=skip;i<chars.length;){
+  const rest=chars.slice(i).join('');
+  const unit=units.find(w=>rest.startsWith(w))||chars[i];
+  const end=i+Array.from(unit).length;
+  for(const c of normalizeToken(unit))tokens.push({value:c,start:i,end});
+  i=end;
+ }
+ return {chars,tokens};
 }
-
-function findDiff(actual, reference) {
-    const a = diffTokens(actual);
-    const b = diffTokens(reference);
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    const costs = Array.from(
-        { length: n + 1 },
-        () => Array(m + 1).fill(0)
-    );
-
-    for (let i = 0; i <= n; i++) costs[i][0] = i;
-    for (let j = 0; j <= m; j++) costs[0][j] = j;
-
-    for (let i = 1; i <= n; i++) {
-        for (let j = 1; j <= m; j++) {
-            costs[i][j] = Math.min(
-                costs[i - 1][j] + 1,
-                costs[i][j - 1] + 1,
-                costs[i - 1][j - 1] +
-                    (a.tokens[i - 1].c === b.tokens[j - 1].c
-                        ? 0 : 1)
-            );
-        }
-    }
-
-    const red = new Set();
-    const gaps = new Set();
-
-    const mark = token => {
-        for (let k = token.start; k < token.end; k++) {
-            red.add(k);
-        }
-    };
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        if (
-            i && j &&
-            costs[i][j] === costs[i - 1][j - 1] +
-                (a.tokens[i - 1].c === b.tokens[j - 1].c
-                    ? 0 : 1)
-        ) {
-            if (a.tokens[i - 1].c !== b.tokens[j - 1].c) {
-                mark(a.tokens[i - 1]);
-            }
-
-            i--;
-            j--;
-        } else if (
-            j &&
-            costs[i][j] === costs[i][j - 1] + 1
-        ) {
-            gaps.add(
-                i < n
-                    ? a.tokens[i].start
-                    : n
-                        ? a.tokens[n - 1].end
-                        : 0
-            );
-            j--;
-        } else {
-            mark(a.tokens[i - 1]);
-            i--;
-        }
-    }
-
-    return {
-        chars: a.chars,
-        red,
-        gaps,
-        cost: costs[n][m]
-    };
+function findDiff(actual,references) {
+ const a=diffTokens(actual);
+ const candidateTokens=(Array.isArray(references)?references:[])
+  .filter(ref=>typeof ref==='string'&&ref.trim())
+  .map(ref=>diffTokens(ref).tokens)
+  .filter(tokens=>tokens.length);
+ const best=DrillAnswer.computeMismatchDiff(a.tokens,candidateTokens);
+ if(!best)return null;
+ const red=new Set(),gaps=new Set();
+ for(const index of best.redTokenIndexes){
+  const token=a.tokens[index];
+  if(token)for(let k=token.start;k<token.end;k++)red.add(k);
+ }
+ for(const index of best.missingTokenIndexes){
+  gaps.add(index<a.tokens.length?a.tokens[index].start:a.tokens.length?a.tokens[a.tokens.length-1].end:0);
+ }
+ return {chars:a.chars,red,gaps,cost:best.cost,candidateIndex:best.candidateIndex};
 }
 
 const INCOMPLETE_TIPS = ['Getting closer!', 'Almost there!', 'Keep it up!', 'Nice flow!', 'Great start!'];
@@ -789,8 +719,8 @@ function showResult(key,notice='') {
    if(fire)start.append(fire);
    start.append(startText);
    const rest=node('span','p00-mismatch-rest');
-   const refs=(v.r.refs||[]).filter(Boolean);
-   let best=refs.length?refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0]:null;
+   const candidates=(v.r.answerRule?.accepted||[]).filter(Boolean);
+   let best=findDiff(displayed,candidates);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
    let leadingCount=0;

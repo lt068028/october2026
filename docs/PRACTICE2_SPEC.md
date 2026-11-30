@@ -133,7 +133,7 @@
 
 ## 9. 回答判定・Feedbackの保持（Practice 2.1〜2.3共通）
 
-本節はPractice 2.1〜2.3に共通する回答判定状態の保存・復元とMismatch表示配置を定める。Feedbackアイコン自体の外観・色・サイズは `UI_LAYOUT_SPEC.md` §9を正本とする。
+本節はPractice 2.1〜2.3に共通する回答判定状態の保存・復元と、当該ページ群固有のMismatch配置条件を定める。Mismatchの共通表示順・差分表示・Keep going!の折り返し契約、およびFeedbackアイコン自体の外観・色・サイズは `UI_LAYOUT_SPEC.md` §9を正本とする。
 
 ### 9.1 判定ステータス
 
