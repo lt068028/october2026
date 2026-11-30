@@ -383,6 +383,10 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const narrowKeep=keep.getBoundingClientRect(),narrowRest=[...rest.getClientRects()];
   line.style.width=oldWidth;line.style.maxWidth=oldMaxWidth;
 
+  const leadingGap=saveQuestion('コーヒーを飲みましたか。');
+  const leadingGapCopy=state.entriesFor82(1)[0];
+  saveQuestion(mismatchRaw);
+
   state.updateYnChoice('dr2-1-a','yes');
   const response=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
   const responseRaw='はい、もう、コーヒーを、食べました。';
@@ -404,6 +408,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    wideKeepSameLine:wideRest.length>0&&Math.abs(wideKeep.top-wideRest[0].top)<1&&Math.abs(wideStart.top-wideKeep.top)<1,
    narrowKeepWrapped:narrowRest.length>0&&narrowKeep.top>narrowRest[narrowRest.length-1].top+1,
    correctionHidden:correction?.hidden===true,mismatchCopy,
+   leadingGapStatus:leadingGap.status,leadingGapCopy,
    rawPreserved:copyText.replace('＿','').includes(mismatchRaw)&&copyText.includes('＿')&&!copyText.includes('Keep going!'),
    learningFocus:copyText.includes('Question formation and responses'),
    responseStatus:responseResult.status,responseErrorText:responseErrors,responseCoffeeMarked
@@ -418,7 +423,9 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   fillerMarked:false,displayKeepsFiller:true,
   mismatchOrder:true,fireMargin:'4px',keepMargin:'6px',keepNoWrap:'nowrap',mismatchRightAlign:'right',
   wideKeepSameLine:true,narrowKeepWrapped:true,correctionHidden:true,
-  mismatchCopy:'1. Q: 🔥 えーと、もう、コーヒー、＿食べましたか。',rawPreserved:true,learningFocus:true,
+  mismatchCopy:'1. Q: 🔥 えーと、もう、コーヒー、＿食べましたか。',
+  leadingGapStatus:'mismatch',leadingGapCopy:'1. Q: 🔥 ＿コーヒーを飲みましたか。',
+  rawPreserved:true,learningFocus:true,
   responseStatus:'mismatch',responseErrorText:'食べ',responseCoffeeMarked:false
  };
  assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 candidate-aware feedback, leading filler diff, responsive Mismatch layout and Copy must match the common contract');
