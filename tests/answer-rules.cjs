@@ -304,7 +304,9 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   return r.fulfill({body:s,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
  await p00.addInitScript(()=>{
-  window.__p00Spoken=[];
+  window.__p00Spoken=[];window.__p00Revoked=[];
+  window.SpeechRecognition=class{};window.MediaRecorder=class{};
+  URL.revokeObjectURL=url=>window.__p00Revoked.push(url);
   Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[],addEventListener(){},cancel(){},speak(u){window.__p00Spoken.push(u.text);}}});
   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
  });
@@ -325,8 +327,11 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     example,drill1:drill1.text,question:question.text,yesText:yes.text,noText:no.text,
     questionPlain:state.evaluateAnswer(style==='formal'?'もう、コーヒーを、飲みました':'もう、コーヒーを、飲んだ',question),
     questionWithKa:state.evaluateAnswer(style==='formal'?'もう、コーヒーを、飲みましたか。':'もう、コーヒーを、飲んだか。',question),
-    questionBadEnding:style==='formal'?state.evaluateAnswer('もう、コーヒーを、飲みましたかよ',question):null,
+    questionBadEndings:style==='formal'?['かよ','かね','かよね'].map(suffix=>state.evaluateAnswer('もう、コーヒーを、飲みました'+suffix,question)):[],
     drill1Accepted:state.evaluateAnswer(style==='formal'?'テストを、します。':style==='informal'?'テストを、する。':'テスト、するよ。',drill1),
+    yesCandidate:state.evaluateAnswer(style==='formal'?'はい、もう、飲みました。':style==='informal'?'うん、もう、飲んだ。':'うん、もう、飲んだよ。',yes),
+    yesWithoutResponseWord:state.evaluateAnswer(style==='formal'?'もう、飲みました。':style==='informal'?'もう、飲んだ。':'もう、飲んだよ。',yes),
+    noCandidate:state.evaluateAnswer(style==='formal'?'いいえ、まだ、飲んでいません。':style==='informal'?'ううん、まだ、飲んでいない。':'ううん、まだ、飲んでないよ。',no),
     yesHasResponseWord:yes.text.includes('うん')
    };
   },style);
@@ -344,11 +349,39 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   return {before,after:state.saved.get(key).judgment,status:state.saved.get(key).status};
  });
  assert.deepEqual(p00StyleResults,[
-  {style:'formal',example:'これは、テストです。',drill1:'テストを、します。',question:'もう、コーヒーを、飲みましたか。',yesText:'はい、もう、飲みました。',noText:'いいえ、まだ、飲んでいません。',questionPlain:'mismatch',questionWithKa:'accepted',questionBadEnding:'mismatch',drill1Accepted:'accepted',yesHasResponseWord:false,tts:'これは、テストです。'},
-  {style:'informal',example:'これは、テストだ。',drill1:'テストを、する。',question:'もう、コーヒーを、飲んだ？',yesText:'もう、飲んだ。',noText:'まだ、飲んでいない。',questionPlain:'accepted',questionWithKa:'accepted',questionBadEnding:null,drill1Accepted:'accepted',yesHasResponseWord:false,tts:'これは、テストだ。'},
-  {style:'casual',example:'これ、テストだよ。',drill1:'テスト、するよ。',question:'もう、コーヒーを、飲んだ？',yesText:'うん、もう、飲んだよ。',noText:'ううん、まだ、飲んでないよ。',questionPlain:'accepted',questionWithKa:'mismatch',questionBadEnding:null,drill1Accepted:'accepted',yesHasResponseWord:true,tts:'これ、テストだよ。'}
+  {style:'formal',example:'これは、テストです。',drill1:'テストを、します。',question:'もう、コーヒーを、飲みましたか。',yesText:'はい、もう、飲みました。',noText:'いいえ、まだ、飲んでいません。',questionPlain:'mismatch',questionWithKa:'accepted',questionBadEndings:['mismatch','mismatch','mismatch'],drill1Accepted:'accepted',yesCandidate:'accepted',yesWithoutResponseWord:'accepted',noCandidate:'accepted',yesHasResponseWord:false,tts:'これは、テストです。'},
+  {style:'informal',example:'これは、テストだ。',drill1:'テストを、する。',question:'もう、コーヒーを、飲んだ？',yesText:'もう、飲んだ。',noText:'まだ、飲んでいない。',questionPlain:'accepted',questionWithKa:'accepted',questionBadEndings:[],drill1Accepted:'accepted',yesCandidate:'accepted',yesWithoutResponseWord:'accepted',noCandidate:'accepted',yesHasResponseWord:false,tts:'これは、テストだ。'},
+  {style:'casual',example:'これ、テストだよ。',drill1:'テスト、するよ。',question:'もう、コーヒーを、飲んだ？',yesText:'うん、もう、飲んだよ。',noText:'ううん、まだ、飲んでないよ。',questionPlain:'accepted',questionWithKa:'mismatch',questionBadEndings:[],drill1Accepted:'accepted',yesCandidate:'accepted',yesWithoutResponseWord:'accepted',noCandidate:'accepted',yesHasResponseWord:true,tts:'これ、テストだよ。'}
  ],'P0.0 Speech Style must update Example/Drill models, TTS, question forms and learner candidates');
  assert.deepEqual(p00SavedSnapshot,{before:'accepted',after:'accepted',status:'accepted'},'P0.0 saved judgments remain unchanged after Speech Style changes');
+ await p00.locator('#speechStyleControl [data-value="casual"]').click();
+ const p00RecordingSnapshot=await p00.evaluate(()=>{
+  const state=window.practice00State,row=state.rowsFor(0)[0][0],key=state.keyFor(row);
+  const toggle=document.querySelector('#togglePlaybackMode');toggle.checked=false;toggle.dispatchEvent(new Event('change',{bubbles:true}));
+  state.saved.set(key,{url:'blob:old',raw:'old',modelText:row.text,modelHira:row.hira,style:'casual',question:false,answerCandidates:[...row.answerRule.accepted],judgment:'mismatch',status:'mismatch'});
+  window.DrillAudio.startRecordingSession=options=>{
+   options.onStart({key:options.key,manual:false,stopping:false});
+   options.onComplete({stopReason:'completed',recordingStarted:true,discard:false,hasValidStt:true,hasAudio:false,raw:'テスト、するよ。',url:null,speechStarted:true});
+  };
+  state.record(key,row);
+  const saved=state.saved.get(key);
+  document.querySelector('#speechStyleControl [data-value="formal"]').click();
+  state.showResult(key);
+  return {style:saved.style,judgment:saved.judgment,status:saved.status,url:saved.url,currentStyle:state.getStyle(),revoked:[...window.__p00Revoked]};
+ });
+ assert.deepEqual(p00RecordingSnapshot,{style:'casual',judgment:'accepted',status:'accepted',url:null,currentStyle:'formal',revoked:['blob:old']},'P0.0 recording stores the recording-time style/judgment and releases replaced audio even when the new result has no URL');
+ await p00.locator('#speechStyleControl [data-value="casual"]').click();
+ const p00DiscardedRecording=await p00.evaluate(()=>{
+  const state=window.practice00State,row=state.rowsFor(0)[0][0],key=state.keyFor(row);
+  state.saved.set(key,{url:'blob:keep',raw:'テスト、するよ。',modelText:row.text,modelHira:row.hira,style:'casual',question:false,answerCandidates:[...row.answerRule.accepted],judgment:'accepted',status:'accepted'});
+  window.DrillAudio.startRecordingSession=options=>{
+   options.onStart({key:options.key,manual:false,stopping:false});
+   options.onComplete({stopReason:'completed',recordingStarted:true,discard:true,hasValidStt:false,hasAudio:true,raw:'',url:'blob:discard',speechStarted:true});
+  };
+  state.record(key,row);
+  return {url:state.saved.get(key).url,revoked:[...window.__p00Revoked]};
+ });
+ assert.deepEqual(p00DiscardedRecording,{url:'blob:keep',revoked:['blob:old','blob:discard']},'P0.0 discarded recording preserves the previous saved URL and releases only the temporary URL');
  const p00Judgments=await p00.evaluate(()=>{
   const state=window.practice00State;
   const unselected=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');

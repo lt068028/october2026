@@ -1099,16 +1099,19 @@ function record(key,r) {
   onStopRequested(){sync();},
   onComplete(res){
    const wasPreparing=preparing;preparing=false;session=null;
-   if(res.stopReason==='aborted'){sync();return;}
-   if(wasPreparing||!res.recordingStarted){showResult(key,res.notice);sync();return;}
    const previous=saved.get(key)||{};
+   const releaseTemporaryUrl=()=>{
+    if(res.url&&res.url!==previous.url){try{URL.revokeObjectURL(res.url);}catch(_){}}
+   };
+   if(res.stopReason==='aborted'){releaseTemporaryUrl();sync();return;}
+   if(wasPreparing||!res.recordingStarted){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
    if(!res.discard&&(res.hasValidStt||res.hasAudio)){
     const nextUrl=res.url||null;
     if(previous.url&&previous.url!==nextUrl){try{URL.revokeObjectURL(previous.url);}catch(_){}}
     const raw=String(res.raw??'');
     const judgment=raw.trim()?evaluateAnswer(raw,r):null;
     saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,status:judgment});
-   }
+   }else releaseTemporaryUrl();
    showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
    sync();
    if(autoplay&&!res.discard&&res.hasAudio){
@@ -1404,7 +1407,7 @@ showResult = function(...args) {
     updateCopyButtons82();
     return result;
 };
-window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render, styledModelText, styleAnswerCandidates, getStyle:()=>speechStyle };
+window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render, record, styledModelText, styleAnswerCandidates, getStyle:()=>speechStyle };
 
 function initSttGuide00() {
     window.DrillTooltips?.initGuideTooltips({
