@@ -336,6 +336,49 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   helper:{exact:'accepted',partial:'incomplete',fragment:'mismatch',trailing:'mismatch',format:'mismatch',empty:null}
  };
  assert.deepEqual(p00Judgments,expectedP00,'Practice 0.0 and shared classifier must follow the common three-stage contract');
+ const p00Feedback=await p00.evaluate(()=>{
+  const state=window.practice00State;
+  const noRule=state.rowsFor(0)[0][0],noRuleKey=state.keyFor(noRule);
+  state.saved.set(noRuleKey,{raw:'テストをします',modelText:noRule.text,modelHira:noRule.hira,status:null,judgment:null,url:null});
+  state.showResult(noRuleKey);
+  const noRuleResult=document.querySelector('[data-row="drill-1-1"] .result-text');
+  const question=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-q'),key=state.keyFor(question);
+  const saveRaw=raw=>{state.saved.set(key,{raw,modelText:question.text,modelHira:question.hira,status:null,judgment:null,url:null});state.showResult(key);return document.querySelector('[data-row="dr2-1-q"] .result-text');};
+  const acceptedResult=saveRaw(question.text),acceptedStatus=state.saved.get(key).status,acceptedCopy=state.entriesFor82(1)[0];
+  const incompleteResult=saveRaw('もう、コーヒーを'),incompleteStatus=state.saved.get(key).status,incompleteCopy=state.entriesFor82(1)[0];
+  const incompleteSvg=incompleteResult.querySelector('.p82-incomplete-svg');
+  const incompleteStyle=incompleteSvg?getComputedStyle(incompleteSvg):null;
+  const mismatchRaw='もう、コーヒー、食べましたか。';
+  const mismatchResult=saveRaw(mismatchRaw),mismatchStatus=state.saved.get(key).status,mismatchCopy=state.entriesFor82(1)[0];
+  const start=mismatchResult.querySelector('.p00-mismatch-start'),rest=mismatchResult.querySelector('.p00-mismatch-rest');
+  const fire=mismatchResult.querySelector('.feedback-retry-fire'),keep=mismatchResult.querySelector('.p00-mismatch-keep-going');
+  const content=mismatchResult.querySelector('.p00-mismatch-content');
+  const correction=mismatchResult.closest('.recording-result')?.querySelector('.correction-box');
+  const before=(a,b)=>Boolean(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));
+  const copyText=state.buildCumulativeCopyText82(1),noRuleCopy=state.entriesFor82(0)[0]||'';
+  return {
+   noRuleStatus:state.saved.get(noRuleKey).status,noRuleHasMismatch:noRuleResult.querySelector('.p00-mismatch-content,.feedback-retry-fire')!==null,noRuleCopy,
+   acceptedStatus,acceptedHasCheck:acceptedResult.querySelector('.feedback-status-accepted')!==null,acceptedCopy,
+   incompleteStatus,incompleteHasFootprints:Boolean(incompleteSvg),
+   footprintsSize:incompleteSvg?[incompleteSvg.getAttribute('width'),incompleteSvg.getAttribute('height'),incompleteStyle.width,incompleteStyle.height]:null,
+   incompleteHasMismatch:incompleteResult.querySelector('.p00-mismatch-content,.p00-mismatch-error,.p00-mismatch-missing,.feedback-retry-label')!==null,incompleteCopy,
+   mismatchStatus,mismatchHasError:mismatchResult.querySelector('.p00-mismatch-error')!==null,mismatchMissing:mismatchResult.querySelector('.p00-mismatch-missing')?.textContent||'',
+   mismatchOrder:before(fire,rest)&&before(rest,keep),fireMargin:fire?getComputedStyle(fire).marginRight:'',keepMargin:keep?getComputedStyle(keep).marginLeft:'',
+   keepNoWrap:keep?getComputedStyle(keep).whiteSpace:'',mismatchRightAlign:content?getComputedStyle(content).textAlign:'',
+   correctionHidden:correction?.hidden===true,mismatchCopy,
+   rawPreserved:copyText.includes(mismatchRaw)&&!copyText.includes('＿')&&!copyText.includes('Keep going!'),
+   learningFocus:copyText.includes('Question formation and responses')
+  };
+ });
+ const expectedP00Feedback={
+  noRuleStatus:null,noRuleHasMismatch:false,noRuleCopy:'1. テストをします',
+  acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
+  incompleteStatus:'incomplete',incompleteHasFootprints:true,footprintsSize:['25','25','25px','25px'],incompleteHasMismatch:false,incompleteCopy:'1. Q: 👣 もう、コーヒーを',
+  mismatchStatus:'mismatch',mismatchHasError:true,mismatchMissing:'＿',mismatchOrder:true,fireMargin:'4px',keepMargin:'6px',keepNoWrap:'nowrap',mismatchRightAlign:'right',correctionHidden:true,
+  mismatchCopy:'1. Q: 🔥 もう、コーヒー、食べましたか。',rawPreserved:true,learningFocus:true
+ };
+ assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 feedback rendering and Copy markers must reflect the saved three-stage judgment');
+ count+=1;
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();

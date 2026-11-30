@@ -7313,3 +7313,49 @@ body.site-scale.practice00-page #drill2 .answer-choice {
     height: 100%;
     color: var(--conversation-role-filled-color);
 }
+
+/* Practice 0.0: inline three-stage Mismatch feedback. */
+.practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+    text-align: right;
+}
+.practice00-page .p00-mismatch-content {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    text-align: right;
+}
+.practice00-page .p00-mismatch-start {
+    display: inline-block;
+    white-space: nowrap;
+}
+.practice00-page .p00-mismatch-start-text { white-space: nowrap; }
+.practice00-page .p00-mismatch-start .feedback-retry-fire {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-right: 4px;
+    vertical-align: middle;
+    transform: none;
+    color: var(--status-mismatch-color, #b47732);
+}
+.practice00-page .p00-mismatch-rest {
+    display: inline;
+    overflow-wrap: anywhere;
+}
+.practice00-page .p00-mismatch-error { color: var(--error-text, #be123c); }
+.practice00-page .p00-mismatch-missing {
+    color: var(--error-text, #be123c);
+    text-decoration-line: underline;
+    text-decoration-color: var(--error-text, #be123c);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+.practice00-page .p00-mismatch-keep-going {
+    display: inline-flex;
+    margin-left: 6px !important;
+    white-space: nowrap;
+}

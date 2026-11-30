@@ -749,7 +749,7 @@ const FOOTPRINTS_PATHS = [
 ];
 function createFootprintsSvg(){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(key,value);
+ for(const [key,value] of Object.entries({viewBox:'0 0 24 24',width:'25',height:'25','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(key,value);
  svg.classList.add('p82-incomplete-svg');
  for(const d of FOOTPRINTS_PATHS){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);}
  return svg;
@@ -779,12 +779,39 @@ function showResult(key,notice='') {
    const trailingEllipsis=/(?:…|\.\.\.)$/.test(cleanText)?cleanText:cleanText+'…';
    v.result.append(mark,document.createTextNode(trailingEllipsis));
   }
+  else if(judgment==='mismatch'){
+   const retry=FeedbackStatus.createRetry();
+   const fire=retry.querySelector('.feedback-retry-fire');
+   if(fire)fire.remove();
+   const content=node('span','p00-mismatch-content');
+   const start=node('span','p00-mismatch-start');
+   const startText=node('span','p00-mismatch-start-text');
+   if(fire)start.append(fire);
+   start.append(startText);
+   const rest=node('span','p00-mismatch-rest');
+   const refs=(v.r.refs||[]).filter(Boolean);
+   let best=refs.length?refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0]:null;
+   if(best)best=STTDisplay.projectDiff(best,displayed);
+   const chars=best?.chars||Array.from(displayed);
+   let leadingCount=0;
+   for(let i=0;i<=chars.length;i++){
+    if(best?.gaps?.has(i)){
+     const gap=node('span','p00-mismatch-missing','＿');
+     (leadingCount<2?startText:rest).append(gap);
+    }
+    if(i===chars.length)break;
+    const piece=best?.red?.has(i)?node('span','p00-mismatch-error',chars[i]):document.createTextNode(chars[i]);
+    if(leadingCount<2){startText.append(piece);leadingCount++;}
+    else rest.append(piece);
+   }
+   content.append(start);
+   if(rest.childNodes.length)content.append(rest);
+   retry.classList.add('p00-mismatch-keep-going');
+   content.append(retry);
+   v.result.append(content);
+  }
   else{
    v.result.textContent=displayed;
-   if(judgment==='mismatch'){
-    FeedbackStatus.setMismatch(v.correction);
-    v.correction.hidden=false;
-   }
   }
  }
  else if(value?.url||notice==='No transcription available.')v.result.textContent='No transcription available.';
@@ -1248,7 +1275,8 @@ function entriesFor82(si) {
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
-            const mark=r.answerRule?(entry.status==='accepted'?'✅ ':entry.status==='incomplete'?'👣 ':entry.status==='mismatch'?'🔥 ':''):'';
+            const status=entry.judgment||entry.status;
+            const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
             entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + raw);
         });
     });
