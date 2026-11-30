@@ -282,7 +282,7 @@ function copyRawWithMissingMarkers(raw, diffTokens) {
         const position = source.indexOf(token.text, cursor);
         if (position >= 0) cursor = position + token.text.length;
     }
-    const uniquePositions = [...new Set(positions)].sort((a, b) => a - b);
+    const uniquePositions = positions.sort((a, b) => a - b);
     let output = "";
     let last = 0;
     for (const position of uniquePositions) {
