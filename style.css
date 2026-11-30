@@ -7317,9 +7317,10 @@ body.site-scale.practice00-page #drill2 .answer-choice {
 /* Practice 0.0: inline three-stage Mismatch feedback. */
 .practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {
     display: block;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-width: 0;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     text-align: right;
 }
 .practice00-page .p00-mismatch-content {
