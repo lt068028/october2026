@@ -767,6 +767,7 @@ function showResult(key,notice='') {
  if(value?.raw?.trim()){
   const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
+  if(!value.style){value.judgment=judgment;value.status=judgment;}
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
   else if(judgment==='incomplete'){
    const mark=node('span','p82-incomplete-mark custom-tip-wrap');
