@@ -5354,6 +5354,12 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     color: currentColor;
 }
 
+.uebung00-page .result-incorrect,
+.uebung00-page .result-missing {
+    color: var(--semantic-negative-color, var(--error-text, #be123c));
+    font-weight: 400;
+}
+
 .uebung11-page .result-incorrect {
     color: var(--semantic-negative-color, var(--error-text, #be123c));
     font-weight: 400;
@@ -7347,11 +7353,15 @@ body.site-scale.practice00-page #drill2 .answer-choice {
     display: inline;
     overflow-wrap: anywhere;
 }
-.practice00-page .p00-mismatch-error { color: var(--error-text, #be123c); }
+.practice00-page .p00-mismatch-error {
+    color: var(--semantic-negative-color, var(--error-text, #be123c));
+    font-weight: 400;
+}
 .practice00-page .p00-mismatch-missing {
-    color: var(--error-text, #be123c);
+    color: var(--semantic-negative-color, var(--error-text, #be123c));
+    font-weight: 400;
     text-decoration-line: underline;
-    text-decoration-color: var(--error-text, #be123c);
+    text-decoration-color: var(--semantic-negative-color, var(--error-text, #be123c));
     text-decoration-thickness: 1px;
     text-underline-offset: 2px;
 }
