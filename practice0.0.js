@@ -72,7 +72,7 @@ const sections=[
    ],
    [
     {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',question:true,answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
-    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
+    {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年から住んでいます。','2020年からです。']}}
    ]
   ]
  }
@@ -103,12 +103,12 @@ function styledModelText(spec,style=speechStyle){
  return body+(question?'？':'。');
 }
 function styledCandidate(candidate,style,spec){
- let value=String(candidate||'');
- if(style==='formal')return value;
+ let value=String(candidate||'').replace(/[。？！?]+$/u,'');
+ if(style==='formal')return String(candidate||'');
  if(spec.question)value=value.replace(/か$/u,'');
  const endings=[
-  ['のんでいません','のんでいない'],['すんでいます','すんでいる'],
-  ['のみました','のんだ'],['はじめます','はじめる'],['します','する'],['です','だ']
+  ['飲んでいません','飲んでいない'],['住んでいます','住んでいる'],
+  ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],['です','だ']
  ];
  const ending=endings.find(([formal])=>value.endsWith(formal));
  if(ending)value=value.slice(0,-ending[0].length)+ending[1];
