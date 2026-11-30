@@ -36,8 +36,8 @@ assert.equal(d00.copyRawWithMissingMarkers('mache einen Test', [
     { text: '＿', status: 'missing' }, { text: 'mache', status: 'correct' },
     { text: 'einen', status: 'correct' }, { text: 'Test', status: 'correct' }
 ]), '＿ mache einen Test', 'D0.0 Copy must preserve a sentence-initial missing marker');
-assert.ok(p00Html.includes('style.css?v=20261130-p00-playback-align'), 'Practice 0.0 must load the refreshed playback-alignment stylesheet');
-assert.ok(d00Html.includes('style.css?v=20261130-d00-playback-align'), 'D0.0 must load the refreshed playback-alignment stylesheet');
+assert.ok(p00Html.includes('style.css?v=20261130-mismatch-color-unify'), 'Practice 0.0 must load the current shared stylesheet');
+assert.ok(d00Html.includes('style.css?v=20261130-mismatch-color-unify'), 'D0.0 must load the current shared stylesheet');
 assert.ok(
     d00Css.includes(':is(.practice82-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {\n    display: flex;\n    align-items: flex-start;') &&
     d00Css.includes('.practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {\n    display: block;\n    flex: 0 1 auto;') &&
