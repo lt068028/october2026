@@ -442,7 +442,16 @@ async function setupPage(browser, pageName, width = 1440) {
                         q1: d2[0][0].text,
                         q2: d2[1][0].text,
                         a2: d2[1][1].text,
-                        pendingYn: d2[0][1].pending
+                        unselectedYn: d2[0][1].unselected,
+                        initialControls: (() => {
+                            const row = document.querySelector('#drill2 [data-row="dr2-1-a"]');
+                            return {
+                                listenDisabled: row?.querySelector('.drill-listen-btn')?.disabled,
+                                recordDisabled: row?.querySelector('.drill-record-btn')?.disabled,
+                                yesDisabled: row?.querySelector('.answer-choice[data-answer="yes"]')?.disabled,
+                                noDisabled: row?.querySelector('.answer-choice[data-answer="no"]')?.disabled
+                            };
+                        })()
                     };
                 });
                 check(structure.drills === 2, 'Practice 0.0 renders two independent Drill sections');
@@ -452,7 +461,9 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(structure.q1 === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 Dr2-1 question model is registered');
                 check(structure.q2 === 'いつから、ウィーンに、住んでいますか。', 'Practice 0.0 Dr2-2 question model is registered');
                 check(structure.a2 === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 answer model is registered');
-                check(structure.pendingYn === true, 'Practice 0.0 Dr2-1 response waits for Y/N selection');
+                check(structure.unselectedYn === true, 'Practice 0.0 Dr2-1 response is marked unselected before Y/N selection');
+                check(structure.initialControls.listenDisabled === true && structure.initialControls.recordDisabled === true, 'Practice 0.0 Dr2-1 model playback and recording are disabled before Y/N selection');
+                check(structure.initialControls.yesDisabled === false && structure.initialControls.noDisabled === false, 'Practice 0.0 Dr2-1 Yes/No choices remain enabled before selection');
                 const drill2CueText = await page.locator('#drill2 .p81-cue-words').allTextContents();
                 check(drill2CueText.some(text => text.includes('もう') && text.includes('コーヒー') && text.includes('飲む')), 'Practice 0.0 Dr2-1 Japanese cues are displayed');
                 check(drill2CueText.some(text => text.includes('2020年') && text.includes('ウィーン') && text.includes('住む')), 'Practice 0.0 Dr2-2 answer cues are displayed');
@@ -490,6 +501,16 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[0][1];
                     return {
                         model: row.text,
+                        unselected: row.unselected,
+                        controls: (() => {
+                            const domRow = document.querySelector('#drill2 [data-row="dr2-1-a"]');
+                            return {
+                                listenDisabled: domRow?.querySelector('.drill-listen-btn')?.disabled,
+                                recordDisabled: domRow?.querySelector('.drill-record-btn')?.disabled,
+                                yesDisabled: domRow?.querySelector('.answer-choice[data-answer="yes"]')?.disabled,
+                                noDisabled: domRow?.querySelector('.answer-choice[data-answer="no"]')?.disabled
+                            };
+                        })(),
                         questionModel: state.rowsFor(1)[0][0].text,
                         drill1Models: state.rowsFor(0).flat().map(item => item.text),
                         statuses: [state.evaluateAnswer('はい。', row), state.evaluateAnswer('いいえ、まだ飲んでいません。', row), state.evaluateAnswer('えーと', row)],
@@ -500,6 +521,9 @@ async function setupPage(browser, pageName, width = 1440) {
                             .map(answer => state.matchesAnswer(answer, row))
                     };
                 });
+                check(yesResults.unselected === false, 'Practice 0.0 Dr2-1 unselected state clears after Yes selection');
+                check(yesResults.controls.listenDisabled === false && yesResults.controls.recordDisabled === false, 'Practice 0.0 Dr2-1 model playback and recording are enabled after Yes selection');
+                check(yesResults.controls.yesDisabled === false && yesResults.controls.noDisabled === false, 'Practice 0.0 Dr2-1 Yes/No choices remain enabled after Yes selection');
                 check(yesResults.model === 'はい、もう、飲みました。', 'Practice 0.0 Yes selects the affirmative model answer');
                 const selectedListen = page.locator('#drill2 [data-row="dr2-1-a"] .drill-listen-btn');
                 await selectedListen.click();
@@ -522,6 +546,16 @@ async function setupPage(browser, pageName, width = 1440) {
                     const row = state.rowsFor(1)[0][1];
                     return {
                         model: row.text,
+                        unselected: row.unselected,
+                        controls: (() => {
+                            const domRow = document.querySelector('#drill2 [data-row="dr2-1-a"]');
+                            return {
+                                listenDisabled: domRow?.querySelector('.drill-listen-btn')?.disabled,
+                                recordDisabled: domRow?.querySelector('.drill-record-btn')?.disabled,
+                                yesDisabled: domRow?.querySelector('.answer-choice[data-answer="yes"]')?.disabled,
+                                noDisabled: domRow?.querySelector('.answer-choice[data-answer="no"]')?.disabled
+                            };
+                        })(),
                         statuses: [state.evaluateAnswer('いいえ。', row), state.evaluateAnswer('飲みました。', row)],
                         accepted: Array.from({ length: 8 }, (_, mask) =>
                             ['いいえ', 'まだ', 'コーヒーを'].filter((_, index) => mask & (1 << index)).join('、') + '飲んでいません。'
@@ -530,10 +564,36 @@ async function setupPage(browser, pageName, width = 1440) {
                             .map(answer => state.matchesAnswer(answer, row))
                     };
                 });
+                check(noResults.unselected === false, 'Practice 0.0 Dr2-1 unselected state clears after No selection');
+                check(noResults.controls.listenDisabled === false && noResults.controls.recordDisabled === false, 'Practice 0.0 Dr2-1 model playback and recording are enabled after No selection');
+                check(noResults.controls.yesDisabled === false && noResults.controls.noDisabled === false, 'Practice 0.0 Dr2-1 Yes/No choices remain enabled after No selection');
                 check(noResults.model === 'いいえ、まだ、飲んでいません。', 'Practice 0.0 No selects the negative model answer');
                 check(JSON.stringify(noResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 No accepts all combinations of its optional elements');
                 check(JSON.stringify(noResults.statuses) === JSON.stringify(['incomplete', 'mismatch']), 'Practice 0.0 No distinguishes a missing predicate from the opposite polarity');
                 check(JSON.stringify(noResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 No rejects missing mandatory predicate and the opposite response');
+                await selectedListen.click();
+                await page.waitForTimeout(30);
+                check(await page.evaluate(() => window.t.spoken.at(-1)?.text) === noResults.model, 'Practice 0.0 selected No model is available for TTS');
+                await page.evaluate(() => window.t.spoken.at(-1)?.onend?.());
+                await page.waitForTimeout(30);
+
+                await yesButton.click();
+                const switchedBack = await page.evaluate(() => {
+                    const state = window.practice00State;
+                    const row = state.rowsFor(1)[0][1];
+                    const domRow = document.querySelector('#drill2 [data-row="dr2-1-a"]');
+                    return {
+                        unselected: row.unselected,
+                        model: row.text,
+                        listenDisabled: domRow?.querySelector('.drill-listen-btn')?.disabled,
+                        recordDisabled: domRow?.querySelector('.drill-record-btn')?.disabled,
+                        yesPressed: domRow?.querySelector('.answer-choice[data-answer="yes"]')?.getAttribute('aria-pressed'),
+                        noPressed: domRow?.querySelector('.answer-choice[data-answer="no"]')?.getAttribute('aria-pressed')
+                    };
+                });
+                check(switchedBack.unselected === false && switchedBack.model === 'はい、もう、飲みました。', 'Practice 0.0 Dr2-1 switches from No back to the affirmative model');
+                check(switchedBack.listenDisabled === false && switchedBack.recordDisabled === false, 'Practice 0.0 model playback and recording remain enabled after switching No to Yes');
+                check(switchedBack.yesPressed === 'true' && switchedBack.noPressed === 'false', 'Practice 0.0 Yes/No selected state updates when switching No to Yes');
 
                 const secondAnswer = await page.evaluate(() => {
                     const state = window.practice00State;
