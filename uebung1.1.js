@@ -613,113 +613,58 @@ function getAllowedCandidateSentences(item, variety = "DE") {
 }
 
 function computeTokenDiff(rawText, targetNorm) {
-    const rawDisplayTokens = rawText.trim().split(/\s+/).filter(Boolean);
+    const rawDisplayTokens = String(rawText).trim().split(/\s+/).filter(Boolean);
     const evalTokens = [];
     const fillerTokens = [];
-    rawDisplayTokens.forEach((t, origIdx) => {
-        const norm = normalizeGerman(t);
-        if (norm) {
-            evalTokens.push({ display: t, norm, origIdx });
-        } else {
-            fillerTokens.push({ text: t, status: "correct", origIdx });
-        }
+    rawDisplayTokens.forEach((display, origIdx) => {
+        const norm = normalizeGerman(display);
+        if (norm) evalTokens.push({ display, norm, origIdx });
+        else fillerTokens.push({ text: display, status: "correct", origIdx });
     });
-    const targetTokens = targetNorm.split(" ").filter(Boolean);
-
-    const m = evalTokens.length;
-    const n = targetTokens.length;
-    const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
-
-    for (let i = 0; i <= m; i++) dp[i][0] = i;
-    for (let j = 0; j <= n; j++) dp[0][j] = j;
-
-    for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-            const cost = evalTokens[i - 1].norm === targetTokens[j - 1] ? 0 : 1;
-            dp[i][j] = Math.min(
-                dp[i - 1][j - 1] + cost,
-                dp[i - 1][j] + 1,
-                dp[i][j - 1] + 1
-            );
-        }
+    const candidates = (Array.isArray(targetNorm) ? targetNorm : [targetNorm])
+        .map(candidate => normalizeGerman(candidate).split(" ").filter(Boolean))
+        .filter(tokens => tokens.length);
+    const best = DrillAnswer.computeMismatchDiff(evalTokens.map(token => token.norm), candidates);
+    if (!best) {
+        const fallback = rawDisplayTokens.map(text => ({ text, status: "incorrect" }));
+        return { distance: 0, matchedCount: 0, aligned: fallback, diffTokens: fallback };
     }
-
-    // Backtrack with deterministic tie-breaking:
-    // 1. Match -> 2. Substitution -> 3. Insertion in STT (extra learner word) -> 4. Deletion in STT (missing word ＿)
-    const alignedCore = [];
-    let i = m;
-    let j = n;
-    let matchedCount = 0;
-
-    while (i > 0 || j > 0) {
-        if (i > 0 && j > 0 && evalTokens[i - 1].norm === targetTokens[j - 1] && dp[i][j] === dp[i - 1][j - 1]) {
-            alignedCore.push({ text: evalTokens[i - 1].display, status: "correct", origIdx: evalTokens[i - 1].origIdx });
-            matchedCount++;
-            i--;
-            j--;
-        } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
-            alignedCore.push({ text: evalTokens[i - 1].display, status: "incorrect", origIdx: evalTokens[i - 1].origIdx });
-            i--;
-            j--;
-        } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
-            alignedCore.push({ text: evalTokens[i - 1].display, status: "incorrect", origIdx: evalTokens[i - 1].origIdx });
-            i--;
-        } else {
-            alignedCore.push({ text: "＿", status: "missing", origIdx: null });
-            j--;
-        }
-    }
-
-    alignedCore.reverse();
-
-    const aligned = [];
-    let fIdx = 0;
-    for (const item of alignedCore) {
-        while (fIdx < fillerTokens.length && (item.origIdx === null ? false : fillerTokens[fIdx].origIdx < item.origIdx)) {
-            aligned.push({ text: fillerTokens[fIdx].text, status: "correct" });
-            fIdx++;
-        }
-        aligned.push({ text: item.text, status: item.status });
-    }
-    while (fIdx < fillerTokens.length) {
-        aligned.push({ text: fillerTokens[fIdx].text, status: "correct" });
-        fIdx++;
-    }
-
-    const maxLen = Math.max(m, n);
-    const matchRatio = maxLen > 0 ? matchedCount / maxLen : 0;
-    const isLowConfidence = matchedCount === 0 || matchRatio < 0.25;
-
+    const targetTokens = candidates[best.candidateIndex] || [];
+    const maxLen = Math.max(evalTokens.length, targetTokens.length);
+    const isLowConfidence = best.matchedTokenCount === 0 ||
+        (maxLen > 0 && best.matchedTokenCount / maxLen < 0.25);
     if (isLowConfidence) {
-        return {
-            distance: dp[m][n],
-            matchedCount,
-            diffTokens: rawDisplayTokens.map(t => ({ text: t, status: "incorrect" }))
-        };
+        const fallback = rawDisplayTokens.map(text => ({ text, status: "incorrect" }));
+        return { distance: best.cost, matchedCount: best.matchedTokenCount, aligned: fallback, diffTokens: fallback };
     }
-
+    const aligned = [];
+    let fillerIndex = 0;
+    for (let i = 0; i <= evalTokens.length; i++) {
+        if (best.missingTokenIndexes.has(i)) aligned.push({ text: "＿", status: "missing" });
+        if (i === evalTokens.length) break;
+        while (fillerIndex < fillerTokens.length && fillerTokens[fillerIndex].origIdx < evalTokens[i].origIdx) {
+            aligned.push({ text: fillerTokens[fillerIndex].text, status: "correct" });
+            fillerIndex++;
+        }
+        aligned.push({
+            text: evalTokens[i].display,
+            status: best.redTokenIndexes.has(i) ? "incorrect" : "correct"
+        });
+    }
+    while (fillerIndex < fillerTokens.length) {
+        aligned.push({ text: fillerTokens[fillerIndex].text, status: "correct" });
+        fillerIndex++;
+    }
     return {
-        distance: dp[m][n],
-        matchedCount,
+        distance: best.cost,
+        matchedCount: best.matchedTokenCount,
+        aligned,
         diffTokens: aligned
     };
 }
 
 function selectBestMismatchDiff(rawText, item, variety = "DE") {
-    const candidates = getAllowedCandidateSentences(item, variety);
-    if (candidates.length === 0) {
-        const rawDisplayTokens = rawText.trim().split(/\s+/).filter(Boolean);
-        return rawDisplayTokens.map(t => ({ text: t, status: "incorrect" }));
-    }
-
-    let bestResult = null;
-    for (const cand of candidates) {
-        const res = computeTokenDiff(rawText, cand);
-        if (!bestResult || res.distance < bestResult.distance) {
-            bestResult = res;
-        }
-    }
-    return bestResult.diffTokens;
+    return computeTokenDiff(rawText, getAllowedCandidateSentences(item, variety)).diffTokens;
 }
 
 function evaluateGermanAnswer(raw, item, variety = "DE") {

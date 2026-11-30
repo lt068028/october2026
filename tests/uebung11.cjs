@@ -146,6 +146,12 @@ assert.equal(d00.evaluateGermanAnswer('du dein', d00Phone, 'DE').judgment, 'mism
 assert.equal(d00.evaluateGermanAnswer('Hast du dein Handy dabei heute', d00Phone, 'DE').judgment, 'mismatch', 'D0.0 extra trailing word must be mismatch');
 assert.equal(d00.evaluateGermanAnswer('Hast du dein Natel dabei?', d00Phone, 'CH').judgment, 'accepted', 'D0.0 selected CH model must be accepted');
 assert.equal(d00.evaluateGermanAnswer('Hast du dein Nat', d00Phone, 'CH').judgment, 'incomplete', 'D0.0 CH model partial final word must be incomplete');
+const d00MissingSubject = d00.evaluateGermanAnswer('mache einen Test.', d00.drillsData[0].items[0], 'DE');
+assert.equal(d00MissingSubject.judgment, 'mismatch', 'D0.0 missing required subject must remain Mismatch');
+assert.deepEqual(d00MissingSubject.diffTokens[0], { text: '＿', status: 'missing' }, 'D0.0 must generate a leading missing marker through the shared diff');
+assert.equal(d00.evaluateGermanAnswer('Ich mache einen Test.', d00.drillsData[0].items[0], 'DE').diffTokens, null, 'D0.0 Accepted does not generate mismatch diff tokens');
+assert.equal(d00.evaluateGermanAnswer('Ich mache einen', d00.drillsData[0].items[0], 'DE').diffTokens, null, 'D0.0 Incomplete does not generate mismatch diff tokens');
+assert.ok(d00Source.includes('DrillAnswer.computeMismatchDiff'), 'D0.0 mismatch display must use the shared diff function');
 
 console.log('Testing Deutsche Übung 1.1 static and structural contracts...');
 
@@ -319,6 +325,7 @@ assert.ok(!js.includes('FeedbackStatus.appendUndetermined'), 'Must not use legac
 assert.ok(js.includes('uebung-incomplete-svg'), 'Must render Footprints SVG for incomplete state');
 assert.ok(js.includes('FeedbackStatus.appendAccepted'), 'Must use the approved Fluent accepted renderer');
 assert.ok(js.includes('module.exports ='), 'Must export modules for testing');
+assert.ok(js.includes('DrillAnswer.computeMismatchDiff'), 'D1.1 mismatch display must use the shared diff function');
 
 // 7.2 Functional unit tests on 3-stage evaluation engine
 const {

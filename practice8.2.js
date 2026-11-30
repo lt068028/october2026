@@ -839,81 +839,25 @@ function diffTokens(text) {
     return { chars, tokens };
 }
 
-function findDiff(actual, reference) {
+function findDiff(actual, references) {
     const a = diffTokens(actual);
-    const b = diffTokens(reference);
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    const costs = Array.from(
-        { length: n + 1 },
-        () => Array(m + 1).fill(0)
-    );
-
-    for (let i = 0; i <= n; i++) costs[i][0] = i;
-    for (let j = 0; j <= m; j++) costs[0][j] = j;
-
-    for (let i = 1; i <= n; i++) {
-        for (let j = 1; j <= m; j++) {
-            costs[i][j] = Math.min(
-                costs[i - 1][j] + 1,
-                costs[i][j - 1] + 1,
-                costs[i - 1][j - 1] +
-                    (a.tokens[i - 1].c === b.tokens[j - 1].c
-                        ? 0 : 1)
-            );
-        }
-    }
-
+    const candidateTokens = (Array.isArray(references) ? references : [references])
+        .filter(ref => typeof ref === 'string' && ref.trim())
+        .map(ref => diffTokens(ref).tokens)
+        .filter(tokens => tokens.length);
+    const best = DrillAnswer.computeMismatchDiff(a.tokens, candidateTokens);
+    if (!best) return null;
     const red = new Set();
     const gaps = new Set();
-
-    const mark = token => {
-        for (let k = token.start; k < token.end; k++) {
-            red.add(k);
-        }
-    };
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        if (
-            i && j &&
-            costs[i][j] === costs[i - 1][j - 1] +
-                (a.tokens[i - 1].c === b.tokens[j - 1].c
-                    ? 0 : 1)
-        ) {
-            if (a.tokens[i - 1].c !== b.tokens[j - 1].c) {
-                mark(a.tokens[i - 1]);
-            }
-
-            i--;
-            j--;
-        } else if (
-            j &&
-            costs[i][j] === costs[i][j - 1] + 1
-        ) {
-            gaps.add(
-                i < n
-                    ? a.tokens[i].start
-                    : n
-                        ? a.tokens[n - 1].end
-                        : 0
-            );
-            j--;
-        } else {
-            mark(a.tokens[i - 1]);
-            i--;
-        }
+    for (const index of best.redTokenIndexes) {
+        const token = a.tokens[index];
+        if (token) for (let k = token.start; k < token.end; k++) red.add(k);
     }
-
-    return {
-        chars: a.chars,
-        red,
-        gaps,
-        cost: costs[n][m]
-    };
+    for (const index of best.missingTokenIndexes) {
+        gaps.add(index < a.tokens.length ? a.tokens[index].start :
+            a.tokens.length ? a.tokens[a.tokens.length - 1].end : 0);
+    }
+    return { chars: a.chars, red, gaps, cost: best.cost, candidateIndex: best.candidateIndex };
 }
 
 function showResult(key,notice='') {
@@ -959,19 +903,22 @@ function showResult(key,notice='') {
             if(fire)v.result.append(fire);
             const reason=value.mismatchReason||(value.status?null:mismatchReasonFor(value.raw));
             const red=text=>{const span=document.createElement('span');span.style.color='var(--error-text, #be123c)';span.textContent=text;v.result.append(span);};
+            const rawDiff = Array.isArray(value.refs) && value.refs.length
+                ? findDiff(displayed, value.refs)
+                : null;
+            const best = rawDiff ? STTDisplay.projectDiff(rawDiff, displayed) : null;
             if(reason==='form'){
-                if(/[?？]/.test(displayed)){
-                    for(const ch of displayed){
-                        if(ch==='?'||ch==='？')red(ch);
-                        else v.result.append(document.createTextNode(ch));
-                    }
-                }else{
-                    v.result.append(document.createTextNode(displayed));
-                    red('（形式不一致）');
+                let hasFormatMarker = false;
+                const chars = Array.from(displayed);
+                for(let i=0;i<=chars.length;i++) {
+                    if(best?.gaps?.has(i)) red('＿');
+                    if(i===chars.length) break;
+                    const ch=chars[i];
+                    if(ch==='?'||ch==='？') { red(ch); hasFormatMarker = true; }
+                    else v.result.append(document.createTextNode(ch));
                 }
-            }else{
-                let best=value.refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0];
-                best=STTDisplay.projectDiff(best,displayed);
+                if(!hasFormatMarker) red('（形式不一致）');
+            }else if(best){
                 if(best.red.size===0&&best.gaps.size===0){
                     v.result.append(document.createTextNode(displayed));
                 }else{
@@ -980,6 +927,8 @@ function showResult(key,notice='') {
                         if(best.red.has(i))red(best.chars[i]);else v.result.append(document.createTextNode(best.chars[i]));
                     }
                 }
+            }else{
+                v.result.append(document.createTextNode(displayed));
             }
             v.subRow.append(retryUnit);
             v.subRow.hidden=false;

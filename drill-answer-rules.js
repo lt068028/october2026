@@ -132,10 +132,12 @@ window.DrillAnswer = (() => {
             }
             if (best && costs[n][m] >= best.cost) return;
             const redTokenIndexes=new Set(), missingTokenIndexes=new Set();
+            let matchedTokenCount=0;
             let i=n,j=m;
             while(i||j) {
                 if(i&&j&&costs[i][j]===costs[i-1][j-1]+(actual[i-1]===candidate[j-1]?0:1)) {
                     if(actual[i-1]!==candidate[j-1]) redTokenIndexes.add(i-1);
+                    else matchedTokenCount++;
                     i--;j--;
                 } else if(j&&costs[i][j]===costs[i][j-1]+1) {
                     missingTokenIndexes.add(i);j--;
@@ -143,7 +145,7 @@ window.DrillAnswer = (() => {
                     redTokenIndexes.add(i-1);i--;
                 } else break;
             }
-            best={candidateIndex,cost:costs[n][m],redTokenIndexes,missingTokenIndexes};
+            best={candidateIndex,cost:costs[n][m],redTokenIndexes,missingTokenIndexes,matchedTokenCount};
         });
         return best;
     }

@@ -226,22 +226,57 @@ function getModel(item, variety = (typeof currentVariety !== "undefined" ? curre
     return item.model;
 }
 
+function buildGermanMismatchDiff(raw, candidates) {
+    const rawDisplayTokens = String(raw).trim().split(/\s+/).filter(Boolean);
+    const evalTokens = [];
+    const fillerTokens = [];
+    rawDisplayTokens.forEach((display, origIdx) => {
+        const norm = normalizeGerman(display);
+        if (norm) evalTokens.push({ display, norm, origIdx });
+        else fillerTokens.push({ text: display, status: "correct", origIdx });
+    });
+    const candidateTokenLists = candidates
+        .map(candidate => normalizeGerman(candidate).split(" ").filter(Boolean))
+        .filter(tokens => tokens.length);
+    const best = DrillAnswer.computeMismatchDiff(evalTokens.map(token => token.norm), candidateTokenLists);
+    if (!best) return rawDisplayTokens.map(text => ({ text, status: "incorrect" }));
+    const diffTokens = [];
+    let fillerIndex = 0;
+    for (let i = 0; i <= evalTokens.length; i++) {
+        if (best.missingTokenIndexes.has(i)) diffTokens.push({ text: "＿", status: "missing" });
+        if (i === evalTokens.length) break;
+        while (fillerIndex < fillerTokens.length && fillerTokens[fillerIndex].origIdx < evalTokens[i].origIdx) {
+            diffTokens.push({ text: fillerTokens[fillerIndex].text, status: "correct" });
+            fillerIndex++;
+        }
+        diffTokens.push({
+            text: evalTokens[i].display,
+            status: best.redTokenIndexes.has(i) ? "incorrect" : "correct"
+        });
+    }
+    while (fillerIndex < fillerTokens.length) {
+        diffTokens.push({ text: fillerTokens[fillerIndex].text, status: "correct" });
+        fillerIndex++;
+    }
+    return diffTokens;
+}
+
 function evaluateGermanAnswer(raw, item, variety = "DE") {
     const normRaw = normalizeGerman(raw);
     if (!normRaw) {
         return { judgment: "empty", redPart: null, supplement: null, reason: "empty", diffTokens: null };
     }
-    const classification = DrillAnswer.classifyThreeStage(
-        raw,
-        [getModel(item, variety)],
-        normalizeGerman
-    );
+    const candidates = [getModel(item, variety)];
+    const classification = DrillAnswer.classifyThreeStage(raw, candidates, normalizeGerman);
+    const diffTokens = classification.judgment === "mismatch"
+        ? buildGermanMismatchDiff(raw, candidates)
+        : null;
     return {
         judgment: classification.judgment,
         redPart: null,
         supplement: null,
         reason: classification.reason,
-        diffTokens: null
+        diffTokens
     };
 }
 
