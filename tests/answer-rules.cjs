@@ -382,6 +382,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   return {url:state.saved.get(key).url,revoked:[...window.__p00Revoked]};
  });
  assert.deepEqual(p00DiscardedRecording,{url:'blob:keep',revoked:['blob:old','blob:discard']},'P0.0 discarded recording preserves the previous saved URL and releases only the temporary URL');
+ await p00.locator('#speechStyleControl [data-value="formal"]').click();
  const p00Judgments=await p00.evaluate(()=>{
   const state=window.practice00State;
   const unselected=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
