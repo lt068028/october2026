@@ -7,7 +7,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  const p=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];let count=0;
  const eq=(a,b,label)=>{assert.deepEqual(a,b,label);count++};
  p.on('pageerror',e=>errors.push(e.message));await p.addInitScript('('+mock.trim()+')();');
- await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
+ await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,copyRawWithMissingMarkers,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
  await p.goto('http://p82.test/practice8.2.html');
  eq(errors,[],'initial render');eq(await p.locator('h1').textContent(),'Practice 8.2: 何か・何も・何でも','page title');
  const sharedDiffAudit=await p.evaluate(()=>{
@@ -15,6 +15,11 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   return {gaps:[...diff.gaps],red:[...diff.red],cost:diff.cost};
  });
  eq(sharedDiffAudit,{gaps:[0],red:[],cost:1},'P8.2 projects the shared mismatch diff into the displayed Japanese text');
+ const copyMissingMarker=await p.evaluate(()=>{
+  const a=window.audit82,diff=a.findDiff('飲みます',['何か飲みます']);
+  return {copy:a.copyRawWithMissingMarkers('飲みます',diff),raw:'飲みます'};
+ });
+ eq(copyMissingMarker,{copy:'＿飲みます',raw:'飲みます'},'P8.2 Copy inserts a missing marker without mutating raw STT');
  const formMissingMarker=await p.evaluate(()=>{
   const a=window.audit82,r=a.rowsFor(0)[0][0],key=a.keyFor(r);
   a.saved.set(key,{raw:'飲みます?',refs:['何か飲みます'],status:'mismatch',mismatchReason:'form',url:'blob:form-missing'});

@@ -612,6 +612,42 @@ function getAllowedCandidateSentences(item, variety = "DE") {
     return candidates;
 }
 
+function copyRawWithMissingMarkers(raw, diffTokens) {
+    if (!Array.isArray(diffTokens) || !diffTokens.some(token => token?.status === "missing")) return raw;
+    const source = String(raw);
+    const positions = [];
+    let cursor = 0;
+    for (let index = 0; index < diffTokens.length; index += 1) {
+        const token = diffTokens[index];
+        if (token?.status === "missing") {
+            const nextToken = diffTokens.slice(index + 1).find(next => next?.status !== "missing" && next?.text);
+            if (nextToken) {
+                const nextPosition = source.indexOf(nextToken.text, cursor);
+                positions.push(nextPosition >= 0 ? nextPosition : cursor);
+            } else {
+                positions.push(source.trimEnd().length);
+            }
+            continue;
+        }
+        if (!token?.text) continue;
+        const position = source.indexOf(token.text, cursor);
+        if (position >= 0) cursor = position + token.text.length;
+    }
+    const uniquePositions = [...new Set(positions)].sort((a, b) => a - b);
+    let output = "";
+    let last = 0;
+    for (const position of uniquePositions) {
+        output += source.slice(last, position);
+        if (position >= source.trimEnd().length) {
+            if (output && !/\s$/.test(output)) output += " ";
+            output += "＿";
+        } else {
+            output += "＿ ";
+        }
+        last = position;
+    }
+    return output + source.slice(last);
+}
 function computeTokenDiff(rawText, targetNorm) {
     const rawDisplayTokens = String(rawText).trim().split(/\s+/).filter(Boolean);
     const evalTokens = [];
@@ -1832,7 +1868,10 @@ function initGermanDrill() {
             const entry = saved.get(item.id);
             if (entry?.raw && entry.judgment !== "empty") {
                 const marker = entry.judgment === "accepted" ? "✅" : (entry.judgment === "incomplete" ? "👣" : "🔥");
-                entries.push(`${idx + 1}. ${marker} ${entry.raw}`);
+                const copyRaw = entry.judgment === "mismatch"
+                    ? copyRawWithMissingMarkers(entry.raw, entry.diffTokens)
+                    : entry.raw;
+                entries.push(`${idx + 1}. ${marker} ${copyRaw}`);
             }
         });
         if (!entries.length) return "";
@@ -2371,6 +2410,7 @@ if (typeof module !== "undefined" && module.exports) {
         getItemGrammarSpec,
         GERMAN_VERBS,
         SEIN_FORMS,
-        ALL_SEIN
+        ALL_SEIN,
+        copyRawWithMissingMarkers
     };
 }

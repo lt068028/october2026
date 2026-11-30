@@ -22,6 +22,10 @@ const d00Source = fs.readFileSync(path.join(root, 'uebung0.0.js'), 'utf8');
 const d00Css = fs.readFileSync(cssPath, 'utf8');
 const p00Html = fs.readFileSync(path.join(root, 'practice0.0.html'), 'utf8');
 const d00 = require(path.join(root, 'uebung0.0.js'));
+assert.equal(d00.copyRawWithMissingMarkers('ich  mache   Test', [
+    { text: 'ich', status: 'correct' }, { text: 'mache', status: 'correct' },
+    { text: '＿', status: 'missing' }, { text: 'Test', status: 'correct' }
+]), 'ich  mache   ＿ Test', 'D0.0 Copy must insert the missing marker at the aligned word position while retaining raw whitespace');
 assert.ok(p00Html.includes('style.css?v=20261130-p00-playback-align'), 'Practice 0.0 must load the refreshed playback-alignment stylesheet');
 assert.ok(d00Html.includes('style.css?v=20261130-d00-playback-align'), 'D0.0 must load the refreshed playback-alignment stylesheet');
 assert.ok(
@@ -181,6 +185,7 @@ const css = fs.readFileSync(cssPath, 'utf8');
 const feedbackCss = fs.readFileSync(feedbackCssPath, 'utf8');
 const feedbackJs = fs.readFileSync(feedbackJsPath, 'utf8');
 const js = fs.readFileSync(jsPath, 'utf8');
+assert.ok(js.includes('copyRawWithMissingMarkers(entry.raw, entry.diffTokens)'), 'D1.1 Copy must include the saved mismatch missing-marker alignment');
 const engine = fs.readFileSync(enginePath, 'utf8');
 assert.ok(css.includes('.uebung11-page .uebung-copy-area'), 'style.css must have copy-area rules for uebung11');
 assert.ok(css.includes('.uebung11-page :is(.ex-audio-btn, .drill-listen-btn, .drill-record-btn, .play-recording-btn)'), 'CSS must center audio button SVG icons consistently');

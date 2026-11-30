@@ -404,7 +404,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    wideKeepSameLine:wideRest.length>0&&Math.abs(wideKeep.top-wideRest[0].top)<1&&Math.abs(wideStart.top-wideKeep.top)<1,
    narrowKeepWrapped:narrowRest.length>0&&narrowKeep.top>narrowRest[narrowRest.length-1].top+1,
    correctionHidden:correction?.hidden===true,mismatchCopy,
-   rawPreserved:copyText.includes(mismatchRaw)&&!copyText.includes('＿')&&!copyText.includes('Keep going!'),
+   rawPreserved:copyText.includes(mismatchRaw)&&copyText.includes('＿')&&!copyText.includes('Keep going!'),
    learningFocus:copyText.includes('Question formation and responses'),
    responseStatus:responseResult.status,responseErrorText:responseErrors,responseCoffeeMarked
   };
@@ -418,7 +418,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   fillerMarked:false,displayKeepsFiller:true,
   mismatchOrder:true,fireMargin:'4px',keepMargin:'6px',keepNoWrap:'nowrap',mismatchRightAlign:'right',
   wideKeepSameLine:true,narrowKeepWrapped:true,correctionHidden:true,
-  mismatchCopy:'1. Q: 🔥 えーと、もう、コーヒー、食べましたか。',rawPreserved:true,learningFocus:true,
+  mismatchCopy:'1. Q: 🔥 えーと、もう、コーヒー、＿食べましたか。',rawPreserved:true,learningFocus:true,
   responseStatus:'mismatch',responseErrorText:'食べ',responseCoffeeMarked:false
  };
  assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 candidate-aware feedback, leading filler diff, responsive Mismatch layout and Copy must match the common contract');

@@ -1195,6 +1195,27 @@ function getCopy82Date() {
     const now = new Date();
     return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 }
+function copyRawWithMissingMarkers(raw, diff) {
+    if (!diff || !diff.gaps || !diff.gaps.size) return raw;
+    const rawChars = Array.from(String(raw));
+    const normalizedLengths = rawChars.map(char => Array.from(char.normalize('NFKC')).length);
+    const insertions = new Set();
+    for (const gap of diff.gaps) {
+        let normalizedIndex = 0;
+        let rawIndex = 0;
+        while (rawIndex < rawChars.length && normalizedIndex < gap) {
+            normalizedIndex += normalizedLengths[rawIndex];
+            rawIndex += 1;
+        }
+        insertions.add(rawIndex);
+    }
+    let output = '';
+    for (let index = 0; index <= rawChars.length; index += 1) {
+        if (insertions.has(index)) output += '＿';
+        if (index < rawChars.length) output += rawChars[index];
+    }
+    return output;
+}
 function entriesFor82(si) {
     const entries = [];
     let rowNum = 0;
@@ -1207,7 +1228,10 @@ function entriesFor82(si) {
             if (typeof raw !== 'string' || !raw.trim()) return;
             const status=entry.judgment||entry.status;
             const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
-            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + raw);
+            const copyRaw = status === 'mismatch'
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, r.answerRule?.accepted || []))
+                : raw;
+            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + copyRaw);
         });
     });
     return entries;
@@ -1303,7 +1327,7 @@ showResult = function(...args) {
     updateCopyButtons82();
     return result;
 };
-window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, showResult, sync, render };
+window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render };
 
 function initSttGuide00() {
     window.DrillTooltips?.initGuideTooltips({

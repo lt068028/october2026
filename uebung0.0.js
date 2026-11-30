@@ -261,6 +261,42 @@ function buildGermanMismatchDiff(raw, candidates) {
     return diffTokens;
 }
 
+function copyRawWithMissingMarkers(raw, diffTokens) {
+    if (!Array.isArray(diffTokens) || !diffTokens.some(token => token?.status === "missing")) return raw;
+    const source = String(raw);
+    const positions = [];
+    let cursor = 0;
+    for (let index = 0; index < diffTokens.length; index += 1) {
+        const token = diffTokens[index];
+        if (token?.status === "missing") {
+            const nextToken = diffTokens.slice(index + 1).find(next => next?.status !== "missing" && next?.text);
+            if (nextToken) {
+                const nextPosition = source.indexOf(nextToken.text, cursor);
+                positions.push(nextPosition >= 0 ? nextPosition : cursor);
+            } else {
+                positions.push(source.trimEnd().length);
+            }
+            continue;
+        }
+        if (!token?.text) continue;
+        const position = source.indexOf(token.text, cursor);
+        if (position >= 0) cursor = position + token.text.length;
+    }
+    const uniquePositions = [...new Set(positions)].sort((a, b) => a - b);
+    let output = "";
+    let last = 0;
+    for (const position of uniquePositions) {
+        output += source.slice(last, position);
+        if (position >= source.trimEnd().length) {
+            if (output && !/\s$/.test(output)) output += " ";
+            output += "＿";
+        } else {
+            output += "＿ ";
+        }
+        last = position;
+    }
+    return output + source.slice(last);
+}
 function evaluateGermanAnswer(raw, item, variety = "DE") {
     const normRaw = normalizeGerman(raw);
     if (!normRaw) {
@@ -1409,7 +1445,10 @@ function initGermanDrill() {
             const entry = saved.get(item.id);
             if (entry?.raw && entry.judgment !== "empty") {
                 const marker = entry.judgment === "accepted" ? "✅" : (entry.judgment === "incomplete" ? "👣" : (entry.judgment === "mismatch" ? "🔥" : ""));
-                entries.push(`${idx + 1}. ${marker ? marker + " " : ""}${entry.raw}`);
+                const copyRaw = entry.judgment === "mismatch"
+                    ? copyRawWithMissingMarkers(entry.raw, entry.diffTokens)
+                    : entry.raw;
+                entries.push(`${idx + 1}. ${marker ? marker + " " : ""}${copyRaw}`);
             }
         });
         if (!entries.length) return "";
@@ -1967,6 +2006,7 @@ if (typeof module !== "undefined" && module.exports) {
         getModel,
         getCueArticlePrefix,
         formatTooltipHint,
-        getRegionalVocabularyDetail
+        getRegionalVocabularyDetail,
+        copyRawWithMissingMarkers
     };
 }
