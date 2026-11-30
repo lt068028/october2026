@@ -20,7 +20,16 @@ console.log('Testing Deutsche Übung 0.0 and 1.1 static and structural contracts
 const d00Html = fs.readFileSync(path.join(root, 'uebung0.0.html'), 'utf8');
 const d00Source = fs.readFileSync(path.join(root, 'uebung0.0.js'), 'utf8');
 const d00Css = fs.readFileSync(cssPath, 'utf8');
+const p00Html = fs.readFileSync(path.join(root, 'practice0.0.html'), 'utf8');
 const d00 = require(path.join(root, 'uebung0.0.js'));
+assert.ok(p00Html.includes('style.css?v=20261130-p00-playback-align'), 'Practice 0.0 must load the refreshed playback-alignment stylesheet');
+assert.ok(d00Html.includes('style.css?v=20261130-d00-playback-align'), 'D0.0 must load the refreshed playback-alignment stylesheet');
+assert.ok(
+    d00Css.includes(':is(.practice82-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {\n    display: flex;\n    align-items: flex-start;') &&
+    d00Css.includes('.practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {\n    display: block;\n    flex: 0 1 auto;') &&
+    d00Css.includes('width: auto;'),
+    'Practice 0.0 and D0.0 playback buttons must stay beside a shrinkable result text and align to its first line'
+);
 const d00Drill2 = d00.drillsData.find(drill => drill.number === 2);
 assert.ok(d00Drill2, 'D0.0 must register Drill 2');
 assert.equal(d00Drill2.items.length, 4, 'D0.0 Drill 2 must contain exactly four questions');
