@@ -489,7 +489,8 @@ assert.ok(d00MismatchRule && /font-weight:\s*400/.test(d00MismatchRule[1]) && /v
 const p00MismatchRule = css.match(/\.practice00-page \.p00-mismatch-error\s*\{([^}]*)\}/);
 assert.ok(p00MismatchRule && /font-weight:\s*400/.test(p00MismatchRule[1]) && /var\(--semantic-negative-color/.test(p00MismatchRule[1]), 'Practice 0.0 mismatch text must use D1.1 color and regular weight');
 assert.ok(p00Source.includes('var(--semantic-negative-color, var(--error-text, #be123c))') && p82Source.includes("span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))'"), 'Both Japanese Practice pages must use the D1.1 semantic negative color');
-assert.ok(d00Source.includes('mark.style.fontWeight = "400"'), 'D0.0 mismatch text must use the D1.1 regular font weight');
+assert.ok(p82Source.includes("span.style.fontWeight='400'"), 'Practice 8.2 mismatch text must use D1.1 regular weight');
+assert.ok(d00Source.includes('mark.style.color = "var(--semantic-negative-color, var(--error-text, #be123c))"') && d00Source.includes('mark.style.fontWeight = "400"'), 'D0.0 mismatch text must use D1.1 color and regular weight');
 assert.ok(js.includes('node("span", "result-missing", tok.text)'), 'Missing diff tokens must render with result-missing');
 assert.ok(css.includes('.correction-box'), 'CSS must style .correction-box');
 assert.ok(feedbackCss.includes('.feedback-status'), 'Feedback CSS must style shared status renderers');
