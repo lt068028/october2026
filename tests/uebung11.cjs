@@ -24,6 +24,15 @@ const p00Html = fs.readFileSync(path.join(root, 'practice0.0.html'), 'utf8');
 const p00Source = fs.readFileSync(path.join(root, 'practice0.0.js'), 'utf8');
 const p82Source = fs.readFileSync(path.join(root, 'practice8.2.js'), 'utf8');
 const d00 = require(path.join(root, 'uebung0.0.js'));
+const d11 = require(path.join(root, 'uebung1.1.js'));
+assert.equal(d11.copyRawWithMissingMarkers('mache einen Test', [
+    { text: '＿', status: 'missing' }, { text: 'mache', status: 'correct' },
+    { text: 'einen', status: 'correct' }, { text: 'Test', status: 'correct' }
+]), '＿ mache einen Test', 'D1.1 Copy must insert a sentence-initial missing marker into the copied raw STT');
+assert.equal(d11.copyRawWithMissingMarkers('ich Test', [
+    { text: 'ich', status: 'correct' }, { text: '＿', status: 'missing' },
+    { text: 'Test', status: 'correct' }
+]), 'ich ＿ Test', 'D1.1 Copy must insert an internal missing marker into the copied raw STT');
 assert.equal(d00.copyRawWithMissingMarkers('ich  mache   Test', [
     { text: 'ich', status: 'correct' }, { text: 'mache', status: 'correct' },
     { text: '＿', status: 'missing' }, { text: 'Test', status: 'correct' }
