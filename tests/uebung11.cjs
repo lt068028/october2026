@@ -856,6 +856,38 @@ async function runRecordingLifecycleTests() {
         await page.goto('http://uebung11.test/uebung1.1.html');
         await page.waitForFunction(() => document.readyState === 'complete');
         await page.clock.install();
+        const playbackAlignment = await page.evaluate(() => {
+            const fixture = document.createElement('div');
+            fixture.className = 'recording-controls';
+            const result = document.createElement('div');
+            result.className = 'recording-result';
+            result.style.width = '240px';
+            result.style.maxWidth = '240px';
+            const row = document.createElement('div');
+            row.className = 'result-main-row';
+            const text = document.createElement('span');
+            text.className = 'result-text';
+            text.textContent = 'Keep going! '.repeat(12);
+            const button = document.createElement('button');
+            button.className = 'play-recording-btn';
+            button.textContent = '▶';
+            row.append(text, button);
+            result.append(row);
+            fixture.append(result);
+            document.body.append(fixture);
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            const lineCount = range.getClientRects().length;
+            const textTop = text.getBoundingClientRect().top;
+            const buttonTop = button.getBoundingClientRect().top;
+            const align = getComputedStyle(row).alignItems;
+            fixture.remove();
+            return { align, lineCount, textTop, buttonTop };
+        });
+        assert.equal(playbackAlignment.align, 'flex-start', 'D1.1 recording result row aligns items to the first line');
+        assert.ok(playbackAlignment.lineCount >= 2, 'D1.1 recording result text wraps to multiple lines');
+        assert.ok(Math.abs(playbackAlignment.buttonTop - playbackAlignment.textTop) < 2, 'D1.1 recording playback button aligns with the first result line');
+
         const autoCompareHost = page.locator('#labelAutoPlay');
         const autoCompareTip = autoCompareHost.locator('.custom-tip-box');
         const auditAutoCompareAtWidth = async width => {
