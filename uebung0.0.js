@@ -419,8 +419,8 @@ function initGermanDrill() {
             const nodes = [];
             if (before) nodes.push(document.createTextNode(before));
             const mark = node("span", "result-incorrect", matchStr);
-            mark.style.color = "var(--semantic-negative-color, #E11D48)";
-            mark.style.fontWeight = "700";
+            mark.style.color = "var(--semantic-negative-color, var(--error-text, #be123c))";
+            mark.style.fontWeight = "400";
             nodes.push(mark);
             if (after) nodes.push(document.createTextNode(after));
             return nodes;
