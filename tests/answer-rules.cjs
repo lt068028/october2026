@@ -303,7 +303,52 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const s=fs.readFileSync(file,'utf8');
   return r.fulfill({body:s,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
+ await p00.addInitScript(()=>{
+  window.__p00Spoken=[];
+  Object.defineProperty(window,'speechSynthesis',{value:{getVoices:()=>[],addEventListener(){},cancel(){},speak(u){window.__p00Spoken.push(u.text);}}});
+  window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+ });
  await p00.goto('http://answers.test/practice0.0.html');
+ const p00StyleResults=[];
+ for(const style of ['formal','informal','casual']){
+  await p00.locator('#speechStyleControl [data-value="'+style+'"]').click();
+  const data=await p00.evaluate(style=>{
+   const state=window.practice00State;
+   const drill1=state.rowsFor(0)[0][0];
+   const question=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-q');
+   state.updateYnChoice('dr2-1-a','yes');
+   const yes=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
+   state.updateYnChoice('dr2-1-a','no');
+   const no=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
+   const example=document.querySelector('.p81-example .p81-model')?.textContent||'';
+   return {
+    example,drill1:drill1.text,question:question.text,yesText:yes.text,noText:no.text,
+    questionPlain:state.evaluateAnswer(style==='formal'?'もう、コーヒーを、飲みました':'もう、コーヒーを、飲んだ',question),
+    questionWithKa:state.evaluateAnswer(style==='formal'?'もう、コーヒーを、飲みましたか。':'もう、コーヒーを、飲んだか。',question),
+    questionBadEnding:style==='formal'?state.evaluateAnswer('もう、コーヒーを、飲みましたかよ',question):null,
+    drill1Accepted:state.evaluateAnswer(style==='formal'?'テストを、します。':style==='informal'?'テストを、する。':'テスト、するよ。',drill1),
+    yesHasResponseWord:yes.text.includes('うん')
+   };
+  },style);
+  await p00.locator('.p81-example .ex-audio-btn').click();
+  data.tts=await p00.evaluate(()=>window.__p00Spoken.at(-1)||null);
+  p00StyleResults.push({style,...data});
+ }
+ await p00.locator('#speechStyleControl [data-value="casual"]').click();
+ const p00SavedSnapshot=await p00.evaluate(()=>{
+  const state=window.practice00State,row=state.rowsFor(0)[0][0],key=state.keyFor(row);
+  state.saved.set(key,{raw:'テスト、するよ。',modelText:'テスト、するよ。',modelHira:'てすと、するよ。',style:'casual',question:false,answerCandidates:[...row.answerRule.accepted],judgment:'accepted',status:'accepted',url:null});
+  const before=state.saved.get(key).judgment;
+  document.querySelector('#speechStyleControl [data-value="formal"]').click();
+  state.showResult(key);
+  return {before,after:state.saved.get(key).judgment,status:state.saved.get(key).status};
+ });
+ assert.deepEqual(p00StyleResults,[
+  {style:'formal',example:'これは、テストです。',drill1:'テストを、します。',question:'もう、コーヒーを、飲みましたか。',yesText:'はい、もう、飲みました。',noText:'いいえ、まだ、飲んでいません。',questionPlain:'mismatch',questionWithKa:'accepted',questionBadEnding:'mismatch',drill1Accepted:'accepted',yesHasResponseWord:false,tts:'これは、テストです。'},
+  {style:'informal',example:'これは、テストだ。',drill1:'テストを、する。',question:'もう、コーヒーを、飲んだ？',yesText:'もう、飲んだ。',noText:'まだ、飲んでいない。',questionPlain:'accepted',questionWithKa:'accepted',questionBadEnding:null,drill1Accepted:'accepted',yesHasResponseWord:false,tts:'これは、テストだ。'},
+  {style:'casual',example:'これ、テストだよ。',drill1:'テスト、するよ。',question:'もう、コーヒーを、飲んだ？',yesText:'うん、もう、飲んだよ。',noText:'ううん、まだ、飲んでないよ。',questionPlain:'accepted',questionWithKa:'mismatch',questionBadEnding:null,drill1Accepted:'accepted',yesHasResponseWord:true,tts:'これ、テストだよ。'}
+ ],'P0.0 Speech Style must update Example/Drill models, TTS, question forms and learner candidates');
+ assert.deepEqual(p00SavedSnapshot,{before:'accepted',after:'accepted',status:'accepted'},'P0.0 saved judgments remain unchanged after Speech Style changes');
  const p00Judgments=await p00.evaluate(()=>{
   const state=window.practice00State;
   const unselected=state.rowsFor(1)[0].find(row=>row.id==='dr2-1-a');
@@ -415,7 +460,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   };
  });
  const expectedP00Feedback={
-  drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストをします',
+  drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストを、します。',
   secondAccepted:'accepted',firstIncomplete:'incomplete',firstMismatch:'mismatch',
   acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
   incompleteStatus:'incomplete',incompleteHasFootprints:true,footprintsSize:['25','25','25px','25px'],incompleteHasMismatch:false,incompleteCopy:'1. Q: 👣 もう、コーヒーを',

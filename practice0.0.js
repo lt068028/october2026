@@ -54,7 +54,7 @@ const sections=[
   instruction:'Use the cues to say each model sentence.',
   copyFocus:'Cue-based model sentence production',
   cards:[
-   [{id:'drill-1-1',cueIds:['test','do'],model:'テストをします',answerRule:{type:'exact',accepted:['テストをします']}}],
+   [{id:'drill-1-1',cueIds:['test','do'],model:'テストを、します。',answerRule:{type:'exact',accepted:['テストを、します。']}}],
    [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます',answerRule:{type:'exact',accepted:['テストをはじめます']}}]
   ]
  },
@@ -64,34 +64,109 @@ const sections=[
   copyFocus:'Question formation and responses',
   cards:[
    [
-    {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
+    {id:'dr2-1-q',kind:'Q',cueIds:['already','coffee','drink'],model:'もう、コーヒーを、飲みましたか。',question:true,answerRule:{type:'exact',accepted:['もう、コーヒーを、飲みましたか。']}},
     {id:'dr2-1-a',kind:'A',qa:'response',cueIds:[],yn:true,unselected:true,responseRules:{
      yes:{model:'はい、もう、飲みました。',answerRule:{type:'exact',accepted:makeOptionalAnswerCandidates('飲みました',['はい','もう','コーヒーを'])}},
      no:{model:'いいえ、まだ、飲んでいません。',answerRule:{type:'exact',accepted:makeOptionalAnswerCandidates('飲んでいません',['いいえ','まだ','コーヒーを'])}}
     }}
    ],
    [
-    {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
+    {id:'dr2-2-q',kind:'Q',cueIds:['when','vienna','live'],model:'いつから、ウィーンに、住んでいますか。',question:true,answerRule:{type:'exact',accepted:['いつから、ウィーンに、住んでいますか。']}},
     {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年からです。']}}
    ]
   ]
  }
 ];
-function makeRow(id,spec,extra={}){const r={id,...spec,...extra};r.text=r.model||'';r.hira=displayKana(r.text);r.refs=r.text?[r.text,r.hira]:[];if(r.text)STTDisplay.register(r.text,r.hira);return r;}
-function sentenceFor(spec){return spec.model;}
+const P00_PLAIN_ENDINGS=[
+ ['飲んでいません','飲んでいない'],['住んでいます','住んでいる'],
+ ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],['です','だ']
+];
+function styledModelText(spec,style=speechStyle){
+ const source=String(spec?.model||'');
+ if(style==='formal'||!source)return source;
+ let body=source.replace(/[。？！?]+$/u,'');
+ const question=Boolean(spec.question);
+ if(question)body=body.replace(/か$/u,'');
+ const ending=P00_PLAIN_ENDINGS.find(([formal])=>body.endsWith(formal));
+ if(ending)body=body.slice(0,-ending[0].length)+ending[1];
+ if(style==='casual'){
+  body=body.replace(/([てで])い(る|た|なかった|ない)$/u,'$1$2');
+  if(spec.responsePolarity){
+   body=body.replace(/^(?:はい|いいえ)[、,]?/u,'');
+   body=(spec.responsePolarity==='yes'?'うん、':'ううん、')+body;
+  }
+  body=body.replace(/^これは、/u,'これ、');
+  body=body.replace(/を、(?=する|はじめる)/u,'、');
+  return body+(question?'？':'よ。');
+ }
+ if(spec.responsePolarity)body=body.replace(/^(?:はい|いいえ)[、,]?/u,'');
+ return body+(question?'？':'。');
+}
+function styledCandidate(candidate,style,spec){
+ let value=String(candidate||'');
+ if(style==='formal')return value;
+ if(spec.question)value=value.replace(/か$/u,'');
+ const endings=[
+  ['のんでいません','のんでいない'],['すんでいます','すんでいる'],
+  ['のみました','のんだ'],['はじめます','はじめる'],['します','する'],['です','だ']
+ ];
+ const ending=endings.find(([formal])=>value.endsWith(formal));
+ if(ending)value=value.slice(0,-ending[0].length)+ending[1];
+ if(style==='casual'){
+  value=value.replace(/([てで])い(る|た|なかった|ない)$/u,'$1$2');
+  value=value.replace(/^これは/u,'これ');
+  value=value.replace(/を(?=する|はじめる|のんだ|のんで)/u,'');
+  if(!spec.question)value+='よ';
+ }
+ if(spec.responsePolarity)value=value.replace(/^(?:はい|いいえ)/u,'');
+ return value;
+}
+function styleAnswerCandidates(spec,style){
+ const source=spec.answerRule?.accepted||[];
+ let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
+ if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>value+'か'));
+ if(spec.responsePolarity&&style!=='formal'){
+  const prefix=spec.responsePolarity==='yes'?'うん':'ううん';
+  candidates.push(...candidates.map(value=>prefix+value));
+ }
+ if(style==='casual'){
+  candidates.push(...candidates.map(value=>value.replace(/を/g,'')));
+  candidates=candidates.map(value=>value.replace(/^これは/u,'これ'));
+ }
+ return [...new Set(candidates.filter(Boolean))];
+}
+function sentenceFor(spec,style=speechStyle){return styledModelText(spec,style);}
+function makeRow(id,spec,extra={}){
+ const r={id,...spec,...extra};
+ r.style=speechStyle;
+ r.question=Boolean(spec.question);
+ r.text=sentenceFor(r,r.style);
+ r.hira=displayKana(r.text);
+ if(r.answerRule)r.answerRule={...r.answerRule,accepted:styleAnswerCandidates(r,r.style)};
+ r.refs=r.text?[r.text,r.hira,...(r.answerRule?.accepted||[])]:[];
+ if(r.text)STTDisplay.register(r.text,r.hira);
+ return r;
+}
 function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
  if(!spec.yn)return makeRow(spec.id,spec);
  const answer=choices.get(spec.id);
  if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{unselected:true});
- return makeRow(spec.id,{...spec,...spec.responseRules[answer],answer},{kind:'A',qa:'response',yn:true,unselected:false});
+ return makeRow(spec.id,{...spec,...spec.responseRules[answer],answer,responsePolarity:answer},{kind:'A',qa:'response',yn:true,unselected:false});
 }));}
+function answerFormatAllowed(text,r){
+ if(!r.question)return DrillAnswer.formAllowed(text,r.style);
+ const body=String(text??'').normalize('NFKC').replace(/[。？！?！!、,\s]/gu,'');
+ if(r.style==='formal')return !/(?:かよね|かよ|かね)$/u.test(body)&&body.endsWith('か');
+ if(r.style==='casual')return !body.endsWith('か');
+ return true;
+}
 function evaluateAnswer(raw,r){
  if(!r||r.unselected||!r.answerRule)return null;
  const result=DrillAnswer.classifyThreeStage(
   raw,
   r.answerRule.accepted||[],
   normalizeToken,
-  text=>DrillAnswer.formAllowed(text,speechStyle)
+  text=>answerFormatAllowed(text,r)
  );
  return result?.judgment||null;
 }
@@ -691,9 +766,7 @@ function showResult(key,notice='') {
  if(session?.key===key){v.result.classList.add('recording-status');v.result.textContent='Recording...';return;}
  if(value?.raw?.trim()){
   const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
-  const judgment=evaluateAnswer(value.raw,v.r);
-  value.judgment=judgment;
-  value.status=judgment;
+  const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
   else if(judgment==='incomplete'){
    const mark=node('span','p82-incomplete-mark custom-tip-wrap');
@@ -719,7 +792,7 @@ function showResult(key,notice='') {
    if(fire)start.append(fire);
    start.append(startText);
    const rest=node('span','p00-mismatch-rest');
-   const candidates=(v.r.answerRule?.accepted||[]).filter(Boolean);
+   const candidates=(value.answerCandidates||v.r.answerRule?.accepted||[]).filter(Boolean);
    let best=findDiff(displayed,candidates);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
@@ -853,7 +926,7 @@ function updateYnChoice(rowId, value) {
  const response=spec?.responseRules?.[value];
  if(!response)return;
  choices.set(rowId,value);
- const nextRow=makeRow(rowId,{...spec,...response,answer:value},{kind:'A',qa:'response',yn:true,unselected:false});
+ const nextRow=makeRow(rowId,{...spec,...response,answer:value,responsePolarity:value},{kind:'A',qa:'response',yn:true,unselected:false});
  const newKey=keyFor(nextRow);
  v.r=nextRow;
  if(oldKey!==newKey){views.delete(oldKey);views.set(newKey,v);}
@@ -1029,8 +1102,11 @@ function record(key,r) {
    if(wasPreparing||!res.recordingStarted){showResult(key,res.notice);sync();return;}
    const previous=saved.get(key)||{};
    if(!res.discard&&(res.hasValidStt||res.hasAudio)){
-    if(res.url&&previous.url&&previous.url!==res.url){try{URL.revokeObjectURL(previous.url);}catch(_){}}
-    saved.set(key,{url:res.url||previous.url||null,raw:String(res.raw??''),modelText:r.text,modelHira:r.hira,judgment:null,status:null});
+    const nextUrl=res.url||null;
+    if(previous.url&&previous.url!==nextUrl){try{URL.revokeObjectURL(previous.url);}catch(_){}}
+    const raw=String(res.raw??'');
+    const judgment=raw.trim()?evaluateAnswer(raw,r):null;
+    saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,status:judgment});
    }
    showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
    sync();
@@ -1327,7 +1403,7 @@ showResult = function(...args) {
     updateCopyButtons82();
     return result;
 };
-window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render };
+window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render, styledModelText, styleAnswerCandidates, getStyle:()=>speechStyle };
 
 function initSttGuide00() {
     window.DrillTooltips?.initGuideTooltips({
