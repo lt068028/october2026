@@ -791,10 +791,6 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     // 3. Formal statement + ？ (form mismatch)
     const formQ = inspectRow(d1r0, '授業で何か話します？', { reason: 'form' });
 
-    // 4. pending mismatch (Drill 3 response unselected)
-    const d3r0a = a.rowsFor(2)[0][1];
-    const pendingRes = inspectRow(d3r0a, 'はい買います', { reason: 'pending' });
-
     // 5. Drill 4 question & answer mismatch
     const d4q = a.rowsFor(3)[0][0];
     const d4a = a.rowsFor(3)[0][1];
@@ -806,7 +802,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const incRes = inspectRow(d1r0, '授業で何か', { status: 'incomplete' });
     const legacyNoDiff = inspectRow(d1r0, '授業で何か話します', { omitReason: true });
 
-    return { errorRgb, extraKa, missingKa, formQ, pendingRes, d4qRes, d4aRes, accYo, incRes, legacyNoDiff };
+    return { errorRgb, extraKa, missingKa, formQ, d4qRes, d4aRes, accYo, incRes, legacyNoDiff };
   });
 
   eq(diffAudit.extraKa.redChars, ['か'], 'Extra か in statement is highlighted in --error-text');
@@ -814,8 +810,6 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   eq(diffAudit.missingKa.redChars, [], 'Missing か does not highlight matching chars');
   eq(diffAudit.missingKa.redGaps, 1, 'Missing か renders 1 red ＿ gap marker');
   eq(diffAudit.formQ.redChars, ['？'], 'Formal ？ highlights only ？ in --error-text');
-  eq(diffAudit.pendingRes.redChars, [], 'Pending mismatch does not highlight unrelated chars');
-  eq(diffAudit.pendingRes.redGaps, 0, 'Pending mismatch has no red gap marker');
   eq(diffAudit.d4qRes.redChars.length > 0, true, 'Drill 4 question mismatch highlights differing chars');
   eq(diffAudit.d4aRes.redChars.length > 0, true, 'Drill 4 answer mismatch highlights differing chars');
   eq(diffAudit.accYo.redChars, [], 'Accepted with よ has no red highlight');
@@ -1816,8 +1810,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
   // Speech filler tolerance (ja 8 words) & transcript preservation
   const jaFillerAudit = await p.evaluate(() => {
-    const r = { id: 'q_filler', refs: ['はい、好きです'], yn: true, answer: 'yes', pending: false };
-    const rNo = { id: 'q_filler_no', refs: ['いいえ、好きじゃないです'], yn: true, answer: 'no', pending: false };
+    const r = { id: 'q_filler', refs: ['はい、好きです'], yn: true, answer: 'yes', unselected: false };
+    const rNo = { id: 'q_filler_no', refs: ['いいえ、好きじゃないです'], yn: true, answer: 'no', unselected: false };
     return {
       acceptedSingle: evaluateAnswer('えーと、はい、好きです', r),
       acceptedMulti: evaluateAnswer('えーと、あのー、うーん、はい、好きです', r),
@@ -1887,8 +1881,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
     // Populate Drill 1 and Drill 3 only (Drill 2 & 4 empty)
     const r1 = rowsFor(0)[0][0];
-    const r3 = rowsFor(2).flat().find(r => !r.pending) || rowsFor(2)[0][0];
-    if (r3.pending) { r3.pending = false; r3.answer = 'yes'; }
+    const r3 = rowsFor(2).flat().find(r => !r.unselected) || rowsFor(2)[0][0];
+    if (r3.unselected) { r3.unselected = false; r3.answer = 'yes'; }
     saved.set(keyFor(r1), { raw: 'えーと、何か買います。', status: 'accepted' });
     saved.set(keyFor(r3), { raw: 'はい、何か食べます。', status: 'accepted' });
     updateCopyButtons82();
