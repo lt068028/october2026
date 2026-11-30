@@ -5791,7 +5791,7 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
 }
 :is(.practice82-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: flex-end;
     gap: 6px;
     width: 100%;
