@@ -28,6 +28,10 @@ assert.equal(d00.copyRawWithMissingMarkers('ich  mache   Test', [
     { text: 'ich', status: 'correct' }, { text: 'mache', status: 'correct' },
     { text: '＿', status: 'missing' }, { text: 'Test', status: 'correct' }
 ]), 'ich  mache   ＿ Test', 'D0.0 Copy must insert the missing marker at the aligned word position while retaining raw whitespace');
+assert.equal(d00.copyRawWithMissingMarkers('ich Test', [
+    { text: '＿', status: 'missing' }, { text: '＿', status: 'missing' },
+    { text: 'ich', status: 'correct' }, { text: 'Test', status: 'correct' }
+]), '＿ ＿ ich Test', 'D0.0 Copy must retain consecutive missing tokens');
 assert.ok(p00Html.includes('style.css?v=20261130-p00-playback-align'), 'Practice 0.0 must load the refreshed playback-alignment stylesheet');
 assert.ok(d00Html.includes('style.css?v=20261130-d00-playback-align'), 'D0.0 must load the refreshed playback-alignment stylesheet');
 assert.ok(
