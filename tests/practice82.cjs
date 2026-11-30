@@ -10,6 +10,23 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
  await p.goto('http://p82.test/practice8.2.html');
  eq(errors,[],'initial render');eq(await p.locator('h1').textContent(),'Practice 8.2: 何か・何も・何でも','page title');
+ const playbackAlignment=await p.evaluate(()=>{
+  const fixture=document.createElement('div');fixture.className='recording-controls';
+  const result=document.createElement('div');result.className='recording-result';result.style.width='240px';result.style.maxWidth='240px';
+  const row=document.createElement('div');row.className='result-main-row';
+  const text=document.createElement('span');text.className='result-text';text.textContent='Keep going! '.repeat(12);
+  const button=document.createElement('button');button.className='play-recording-btn';button.textContent='▶';
+  row.append(text,button);result.append(row);fixture.append(result);document.body.append(fixture);
+  const range=document.createRange();range.selectNodeContents(text);
+  const lines=[...range.getClientRects()],tr=text.getBoundingClientRect(),br=button.getBoundingClientRect();
+  const align=getComputedStyle(row).alignItems;
+  fixture.remove();
+  return {align,lineCount:lines.length,textTop:tr.top,buttonTop:br.top};
+ });
+ eq(playbackAlignment.align,'flex-start','recording result row aligns items to the first line');
+ eq(playbackAlignment.lineCount>=2,true,'long recording result text wraps to multiple lines');
+ eq(Math.abs(playbackAlignment.buttonTop-playbackAlignment.textTop)<2,true,'recording playback button aligns with the first result line');
+
  const autoCompareHost=p.locator('#labelAutoPlay');
  const autoCompareTip=autoCompareHost.locator('.custom-tip-box');
  const auditAutoCompareAtWidth=async width=>{
