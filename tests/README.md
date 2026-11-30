@@ -131,7 +131,7 @@ node tests/relay-zero-gap.cjs
 
 - **`node tests/answer-rules.cjs`**
   - **対象**: 共通回答判定を使用するページ群、およびPractice 0.0の回答表示
-  - **検証内容**: 各文体での「よ／ね／よね」、Formal質問の「か」、数字の表記揺れ、主語と目的語の区別、時間条件、言い直し、Habit必須語の正誤判定に加え、共通Mismatch差分処理とPractice 0.0のDrill 1／2三段階判定、候補選択、フィラーの差分中立性、幅に応じた折り返し、Footprints寸法、Copyマーカー・raw STT保持を確認。
+  - **検証内容**: 各文体での「よ／ね／よね」、Formal質問の「か」、数字の表記揺れ、主語と目的語の区別、時間条件、言い直し、Habit必須語の正誤判定に加え、共通Mismatch差分処理とPractice 0.0のDrill 1／2三段階判定、候補選択、フィラーの差分中立性、幅に応じた折り返し、Footprints寸法、Copyマーカー・raw STT保持・Mismatch欠落記号挿入・4ページのD1.1準拠赤字／通常太さを確認。
   - **実行場面**: 回答判定ルールや正規化ロジックの修正時。
 - **`node tests/stt-display.cjs`**
   - **対象**: 全10対象ページ
