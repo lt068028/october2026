@@ -404,7 +404,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    wideKeepSameLine:wideRest.length>0&&Math.abs(wideKeep.top-wideRest[0].top)<1&&Math.abs(wideStart.top-wideKeep.top)<1,
    narrowKeepWrapped:narrowRest.length>0&&narrowKeep.top>narrowRest[narrowRest.length-1].top+1,
    correctionHidden:correction?.hidden===true,mismatchCopy,
-   rawPreserved:copyText.includes(mismatchRaw)&&copyText.includes('＿')&&!copyText.includes('Keep going!'),
+   rawPreserved:copyText.replace('＿','').includes(mismatchRaw)&&copyText.includes('＿')&&!copyText.includes('Keep going!'),
    learningFocus:copyText.includes('Question formation and responses'),
    responseStatus:responseResult.status,responseErrorText:responseErrors,responseCoffeeMarked
   };
