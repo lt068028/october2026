@@ -548,6 +548,37 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  });
  assert.deepEqual(p00HiraCheck,{kanjiRemaining:[],evalKanji:'accepted',evalHira:'accepted'},'Practice 0.0 Hiragana Only must have no kanji in r.hira across all styles and Script Mode must not alter evaluation');
  count+=1;
+ const p00SelfConsistency=await p00.evaluate(()=>{
+  const a=window.audit00;
+  const styles=['formal','informal','casual'];
+  const failures=[];
+  for(const style of styles){
+   document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
+   for(let si=0;si<4;si++){
+    for(const card of a.rowsFor(si)){
+     for(const r of card){
+      if(r.text&&a.evaluateAnswer(r.text,r)!=='accepted')failures.push({style,id:r.id,input:r.text,got:a.evaluateAnswer(r.text,r)});
+      if(r.hira&&a.evaluateAnswer(r.hira,r)!=='accepted')failures.push({style,id:r.id,input:r.hira,got:a.evaluateAnswer(r.hira,r)});
+     }
+    }
+   }
+  }
+  document.querySelector('#speechStyleControl [data-value="informal"]')?.click();
+  const infDrink=a.evaluateAnswer('のんだ',a.rowsFor(2)[0][0]);
+  const infNotYet=a.evaluateAnswer('まだのんでいない',a.rowsFor(2)[0][1]);
+  const infLive=a.evaluateAnswer('すんでいる',a.rowsFor(3)[0][1]);
+  document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
+  const casNotYet=a.evaluateAnswer('まだのんでない',a.rowsFor(2)[0][1]);
+  const casLive=a.evaluateAnswer('すんでる',a.rowsFor(3)[0][1]);
+  const casStart=a.evaluateAnswer('テスト始めるよ',a.rowsFor(0)[0][1]);
+  document.querySelector('#speechStyleControl [data-value="informal"]')?.click();
+  const infStart=a.evaluateAnswer('テストを始める',a.rowsFor(0)[0][1]);
+  document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
+  const formStart=a.evaluateAnswer('テストを始めます',a.rowsFor(0)[0][1]);
+  return {failures,infDrink,infNotYet,infLive,casNotYet,casLive,casStart,infStart,formStart};
+ });
+ assert.deepEqual(p00SelfConsistency,{failures:[],infDrink:'accepted',infNotYet:'accepted',infLive:'accepted',casNotYet:'accepted',casLive:'accepted',casStart:'accepted',infStart:'accepted',formStart:'accepted'},'Practice 0.0 all models across all styles must self-evaluate as accepted and kanji STT / Informal-Casual forms must pass');
+ count+=1;
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();

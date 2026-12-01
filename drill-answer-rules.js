@@ -172,6 +172,22 @@ window.DrillAnswer = (() => {
         }
         return { judgment: 'mismatch', reason: 'no_candidate_prefix' };
     }
+    const JAPANESE_READINGS = [
+        ['始め', 'はじめ'],
+        ['飲み', 'のみ'],
+        ['飲ん', 'のん'],
+        ['飲ま', 'のま'],
+        ['住み', 'すみ'],
+        ['住ん', 'すん'],
+        ['住ま', 'すま'],
+    ].sort((a, b) => b[0].length - a[0].length);
+    function normalizeJapaneseReadings(text) {
+        let value = String(text ?? '');
+        for (const [kanji, reading] of JAPANESE_READINGS) {
+            value = value.split(kanji).join(reading);
+        }
+        return value;
+    }
     return {
         numbers,
         kanjiNumbers,
@@ -183,6 +199,7 @@ window.DrillAnswer = (() => {
         isResponseWordOnly,
         COMMON_YN_ALTERNATIVES,
         expandYnAlternatives,
+        normalizeJapaneseReadings,
         computeMismatchDiff,
         classifyThreeStage,
     };

@@ -35,7 +35,7 @@ STTDisplay.register('住んでいます','すんでいます');
 STTDisplay.register('住んでいる','すんでいる');
 STTDisplay.register('住んでる','すんでる');
 const dictionary=[['これ','これ'],['テスト','てすと'],['する','する'],['はじめる','はじめる'],['コーヒー','こーひー'],['飲','の'],['ウィーン','うぃーん'],['住','す'],['2020年','2020ねん']];
-const comparisonReadings=[['飲','の'],['住','す'],['2020年','2020ねん']];
+const comparisonReadings=[['2020年','2020ねん']];
 const JA_FILLER_PREFIX_RE = new RegExp(
  '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
 );
@@ -44,7 +44,7 @@ function leadingFillerLength(text){
  return match?Array.from(match[0]).length:0;
 }
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
-function comparisonKana(text){let value=String(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
+function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
 function normalize(text){return normalizeToken(text);}
@@ -114,8 +114,10 @@ function styledCandidate(candidate,style,spec){
  if(style==='formal')return String(candidate||'');
  if(spec.question)value=value.replace(/か$/u,'');
  const endings=[
-  ['飲んでいません','飲んでいない'],['住んでいます','住んでいる'],
-  ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],['です','だ']
+  ['飲んでいません','飲んでいない'],['のんでいません','のんでいない'],
+  ['住んでいます','住んでいる'],['すんでいます','すんでいる'],
+  ['飲みました','飲んだ'],['のみました','のんだ'],
+  ['はじめます','はじめる'],['します','する'],['です','だ']
  ];
  const ending=endings.find(([formal])=>value.endsWith(formal));
  if(ending)value=value.slice(0,-ending[0].length)+ending[1];
