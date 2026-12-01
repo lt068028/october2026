@@ -160,16 +160,16 @@ function answerFormatAllowed(text,r){
  if(r.style==='casual')return !body.endsWith('か');
  return true;
 }
-function evaluateAnswer(raw,r){
+function classifyAnswer(raw,r){
  if(!r||r.unselected||!r.answerRule)return null;
- const result=DrillAnswer.classifyThreeStage(
+ return DrillAnswer.classifyThreeStage(
   raw,
   r.answerRule.accepted||[],
   normalizeToken,
   text=>answerFormatAllowed(text,r)
  );
- return result?.judgment||null;
 }
+function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
 function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
 function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
@@ -797,6 +797,13 @@ function showResult(key,notice='') {
    let best=findDiff(displayed,candidates);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
+   // Formal declarative sentences reject trailing question punctuation. The
+   // comparison normalizer removes punctuation, so explicitly mark that cause.
+   const formatReason=value.reason||classifyAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}})?.reason;
+   if(best&&formatReason==='format_constraint'&&(value.style||v.r.style)==='formal'&&!v.r.question){
+    best.red=best.red||new Set();
+    chars.forEach((char,index)=>{if(/[?？]/u.test(char))best.red.add(index);});
+   }
    let leadingCount=0;
    for(let i=0;i<=chars.length;i++){
     if(best?.gaps?.has(i)){
@@ -1109,8 +1116,9 @@ function record(key,r) {
     const nextUrl=res.url||null;
     if(previous.url&&previous.url!==nextUrl){try{URL.revokeObjectURL(previous.url);}catch(_){}}
     const raw=String(res.raw??'');
-    const judgment=raw.trim()?evaluateAnswer(raw,r):null;
-    saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,status:judgment});
+    const classification=raw.trim()?classifyAnswer(raw,r):null;
+    const judgment=classification?.judgment||null;
+    saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,reason:classification?.reason||null,status:judgment});
    }else releaseTemporaryUrl();
    showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
    sync();
@@ -1407,7 +1415,7 @@ showResult = function(...args) {
     updateCopyButtons82();
     return result;
 };
-window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render, record, styledModelText, styleAnswerCandidates, getStyle:()=>speechStyle };
+window.practice00State = { saved, choices, rowsFor, keyFor, entriesFor82, buildCumulativeCopyText82, matchesAnswer, evaluateAnswer, classifyAnswer, updateYnChoice, copyRawWithMissingMarkers, findDiff, showResult, sync, render, record, styledModelText, styleAnswerCandidates, getStyle:()=>speechStyle };
 
 function initSttGuide00() {
     window.DrillTooltips?.initGuideTooltips({
