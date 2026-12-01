@@ -765,7 +765,7 @@ function initGermanDrill() {
     const saved = new Map(); // key -> { url, raw, correct, modelText, supplement, variety }
     const views = new Map(); // key -> { item, rec, listen, result, correction }
 
-    const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName";
+    const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName.v2";
     let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
     const INCOMPLETE_TIPS = ["Getting closer!", "Almost there!", "Keep it up!", "Nice flow!", "Great start!"];
 
