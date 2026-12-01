@@ -70,27 +70,6 @@ const drillsData = [
         items: [
             {
                 id: "d2_1",
-                cue: "Du / dabei haben / d+ Handy",
-                cueParts: ["Du", "dabei haben", "Handy"],
-                articleMarkers: [null, null, "d+"],
-                hints: ["you", "have with you", "cell phone"],
-                hintGenders: [null, null, "n"],
-                regionalCueIndex: 2,
-                regionalCuePlaces: { DE: "Handy", AT: "Handy", CH: "Natel" },
-                regionalVocabulary: {
-                    DE: { singular: { form: "das Handy", gender: "n" } },
-                    AT: { singular: { form: "das Handy", gender: "n" } },
-                    CH: { singular: { form: "das Natel", gender: "n" } }
-                },
-                regionalModels: {
-                    DE: "Hast du dein Handy dabei?",
-                    AT: "Hast du dein Handy dabei?",
-                    CH: "Hast du dein Natel dabei?"
-                },
-                model: "Hast du dein Handy dabei?"
-            },
-            {
-                id: "d2_2",
                 cue: "Du / kaufen / Kartoffeln / heute",
                 cueParts: ["Du", "kaufen", "Kartoffeln", "heute"],
                 articleMarkers: [null, null, null, null],
@@ -120,7 +99,7 @@ const drillsData = [
                 model: "Kaufst du heute Kartoffeln?"
             },
             {
-                id: "d2_3",
+                id: "d2_2",
                 cue: "Du / möchten / e+ Marille",
                 cueParts: ["Du", "möchten", "Marille"],
                 articleMarkers: [null, null, "e+"],
@@ -141,7 +120,7 @@ const drillsData = [
                 model: "Möchtest du eine Aprikose?"
             },
             {
-                id: "d2_4",
+                id: "d2_3",
                 cue: "Du / gehen / heute / Arbeit",
                 cueParts: ["Du", "gehen", "heute", "Arbeit"],
                 articleMarkers: [null, null, null, "d+"],

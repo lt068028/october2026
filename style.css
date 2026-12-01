@@ -5450,17 +5450,24 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     color: currentColor;
 }
 
-.uebung11-page .uebung-cue-place-stack {
+:is(.uebung00-page, .uebung11-page) .uebung-cue-place-stack {
+    position: relative;
     display: inline-flex;
     flex-direction: column;
     align-items: flex-start;
-    vertical-align: top;
+    vertical-align: baseline;
 }
 
-.uebung11-page .uebung-cue-alt-line {
-    position: relative;
-    display: inline-block;
+:is(.uebung00-page, .uebung11-page) .uebung-cue-alt-line {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
     margin-top: 2px;
+    white-space: nowrap;
+    width: max-content;
     font-size: 0.85em;
     line-height: 1.25;
     color: var(--text-secondary, #64748b);
@@ -7369,4 +7376,8 @@ body.site-scale.practice00-page #drill2 .answer-choice {
     display: inline-flex;
     margin-left: 6px !important;
     white-space: nowrap;
+}
+
+:is(.uebung00-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {
+    align-items: center;
 }
