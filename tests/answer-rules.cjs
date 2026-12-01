@@ -522,6 +522,32 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  };
  assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 candidate-aware feedback, leading filler diff, responsive Mismatch layout and Copy must match the common contract');
  count+=1;
+ const p00HiraCheck=await p00.evaluate(()=>{
+  const a=window.audit00;
+  const styles=['formal','informal','casual'];
+  const kanjiRemaining=[];
+  for(const style of styles){
+   document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
+   for(let si=0;si<4;si++){
+    for(const card of a.rowsFor(si)){
+     for(const r of card){
+      if(r.hira&&/[\u4E00-\u9FFF]/.test(r.hira)){
+       kanjiRemaining.push({style,id:r.id,hira:r.hira});
+      }
+     }
+    }
+   }
+  }
+  document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
+  document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
+  const row=a.rowsFor(0)[0][0];
+  const evalKanji=a.evaluateAnswer('テストをします',row);
+  document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
+  const evalHira=a.evaluateAnswer('テストをします',row);
+  return {kanjiRemaining,evalKanji,evalHira};
+ });
+ assert.deepEqual(p00HiraCheck,{kanjiRemaining:[],evalKanji:'accepted',evalHira:'accepted'},'Practice 0.0 Hiragana Only must have no kanji in r.hira across all styles and Script Mode must not alter evaluation');
+ count+=1;
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();
