@@ -539,14 +539,17 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    }
   }
   document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
+  const keepsTest=a.rowsFor(0)[0][0].hira.includes('テスト');
+  const keepsCoffee=a.rowsFor(2)[0][0].hira.includes('コーヒー');
+  const keepsVienna=a.rowsFor(3)[0][0].hira.includes('ウィーン');
   document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
   const row=a.rowsFor(0)[0][0];
   const evalKanji=a.evaluateAnswer('テストをします',row);
   document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
   const evalHira=a.evaluateAnswer('テストをします',row);
-  return {kanjiRemaining,evalKanji,evalHira};
+  return {kanjiRemaining,keepsTest,keepsCoffee,keepsVienna,evalKanji,evalHira};
  });
- assert.deepEqual(p00HiraCheck,{kanjiRemaining:[],evalKanji:'accepted',evalHira:'accepted'},'Practice 0.0 Hiragana Only must have no kanji in r.hira across all styles and Script Mode must not alter evaluation');
+ assert.deepEqual(p00HiraCheck,{kanjiRemaining:[],keepsTest:true,keepsCoffee:true,keepsVienna:true,evalKanji:'accepted',evalHira:'accepted'},'Practice 0.0 Hiragana Only must have no kanji in r.hira across all styles, preserve katakana, and Script Mode must not alter evaluation');
  count+=1;
  const p00SelfConsistency=await p00.evaluate(()=>{
   const a=window.audit00;

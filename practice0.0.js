@@ -16,14 +16,14 @@ function W(id,kanji,hira,romaji,meaning,cue,english) {
 }
 
 W('this','これ','これ','kore','this','これ','this');
-W('test','テスト','てすと','tesuto','test');
+W('test','テスト','テスト','tesuto','test');
 W('do','する','する','suru','to do');
 W('begin','はじめる','はじめる','hajimeru','to begin');
 W('already','もう','もう','mō','already');
-W('coffee','コーヒー','こーひー','kōhī','coffee');
+W('coffee','コーヒー','コーヒー','kōhī','coffee');
 W('drink','飲む','のむ','nomu','to drink');
 W('when','いつ','いつ','itsu','when');
-W('vienna','ウィーン','うぃーん','wīn','Vienna');
+W('vienna','ウィーン','ウィーン','wīn','Vienna');
 W('live','住む','すむ','sumu','to live');
 W('year2020','2020年','2020ねん','nisen nijūnen','2020');
 STTDisplay.register('飲みました','のみました');
@@ -34,7 +34,7 @@ STTDisplay.register('飲んでない','のんでない');
 STTDisplay.register('住んでいます','すんでいます');
 STTDisplay.register('住んでいる','すんでいる');
 STTDisplay.register('住んでる','すんでる');
-const dictionary=[['これ','これ'],['テスト','てすと'],['する','する'],['はじめる','はじめる'],['コーヒー','こーひー'],['飲','の'],['ウィーン','うぃーん'],['住','す'],['2020年','2020ねん']];
+const dictionary=[['これ','これ'],['する','する'],['はじめる','はじめる'],['飲','の'],['住','す'],['2020年','2020ねん']];
 const comparisonReadings=[['2020年','2020ねん']];
 const JA_FILLER_PREFIX_RE = new RegExp(
  '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
