@@ -304,17 +304,29 @@ function evaluateGermanAnswer(raw, item, variety = "DE") {
         return { judgment: "empty", redPart: null, supplement: null, reason: "empty", diffTokens: null };
     }
     const model = getModel(item, variety);
-    const candidates = /[?？]\s*$/.test(model)
-        ? [model, model.replace(/[?？]+\s*$/, "")]
-        : [model];
+    const rawCandidates = [
+        model,
+        ...Object.values(item.regionalModels || {}),
+        ...(Array.isArray(item.allowedAnswers) ? item.allowedAnswers : [])
+    ].filter(Boolean);
+    const candidates = [...new Set(rawCandidates.flatMap(c => (
+        /[?？]\s*$/.test(c) ? [c, c.replace(/[?？]+\s*$/, "")] : [c]
+    )))];
     const classification = DrillAnswer.classifyThreeStage(raw, candidates, normalizeGerman);
+    const normModel = normalizeGerman(model);
+    const normModelNoQ = normalizeGerman(model.replace(/[?？]+\s*$/, ""));
+    const isSelectedModel = normRaw === normModel || (/[?？]\s*$/.test(model) && normRaw === normModelNoQ);
+    const flag = variety === "AT" ? "🇦🇹" : variety === "CH" ? "🇨🇭" : "🇩🇪";
+    const supplement = classification.judgment === "accepted" && !isSelectedModel
+        ? `${flag} ${model}`
+        : null;
     const diffTokens = classification.judgment === "mismatch"
         ? buildGermanMismatchDiff(raw, candidates)
         : null;
     return {
         judgment: classification.judgment,
         redPart: null,
-        supplement: null,
+        supplement,
         reason: classification.reason,
         diffTokens
     };

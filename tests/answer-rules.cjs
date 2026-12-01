@@ -602,6 +602,14 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  check(d00.evaluateGermanAnswer(d00Decl.model+'?',d00Decl,'DE').judgment,'mismatch','D0.0 declarative with ? is mismatch');
  check(d00.evaluateGermanAnswer(d00Ques.model,d00Ques,'DE').judgment,'accepted','D0.0 question with ? is accepted');
  check(d00.evaluateGermanAnswer(d00Ques.model.replace(/[?？]+$/,''),d00Ques,'DE').judgment,'accepted','D0.0 question without ? is accepted');
+ const d00Reg1=d00.drillsData[1].items[0];
+ const d00Reg2=d00.drillsData[1].items[1];
+ const d00ChOnDe=d00.evaluateGermanAnswer('Hast du dein Natel dabei?',d00Reg1,'DE');
+ check(d00ChOnDe.judgment,'accepted','D0.0 Drill 2 accepts CH expression when DE is selected');
+ check(d00ChOnDe.supplement,'🇩🇪 '+d00Reg1.regionalModels.DE,'D0.0 Drill 2 returns DE recommended model as supplement');
+ const d00AtOnDe=d00.evaluateGermanAnswer('Gehst du heute in die Arbeit?',d00Reg2,'DE');
+ check(d00AtOnDe.judgment,'accepted','D0.0 Drill 2 accepts AT expression when DE is selected');
+ check(d00AtOnDe.supplement,'🇩🇪 '+d00Reg2.regionalModels.DE,'D0.0 Drill 2 returns DE recommended model as supplement for AT');
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();
