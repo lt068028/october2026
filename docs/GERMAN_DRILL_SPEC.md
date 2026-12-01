@@ -32,44 +32,7 @@
 
 ## 2. 標準ページ構造（HTML骨格）
 
-### 2.1 ヘッダーとメタ情報 【実装済み】
-- **DOCTYPE & 言語属性**: `<!DOCTYPE html><html lang="de">`
-- **文字コード & ビューポート**: `<meta charset="UTF-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1.0">`
-- **フォント読み込み**: Google Fonts より **Lato**（`wght@400;500;700`）および **Inter**（`wght@400;600;700`）を読み込む。
-- **スタイルシート**: `style.css?v=YYYYMMDD`（共通CSS）
-- **ページ固有スコープ**: `body` 要素にページ固有クラス（例: `.uebung11-page`, `.uebung12-page`）を付与し、スタイル干渉を防止する。
-
-### 2.2 ナビゲーションとメインヘッダー 【実装済み】
-- **戻るリンク**: `UI_LAYOUT_SPEC.md` §13.1（`href="index.html"` 固定・履歴戻り非使用）に従い、`<a href="index.html" class="back-link custom-tip-wrap">↩️ Zurück<span class="custom-tip-box">Return to Practice Menu.</span></a>` とする。
-- **大見出し**: `<h1>Deutsche Übung X.X: [トピック名]</h1>`
-- **副見出し**: `<p class="page-subtitle">[学習目標の説明文（英語）]</p>`
-
-### 2.3 グローバル設定バー（`.compact-settings`） 【実装済み】
-ヘッダー直下に配置し、以下の2行構成とする（日本語特有の「漢字/ひらがな」や「文体」は含めない）。
-- **Row 1**:
-  - **German Variety Control**（`#germanVarietyControl`）：地域変種切替（`DE` / `AT` / `CH`）
-  - **Vocabulary Display**（`#hintModeControl`）：語彙ヒント切替（`off` / `hover` / `paren`）
-- **Row 2**（`.settings-auto-row`）：
-  - **Autostop Switch**（`#toggleRecordMode`, `#labelAutoRecord`）：自動録音停止（既定: ON）
-    - ホバー説明（`.custom-tip-box`、ON/OFF別行表示）の標準文言は `UI_LAYOUT_SPEC.md` §13.1に従う。
-  - **Auto-Compare Switch**（#togglePlaybackMode, #labelAutoPlay）：モデル・録音の比較リレー再生（既定: ON）。利用者向け名称をAuto-Compareとし、既存の内部IDは維持できる。
-    - ホバー説明（`.custom-tip-box`、ON/OFF別行表示）の標準文言は `UI_LAYOUT_SPEC.md` §13.1に従う。
-
-### 2.4 メインコンテナとフッター 【実装済み】
-- **メイン領域**: `<main id="drillsContainer"></main>`（JavaScriptにより動的レンダリング）
-- **フッター**: `<footer class="voice-guide-footer">`
-  - 音声選択ドロップダウン（`#voiceSelect`）
-  - 音声ヘルプツールチップ（`span.voice-help-icon`）
-  - 端末音声案内バナー（`#voiceRegionNotice`）
-
-### 2.5 スクリプト読込順序 【実装済み】
-```html
-<script src="drill-audio-session.js"></script>
-<script src="uebungX.X.js?v=YYYYMMDD"></script>
-<script src="tooltip-layout.js"></script>
-```
-
----
+HTML 骨格、グローバル設定バー（`.compact-settings`）、フッターおよびスクリプト読込順序は `UI_LAYOUT_SPEC.md` および `PROJECT_SPEC.md` を正本とする。ドイツ語ページ固有として、`<body>` に `.uebung-page`（D1.1 は `.uebung11-page` 併用）を付与し、ページ固有データを `uebungX.X.js` で読み込む。
 
 ## 3. Example / Drill の基本構成
 
@@ -136,9 +99,14 @@
 8. **新規ドイツ語ドリルにも同じレイアウト契約を適用する。**
    - Deutsche Übung 1.2以降のドリル作成時にも本書のレイアウト契約を共通で踏襲する。
 
-### 3.6 German Cueの共通提示順（参照）
+### 3.6 German Cueの共通提示順（正本）
 
-German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。本節は移行参照に限り、規則を独立再定義しない。新規制作・修正・移行時のCue適合確認とテスト要件は、PROJECT_SPEC.md §3.1に従う。
+- ドイツ語学習ページの Cue は、学習者が文構築時に語順の選択負担を減らし、明確な基本構造から組み立てられるよう、全ページ共通の基本提示順を採用する。
+- **基本順序**：**主語 → 中心となる動詞（動詞表現）→ 目的語／必要な補語 → 時間表現 → 場所表現 → その他の補足要素**。
+- 目的語・補語等が複数ある場合は、教材の意味・文法上必要な順序を優先し、Cue 内で役割が曖昧にならないよう配置する。不要な要素は省略する。
+- Cue の基本順序は完成文の語順・倒置・動詞位置、質問文の語順、回答判定上の許容語順を固定または限定する規則ではない。質問作成課題でも Cue は基本順序を維持し、疑問文への語順変換は学習者が行う。疑問文作成を指示する Cue には `UI_LAYOUT_SPEC.md` §7 の疑問文 Cue マーカーを付け、言語を理由に省略しない。
+- Cue の再配列時は `cueParts`、`hints`、`articleMarkers`、`hintGenders`、地域別 Cue 置換インデックス等の対応関係と、回答判定データ構造の依存を確認し、必要な分離を行う。既存の教師確定教材の再配列は教材変更となるためユーザー承認を経て行う。
+
 ### 3.5 ドイツ語Cueの冠詞マーカー・前置詞／格ヒントの制限（ドイツ語共通方針）
 
 **冠詞マーカー**
@@ -182,19 +150,9 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
   }
   ```
 
-### 4.2 再生中ボタンの排他表示（`markPlaying` / `stopPlayback`） 【実装済み】
-- 音声再生中のボタン表示・停止アイコン・排他ロックは `UI_LAYOUT_SPEC.md` §13.3 を正本とする（`Playing...` 文字列は表示しない）。終了時・停止時・エラー時は元の DOM 状態へ復元する。
+### 4.2〜4.3 再生中排他表示・共通音声セッション連携
 
-### 4.3 共通音声セッション（`drill-audio-session.js`）との連携契約 【既存共通仕様】
-- **コールバック順序の契約**:
-  - `SpeechSynthesisUtterance` インスタンス作成後、**必ず先に `u.onend` と `u.onerror` を代入し、その後に `DrillAudio.speak(u)` を呼び出す**。
-  - `DrillAudio.speak(u)` が内部で `guardUtterance(u)` を呼び出し、代入済みのコールバックを安全にラップして20秒監視タイマーと連携する。
-- **Chromiumのキュー詰まり回避**:
-  - `window.speechSynthesis.paused` が true の場合、発話開始前に `window.speechSynthesis.resume()` を呼び出してエンジンを再開させる。
-- **停止処理の階層分離**:
-  - `stopPlayback()`：ローカルの音声・発話のみを停止し、ボタン表示を復元する（`invalidatePlayback` は呼ばない）。
-  - `stopAllPlayback()`：外部クリックや中断時に呼ばれ、`DrillAudio.invalidatePlayback()` と `stopPlayback()` の両方を実行する。
-  - Auto-Compareリレー中（内部状態isRelay === true）はstopAllPlayback()をスキップし、リレーの破壊を防止する。
+再生中ボタンの排他表示（`markPlaying` / `stopPlayback`）および `drill-audio-session.js` との共通連携契約は `UI_LAYOUT_SPEC.md`（§11）および `PROJECT_SPEC.md` を正本とする。
 
 ### 4.4 ドイツ語TTS診断・再生失敗通知・専用バナー 【実装済み】
 - **専用通知バナー（`#germanTtsNotice`）**:
@@ -274,7 +232,7 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
 - **現行実装・テストとの差**：現行の uebung1.1.js はIncompleteを単語単位の厳密prefixで判定しており、Ich fahre nach Gra をMismatchとする tests/uebung11.cjs の期待値も残っている。これは上記共通仕様と不一致である。後続のコード・テスト改修では文字列prefix判定へ揃え、この期待値をIncompleteへ更新する。本仕様改訂は仕様側の登録であり、今回コード・テストは変更しない。
 ---
 
-## 6. ドイツ語地域設定（German Variety: DE / AT / CH）
+## 6. ドイツ語地域設定（German Variety: DE / AT / CH）【D0.0 のページ固有実装・データ例】
 
 ### 6.1 地域変種の仕様 【実装済み】
 - ドイツ語圏の主要3地域を切り替えるセグメントコントロール：
@@ -348,35 +306,8 @@ German Cueの共通提示順の正本はPROJECT_SPEC.md §3.1に移行した。�
 
 ---
 
-## 9. 「Copy my sentences」機能
+## 9〜11. 共通機能・UI・テスト参照
 
-- Copy対象範囲・raw STT保持・出力形式・録音中の無効化等は、共通仕様 `PROJECT_SPEC.md` §7.2を正本とする。
-- ボタンの外観・配置は `UI_LAYOUT_SPEC.md` を正本とする。
-- 本書ではGerman専用のCopy出力形式や、設問キューのコピー追加を定義しない。
-
----
-
-## 10. 共通CSS・UI・アクセシビリティ仕様
-
-### 10.1 タイポグラフィ 【既存共通仕様】
-- ドイツ語テキストおよびUIテキストの欧文フォントは **Lato**（`400, 500, 700`）を基準とする。
-
-### 10.2 レスポンシブ設計契約 【既存共通仕様】
-- [UI_LAYOUT_SPEC「共通レスポンシブ・幅配分の設計契約」](UI_LAYOUT_SPEC.md) に完全準拠する。
-- 横幅に十分な余裕がある場合に、キュー・矢印・音声ボタン等を分離する不必要な改行を発生させない。
-
-### 10.3 アクセシビリティ 【既存共通仕様】
-- すべてのアイコンボタンに適切な `aria-label` を付与する。
-- セグメントコントロールには `role="group"`, `aria-pressed`, `aria-label` を適切に管理する。
-
----
-
-## 11. 専用テスト（`tests/uebung*.cjs`）
-
-各ドイツ語ドリルページは、専用のテストファイル（例: `tests/uebung11.cjs`）を保持し、以下の項目を機械的に検証します。
-1. ファイル存在および `index.html` からのリンク確認。
-2. グローバル設定（地域変種、Autostop、Auto-Compare、Voice）のDOM存在確認。内部ID等にAutoplayが残っていても、利用者向け名称の契約とは区別する。
-3. 全ドリルのタイトル・設問数・地域モデル設定の整合性確認。
-4. `DrillAudio.configure`, `getUserMedia`, `playRelay`, `speak` の連携契約確認。
-5. コールバック登録順序（`u.onend` / `u.onerror` が `DrillAudio.speak(u)` より前に設定されていること）の確認。
-6. `Copy my sentences` の配置および機能契約確認。
+- **「Copy my sentences」機能**：`UI_LAYOUT_SPEC.md` の共通仕様を正本とする。
+- **共通 CSS・UI・アクセシビリティ**：`UI_LAYOUT_SPEC.md` および `PROJECT_SPEC.md` を正本とする。
+- **専用テスト（`tests/uebung*.cjs`）**：実行方法・CI 登録状況は `tests/README.md` を正本とする。
