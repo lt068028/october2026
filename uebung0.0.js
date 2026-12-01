@@ -214,7 +214,8 @@ function normalizeGerman(text) {
         : String(text);
     return stripped
         .toLowerCase()
-        .replace(/[.,/#!$%^&*;:{}=\-_`~()?"'„“…]/g, "")
+        .replace(/？/g, "?")
+        .replace(/[.,/#!$%^&*;:{}=\-_`~()"'„“…]/g, "")
         .replace(/\s+/g, " ")
         .trim();
 }
@@ -302,7 +303,10 @@ function evaluateGermanAnswer(raw, item, variety = "DE") {
     if (!normRaw) {
         return { judgment: "empty", redPart: null, supplement: null, reason: "empty", diffTokens: null };
     }
-    const candidates = [getModel(item, variety)];
+    const model = getModel(item, variety);
+    const candidates = /[?？]\s*$/.test(model)
+        ? [model, model.replace(/[?？]+\s*$/, "")]
+        : [model];
     const classification = DrillAnswer.classifyThreeStage(raw, candidates, normalizeGerman);
     const diffTokens = classification.judgment === "mismatch"
         ? buildGermanMismatchDiff(raw, candidates)

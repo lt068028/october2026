@@ -596,6 +596,12 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  });
  assert.deepEqual(p00ParticleCheck,Array(7).fill('accepted'),'Practice 0.0 Casual must accept answers with or without よ/ね/よね');
  count+=1;
+ const d00=require(path.join(root,'uebung0.0.js'));
+ const d00Decl=d00.drillsData[0].items[1];
+ const d00Ques=d00.drillsData[0].items[0];
+ check(d00.evaluateGermanAnswer(d00Decl.model+'?',d00Decl,'DE').judgment,'mismatch','D0.0 declarative with ? is mismatch');
+ check(d00.evaluateGermanAnswer(d00Ques.model,d00Ques,'DE').judgment,'accepted','D0.0 question with ? is accepted');
+ check(d00.evaluateGermanAnswer(d00Ques.model.replace(/[?？]+$/,''),d00Ques,'DE').judgment,'accepted','D0.0 question without ? is accepted');
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();
