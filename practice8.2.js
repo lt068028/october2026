@@ -499,13 +499,12 @@ let preferredVoice81 = null;
 function voicePriorityRank81(v) {
     if (DrillAudio.isChromeJapanese3(v)) return -1;
     const name = (v && v.name) ? v.name : '';
-    const isJaJp = /^ja[-_]JP$/i.test((v && v.lang) ? v.lang : '');
-    const isHighQuality = !/-local|-language/i.test(name) &&
-        (v?.localService === false || /-network|natural|neural|online|google/i.test(name));
-    if (isJaJp && isHighQuality) return 0;
-    if (isHighQuality) return 1;
-    if (isJaJp) return 2;
-    return 3;
+    if (/chrome os/i.test(name)) return 0;
+    if (/google/i.test(name)) return 1;
+    if (/nanami/i.test(name)) return 2;
+    if (/keita/i.test(name)) return 3;
+    if (/haruka/i.test(name)) return 4;
+    return 5;
 }
 
 function setupPreferredVoice82() {
