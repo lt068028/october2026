@@ -115,7 +115,7 @@ async function renderContract(page, name, width, theme) {
   ok(state.mismatch && state.fire.includes('width="20"') && state.fire.includes('height="20"'), `${name}: 20px mismatch SVG rendered`);
   ok(state.visible && state.color === (theme === 'dark' ? 'rgb(228, 173, 105)' : 'rgb(180, 119, 50)'),
     `${name}: standard retry label has the approved ${theme} color`);
-  ok(state.retryText === 'Keep going!', `${name}: approved retry text rendered`);
+  ok(state.retryText === 'Keep going!', `${name}: approved retry tooltip rendered`);
   ok(state.box[0] === 'rgba(0, 0, 0, 0)' && state.box[1] === '0px' && state.box[2] === '0px', `${name}: correction box has no legacy decoration`);
   ok(state.inner[0] === 'rgba(0, 0, 0, 0)' && state.inner[1] === '0px' && state.inner[2] === '0px', `${name}: retry label has no legacy decoration`);
   ok(!state.oldText && !state.oldEmoji, `${name}: fixture has no legacy retry text or emoji`);

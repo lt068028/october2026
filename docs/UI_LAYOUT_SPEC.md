@@ -172,16 +172,8 @@
 | 未回答・録音中 | 新しい判定アイコンなし | — | — | — |
 
 - Acceptedのチェックは丸囲みなしとし、24×24のviewBoxを維持した元のFilled形状に同色の1.5pxストロークを追加して22×22pxで表示する。Checkmark Circleは使用しない。
-- **Mismatchの共通表示単位**は、Fire → 差分表示付き認識テキスト → Keep going! の順とする。Fire・認識テキスト・案内文を同じ結果表示単位に置き、案内文を常に別領域・別段へ分離しない。
-- 認識テキストでは、登録済み候補との比較で誤りと判定された部分だけを赤字にする。候補に存在するが認識テキストにない部分は、欠落位置へ赤い下線付きの「＿」で示す。誤り箇所と欠落記号の文字色はD1.1準拠の `var(--semantic-negative-color, var(--error-text, #be123c))`、太さは通常（`font-weight: 400`）に統一する。日本語Practice 0.0／8.2、Deutsche Übung 0.0／1.1の4ページに適用する。差分表示はMismatchの視覚的説明であり、Accepted／Incomplete／Mismatchの分類を変更しない。
-- **Keep going!**は一つの不可分な表示語句として途中改行させず、認識テキストの後ろへインラインで続ける。利用可能幅が足りる場合は同じ行に表示し、足りない場合に限り自然に次行へ折り返す。固定画面幅だけを折り返し条件にしない。結果全体は右寄せを基本とし、同じ行にある操作部品が占有する幅を侵食しない。
-- Fireと案内文はMicrosoft Fluent Fire Regularを使用し、アイコン・文言に背景、枠、影を付けない。ページ固有の操作列・結果列の幅配分や追加の配置制約は各ページ仕様に記載する。
-- Incompleteは共通のFootprints SVGを用い、共通状態色 --status-incomplete-color、25×25px、translateY(-0.5px)で表示する。SVGにはaria-hidden="true"を設定する。ページ固有の判定ロジックを、この視覚契約から推定・変更しない。
-- Incomplete表示は右寄せ配置とし、順序はFootprints SVG → 認識テキスト（表示専用「…」を含む）→ 録音再生ボタンとする。
-- Incompleteの表示テキストは、ページ固有の表示変換を適用した認識テキストとする。P8.2のScript Mode対応変換と、D1.1のraw STT表示の違いは各ページの表示処理として維持する。
-- Incompleteの認識テキスト末尾には、表示専用の「…」を付加する。ただし、末尾が既に「…」またはASCIIピリオド3個「...」で終わっている場合に限り、重複付加しない。それ以外の通常文末（句点「。」、ピリオド1個「.」、感嘆符、疑問符等）には、通常文末の後ろへ表示専用の「…」を付加する。
-- Tooltipは次の5種類からランダムに選択する：「Getting closer!」「Almost there!」「Keep it up!」「Nice flow!」「Great start!」。表示時に選び、Mouse HoverまたはKeyboard Focusで再抽選する。
-- IncompleteではMismatch差分・赤字・Keep going!を表示しない。保存用raw STT、Copy出力、回答判定データへ表示専用の「…」やTooltip文言を混入させない。
+- **Mismatchの共通表示単位**は、🔥（Tooltip: `Keep going!`、1種類固定）→ 差分表示付き認識テキスト の順とする。常時テキスト「Keep going!」のインライン／独立行（`subRow`）表示は行わない。
+- IncompleteではMismatch差分・赤字・🔥（Keep going!）を表示しない。保存用raw STT、Copy出力、回答判定データへ表示専用の「…」やTooltip文言を混入させない。
 - 判定更新時は古い表示を残さず、Accepted／Incomplete／Mismatchを重複表示しない。未回答・録音中に新しい判定アイコンを生成しない。
 
 ## 10. Copy my sentencesボタン

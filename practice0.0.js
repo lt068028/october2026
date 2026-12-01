@@ -790,12 +790,10 @@ function showResult(key,notice='') {
   }
   else if(judgment==='mismatch'){
    const retry=FeedbackStatus.createRetry();
-   const fire=retry.querySelector('.feedback-retry-fire');
-   if(fire)fire.remove();
    const content=node('span','p00-mismatch-content');
    const start=node('span','p00-mismatch-start');
    const startText=node('span','p00-mismatch-start-text');
-   if(fire)start.append(fire);
+   start.append(retry);
    start.append(startText);
    const rest=node('span','p00-mismatch-rest');
    const candidates=(value.answerCandidates||v.r.answerRule?.accepted||[]).filter(Boolean);
@@ -815,8 +813,6 @@ function showResult(key,notice='') {
    }
    content.append(start);
    if(rest.childNodes.length)content.append(rest);
-   retry.classList.add('p00-mismatch-keep-going');
-   content.append(retry);
    v.result.append(content);
   }
   else{

@@ -451,7 +451,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const mismatchRaw='えーと、もう、コーヒー、食べましたか。';
   const mismatch=saveQuestion(mismatchRaw),mismatchCopy=state.entriesFor82(1)[0];
   const start=mismatch.result.querySelector('.p00-mismatch-start'),rest=mismatch.result.querySelector('.p00-mismatch-rest');
-  const fire=mismatch.result.querySelector('.feedback-retry-fire'),keep=mismatch.result.querySelector('.p00-mismatch-keep-going');
+  const fire=mismatch.result.querySelector('.feedback-retry-fire'),keep=mismatch.result.querySelector('.feedback-retry-label .custom-tip-box');
   const content=mismatch.result.querySelector('.p00-mismatch-content');
   const correction=mismatch.result.closest('.recording-result')?.querySelector('.correction-box');
   const before=(a,b)=>Boolean(a&&b&&(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING));

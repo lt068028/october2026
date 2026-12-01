@@ -901,8 +901,7 @@ function showResult(key,notice='') {
         else {
             FeedbackStatus.setMismatch(v.correction);
             const retryUnit=v.correction.firstElementChild||v.correction;
-            const fire=retryUnit.querySelector('.feedback-retry-fire')||retryUnit.querySelector('svg');
-            if(fire)v.result.append(fire);
+            v.result.append(retryUnit);
             const red=text=>{const span=document.createElement('span');span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
             const rawDiff = Array.isArray(value.refs) && value.refs.length
                 ? findDiff(displayed, value.refs)
@@ -920,8 +919,6 @@ function showResult(key,notice='') {
             }else{
                 v.result.append(document.createTextNode(displayed));
             }
-            v.subRow.append(retryUnit);
-            v.subRow.hidden=false;
         }
         if(value.feedback&&!v.r.comparison) {
             v.feedback.textContent=value.feedback.label;v.feedback.dataset.tone=value.feedback.tone;v.feedback.hidden=false;

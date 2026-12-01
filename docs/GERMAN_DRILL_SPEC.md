@@ -227,9 +227,7 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
   - 完全一致を先に確認し、その後にprefixを確認する。Incompleteの判定に単語数の下限・単語単位prefix・任意の短文保留等を追加しない。
   - 空入力・未録音・有効なSTTがない状態は、学習者向け三段判定を出す対象ではない。これをPendingやUndetermined等の第四の判定状態として扱わない。
 
-- **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は UI_LAYOUT_SPEC.md §9に従い、生認識テキストの不一致箇所のみを赤字（result-incorrect）で示し、訂正ボックスには 🔥 Keep going! のみを表示する。
-
-- **現行実装・テストとの差**：現行の uebung1.1.js はIncompleteを単語単位の厳密prefixで判定しており、Ich fahre nach Gra をMismatchとする tests/uebung11.cjs の期待値も残っている。これは上記共通仕様と不一致である。後続のコード・テスト改修では文字列prefix判定へ揃え、この期待値をIncompleteへ更新する。本仕様改訂は仕様側の登録であり、今回コード・テストは変更しない。
+- **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は `UI_LAYOUT_SPEC.md` §9に従い、🔥（Tooltip: `Keep going!`）→ 生認識テキストの不一致箇所赤字（`result-incorrect`）で示す。
 ---
 
 ## 6. ドイツ語地域設定（German Variety: DE / AT / CH）【D0.0 のページ固有実装・データ例】
