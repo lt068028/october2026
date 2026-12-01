@@ -434,6 +434,13 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    return {key,result:document.querySelector('[data-row="'+row.id+'"] .result-text'),status:state.saved.get(key).status};
   };
   const firstModel=state.rowsFor(0)[0][0],secondModel=state.rowsFor(0)[1][0];
+  const formatRaw='テストを、します？';
+  const formatClassification=state.classifyAnswer(formatRaw,firstModel);
+  const formatKey=state.keyFor(firstModel);
+  state.saved.set(formatKey,{raw:formatRaw,modelText:firstModel.text,modelHira:firstModel.hira,style:'formal',question:false,answerCandidates:[...firstModel.answerRule.accepted],judgment:'mismatch',reason:formatClassification?.reason,status:'mismatch'});
+  state.showResult(formatKey);
+  const formatMismatch=document.querySelector('[data-row="'+firstModel.id+'"] .result-text');
+  const formatMark=[...formatMismatch.querySelectorAll('.p00-mismatch-error')].map(e=>e.textContent).join('');
   const drill1Accepted=save(firstModel,firstModel.text),drill1Copy=state.entriesFor82(0)[0];
   const secondAccepted=state.evaluateAnswer(secondModel.text,secondModel);
   const firstIncomplete=state.evaluateAnswer('テストをし',firstModel),firstMismatch=state.evaluateAnswer('テストを食べます',firstModel);
@@ -474,6 +481,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const responseCoffeeMarked=[...responseResult.result.querySelectorAll('.p00-mismatch-error')].some(e=>e.textContent.includes('コーヒー'));
   const copyText=state.buildCumulativeCopyText82(1);
   return {
+   formatReason:formatClassification?.reason,formatMark,
    drill1Status:drill1Accepted.status,drill1HasCheck:drill1Accepted.result.querySelector('.feedback-status-accepted')!==null,
    drill1Copy,secondAccepted,firstIncomplete,firstMismatch,
    acceptedStatus:accepted.status,acceptedHasCheck:accepted.result.querySelector('.feedback-status-accepted')!==null,acceptedCopy,
@@ -494,6 +502,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   };
  });
  const expectedP00Feedback={
+  formatReason:'format_constraint',formatMark:'？',
   drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストを、します。',
   secondAccepted:'accepted',firstIncomplete:'incomplete',firstMismatch:'mismatch',
   acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
