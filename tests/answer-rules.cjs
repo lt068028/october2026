@@ -612,6 +612,8 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  check(d00AtOnDe.supplement,'🇩🇪 '+d00Reg2.regionalModels.DE,'D0.0 Drill 2 returns DE recommended model as supplement for AT');
  check(d00Reg2.articleMarkers[3],'d+','D0.0 d2_4 uses d+ article marker for Pattern B');
  check(d00Reg2.regionalCuePlaces,undefined,'D0.0 d2_4 omits regionalCuePlaces for Pattern B');
+ check(d00.getRegionalVocabularyDetail(d00Reg2,2,'DE'),'','D0.0 heute tooltip has no Sg./Pl. detail');
+ check(d00.getRegionalVocabularyDetail(d00Reg2,3,'DE'),'','D0.0 noun tooltip has no Sg./Pl. detail');
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();

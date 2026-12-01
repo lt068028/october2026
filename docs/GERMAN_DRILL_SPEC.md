@@ -276,6 +276,7 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
 ## 7. 音声合成（TTS）と透過的案内
 
 ### 7.1 ロケールと優先探索 【実装済み】
+- **標準 TTS 再生速度**：ドイツ語通常 Drill の標準 TTS 再生速度（`utterance.rate`）は `0.85` とする。
 - ロケールタグ：DE = `de-DE`, AT = `de-AT`, CH = `de-CH`。
 - `normalizeLang()` でアンダースコア（`de_DE`）とハイフン（`de-DE`）の表記揺れを吸収。
 - 探索順位：

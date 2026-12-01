@@ -5452,10 +5452,10 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
 
 :is(.uebung00-page, .uebung11-page) .uebung-cue-place-stack {
     position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: inline-block;
+    white-space: nowrap;
     vertical-align: baseline;
+    padding-bottom: 1.15em;
 }
 
 :is(.uebung00-page, .uebung11-page) .uebung-cue-alt-line {

@@ -167,6 +167,7 @@ function formatTooltipHint(hint, gender, displayContext = "tooltip", vocabularyD
 }
 
 function getRegionalVocabularyDetail(item, index, variety = "DE") {
+    return "";
     if (index !== (item?.regionalCueIndex ?? 2)) return "";
     const vocabulary = item?.regionalVocabulary?.[variety];
     if (!vocabulary) return "";
