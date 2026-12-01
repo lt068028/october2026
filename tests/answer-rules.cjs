@@ -575,6 +575,27 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  });
  assert.deepEqual(p00SelfConsistency,{failures:[],infDrink:'accepted',infNotYet:'accepted',infLive:'accepted',casNotYet:'accepted',casLive:'accepted',casStart:'accepted',infStart:'accepted',formStart:'accepted'},'Practice 0.0 all models across all styles must self-evaluate as accepted and kanji STT / Informal-Casual forms must pass');
  count+=1;
+ const p00ParticleCheck=await p00.evaluate(()=>{
+  const a=window.audit00;
+  document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
+  const r0=a.rowsFor(0)[0][0];
+  const r2a=a.rowsFor(2)[0][0];
+  const r2b=a.rowsFor(2)[0][1];
+  const r3b=a.rowsFor(3)[0][1];
+  const results=[
+   a.evaluateAnswer('これ、テストだ',r0),
+   a.evaluateAnswer('これ、テストだよ',r0),
+   a.evaluateAnswer('これ、テストだね',r0),
+   a.evaluateAnswer('これ、テストだよね',r0),
+   a.evaluateAnswer('もう飲んだ',r2a),
+   a.evaluateAnswer('まだ飲んでない',r2b),
+   a.evaluateAnswer('2020年から住んでる',r3b),
+  ];
+  document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
+  return results;
+ });
+ assert.deepEqual(p00ParticleCheck,Array(7).fill('accepted'),'Practice 0.0 Casual must accept answers with or without よ/ね/よね');
+ count+=1;
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();
