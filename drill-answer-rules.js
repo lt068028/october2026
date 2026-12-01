@@ -54,16 +54,6 @@ window.DrillAnswer = (() => {
     function canonicalizeCasualProgressive(text) {
         return String(text ?? '').replace(/([てで])(なかった|ない|る|た)(?=か?$)/u, '$1い$2');
     }
-    function collapseAdjacentRepeats(text) {
-        let s = String(text ?? '').normalize('NFKC');
-        let prev;
-        do {
-            prev = s;
-            s = s.replace(/(はい|いいえ|うん|ううん)(?:[、,\s]*\1)+/g, '$1');
-            s = s.replace(/([^\s、,。.?？!！]{2,}?)(?:[、,\s]*\1)+/g, '$1');
-        } while (s !== prev);
-        return s;
-    }
     const SPEECH_FILLERS = {
         ja: ['えーと', 'えっと', 'あのう', 'あのー', 'うーん', 'えー'],
         de: ['ähm', 'öhm', 'äh', 'öh'],
@@ -193,7 +183,6 @@ window.DrillAnswer = (() => {
         kanjiNumbers,
         formAllowed,
         canonicalizeCasualProgressive,
-        collapseAdjacentRepeats,
         SPEECH_FILLERS,
         stripSpeechFillers,
         isResponseWordOnly,

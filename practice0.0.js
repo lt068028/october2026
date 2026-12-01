@@ -46,7 +46,7 @@ function leadingFillerLength(text){
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
 function normalize(text){return normalizeToken(text);}
 function makeOptionalAnswerCandidates(required, optionalParts) {
  const normalizedRequired=normalizeToken(required);

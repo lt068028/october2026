@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 動詞の肯定・否定を必須とし、その他の指定語句は任意。
     practice7Normalize = text => {
         if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
-        const collapsed = DrillAnswer.collapseAdjacentRepeats(text);
+        const collapsed = text;
         let value = flat(String(collapsed ?? '').replace(/私/g, 'わたし'));
         if (style() === 'casual') {
             value = DrillAnswer.canonicalizeCasualProgressive(value);

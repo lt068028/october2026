@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     practice71Normalize = function(text) {
         if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
-        const collapsed = DrillAnswer.collapseAdjacentRepeats(text);
+        const collapsed = text;
         let value = practice71ToHiragana(
             String(collapsed ?? '').normalize('NFKC').replace(/私/g, 'わたし')
         )

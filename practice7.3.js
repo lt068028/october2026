@@ -2211,7 +2211,7 @@ const qa73BaseNormalize = normalize;
 
 // Answer matching only: equivalent time expressions must not rewrite STT display.
 function qa73NormalizeTime(text) {
-    const collapsed = DrillAnswer.collapseAdjacentRepeats(text);
+    const collapsed = text;
     const morningExpanded = DrillAnswer.expandYnAlternatives(collapsed, ['morning']);
     const canonicalMorning = morningExpanded.find(v => v.includes('今日の午前中') || v.includes('きょうのごぜんちゅう')) || collapsed;
     return qa73BaseNormalize(String(canonicalMorning ?? '')

@@ -1194,7 +1194,7 @@ function practice2ShowNotice(resultSpan, message) {
 
     // 比較専用。表示文・録音データは変更しない。
     const normalize = text =>
-        practice2Normalize(DrillAnswer.collapseAdjacentRepeats(text))
+        practice2Normalize(text)
             .replace(/なん(?=ですか$|$)/, "なに");
 
     function references(text, style) {

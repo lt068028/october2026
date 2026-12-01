@@ -104,7 +104,6 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   }
   if(name==='practice7.1'){
    check(await p.evaluate(()=>practice71Normalize('はい私は今本を読んでいます')===practice71Normalize('はい読んでいます')),true,'p71 full first-person response');
-   check(await p.evaluate(()=>practice71Normalize('はいはい本を読んでいます')===practice71Normalize('はい読んでいます')),true,'p71 C4 adjacent response repeat');
    check(await p.evaluate(()=>practice71Normalize('はい読んでます')===practice71Normalize('はい読んでいます')),true,'p71 てます omission accepted');
    check(await p.evaluate(()=>practice71Normalize('いいえ読んでません')===practice71Normalize('いいえ読んでいません')),true,'p71 てません omission accepted');
    check(await p.evaluate(()=>practice71Normalize('えーと、はい、')===practice71Normalize('はい読んでいます')),false,'p71 filler + response word only rejected');
@@ -125,7 +124,6 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   }
   if(name==='practice7.2'){
    check(await p.evaluate(()=>practice7Normalize('はい私は家の電話番号を覚えています')===practice7Normalize('はい覚えています')),true,'p72 full first-person response');
-   check(await p.evaluate(()=>practice7Normalize('はいはい太っています')===practice7Normalize('はいお父さんは太っています')),true,'p72 C4 adjacent response repeat');
    check(await p.evaluate(()=>practice7Normalize('はい太ってます')===practice7Normalize('はいお父さんは太っています')),true,'p72 てます omission accepted');
    check(await p.evaluate(()=>practice7Normalize('いいえ太ってません')===practice7Normalize('いいえお父さんは太っていません')),true,'p72 てません omission accepted');
    check(await p.evaluate(()=>practice7Normalize('えーと、はい、')===practice7Normalize('はいお父さんは太っています')),false,'p72 filler + response word only rejected');
@@ -149,12 +147,12 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     const key='p2_drill1_a_0',v=practice2State.views[key];
     const refs=practice2State.replyReferences[key](),full=refs[0],short=refs[1];
     const repeated='はいはい、'+short;
-    return [short,full,repeated,full.replace('はい','いいえ'),'はい','えーと、はい、'].map(text=>{
+    return [short,full,full.replace('はい','いいえ'),'はい','えーと、はい、'].map(text=>{
      processResult(text,short,()=>short,v.resultSpan,v.correctionBox,v.corrListenBtn,v.corrTextSpan,()=>null,.75,key);
      return [text,practice2State.savedResults[key].isCorrect];
     });
    });
-   check(JSON.stringify(out),JSON.stringify(out.map((v,i)=>[v[0],i<3])),'p12 short/full/C4 repeat/polarity/response-word-only');
+   check(JSON.stringify(out),JSON.stringify(out.map((v,i)=>[v[0],i<2])),'p12 short/full/polarity/response-word-only');
    const select=p.locator('#drill2Container select').first();
    await select.selectOption({index:1});
    const majors=await p.evaluate(()=>{
@@ -184,20 +182,18 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     const yesShort=p81Test.matchesAnswer('はい、好きです',yesRow);
     const yesFull=p81Test.matchesAnswer('はい、コーヒーを飲むのが、好きです',yesRow);
     const yesOmitResp=p81Test.matchesAnswer('好きです',yesRow);
-    const yesC4=p81Test.matchesAnswer('はいはい、好きです',yesRow);
     const yesPolarityMismatch=p81Test.matchesAnswer('いいえ、好きじゃないです',yesRow);
     const yesEuphemism=p81Test.matchesAnswer('はい、きらいじゃないです',yesRow)||p81Test.matchesAnswer('きらいじゃないです',yesRow);
     const yesRespOnly=p81Test.matchesAnswer('はい',yesRow)||p81Test.matchesAnswer('はい、',yesRow)||p81Test.matchesAnswer('えーと、はい',yesRow);
     p81Test.choices.set('self-0-response','no');
     const noRow=p81Test.rowsFor(1)[0][1];
     const noShort=p81Test.matchesAnswer('いいえ、好きじゃないです',noRow);
-    return {unselected,yesShort,yesFull,yesOmitResp,yesC4,yesPolarityMismatch,yesEuphemism,yesRespOnly,noShort};
+    return {unselected,yesShort,yesFull,yesOmitResp,yesPolarityMismatch,yesEuphemism,yesRespOnly,noShort};
    });
    check(p81Results.unselected,false,'p81 unselected rejected');
    check(p81Results.yesShort,true,'p81 affirmative model accepted');
    check(p81Results.yesFull,true,'p81 affirmative full-element accepted');
    check(p81Results.yesOmitResp,true,'p81 affirmative omission accepted');
-   check(p81Results.yesC4,true,'p81 C4 adjacent repeat accepted');
    check(p81Results.yesPolarityMismatch,false,'p81 polarity contradiction rejected');
    check(p81Results.yesEuphemism,false,'p81 euphemistic double negative きらいじゃないです rejected');
    check(p81Results.yesRespOnly,false,'p81 response word only (with punctuation/filler) rejected');
@@ -217,7 +213,6 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     const yesRespOnly=p82Test.evaluateAnswer('はい',yesRow);
     const yesFillerRespOnly=p82Test.evaluateAnswer('えーと、はい、',yesRow);
     const yesMissingPred=p82Test.evaluateAnswer('はい、誕生日に何か',yesRow);
-    const yesC4=p82Test.evaluateAnswer('はいはい、誕生日に誕生日にします',yesRow);
     p82Test.choices.set('yn-0-a','no');
     const noRow=p82Test.rowsFor(2)[0][1];
     const noAccepted=p82Test.evaluateAnswer('いいえ、何も、しません',noRow);
@@ -225,8 +220,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     const noRespOnly=p82Test.evaluateAnswer('いいえ',noRow);
     const noFillerRespOnly=p82Test.evaluateAnswer('あのう、いいえ。',noRow);
     const noMissingPred=p82Test.evaluateAnswer('いいえ、誕生日に何も',noRow);
-    const noC4=p82Test.evaluateAnswer('いいえいいえ、何もしません',noRow);
-    return {unselected,yesAccepted,yesFull,yesPolarityMismatch,yesRespOnly,yesFillerRespOnly,yesMissingPred,yesC4,noAccepted,noPolarityMismatch,noRespOnly,noFillerRespOnly,noMissingPred,noC4};
+    return {unselected,yesAccepted,yesFull,yesPolarityMismatch,yesRespOnly,yesFillerRespOnly,yesMissingPred,noAccepted,noPolarityMismatch,noRespOnly,noFillerRespOnly,noMissingPred};
    });
    check(p82Results.unselected,'mismatch','p82 unselected state');
    check(p82Results.yesAccepted,'accepted','p82 affirmative accepted');
@@ -235,13 +229,11 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    check(p82Results.yesRespOnly,'incomplete','p82 affirmative response word only -> incomplete');
    check(p82Results.yesFillerRespOnly,'incomplete','p82 affirmative filler + punctuation response word only -> incomplete');
    check(p82Results.yesMissingPred,'incomplete','p82 affirmative missing predicate -> incomplete');
-   check(p82Results.yesC4,'accepted','p82 affirmative C4 adjacent repeat -> accepted');
    check(p82Results.noAccepted,'accepted','p82 negative accepted');
    check(p82Results.noPolarityMismatch,'mismatch','p82 negative polarity contradiction');
    check(p82Results.noRespOnly,'incomplete','p82 negative response word only -> incomplete');
    check(p82Results.noFillerRespOnly,'incomplete','p82 negative filler + punctuation response word only -> incomplete');
    check(p82Results.noMissingPred,'incomplete','p82 negative missing predicate -> incomplete');
-   check(p82Results.noC4,'accepted','p82 negative C4 adjacent repeat -> accepted');
   }
   if(name==='practice7.3'){
    for(const style of ['formal','informal','casual']){
@@ -274,9 +266,6 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   if(name==='composition1')check(await p.evaluate(()=>compositionBestDiff('天気がいいです【】',['天気がいいです']).cost===0),false,'composition synthetic brackets unchanged');
   if(name==='pronunciation2')check(await p.evaluate(()=>p2BestDiff('天気がいいです【】',['天気がいいです']).correct),true,'p2 brackets already ignored');
   if(name==='practice7.3'){
-   check(await p.evaluate(()=>DrillAnswer.collapseAdjacentRepeats('はいはい会っていました')),'はい会っていました','C4 adjacent yes repeat');
-   check(await p.evaluate(()=>DrillAnswer.collapseAdjacentRepeats('今日の午前中今日の午前中会っていました')),'今日の午前中会っていました','C4 adjacent time repeat');
-   check(await p.evaluate(()=>DrillAnswer.collapseAdjacentRepeats('今日友達と今日会いました')),'今日友達と今日会いました','C4 non-adjacent repeat not collapsed');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('はい')),true,'response word only: はい');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('はい、')),true,'response word only: はい、');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('えーと、いいえ。')),true,'response word only: えーと、いいえ。');
@@ -295,6 +284,10 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    check(await p.evaluate(()=>DrillAnswer.stripSpeechFillers('Hm, also ja genau okay.','de')),'Hm, also ja genau okay.','de filler strip: keeps hm/also/ja/genau/okay');
    check(await p.evaluate(()=>DrillAnswer.stripSpeechFillers('Oh, ich bin oh nach Hause gegangen.','de')),'Oh, ich bin oh nach Hause gegangen.','de filler strip: keeps Oh/oh');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('あのー、はい')),true,'response word only with あのー');
+   check(await p.evaluate(()=>typeof DrillAnswer.collapseAdjacentRepeats),'undefined','collapseAdjacentRepeats removed from DrillAnswer');
+   check(await p.evaluate(()=>practice71Normalize('いろいろ食べます')),'いろいろたべます','reduplicated word いろいろ not collapsed');
+   check(await p.evaluate(()=>practice71Normalize('まだまだあります')),'まだまだあります','reduplicated word まだまだ not collapsed');
+   check(await p.evaluate(()=>practice71Normalize('ますます増えます')),'ますますふえます','reduplicated word ますます not collapsed');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('えー、はい')),true,'response word only with えー');
   }
   assert.deepEqual(errors,[],name+' browser errors');await p.close();
