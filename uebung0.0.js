@@ -1380,8 +1380,7 @@ function initGermanDrill() {
             } else if (judgment === "mismatch") {
                 FeedbackStatus.setMismatch(v.correction);
                 const retryUnit = v.correction.firstElementChild || v.correction;
-                const fire = retryUnit.querySelector(".feedback-retry-fire") || retryUnit.querySelector("svg");
-                if (fire) v.result.append(fire);
+                v.result.append(retryUnit);
 
                 if (Array.isArray(val.diffTokens) && val.diffTokens.length > 0) {
                     val.diffTokens.forEach((tok, idx) => {
@@ -1401,7 +1400,6 @@ function initGermanDrill() {
                     v.result.append(document.createTextNode(val.raw));
                 }
 
-                v.subRow.append(retryUnit);
                 v.correction.hidden = true;
             }
         } else if (val?.judgment === "empty" || notice === "No transcription available.") {
