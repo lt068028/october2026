@@ -5461,7 +5461,7 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
 :is(.uebung00-page, .uebung11-page) .uebung-cue-alt-line {
     position: absolute;
     left: 0;
-    top: 100%;
+    top: calc(100% - 1.15em);
     display: inline-flex;
     align-items: center;
     gap: 4px;
