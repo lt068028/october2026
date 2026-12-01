@@ -240,6 +240,19 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
 - 切替時、全ドリル（ExampleおよびDrill）の表示モデル文、ヒント、TTS音声、STTロケール、判定基準を即座に再描画・更新する。
 
 ### 6.2 地域推奨モデルと許容文の評価契約（Drill 4 Item 3方式） 【実装済み】
+
+ドイツ語地域差は、次の 2 パターンに分けて扱う。
+
+- **パターンA：国によって語彙（名詞そのもの）が変わる場合**（例：`Krankenhaus` / `Spital`、`Handy` / `Natel`、`Kartoffeln` / `Erdäpfel`、`Aprikose` / `Marille`）
+  - Cue は選択中の国の語彙へ切り替える。
+  - ドイツ語 Cue・English Cue ともに、Cue の下に選択外の国の語彙を国旗付き（`.uebung-cue-alt-line`）で併記する。
+  - モデル文・モデル音声（TTS）は選択中の国の語彙で再生する。
+  - 回答判定は全地域の語彙を Accepted とし、選択外の国の語で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-supplement-badge`）する。
+- **パターンB：国によって表現（前置詞等）が変わる場合（名詞自体は共通）**（例：`zur Schule` / `in die Schule`、`zur Arbeit` / `in die Arbeit` / `auf die Arbeit`）
+  - Cue は共通の名詞（冠詞マーカー付き、例：`d+ Schule`、`d+ Arbeit`）とし、前置詞は表示せず、Cue 下の他地域併記（`.uebung-cue-alt-line`）も行わない。
+  - モデル文・モデル音声（TTS）は選択中の国の表現で再生する。
+  - 回答判定は全地域の表現を Accepted とし、選択外の国の表現で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-supplement-badge`）する。
+
 特定の表現において地域変種が存在する場合（例：学校へ行く＝DE/CH: `zur Schule`, AT: `in die Schule`）：
 - **データ構造**:
   ```javascript

@@ -610,6 +610,8 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  const d00AtOnDe=d00.evaluateGermanAnswer('Gehst du heute in die Arbeit?',d00Reg2,'DE');
  check(d00AtOnDe.judgment,'accepted','D0.0 Drill 2 accepts AT expression when DE is selected');
  check(d00AtOnDe.supplement,'🇩🇪 '+d00Reg2.regionalModels.DE,'D0.0 Drill 2 returns DE recommended model as supplement for AT');
+ check(d00Reg2.articleMarkers[3],'d+','D0.0 d2_4 uses d+ article marker for Pattern B');
+ check(d00Reg2.regionalCuePlaces,undefined,'D0.0 d2_4 omits regionalCuePlaces for Pattern B');
  assert.deepEqual(p00Errors,[],'Practice 0.0 must load without browser errors');
  count+=2;
  await p00.close();

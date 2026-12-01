@@ -142,17 +142,11 @@ const drillsData = [
             },
             {
                 id: "d2_4",
-                cue: "Du / gehen / heute / zur Arbeit",
-                cueParts: ["Du", "gehen", "heute", "zur Arbeit"],
-                articleMarkers: [null, null, null, null],
-                hints: ["you", "go", "today", "to work"],
+                cue: "Du / gehen / heute / Arbeit",
+                cueParts: ["Du", "gehen", "heute", "Arbeit"],
+                articleMarkers: [null, null, null, "d+"],
+                hints: ["you", "go", "today", "work"],
                 hintGenders: [null, null, null, "f"],
-                regionalCueIndex: 3,
-                regionalCuePlaces: {
-                    DE: "zur Arbeit",
-                    AT: "in die Arbeit",
-                    CH: "auf die Arbeit"
-                },
                 regionalVocabulary: {
                     DE: { singular: { form: "die Arbeit", gender: "f" } },
                     AT: { singular: { form: "die Arbeit", gender: "f" } },
@@ -530,7 +524,26 @@ function initGermanDrill() {
                         partHtml = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + part + '</span><span class="tooltip-tip">' + formatTooltipHint(hint, item.hintGenders?.[idx], "tooltip", vocabularyDetail) + '</span></span>';
                     }
                 }
-                return getCueArticlePrefix(item, idx) + partHtml;
+                const partWithPrefix = getCueArticlePrefix(item, idx) + partHtml;
+                if (isRegionalPlace && item.regionalVocabulary) {
+                    const currentForm = item.regionalVocabulary[currentVariety]?.singular?.form;
+                    const altGroups = [];
+                    for (const v of ["DE", "AT", "CH"]) {
+                        if (v === currentVariety) continue;
+                        const form = item.regionalVocabulary[v]?.singular?.form;
+                        if (!form || form === currentForm) continue;
+                        const existing = altGroups.find(g => g.form === form);
+                        if (existing) existing.flags.push(v);
+                        else altGroups.push({ form, flags: [v] });
+                    }
+                    if (altGroups.length) {
+                        const altHtml = altGroups.map(g =>
+                            `<span class="uebung-cue-alt-line"><span class="uebung-cue-alt-flags">${g.flags.map(createFlagSvgMarkup).join("")}</span><span class="uebung-cue-alt-text">${g.form}</span></span>`
+                        ).join("");
+                        return `<span class="uebung-cue-place-stack">${partWithPrefix}${altHtml}</span>`;
+                    }
+                }
+                return partWithPrefix;
             });
             return parts.join(" / ");
         }
