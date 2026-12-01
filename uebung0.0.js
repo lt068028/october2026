@@ -951,7 +951,18 @@ function initGermanDrill() {
         const notice = document.getElementById("voiceRegionNotice");
         if (!select) return;
 
-        const voices = getGermanVoices();
+        const targetLoc = targetLocaleForVariety(currentVariety).toLowerCase();
+        const germanVoiceTier = v => {
+            const name = v?.name || "";
+            const isExact = (v?.lang || "").toLowerCase().replace("_", "-") === targetLoc;
+            const isHighQuality = !/-local|-language/i.test(name) &&
+                (v?.localService === false || /-network|natural|neural|online|google/i.test(name));
+            if (isExact && isHighQuality) return 0;
+            if (isHighQuality) return 1;
+            if (isExact) return 2;
+            return 3;
+        };
+        const voices = getGermanVoices().slice().sort((a, b) => germanVoiceTier(a) - germanVoiceTier(b));
         select.replaceChildren();
 
         if (!voices.length) {
