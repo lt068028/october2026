@@ -22,7 +22,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  eq(copyMissingMarker,{copy:'＿飲みます',raw:'飲みます'},'P8.2 Copy inserts a missing marker without mutating raw STT');
  const formMissingMarker=await p.evaluate(()=>{
   const a=window.audit82,r=a.rowsFor(0)[0][0],key=a.keyFor(r);
-  a.saved.set(key,{raw:'飲みます?',refs:['何か飲みます'],status:'mismatch',mismatchReason:'form',url:'blob:form-missing'});
+  a.saved.set(key,{raw:'飲みます?',refs:['何か飲みます'],status:'mismatch',url:'blob:form-missing'});
   a.render();
   return document.querySelector('tr[data-row="'+r.id+'"] .result-text')?.textContent||'';
  });
@@ -839,7 +839,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const a = audit82;
     const d1r0 = a.rowsFor(0)[0][0];
     const key = a.keyFor(d1r0);
-    a.saved.set(key, { raw: '授業で何か話しますか', refs: d1r0.refs, modelText: d1r0.text, modelHira: d1r0.hira, status: 'mismatch', mismatchReason: 'text', correct: false });
+    a.saved.set(key, { raw: '授業で何か話しますか', refs: d1r0.refs, modelText: d1r0.text, modelHira: d1r0.hira, status: 'mismatch', correct: false });
     a.render();
     const probe = document.createElement('span');
     probe.style.color = 'var(--error-text)';

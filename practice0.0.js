@@ -39,7 +39,7 @@ function leadingFillerLength(text){
 }
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\p{P}\p{Z}\s]/gu,''),'ja');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
 function normalize(text){return normalizeToken(text);}
 function makeOptionalAnswerCandidates(required, optionalParts) {
  const normalizedRequired=normalizeToken(required);
@@ -153,20 +153,16 @@ function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
  if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{unselected:true});
  return makeRow(spec.id,{...spec,...spec.responseRules[answer],answer,responsePolarity:answer},{kind:'A',qa:'response',yn:true,unselected:false});
 }));}
-function answerFormatAllowed(text,r){
- if(!r.question)return DrillAnswer.formAllowed(text,r.style);
- const body=String(text??'').normalize('NFKC').replace(/[。？！?！!、,\s]/gu,'');
- if(r.style==='formal')return !/(?:かよね|かよ|かね)$/u.test(body)&&body.endsWith('か');
- if(r.style==='casual')return !body.endsWith('か');
- return true;
-}
 function classifyAnswer(raw,r){
  if(!r||r.unselected||!r.answerRule)return null;
+ const rawAccepted=r.answerRule.accepted||[];
+ const candidates=r.question
+  ?[...new Set(rawAccepted.flatMap(c=>{const base=String(c).replace(/[?？。]+$/u,'');return [c,base,base+'？'];}))]
+  :rawAccepted;
  return DrillAnswer.classifyThreeStage(
   raw,
-  r.answerRule.accepted||[],
-  normalizeToken,
-  text=>answerFormatAllowed(text,r)
+  candidates,
+  normalizeToken
  );
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
@@ -797,13 +793,6 @@ function showResult(key,notice='') {
    let best=findDiff(displayed,candidates);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
-   // Formal declarative sentences reject trailing question punctuation. The
-   // comparison normalizer removes punctuation, so explicitly mark that cause.
-   const formatReason=value.reason||classifyAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}})?.reason;
-   if(best&&formatReason==='format_constraint'&&(value.style||v.r.style)==='formal'&&!v.r.question){
-    best.red=best.red||new Set();
-    chars.forEach((char,index)=>{if(/[?？]/u.test(char))best.red.add(index);});
-   }
    let leadingCount=0;
    for(let i=0;i<=chars.length;i++){
     if(best?.gaps?.has(i)){

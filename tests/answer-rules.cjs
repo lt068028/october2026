@@ -506,7 +506,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   };
  });
  const expectedP00Feedback={
-  formatReason:'format_constraint',formatMark:'？',
+  formatReason:'no_candidate_prefix',formatMark:'？',
   drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストを、します。',
   secondAccepted:'accepted',firstIncomplete:'incomplete',firstMismatch:'mismatch',
   acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',

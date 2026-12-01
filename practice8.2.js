@@ -85,7 +85,7 @@ const dictionary=[...formReadings,...Object.values(words).map(w=>[w.kanji,w.hira
 [['聴く','きく'],['訊く','きく'],['友達','ともだち'],['友だち','ともだち'],['付ける','つける'],['点ける','つける']].forEach(e=>STTDisplay.register(...e));
 function displayKana(text){let value=String(text);for(const [k,h]of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\(（]を[\)）]/g,'').replace(/なにかを/g,'なにか').replace(/[\p{P}\p{Z}\s]/gu,''),'ja').replace(/^ううんん|^うんん/,'ううん').replace(/^いえ/,'いいえ');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(DrillAnswer.collapseAdjacentRepeats(text)).replace(/[\(（]を[\)）]/g,'').replace(/なにかを/g,'なにか').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/^ううんん|^うんん/,'ううん').replace(/^いえ/,'いいえ');}
 function normalize(text){return normalizeToken(text).replace(/(?:よね|よ|ね)$/,'');}
 const sections=[
  {title:'Drill 1: 何か — Affirmative Sentences',instruction:'Place 何か naturally before the verb.'},
@@ -238,16 +238,18 @@ function normalizeAnswerInput(raw, r) {
         : raw;
     return normalize(value);
 }
-function mismatchReasonFor(raw) {
-    if (!DrillAnswer.formAllowed(raw, speechStyle)) return 'form';
-    return 'text';
-}
 function evaluateAnswer(raw, r) {
-    if (!DrillAnswer.formAllowed(raw, speechStyle)) return 'mismatch';
     const normVal = normalizeAnswerInput(raw, r);
     if (!normVal) return 'mismatch';
-    if (!DrillAnswer.isResponseWordOnly(raw) && r.refs.some(t => normalize(t) === normVal)) return 'accepted';
-    if (r.refs.some(t => normalize(t).startsWith(normVal))) return 'incomplete';
+    const isQuestion = r.mode === 'q' || r.qa === 'question' || r.refs.some(t => /[?？]/.test(t));
+    const candidates = isQuestion
+        ? [...new Set(r.refs.flatMap(t => {
+            const base = String(t).replace(/[?？。]+$/, '');
+            return [t, base, base + '？'];
+        }))]
+        : r.refs;
+    if (!DrillAnswer.isResponseWordOnly(raw) && candidates.some(t => normalize(t) === normVal)) return 'accepted';
+    if (candidates.some(t => normalize(t).startsWith(normVal))) return 'incomplete';
     return 'mismatch';
 }
 function matchesAnswer(raw, r) { return evaluateAnswer(raw, r) === 'accepted'; }
@@ -901,24 +903,12 @@ function showResult(key,notice='') {
             const retryUnit=v.correction.firstElementChild||v.correction;
             const fire=retryUnit.querySelector('.feedback-retry-fire')||retryUnit.querySelector('svg');
             if(fire)v.result.append(fire);
-            const reason=value.mismatchReason||(value.status?null:mismatchReasonFor(value.raw));
             const red=text=>{const span=document.createElement('span');span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
             const rawDiff = Array.isArray(value.refs) && value.refs.length
                 ? findDiff(displayed, value.refs)
                 : null;
             const best = rawDiff ? STTDisplay.projectDiff(rawDiff, displayed) : null;
-            if(reason==='form'){
-                let hasFormatMarker = false;
-                const chars = Array.from(displayed);
-                for(let i=0;i<=chars.length;i++) {
-                    if(best?.gaps?.has(i)) red('＿');
-                    if(i===chars.length) break;
-                    const ch=chars[i];
-                    if(ch==='?'||ch==='？') { red(ch); hasFormatMarker = true; }
-                    else v.result.append(document.createTextNode(ch));
-                }
-                if(!hasFormatMarker) red('（形式不一致）');
-            }else if(best){
+            if(best){
                 if(best.red.size===0&&best.gaps.size===0){
                     v.result.append(document.createTextNode(displayed));
                 }else{
@@ -1353,7 +1343,6 @@ function record(key, r) {
                 }
 
                 const status = res.raw.trim() ? evaluateAnswer(res.raw, r) : 'mismatch';
-                const mismatchReason = status === 'mismatch' ? mismatchReasonFor(res.raw) : null;
                 saved.set(key, {
                     url: res.url,
                     raw: res.raw,
@@ -1362,7 +1351,6 @@ function record(key, r) {
                     refs: [...r.refs],
                     feedback: r.comparison && status === 'accepted' ? feedback(r, res.raw) : null,
                     status,
-                    mismatchReason,
                     correct: status === 'accepted'
                 });
             }
