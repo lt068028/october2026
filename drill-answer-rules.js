@@ -65,7 +65,7 @@ window.DrillAnswer = (() => {
         return s;
     }
     const SPEECH_FILLERS = {
-        ja: ['えーと', 'えっと', 'あのう', 'あのー', 'うーん', 'えー', 'あの', 'まあ'],
+        ja: ['えーと', 'えっと', 'あのう', 'あのー', 'うーん', 'えー'],
         de: ['ähm', 'öhm', 'äh', 'öh'],
     };
     const JA_FILLER_RE = new RegExp('^(?:(?:' + SPEECH_FILLERS.ja.join('|') + ')[、,。.?？!！\\s]*)+');
