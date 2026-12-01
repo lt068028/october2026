@@ -111,6 +111,7 @@ jobs:
               tests/practice82-example-layout.cjs
               tests/practice83-speech-style.cjs
               tests/answer-rules.cjs
+              tests/p00-d00-template.cjs
               tests/global-display.cjs
               tests/semantic-colors.cjs
               tests/settings-availability.cjs

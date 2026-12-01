@@ -129,6 +129,8 @@ node tests/relay-zero-gap.cjs
 
 文字列を実際のページ判定ロジックに入力して検証するテスト群です（マイクの音響認識精度の試験ではありません）。
 
+- **`node tests/p00-d00-template.cjs`**
+  - P0.0（日本語テンプレート）および D0.0（ドイツ語テンプレート）の全確定仕様を独立検証（CI Group 4B 登録済み）。
 - **`node tests/answer-rules.cjs`**
   - **対象**: 共通回答判定を使用するページ群、およびPractice 0.0の回答表示
   - **検証内容**: 各文体での「よ／ね／よね」、Formal質問の「か」、数字の表記揺れ、主語と目的語の区別、時間条件、言い直し、Habit必須語の正誤判定に加え、Practice 0.0のSpeech StyleによるEx／Drモデル・TTS切替、疑問文形式、回答候補の分離、録音時点の判定スナップショット、録音URLの置換・破棄時の解放を確認する。共通Mismatch差分処理とPractice 0.0のDrill 1／2三段階判定、候補選択、フィラーの差分中立性、幅に応じた折り返し、Footprints寸法、Copyマーカー・raw STT保持・Mismatch欠落記号挿入・4ページのD1.1準拠赤字／通常太さも確認。
