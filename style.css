@@ -7382,9 +7382,20 @@ body.site-scale.practice00-page .answer-choice {
     align-items: center;
 }
 
-.practice96-page #drill3 .p96-neg-symbol {
+.practice96-page .p96-neg-symbol {
     color: var(--semantic-negative-color, var(--error-text, #be123c));
-    font-weight: 600;
+    font-weight: 700;
+}
+
+.practice96-page .p81-example-cue {
+    flex-wrap: wrap;
+    line-height: 1.4;
+}
+
+.practice96-page .example-cue-cell,
+.practice96-page .p81-example-cue .target-word,
+.practice96-page .p81-example-cue .display-cue-unit {
+    white-space: nowrap;
 }
 
 .practice96-page .p96-neg-highlight {

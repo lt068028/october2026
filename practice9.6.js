@@ -373,7 +373,9 @@ function cues(r,isDrill=false){
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
  const addNeg=(html,idx)=>{
   let out=idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
-  if(r.id==='dr3-ex-q'&&idx===3)out='<br>'+out;
+  if(r.id==='dr3-ex-q'&&idx===0)out='<span class="tense-badge tense-badge--past">⏪Past</span> '+out;
+  if(r.id==='dr3-ex-q'&&idx===3)out='<br><span class="tense-badge tense-badge--past">⏪Past</span> '+out;
+  if(r.id==='dr3-ex-a'&&idx===0)out='<span class="tense-badge tense-badge--present-state">⏳Present State</span> '+out;
   return out;
  };
  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
