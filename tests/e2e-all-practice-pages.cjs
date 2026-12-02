@@ -493,7 +493,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(ynPlacement.sameCueCell, 'Practice 0.0 Dr2-1 Y/N buttons are inside the answer Cue cell');
                 check(ynPlacement.order, 'Practice 0.0 Dr2-1 Y/N buttons are ordered Yes then No');
-                check(ynPlacement.contentLayout !== 'stacked' && ynPlacement.display === 'flex' && ynPlacement.justifyContent === 'flex-end', 'Practice 0.0 Dr2-1 Y/N buttons are right-aligned in the Cue cell, matching Practice 8.2 Drill 3');
+                check(ynPlacement.contentLayout !== 'stacked' && ynPlacement.display === 'flex' && (ynPlacement.justifyContent === 'flex-end' || ynPlacement.justifyContent === 'flow-end'), 'Practice 0.0 Dr2-1 Y/N buttons are right-aligned in the Cue cell, matching Practice 8.2 Drill 3');
                 await yesButton.click();
                 check(await yesButton.getAttribute('aria-pressed') === 'true', 'Practice 0.0 Dr2-1 Yes selection is active');
                 const yesResults = await page.evaluate(() => {

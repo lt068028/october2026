@@ -256,7 +256,7 @@ assert.ok(engine.includes('rmsThreshold: 0.015'), 'Shared recording engine must 
 assert.ok(js.includes('v.rec.classList.toggle("stop-btn-active", canManualStop);'), 'D1.1 must apply stop-btn-active to manual stop only');
 assert.ok(css.includes('.uebung11-page .recording-controls > .recording-result > .result-sub-row {\n    flex-direction: column;\n    align-items: flex-end;'), 'style.css must stack D1.1 row-2 items vertically');
 assert.ok(js.includes('btn.dataset.keepPlayback = "true";'), 'Copy must preserve audio playback');
-assert.ok(js.includes('entries.push(`${idx + 1}. ${marker} ${entry.raw}`)'), 'Copy must include marker and untouched raw STT');
+assert.ok(js.includes('entries.push(`${idx + 1}. ${marker} ${copyRaw}`)'), 'Copy must include marker and untouched raw STT');
 assert.ok(!js.includes('entries.push(`${idx + 1}. ${marker} ${item.cue}: ${entry.raw}`)'), 'Copy must not include the exercise cue');
 assert.ok(js.includes('const cleanTitle = drill.title.replace(/^Drill \\d+:\\s*/, "").split(/\\s*—\\s*/)[0].trim();'), 'Copy header must strip learning focus duplicate from cleanTitle');
 assert.ok(!js.includes('⏹️'), 'Must not hardcode stop emoji ⏹️ anywhere in uebung1.1.js');
