@@ -3819,12 +3819,12 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
     font-family: 'Lato', sans-serif;
 }
 /* D5 buttons already live in the cue flex row; this separate cell is feedback. */
-.site-scale.practice81-page #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
-.site-scale.practice81-page #drill5 .p81-card .p81-table .prompt-label,
-.site-scale.practice81-page #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
-.site-scale.practice81-page #drill5 .p81-table td.prompt-label { padding-right: 0; }
-.site-scale.practice81-page #drill5 .p81-table td.p81-controls { padding-left: 0; }
-.site-scale.practice81-page #drill5 .p81-select { margin-right: 0; }
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .prompt-label,
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-table td.prompt-label { padding-right: 0; }
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-table td.p81-controls { padding-left: 0; }
+.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-select { margin-right: 0; }
 
 /* Keep Japanese cue starts aligned within each Practice 8.1 comparison pair. */
 .practice81-page .p81-card .prompt-label:has(> .p81-cue-body) > .p81-kind { display: inline-block; width: var(--p81-kind-width,max-content); white-space: nowrap; }
@@ -3849,9 +3849,9 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
 
 
 @media(max-width:600px) {
- .site-scale.practice81-page #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
- .site-scale.practice81-page #drill5 .p81-card .p81-table .prompt-label,
- .site-scale.practice81-page #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
+ .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
+ .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .prompt-label,
+ .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
 }
 
 /* Practice 8.1: make each disabled row control visibly and consistently locked, even inside selection-help-wrap. */
@@ -6077,20 +6077,20 @@ body.site-scale.practice81-page.practice82-page .p81-card table.recording-table.
     grid-column: 1 / -1;
     grid-row: 4;
 }
-body.site-scale.practice81-page.practice82-page #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) {
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) {
     display: flex;
     align-items: center;
     justify-content: flex-end;
 }
-body.site-scale.practice81-page.practice82-page #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) > .answer-choice:last-of-type {
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) > .answer-choice:last-of-type {
     margin-right: 4px;
 }
-body.site-scale.practice81-page.practice82-page #drill3 .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell),
-body.site-scale.practice81-page.practice82-page #drill3 .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(2) > :is(.p81-controls, td:has(> .recording-controls)) {
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell),
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(2) > :is(.p81-controls, td:has(> .recording-controls)) {
     padding-top: 0;
     padding-bottom: 0;
 }
-body.site-scale.practice81-page.practice82-page #drill3 .answer-choice {
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .answer-choice {
     box-sizing: border-box;
     padding: 4px 8px;
     min-height: calc(26px * var(--practice12-scale));
@@ -7384,5 +7384,10 @@ body.site-scale.practice00-page .answer-choice {
 
 .practice96-page #drill3 .p96-neg-symbol {
     color: var(--semantic-negative-color, var(--error-text, #be123c));
+    font-weight: 600;
+}
+
+.practice96-page .p96-neg-highlight {
+    color: var(--semantic-negative-color, var(--error-text, #E11D48));
     font-weight: 600;
 }

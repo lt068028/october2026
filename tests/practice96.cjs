@@ -77,6 +77,12 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
     assert.equal(await page.locator('.example-box').count(), 5, 'All 5 drills render an example-box');
     assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');
+    assert.equal(await page.evaluate(() => document.body.classList.contains('practice96-page')), true, 'body has practice96-page');
+    assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('.example-box')).some(e => e.textContent.includes('[') || e.textContent.includes(']'))), false, 'Example boxes have no literal [ or ]');
+    const dr3a = await page.evaluate(() => window.audit96.evaluateAnswer('まだです。', window.audit96.rowsFor(2)[0][1]));
+    assert.equal(dr3a, 'accepted', 'Drill 3 accepts まだです。');
+    const dr5_3 = await page.evaluate(() => window.audit96.evaluateAnswer('まだ買っていません。', window.audit96.rowsFor(4)[2][1]));
+    assert.equal(dr5_3, 'accepted', 'Drill 5-3 accepts まだ買っていません。');
 
     await browser.close();
     console.log('PASS practice96');

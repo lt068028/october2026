@@ -52,6 +52,7 @@ W('tshirt','Ｔシャツ','Ｔシャツ','tīshatsu','T-shirt');
 W('katakana','カタカナ','カタカナ','katakana','katakana');
 W('shukudai','しゅくだい','しゅくだい','shukudai','homework');
 W('eiga','えいが','えいが','eiga','movie');
+W('ano_eiga','あのえいが','あのえいが','ano eiga','that movie');
 W('kami','かみ','かみ','kami','hair');
 W('test_day','テストの日','テストのひ','tesuto no hi','test day');
 W('concert_ticket','コンサートのチケット','コンサートのチケット','konsāto no chiketto','concert ticket');
@@ -187,24 +188,24 @@ const sections=[
   instruction:'Use Vませんでした for yesterday and まだVていません for something not done today.',
   example:[
     {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
-    {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。']}}
+    {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。','いいえ、まだです。','まだです。']}}
    ],
   cards:[
    [
     {id:'dr3-1-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','shinbun','yomu','kyou','mou','yomu'],cueMarkup:'きのう/新聞/読む⊖/今日/もう/読む',model:'きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。']}},
-    {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。']}}
+    {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr3-2-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','inu_sanpo','suru','kyou','mou','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖/今日/もう/する',model:'きのう、いぬのさんぽを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。今日は、もう、しましたか。']}},
-    {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。']}}
+    {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr3-3-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','gym','undou_n','suru','kyou','mou','suru'],cueMarkup:'きのう/ジム/うんどう/する⊖/今日/もう/する',model:'きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。']}},
-    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。']}}
+    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr3-4-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','kazoku','hanasu','kyou','mou','hanasu'],cueMarkup:'きのう/かぞく/話す⊖/今日/もう/話す',model:'きのう、かぞくと、話しませんでしたね。今日は、もう、話しましたか。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。今日は、もう、話しましたか。']}},
-    {id:'dr3-4-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','hanasu'],cueMarkup:'いいえ/まだ/話す⊖',model:'いいえ、まだ、話していません。',answerRule:{type:'exact',accepted:['いいえ、まだ、話していません。']}}
+    {id:'dr3-4-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','hanasu'],cueMarkup:'いいえ/まだ/話す⊖',model:'いいえ、まだ、話していません。',answerRule:{type:'exact',accepted:['いいえ、まだ、話していません。','いいえ、まだです。','まだです。']}}
    ]
   ]
  },
@@ -213,24 +214,24 @@ const sections=[
   instruction:'Ask if someone has done something. Answer まだVていません if they have not done it yet.',
   example:[
     {id:'dr4-ex-q',kind:'Q',qa:'question',question:true,cueIds:['mou','heya','souji_suru'],cueMarkup:'[もう] / へや / そうじする',model:'[もう]、へやを、そうじしましたか。',answerRule:{type:'exact',accepted:['もう、へやを、そうじしましたか。']}},
-    {id:'dr4-ex-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','souji_suru'],cueMarkup:'いいえ / [まだ] / そうじする',model:'いいえ、[まだ]、そうじし[ていません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、そうじしていません。']}}
+    {id:'dr4-ex-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','souji_suru'],cueMarkup:'いいえ / [まだ] / そうじする',model:'いいえ、[まだ]、そうじし[ていません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、そうじしていません。','いいえ、まだです。','まだです。']}}
    ],
   cards:[
    [
     {id:'dr4-1-q',kind:'Q',qa:'question',question:true,cueIds:['mou','report','kaku'],model:'もう、レポートを、書きましたか。',answerRule:{type:'exact',accepted:['もう、レポートを、書きましたか。']}},
-    {id:'dr4-1-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','kaku'],model:'いいえ、まだ、書いていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、書いていません。']}}
+    {id:'dr4-1-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','kaku'],model:'いいえ、まだ、書いていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、書いていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr4-2-q',kind:'Q',qa:'question',question:true,cueIds:['mou','tshirt','sentaku_suru'],model:'もう、Ｔシャツを、せんたくしましたか。',answerRule:{type:'exact',accepted:['もう、Ｔシャツを、せんたくしましたか。']}},
-    {id:'dr4-2-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','sentaku_suru'],model:'いいえ、まだ、せんたくしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、せんたくしていません。']}}
+    {id:'dr4-2-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','sentaku_suru'],model:'いいえ、まだ、せんたくしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、せんたくしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr4-3-q',kind:'Q',qa:'question',question:true,cueIds:['mou','katakana','oboeru'],model:'もう、カタカナを、おぼえましたか。',answerRule:{type:'exact',accepted:['もう、カタカナを、おぼえましたか。']}},
-    {id:'dr4-3-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','oboeru'],model:'いいえ、まだ、おぼえていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、おぼえていません。']}}
+    {id:'dr4-3-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','oboeru'],model:'いいえ、まだ、おぼえていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、おぼえていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr4-4-q',kind:'Q',qa:'question',question:true,cueIds:['mou','shukudai','hajimeru'],model:'もう、しゅくだいを、はじめましたか。',answerRule:{type:'exact',accepted:['もう、しゅくだいを、はじめましたか。']}},
-    {id:'dr4-4-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','hajimeru'],model:'いいえ、まだ、はじめていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、はじめていません。']}}
+    {id:'dr4-4-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','hajimeru'],model:'いいえ、まだ、はじめていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、はじめていません。','いいえ、まだです。','まだです。']}}
    ]
   ]
  },
@@ -238,25 +239,25 @@ const sections=[
   title:'Drill 5: Without もう / まだ',
   instruction:'Use 〜ていません to describe something that has not happened or is still not the case.',
   example:[
-    {id:'dr5-ex-q',kind:'Q',qa:'question',question:true,cueIds:['ano','eiga','miru'],model:'あの、えいがを、見ましたか。',answerRule:{type:'exact',accepted:['あの、えいがを、見ましたか。']}},
+    {id:'dr5-ex-q',kind:'Q',qa:'question',question:true,cueIds:['ano_eiga','miru'],model:'あのえいがを、見ましたか。',answerRule:{type:'exact',accepted:['あのえいがを、見ましたか。']}},
     {id:'dr5-ex-a',kind:'A',qa:'answer',cueIds:['iie','miru'],model:'いいえ、見[ていません]。',answerRule:{type:'exact',accepted:['いいえ、見ていません。']}}
    ],
   cards:[
    [
     {id:'dr5-1-q',kind:'Q',qa:'question',question:true,cueIds:['kami','kiru'],model:'かみを、きりましたか。',answerRule:{type:'exact',accepted:['かみを、きりましたか。']}},
-    {id:'dr5-1-a',kind:'A',qa:'answer',cueIds:['iie','kiru'],model:'いいえ、きっていません。',answerRule:{type:'exact',accepted:['いいえ、きっていません。']}}
+    {id:'dr5-1-a',kind:'A',qa:'answer',cueIds:['iie','kiru'],model:'いいえ、きっていません。',answerRule:{type:'exact',accepted:['いいえ、きっていません。','きっていません。','切っていません。']}}
    ],
    [
     {id:'dr5-2-q',kind:'Q',qa:'question',question:true,cueIds:['test_day','wasureru'],model:'テストの日を、わすれましたか。',answerRule:{type:'exact',accepted:['テストの日を、わすれましたか。']}},
-    {id:'dr5-2-a',kind:'A',qa:'answer',cueIds:['iie','wasureru'],model:'いいえ、わすれていません。',answerRule:{type:'exact',accepted:['いいえ、わすれていません。']}}
+    {id:'dr5-2-a',kind:'A',qa:'answer',cueIds:['iie','wasureru'],model:'いいえ、わすれていません。',answerRule:{type:'exact',accepted:['いいえ、わすれていません。','わすれていません。','忘れていません。']}}
    ],
    [
     {id:'dr5-3-q',kind:'Q',qa:'question',question:true,cueIds:['concert_ticket','kau'],model:'コンサートの、チケットを、かいましたか。',answerRule:{type:'exact',accepted:['コンサートの、チケットを、かいましたか。']}},
-    {id:'dr5-3-a',kind:'A',qa:'answer',cueIds:['iie','kau'],model:'いいえ、かっていません。',answerRule:{type:'exact',accepted:['いいえ、かっていません。']}}
+    {id:'dr5-3-a',kind:'A',qa:'answer',cueIds:['iie','kau'],model:'いいえ、かっていません。',answerRule:{type:'exact',accepted:['いいえ、かっていません。','かっていません。','買っていません。','まだ買っていません。','まだかっていません。','いいえ、まだ買っていません。']}}
    ],
    [
     {id:'dr5-4-q',kind:'Q',qa:'question',question:true,cueIds:['kyou','gakkou','kyoukasho','mottekuru'],model:'今日、学校に、きょうかしょを、もってきましたか。',answerRule:{type:'exact',accepted:['今日、学校に、きょうかしょを、もってきましたか。']}},
-    {id:'dr5-4-a',kind:'A',qa:'answer',cueIds:['iie','mottekuru'],model:'いいえ、もってきていません。',answerRule:{type:'exact',accepted:['いいえ、もってきていません。']}}
+    {id:'dr5-4-a',kind:'A',qa:'answer',cueIds:['iie','mottekuru'],model:'いいえ、もってきていません。',answerRule:{type:'exact',accepted:['いいえ、もってきていません。','もってきていません。','持ってきていません。']}}
    ]
   ]
  }
@@ -361,13 +362,13 @@ function classifyAnswer(raw,r){
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
 function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
-function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
+function word(id,shown,markup){if(id==='mouchotto'&&!shown&&!markup){const a=hintMode==='off'?'<span class="target-word">もう</span>':hintMode==='paren'?'<span class="target-word">もう</span><span class="vocab-inline">(mō, more)</span>':'<span class="tooltip-wrap"><span class="target-word">もう</span><span class="tooltip-tip">mō, more</span></span>';const b=hintMode==='off'?'<span class="target-word">ちょっと</span>':hintMode==='paren'?'<span class="target-word">ちょっと</span><span class="vocab-inline">(chotto, a little)</span>':'<span class="tooltip-wrap"><span class="target-word">ちょっと</span><span class="tooltip-tip">chotto, a little</span></span>';return a+b;}const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
  const ids=r.cueIds||[];
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):-1;
  const addNeg=(html,idx)=>idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
- if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
+ if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+(id==='mouchotto'?'more a little':escape(words[id]?.english||id))+'</span>',idx)).join(r.compactSep?'/':' / ');
  return ids.map((id,idx)=>addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id),idx)).join(sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
@@ -1054,7 +1055,7 @@ function addExample(root,si){
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
-  const model=node('span','p81-model');model.innerHTML=modelHTML(r,{withWordTooltips:false});
+  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;model.innerHTML=String(rawM||'').replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  root.append(ex);
