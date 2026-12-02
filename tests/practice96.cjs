@@ -25,7 +25,7 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         if (pathname.endsWith('/practice9.6.js')) {
             let s = body.toString('utf8');
             const i = s.lastIndexOf('})();');
-            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render};' + s.slice(i);
+            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render,speechText};' + s.slice(i);
             body = s;
         }
         const ext = path.extname(filePath);
@@ -74,6 +74,16 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(res.dr2ShortOnly, 'incomplete', 'Drill 2 requires 2 sentences (short answer is incomplete)');
     assert.equal(res.timeArabic, 'accepted', 'Time expression accepts Arabic numerals (8時)');
     assert.equal(res.keepsKatakana, true, 'Hiragana Only preserves katakana');
+    const ttsCheck = await page.evaluate(() => {
+        const a = window.audit96;
+        document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
+        const t1 = a.speechText(a.rowsFor(2)[0][0].text);
+        document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
+        const t2 = a.speechText(a.rowsFor(2)[0][0].text);
+        return { t1, t2, clean: !/[\[\]⊖]/.test(t1) };
+    });
+    assert.equal(ttsCheck.t1, ttsCheck.t2, 'P9.6 TTS input is invariant across Script Mode');
+    assert.equal(ttsCheck.clean, true, 'P9.6 TTS input excludes [ ] and ⊖');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
     assert.equal(await page.locator('.example-box').count(), 5, 'All 5 drills render an example-box');
     assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');

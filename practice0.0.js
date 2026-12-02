@@ -398,7 +398,7 @@ function markPlaying(b) {
     sync();
 }
 
-function speechText(text) { return text.replace(/^ううん、/,'ううんん、').replace(/[\(（]を[\)）]/g,''); }
+function speechText(text) { return String(text||'').replace(/^ううん、/,'ううんん、'); }
 
 const VOICE_STORAGE_KEY82 = 'october2026.selectedVoiceName';
 let preferredVoice81 = null;

@@ -53,7 +53,7 @@ const mimeTypes = {
         'practice0.0.html',
         'practice0.0.js',
         'audit00',
-        '{rowsFor,evaluateAnswer,saved,render}'
+        '{rowsFor,evaluateAnswer,saved,render,speechText}'
     );
     eq(p00Errors, [], 'P0.0 loads without page errors');
 
@@ -133,6 +133,10 @@ const mimeTypes = {
         const evalKanji = a.evaluateAnswer('テストをします', a.rowsFor(0)[0][0]);
         document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
         const evalHira = a.evaluateAnswer('テストをします', a.rowsFor(0)[0][0]);
+        const ttsKanji = a.speechText(a.rowsFor(0)[0][0].text);
+        document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
+        const ttsHiraSwitch = a.speechText(a.rowsFor(0)[0][0].text);
+        document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
 
         // 8. Shared kanji-to-reading dictionary (テストを始めます)
         const rBegin = a.rowsFor(0)[1][0];
@@ -153,7 +157,7 @@ const mimeTypes = {
             acc, inc, mis, declWithQ, quesWithQ, quesNoQ, quesKaParticles,
             keepAno, keepMaa, stripEeto, noCollapse, iroiro,
             selfFailures, kanjiInHira, casParticles,
-            keepsKatakana, evalKanji, evalHira, beginKanji,
+            keepsKatakana, evalKanji, evalHira, ttsKanji, ttsHiraSwitch, beginKanji,
             hasKeepGoingText, fireTip
         };
     });
@@ -175,6 +179,7 @@ const mimeTypes = {
     eq(p00Result.keepsKatakana, true, 'P0.0 Hiragana Only keeps katakana');
     eq(p00Result.evalKanji, 'accepted', 'P0.0 Script Mode kanji evaluation');
     eq(p00Result.evalHira, 'accepted', 'P0.0 Script Mode hiragana evaluation');
+    eq(p00Result.ttsKanji, p00Result.ttsHiraSwitch, 'P0.0 TTS input is invariant across Script Mode');
     eq(p00Result.beginKanji, 'accepted', 'P0.0 shared kanji-to-reading dictionary accepts テストを始めます');
     eq(p00Result.hasKeepGoingText, false, 'P0.0 Mismatch has no permanent Keep going! text');
     eq(p00Result.fireTip, 'Keep going!', 'P0.0 Mismatch Fire icon has Keep going! tooltip');
