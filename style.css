@@ -7381,3 +7381,8 @@ body.site-scale.practice00-page .answer-choice {
 :is(.uebung00-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {
     align-items: center;
 }
+
+.practice96-page #drill3 .p96-neg-symbol {
+    color: var(--semantic-negative-color, var(--error-text, #be123c));
+    font-weight: 600;
+}

@@ -1,0 +1,83 @@
+// Contract and self-consistency test for Practice 9.6: もう・まだ — Already / Not Yet.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert/strict');
+
+const root = path.resolve(__dirname, '..');
+const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+(async () => {
+    const browser = await chromium.launch({
+        executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+        headless: true,
+        args: ['--no-sandbox']
+    });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+
+    await page.route('http://p96.test/**', route => {
+        const pathname = new URL(route.request().url()).pathname;
+        const filePath = path.join(root, pathname);
+        if (!fs.existsSync(filePath)) return route.fulfill({ status: 404, body: '' });
+        let body = fs.readFileSync(filePath);
+        if (pathname.endsWith('/practice9.6.js')) {
+            let s = body.toString('utf8');
+            const i = s.lastIndexOf('})();');
+            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render};' + s.slice(i);
+            body = s;
+        }
+        const ext = path.extname(filePath);
+        return route.fulfill({ body, contentType: mimeTypes[ext] || 'application/octet-stream' });
+    });
+
+    await page.goto('http://p96.test/practice9.6.html');
+    assert.deepEqual(errors, [], 'Practice 9.6 loads without page errors');
+
+    const res = await page.evaluate(() => {
+        const a = window.audit96;
+        const styles = ['formal', 'informal', 'casual'];
+        const selfFailures = [];
+        const kanjiInHira = [];
+        for (const style of styles) {
+            document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
+            for (let si = 0; si < 5; si++) {
+                for (const card of a.rowsFor(si)) {
+                    for (const r of card) {
+                        if (r.text && a.evaluateAnswer(r.text, r) !== 'accepted') {
+                            selfFailures.push({ style, id: r.id, text: r.text, got: a.evaluateAnswer(r.text, r) });
+                        }
+                        if (r.hira && a.evaluateAnswer(r.hira, r) !== 'accepted') {
+                            selfFailures.push({ style, id: r.id, hira: r.hira, got: a.evaluateAnswer(r.hira, r) });
+                        }
+                        if (r.hira && /[\u4E00-\u9FFF]/.test(r.hira)) {
+                            kanjiInHira.push({ style, id: r.id, hira: r.hira });
+                        }
+                    }
+                }
+            }
+        }
+        document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
+        const dr2a = a.rowsFor(1)[0][1];
+        const dr2ShortOnly = a.evaluateAnswer('いいえ、まだです。', dr2a);
+        const dr1q = a.rowsFor(0)[0][0];
+        const timeArabic = a.evaluateAnswer('もう、8時ですよ。おきてください。', dr1q);
+        const keepsKatakana = a.rowsFor(2)[0][0].hira.includes('コーヒー')
+            && a.rowsFor(3)[1][0].hira.includes('レポート')
+            && a.rowsFor(4)[2][0].hira.includes('テスト');
+        return { selfFailures, kanjiInHira, dr2ShortOnly, timeArabic, keepsKatakana };
+    });
+
+    assert.deepEqual(res.selfFailures, [], 'All 5 drills across all 3 styles self-evaluate as accepted');
+    assert.deepEqual(res.kanjiInHira, [], 'Hiragana Only has no kanji');
+    assert.equal(res.dr2ShortOnly, 'incomplete', 'Drill 2 requires 2 sentences (short answer is incomplete)');
+    assert.equal(res.timeArabic, 'accepted', 'Time expression accepts Arabic numerals (8時)');
+    assert.equal(res.keepsKatakana, true, 'Hiragana Only preserves katakana');
+
+    await browser.close();
+    console.log('PASS practice96');
+})().catch(e => {
+    console.error(e);
+    process.exit(1);
+});
