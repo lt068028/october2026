@@ -78,7 +78,7 @@ W('nomu','飲む','のむ','nomu','drink');
 W('yomu','読む','よむ','yomu','read');
 W('suru','する','する','suru','do');
 W('sanpo_suru','さんぽする','さんぽする','sanpo suru','take a walk');
-W('undou_suru','うんどうする','うんどうする','undō suru','exercise');
+W('undou_suru','うんどうする','うんどうする','undō suru','do exercise');
 W('hanasu','話す','はなす','hanasu','talk');
 W('souji_suru','そうじする','そうじする','sōji suru','clean');
 W('kaku','書く','かく','kaku','write');
@@ -200,7 +200,7 @@ const sections=[
     {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-3-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','gym','undou_n','suru','kyou','mou','suru'],cueMarkup:'きのう/ジム/うんどう/する⊖/今日/もう/する',model:'きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。']}},
+    {id:'dr3-3-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','gym','undou_suru','kyou','mou','suru'],cueMarkup:'きのう/ジム/うんどう/する⊖/今日/もう/する',model:'きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。']}},
     {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
@@ -362,13 +362,20 @@ function classifyAnswer(raw,r){
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
 function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
-function word(id,shown,markup){if(id==='mouchotto'&&!shown&&!markup){const a=hintMode==='off'?'<span class="target-word">もう</span>':hintMode==='paren'?'<span class="target-word">もう</span><span class="vocab-inline">(mō, more)</span>':'<span class="tooltip-wrap"><span class="target-word">もう</span><span class="tooltip-tip">mō, more</span></span>';const b=hintMode==='off'?'<span class="target-word">ちょっと</span>':hintMode==='paren'?'<span class="target-word">ちょっと</span><span class="vocab-inline">(chotto, a little)</span>':'<span class="tooltip-wrap"><span class="target-word">ちょっと</span><span class="tooltip-tip">chotto, a little</span></span>';return a+b;}const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
+function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
- const ids=r.cueIds||[];
+ let ids=r.cueIds||[];
+ const isInfNeg=speechStyle==='informal'&&ids[0]==='iie';
+ const isDr2=String(r.id||'').startsWith('dr2-');
+ if(isInfNeg)ids=ids.slice(1);
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
- const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):-1;
- const addNeg=(html,idx)=>idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
- if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+(id==='mouchotto'?'more a little':escape(words[id]?.english||id))+'</span>',idx)).join(r.compactSep?'/':' / ');
+ const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
+ const addNeg=(html,idx)=>{
+  let out=idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
+  if(r.id==='dr3-ex-q'&&idx===3)out='<br>'+out;
+  return out;
+ };
+ if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
  return ids.map((id,idx)=>addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id),idx)).join(sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
@@ -1055,7 +1062,7 @@ function addExample(root,si){
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
-  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;model.innerHTML=String(rawM||'').replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
+  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');model.innerHTML=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  root.append(ex);
@@ -1145,7 +1152,7 @@ function renderEnglishCuePanel(){
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
  const cueDesc=node('span','info-panel-desc drill-cue-description');
  cueDesc.append(createLightbulbIcon(),document.createTextNode('Use English cues for all drills.'));
- copy.append(node('span','info-panel-title drill-cue-title','Drill X: Practice with English cues'),cueDesc);
+ copy.append(node('span','info-panel-title drill-cue-title','Drill 6: Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));
