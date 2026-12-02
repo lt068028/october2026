@@ -146,7 +146,7 @@ const mimeTypes = {
         });
         a.render();
         const rowEl = document.querySelector(`tr[data-row="${rDecl.id}"] .result-text`);
-        const hasKeepGoingText = Array.from(rowEl?.childNodes || []).some(n => n.textContent?.includes('Keep going!') && !n.classList?.contains('custom-tip-box'));
+        const hasKeepGoingText = Array.from(rowEl?.querySelectorAll('*') || []).some(el => !el.classList.contains('custom-tip-box') && Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.includes('Keep going!')));
         const fireTip = rowEl?.querySelector('.feedback-retry-label .custom-tip-box')?.textContent || '';
 
         return {
@@ -184,6 +184,9 @@ const mimeTypes = {
     // 2. Übung 0.0 / D0.0 (German Template)
     // -----------------------------------------------------------------
     const d00Html = fs.readFileSync(path.join(root, 'uebung0.0.html'), 'utf8');
+    global.window = global;
+    require(path.join(root, 'drill-answer-rules.js'));
+    global.DrillAnswer = global.window.DrillAnswer;
     const d00Module = require(path.join(root, 'uebung0.0.js'));
     for (const script of ['semantic-display.js', 'conversation-display.js', 'question-indicator.js', 'answer-icons.js', 'settings-appearance.js', 'content-layout.js']) {
         assert.ok(d00Html.includes(script), `D0.0 HTML includes ${script}`);

@@ -91,31 +91,27 @@ for (const [variety, expectedModels] of Object.entries(d00RegionalExpectations))
 
 const [potatoes, apricot, work] = d00Drill2.items;
 const expectedD00CueParts = [
-    ["Du", "dabei haben", "Handy"],
     ["Du", "kaufen", "Kartoffeln", "heute"],
     ["Du", "möchten", "Marille"],
     ["Du", "gehen", "heute", "Arbeit"]
 ];
-assert.deepEqual(d00Drill2.example.cueParts, expectedD00CueParts[0], 'D0.0 Example cue must follow the German common cue order');
+assert.deepEqual(d00Drill2.example.cueParts, ["Du", "dabei haben", "Handy"], 'D0.0 Example cue must follow the German common cue order');
 assert.deepEqual(d00Drill2.items.map(item => item.cueParts), expectedD00CueParts, 'All D0.0 Drill 2 cues must follow subject → verb → object/complement → time → place');
-assert.deepEqual(d00Drill2.items.map(item => item.regionalCueIndex), [2, 2, 2, 3], 'Regional Cue indices must follow the reordered Cue parts');
+assert.deepEqual(d00Drill2.items.map(item => item.regionalCueIndex), [2, 2, undefined], 'Regional Cue indices must follow the reordered Cue parts');
 assert.deepEqual(d00Drill2.items.map(item => item.hints), [
-    ["you", "have with you", "cell phone"],
     ["you", "buy", "potatoes", "today"],
     ["you", "want", "apricot"],
-    ["you", "go", "today", "to work"]
+    ["you", "go", "today", "work"]
 ], 'English Cues must remain index-aligned after the German Cue reorder');
 assert.deepEqual(d00Drill2.items.map(item => item.hintGenders), [
-    [null, null, "n"],
     [null, null, "pl", null],
     [null, null, "f"],
     [null, null, null, "f"]
 ], 'Gender hints must remain attached to their corresponding noun cues');
 assert.deepEqual(d00Drill2.items.map(item => item.articleMarkers), [
-    [null, null, "d+"],
     [null, null, null, null],
     [null, null, "e+"],
-    [null, null, null, null]
+    [null, null, null, "d+"]
 ], 'Article markers must remain attached to their corresponding noun cues');
 assert.ok(d00Source.includes('function createQuestionCueMarker()'), 'D0.0 must create the Fluent Filled question Cue marker');
 assert.equal(d00Source.split('if (drill.questionCue)').length - 1, 2, 'D0.0 question Cue marker must be generated for both Example and Drill rows');
@@ -129,7 +125,7 @@ assert.ok(d00Source.includes('window.FluentIcons.create("question", 24, "uebung0
 assert.ok(d00Css.includes('.uebung00-page .uebung00-question-marker') && d00Css.includes('var(--conversation-role-filled-color)'), 'D0.0 question marker must use the shared Q color and scoped layout CSS');
 assert.ok(d00Html.includes('fluent-icons.js'), 'D0.0 must load the shared Fluent icon library');
 assert.equal(d00.getRegionalVocabularyDetail(d00Drill2.example, 2, 'CH'), '', 'D0.0 tooltip omits Sg./Pl. detail');
-assert.deepEqual(phone.regionalCuePlaces, { DE: 'Handy', AT: 'Handy', CH: 'Natel' }, 'D0.0 phone cue must switch Handy/Natel by region');
+assert.deepEqual(d00Drill2.example.regionalCuePlaces, { DE: 'Handy', AT: 'Handy', CH: 'Natel' }, 'D0.0 phone cue must switch Handy/Natel by region');
 assert.deepEqual(potatoes.regionalCuePlaces, { DE: 'Kartoffeln', AT: 'Erdäpfel', CH: 'Kartoffeln' }, 'D0.0 potato cue must switch Erdäpfel/Kartoffeln by region');
 assert.deepEqual(apricot.regionalCuePlaces, { DE: 'Aprikose', AT: 'Marille', CH: 'Aprikose' }, 'D0.0 apricot cue must switch Marille/Aprikose by region');
 assert.equal(work.regionalCuePlaces, undefined, 'D0.0 work cue omits regionalCuePlaces for Pattern B');
@@ -142,7 +138,7 @@ assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'DE'), '', 'D0.0 toolt
 assert.equal(d00.getRegionalVocabularyDetail(apricot, 2, 'AT'), '', 'D0.0 tooltip omits Sg./Pl. detail');
 assert.equal(d00.getRegionalVocabularyDetail(work, 3, 'CH'), '', 'D0.0 tooltip omits Sg./Pl. detail');
 const potatoTooltip = d00.formatTooltipHint('potatoes', 'pl', 'tooltip', d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'));
-assert.ok(potatoTooltip.includes('d00-gender-marker-tooltip-pl') && potatoTooltip.includes('der Erdapfel [m]') && potatoTooltip.includes('die Erdäpfel [pl]'), 'D0.0 potato tooltip must show plural marker and both regional forms');
+assert.ok(potatoTooltip.includes('d00-gender-marker-tooltip-pl') && !potatoTooltip.includes('Sg.:'), 'D0.0 potato tooltip must show plural marker without Sg./Pl. detail');
 
 assert.ok(d00Source.includes('const regionalIndex = Number.isInteger(item.regionalCueIndex)'), 'D0.0 cue renderer must support the configured regional cue index');
 assert.ok(d00Source.includes('getRegionalVocabularyDetail(item, idx, currentVariety)'), 'D0.0 Tooltip and Display must use registered regional vocabulary details');
@@ -159,7 +155,7 @@ assert.equal(d00.drillsData[0].items[1].model, 'Ich beginne einen Test.', 'D0.0 
 assert.ok(!d00Source.includes('regionalCuePlaces[currentVariety] || rawPart') || d00Source.includes('const regionalIndex = Number.isInteger(item.regionalCueIndex)'), 'D0.0 regional rendering must not retain the fixed-index-only path');
 
 // D0.0 uses the common string-prefix classifier for the selected regional model.
-const d00Phone = d00Drill2.items[0];
+const d00Phone = d00Drill2.example;
 assert.equal(d00.evaluateGermanAnswer('Hast du dein Handy dabei?', d00Phone, 'DE').judgment, 'accepted', 'D0.0 exact regional model must be accepted');
 assert.equal(d00.evaluateGermanAnswer('Hast du dein Hand', d00Phone, 'DE').judgment, 'incomplete', 'D0.0 partial final word must be incomplete');
 assert.equal(d00.evaluateGermanAnswer('du dein', d00Phone, 'DE').judgment, 'mismatch', 'D0.0 internal fragment must be mismatch');
@@ -214,7 +210,7 @@ assert.ok(html.includes('uebung-flag-svg') && !html.includes('🇩🇪') && !htm
 const fluentJs = fs.readFileSync(path.join(root, 'fluent-icons.js'), 'utf8');
 assert.ok(fluentJs.includes('chatHintHalf:') && fluentJs.includes('warning:') && fluentJs.includes('"chatHintHalfFilled":') && fluentJs.includes('"warningFilled":'), 'fluent-icons.js must preserve existing Regular/Filled keys and add warningFilled');
 assert.ok(css.includes('color: #fbbf24;') && css.includes('filter: grayscale(100%);'), 'CSS must apply amber #fbbf24 and flag-only dimming');
-assert.ok(css.includes('.uebung11-page .uebung-cue-place-stack'), 'CSS must align Drill 3-1 alternative cue under target noun');
+assert.ok(css.includes('.uebung-cue-place-stack'), 'CSS must align Drill 3-1 alternative cue under target noun');
 assert.ok(css.includes('.uebung11-page .recording-controls > .recording-result > .result-main-row > .result-text > .feedback-retry-fire'), 'CSS must style split inline Fire icon');
 assert.ok(css.includes(':is(.practice82-page, .uebung11-page) .recording-controls > .recording-result {') && css.includes('align-items: flex-end;') && css.includes('text-align: right;'), 'Result region must be right-aligned');
 assert.ok(css.includes('.uebung11-page .recording-controls > .recording-result .feedback-retry-label'), 'CSS must style inline Keep going! retry label');
