@@ -7392,10 +7392,25 @@ body.site-scale.practice00-page .answer-choice {
     line-height: 1.4;
 }
 
-.practice96-page .example-cue-cell,
+.practice96-page .example-cue-cell {
+    white-space: normal;
+}
+
 .practice96-page .p81-example-cue .target-word,
 .practice96-page .p81-example-cue .display-cue-unit {
     white-space: nowrap;
+}
+
+.practice96-page .p96-ex3-model-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.practice96-page .p96-ex3-model-line .tense-badge {
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .practice96-page .p96-neg-highlight {

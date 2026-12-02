@@ -373,9 +373,7 @@ function cues(r,isDrill=false){
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
  const addNeg=(html,idx)=>{
   let out=idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
-  if(r.id==='dr3-ex-q'&&idx===0)out='<span class="tense-badge tense-badge--past">⏪Past</span> '+out;
-  if(r.id==='dr3-ex-q'&&idx===3)out='<br><span class="tense-badge tense-badge--past">⏪Past</span> '+out;
-  if(r.id==='dr3-ex-a'&&idx===0)out='<span class="tense-badge tense-badge--present-state">⏳Present State</span> '+out;
+  if(r.id==='dr3-ex-q'&&idx===3)out='<br>'+out;
   return out;
  };
  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
@@ -1080,7 +1078,7 @@ function addExample(root,si){
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
-  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');model.innerHTML=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
+  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');const styledM=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');if(r.id==='dr3-ex-q'){const parts=styledM.split('<br>');model.innerHTML=parts.map(p=>'<span class="p96-ex3-model-line"><span>'+p+'</span><span class="tense-badge tense-badge--past">⏪Past</span></span>').join('');}else if(r.id==='dr3-ex-a'){model.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span><span class="tense-badge tense-badge--present-state">⏳Present State</span></span>';}else{model.innerHTML=styledM;}
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  root.append(ex);
