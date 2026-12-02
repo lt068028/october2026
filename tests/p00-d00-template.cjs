@@ -183,6 +183,39 @@ const mimeTypes = {
     eq(p00Result.beginKanji, 'accepted', 'P0.0 shared kanji-to-reading dictionary accepts テストを始めます');
     eq(p00Result.hasKeepGoingText, false, 'P0.0 Mismatch has no permanent Keep going! text');
     eq(p00Result.fireTip, 'Keep going!', 'P0.0 Mismatch Fire icon has Keep going! tooltip');
+
+    // P0.0 TTS mock verification: Hiragana Only preserves kanji TTS, Speech Style updates utterance text
+    await p00.evaluate(() => {
+        window.__ttsCalls = [];
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel = () => {};
+            window.speechSynthesis.speak = (u) => { window.__ttsCalls.push({ text: u.text, lang: u.lang }); };
+        } else {
+            window.SpeechSynthesisUtterance = function (text) { this.text = text; this.lang = ''; };
+            window.speechSynthesis = {
+                cancel() {},
+                speak(u) { window.__ttsCalls.push({ text: u.text, lang: u.lang }); },
+                getVoices() { return []; }
+            };
+        }
+    });
+    await p00.locator('#scriptModeControl [data-value="hiragana"]').click();
+    await p00.locator('#drill2 .drill-listen-btn').first().click();
+    const p00HiraTts = await p00.evaluate(() => window.__ttsCalls.slice(-1)[0]);
+    assert.ok(p00HiraTts && p00HiraTts.text.includes('飲みましたか'), 'P0.0 Hiragana Only TTS still receives kanji 飲みましたか');
+    count++;
+
+    const expectedStyleTts = [
+        ['formal', 'もう、コーヒーを、飲みましたか。'],
+        ['informal', 'もう、コーヒーを、飲んだ？'],
+        ['casual', 'もう、コーヒー、飲んだ？']
+    ];
+    for (const [styleVal, expectedText] of expectedStyleTts) {
+        await p00.locator(`#speechStyleControl [data-value="${styleVal}"]`).click();
+        await p00.locator('#drill2 .drill-listen-btn').first().click();
+        const call = await p00.evaluate(() => window.__ttsCalls.slice(-1)[0]);
+        eq(call && call.text, expectedText, `P0.0 ${styleVal} TTS receives ${expectedText}`);
+    }
     await p00.close();
 
     // -----------------------------------------------------------------
@@ -233,6 +266,37 @@ const mimeTypes = {
     eq(d00Errors, [], 'D0.0 loads without page errors');
     const d00AltCount = await d00Page.locator('#drill2 .uebung-cue-alt-line').count();
     eq(d00AltCount >= 2, true, 'D0.0 Drill 2 renders .uebung-cue-alt-line for Pattern A');
+
+    // D0.0 TTS mock verification: DE / AT / CH region switching updates utterance text and lang
+    await d00Page.evaluate(() => {
+        window.__d00TtsCalls = [];
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel = () => {};
+            window.speechSynthesis.speak = (u) => { window.__d00TtsCalls.push({ text: u.text, lang: u.lang }); };
+        } else {
+            window.SpeechSynthesisUtterance = function (text) { this.text = text; this.lang = ''; };
+            window.speechSynthesis = {
+                cancel() {},
+                speak(u) { window.__d00TtsCalls.push({ text: u.text, lang: u.lang }); },
+                getVoices() { return []; }
+            };
+        }
+    });
+    const d00ExpectedRegions = [
+        ['DE', 'de-DE', d2_1.regionalModels.DE],
+        ['AT', 'de-AT', d2_1.regionalModels.AT],
+        ['CH', 'de-CH', d2_1.regionalModels.CH]
+    ];
+    for (const [reg, expectedLang, expectedDr2Text] of d00ExpectedRegions) {
+        await d00Page.locator(`[data-value="${reg}"]`).click();
+        await d00Page.locator('#drill1 .example-box button').first().click();
+        const exCall = await d00Page.evaluate(() => window.__d00TtsCalls.slice(-1)[0]);
+        eq(exCall && exCall.lang, expectedLang, `D0.0 ${reg} Example TTS lang is ${expectedLang}`);
+        await d00Page.locator('#drill2 .drill-listen-btn').first().click();
+        const dr2Call = await d00Page.evaluate(() => window.__d00TtsCalls.slice(-1)[0]);
+        eq(dr2Call && dr2Call.lang, expectedLang, `D0.0 ${reg} Drill 2 TTS lang is ${expectedLang}`);
+        eq(dr2Call && dr2Call.text, expectedDr2Text, `D0.0 ${reg} Drill 2 TTS text is ${expectedDr2Text}`);
+    }
     await d00Page.close();
 
     await browser.close();

@@ -103,7 +103,7 @@ function styledModelText(spec,style=speechStyle){
    body=(spec.responsePolarity==='yes'?'うん、':'ううん、')+body;
   }
   body=body.replace(/^これは、/u,'これ、');
-  body=body.replace(/(?<!何)を(、?)(?=する|はじめる)/u,'$1');
+  body=body.replace(/(?<!何)を(、?)(?=する|はじめる|飲んだ|飲んで|のんだ|のんで)/u,'$1');
   return body+(question?'？':'よ。');
  }
  if(spec.responsePolarity)body=body.replace(/^(?:はい|いいえ)[、,]?/u,'');
@@ -137,7 +137,7 @@ function styleAnswerCandidates(spec,style){
   candidates.push(...candidates.map(value=>prefix+value));
  }
  if(style==='casual'){
-  candidates.push(...candidates.map(value=>value.replace(/(?<!何)を[、,]?(?=する|はじめる|のんだ|のんで)/g,'')));
+  candidates.push(...candidates.map(value=>value.replace(/(?<!何)を[、,]?(?=する|はじめる|飲んだ|飲んで|のんだ|のんで)/g,'')));
   candidates.push(...candidates.map(value=>value.replace(/^これは/u,'これ')));
  }
  return [...new Set(candidates.filter(Boolean))];
