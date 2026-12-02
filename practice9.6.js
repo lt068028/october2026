@@ -299,7 +299,7 @@ function styledModelText(spec,style=speechStyle){
   }
   return body;
  }
- body=body.replace(/^いいえ[、,]?/u,'');
+ body=body.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
  return body;
 }
 function styledCandidate(candidate,style,spec){
@@ -315,7 +315,7 @@ function styledCandidate(candidate,style,spec){
   }
   return value;
  }
- value=value.replace(/^いいえ[、,]?/u,'');
+ value=value.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
  return value;
 }
 function styleAnswerCandidates(spec,style){
@@ -367,7 +367,8 @@ function cues(r,isDrill=false){
  let ids=r.cueIds||[];
  const isInfNeg=speechStyle==='informal'&&ids[0]==='iie';
  const isDr2=String(r.id||'').startsWith('dr2-');
- if(isInfNeg)ids=ids.slice(1);
+ const isDr5=String(r.id||'').startsWith('dr5-');
+ if(isInfNeg&&!isDr5)ids=ids.slice(1);
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
  const addNeg=(html,idx)=>{
@@ -376,7 +377,7 @@ function cues(r,isDrill=false){
   return out;
  };
  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
- return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(sep);
+ return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):(speechStyle==='informal'&&isDr5&&id==='iie')?word('iie','いや'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
 const indefiniteParts={

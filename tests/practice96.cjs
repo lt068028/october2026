@@ -92,6 +92,8 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(await page.evaluate(() => window.audit96.speechText('おきてください。').includes('起きて')), true, 'TTS converts おきて to 起きて');
     await page.locator('#speechStyleControl [data-value="casual"]').click();
     assert.equal(await page.locator('#drill2 [data-row="dr2-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('ううん')), true, 'Casual cue shows ううん');
+    await page.locator('#speechStyleControl [data-value="informal"]').click();
+    assert.equal(await page.locator('#drill5 [data-row="dr5-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('いや') && el.querySelectorAll('.p96-neg-symbol').length === 1), true, 'Informal Drill 5 shows いや and ⊖');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
     assert.equal(await page.locator('.example-box').count(), 5, 'All 5 drills render an example-box');
     assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');
