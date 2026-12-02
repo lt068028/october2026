@@ -61,7 +61,7 @@ assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {})
 assert.deepEqual(
     d00Drill2.items.map(item => item.id),
     ['d2_1', 'd2_2', 'd2_3'],
-    'D0.0 Drill 2 must preserve the four requested question identifiers'
+    'D0.0 Drill 2 must preserve the three requested question identifiers'
 );
 
 const d00RegionalExpectations = {

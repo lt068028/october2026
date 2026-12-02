@@ -103,7 +103,7 @@ function styledModelText(spec,style=speechStyle){
    body=(spec.responsePolarity==='yes'?'うん、':'ううん、')+body;
   }
   body=body.replace(/^これは、/u,'これ、');
-  body=body.replace(/を(、?)(?=する|はじめる)/u,'$1');
+  body=body.replace(/(?<!何)を(、?)(?=する|はじめる)/u,'$1');
   return body+(question?'？':'よ。');
  }
  if(spec.responsePolarity)body=body.replace(/^(?:はい|いいえ)[、,]?/u,'');
