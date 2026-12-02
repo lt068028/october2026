@@ -521,7 +521,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const kanjiRemaining=[];
   for(const style of styles){
    document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
-   for(let si=0;si<4;si++){
+   for(let si=0;si<2;si++){
     for(const card of a.rowsFor(si)){
      for(const r of card){
       if(r.hira&&/[\u4E00-\u9FFF]/.test(r.hira)){
@@ -533,8 +533,8 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   }
   document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
   const keepsTest=a.rowsFor(0)[0][0].hira.includes('テスト');
-  const keepsCoffee=a.rowsFor(2)[0][0].hira.includes('コーヒー');
-  const keepsVienna=a.rowsFor(3)[0][0].hira.includes('ウィーン');
+  const keepsCoffee=a.rowsFor(1)[0][0].hira.includes('コーヒー');
+  const keepsVienna=a.rowsFor(1)[1][0].hira.includes('ウィーン');
   document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
   const row=a.rowsFor(0)[0][0];
   const evalKanji=a.evaluateAnswer('テストをします',row);
@@ -550,7 +550,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const failures=[];
   for(const style of styles){
    document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
-   for(let si=0;si<4;si++){
+   for(let si=0;si<2;si++){
     for(const card of a.rowsFor(si)){
      for(const r of card){
       if(r.text&&a.evaluateAnswer(r.text,r)!=='accepted')failures.push({style,id:r.id,input:r.text,got:a.evaluateAnswer(r.text,r)});
@@ -560,12 +560,12 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    }
   }
   document.querySelector('#speechStyleControl [data-value="informal"]')?.click();
-  const infDrink=a.evaluateAnswer('のんだ',a.rowsFor(2)[0][0]);
-  const infNotYet=a.evaluateAnswer('まだのんでいない',a.rowsFor(2)[0][1]);
-  const infLive=a.evaluateAnswer('すんでいる',a.rowsFor(3)[0][1]);
+  const infDrink=a.evaluateAnswer('のんだ',a.rowsFor(1)[0][0]);
+  const infNotYet=a.evaluateAnswer('まだのんでいない',a.rowsFor(1)[0][1]);
+  const infLive=a.evaluateAnswer('すんでいる',a.rowsFor(1)[1][1]);
   document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
-  const casNotYet=a.evaluateAnswer('まだのんでない',a.rowsFor(2)[0][1]);
-  const casLive=a.evaluateAnswer('すんでる',a.rowsFor(3)[0][1]);
+  const casNotYet=a.evaluateAnswer('まだのんでない',a.rowsFor(1)[0][1]);
+  const casLive=a.evaluateAnswer('すんでる',a.rowsFor(1)[1][1]);
   const casStart=a.evaluateAnswer('テスト始めるよ',a.rowsFor(0)[0][1]);
   document.querySelector('#speechStyleControl [data-value="informal"]')?.click();
   const infStart=a.evaluateAnswer('テストを始める',a.rowsFor(0)[0][1]);
@@ -579,9 +579,9 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   const a=window.audit00;
   document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
   const r0=a.rowsFor(0)[0][0];
-  const r2a=a.rowsFor(2)[0][0];
-  const r2b=a.rowsFor(2)[0][1];
-  const r3b=a.rowsFor(3)[0][1];
+  const r2a=a.rowsFor(1)[0][0];
+  const r2b=a.rowsFor(1)[0][1];
+  const r3b=a.rowsFor(1)[1][1];
   const results=[
    a.evaluateAnswer('これ、テストだ',r0),
    a.evaluateAnswer('これ、テストだよ',r0),
