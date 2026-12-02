@@ -376,7 +376,7 @@ function cues(r,isDrill=false){
   return out;
  };
  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
- return ids.map((id,idx)=>addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id),idx)).join(sep);
+ return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
 const indefiniteParts={
@@ -595,7 +595,22 @@ function markPlaying(b) {
     sync();
 }
 
-function speechText(text) { return String(text||'').replace(/[\[\]⊖]/g,'').replace(/^ううん、/,'ううんん、'); }
+const TTS_KANJI_MAP=[
+ ['おきて','起きて'],['ねます','寝ます'],['ねる','寝る'],['しめ','閉め'],['かえし','返し'],['かり','借り'],
+ ['きって','切って'],['きりました','切りました'],['きった','切った'],
+ ['わすれて','忘れて'],['わすれました','忘れました'],['わすれた','忘れた'],
+ ['かって','買って'],['かいました','買いました'],['かった','買った'],
+ ['もってきて','持ってきて'],['もってきました','持ってきました'],['もってきた','持ってきた'],
+ ['あそび','遊び'],['あそぶ','遊ぶ'],['おぼえ','覚え'],['はじめ','始め'],
+ ['あさごはん','朝ご飯'],['ひるごはん','昼ご飯'],['としょかん','図書館'],['きょうかしょ','教科書'],
+ ['しゅくだい','宿題'],['さんぽ','散歩'],['うんどう','運動'],['そうじ','掃除'],['せんたく','洗濯'],
+ ['まど','窓'],['へや','部屋'],['かみ','髪'],['えいが','映画'],['いぬ','犬'],['かぞく','家族'],['おふろ','お風呂'],['ともだち','友達']
+];
+function speechText(text){
+ let out=String(text||'').replace(/[\[\]⊖]/g,'');
+ for(const [h,k] of TTS_KANJI_MAP) out=out.split(h).join(k);
+ return out.replace(/^ううん、/,'ううんん、');
+}
 
 const VOICE_STORAGE_KEY82 = 'october2026.selectedVoiceName';
 let preferredVoice81 = null;

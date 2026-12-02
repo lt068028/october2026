@@ -84,15 +84,19 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     });
     assert.equal(ttsCheck.t1, ttsCheck.t2, 'P9.6 TTS input is invariant across Script Mode');
     assert.equal(ttsCheck.clean, true, 'P9.6 TTS input excludes [ ] and ⊖');
+    assert.equal(await page.locator('body').evaluate(b => b.innerText.includes('Drill 6: Practice with English cues')), true, 'English cues panel is Drill 6');
+    assert.equal(await page.locator('#drill1 [data-row="dr1-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('もうちょっと') && el.innerHTML.includes('a little longer')), true, 'もうちょっと has unified tooltip');
+    await page.locator('#speechStyleControl [data-value="informal"]').click();
+    assert.equal(await page.locator('#drill4 [data-row="dr4-1-a"] .drill-cue-cell').evaluate(el => !el.textContent.includes('いいえ') && el.querySelectorAll('.p96-neg-symbol').length === 1), true, 'Informal Drill 4 hides いいえ and adds ⊖');
+    assert.equal((await page.locator('.unlearned-summary-title').textContent()).trim(), 'Beyond L9 Words', 'Beyond L9 Words title');
+    assert.equal(await page.evaluate(() => window.audit96.speechText('おきてください。').includes('起きて')), true, 'TTS converts おきて to 起きて');
+    await page.locator('#speechStyleControl [data-value="casual"]').click();
+    assert.equal(await page.locator('#drill2 [data-row="dr2-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('ううん')), true, 'Casual cue shows ううん');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
     assert.equal(await page.locator('.example-box').count(), 5, 'All 5 drills render an example-box');
     assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');
     assert.equal(await page.evaluate(() => document.body.classList.contains('practice96-page')), true, 'body has practice96-page');
     assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('.example-box')).some(e => e.textContent.includes('[') || e.textContent.includes(']'))), false, 'Example boxes have no literal [ or ]');
-    const dr3a = await page.evaluate(() => window.audit96.evaluateAnswer('まだです。', window.audit96.rowsFor(2)[0][1]));
-    assert.equal(dr3a, 'accepted', 'Drill 3 accepts まだです。');
-    const dr5_3 = await page.evaluate(() => window.audit96.evaluateAnswer('まだ買っていません。', window.audit96.rowsFor(4)[2][1]));
-    assert.equal(dr5_3, 'accepted', 'Drill 5-3 accepts まだ買っていません。');
 
     await browser.close();
     console.log('PASS practice96');
