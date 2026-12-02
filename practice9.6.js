@@ -133,11 +133,11 @@ const sections=[
  {
   title:'Drill 1: もう Already vs まだ Yet',
   instruction:'Use もう to say it is already time. Use まだ to say it is still early.',
-  cards:[
-   [
+  example:[
     {id:'dr1-ex-q',kind:'Q',qa:'question',cueIds:['mou','hachiji','okiru'],cueMarkup:'[もう] / 八時 / おきる',model:'[もう]、八時ですよ。おきてください。',answerRule:{type:'exact',accepted:['もう、八時ですよ。おきてください。','もう、八時です。おきてください。']}},
     {id:'dr1-ex-a',kind:'A',qa:'answer',cueIds:['mada_still','hachiji','mouchotto','neru'],cueMarkup:'[まだ] / 八時 / もうちょっと / ねる',model:'[まだ]、八時です。もうちょっと、ねます。',answerRule:{type:'exact',accepted:['まだ、八時です。もうちょっと、ねます。']}}
    ],
+  cards:[
    [
     {id:'dr1-1-q',kind:'Q',qa:'question',cueIds:['mou','hachijihan','dekakeru'],model:'もう、八時半です。出かけてください。',answerRule:{type:'exact',accepted:['もう、八時半です。出かけてください。']}},
     {id:'dr1-1-a',kind:'A',qa:'answer',cueIds:['mada_still','hachijihan','mouchotto','ie_ni_iru'],model:'まだ、八時半です。もうちょっと、家にいます。',answerRule:{type:'exact',accepted:['まだ、八時半です。もうちょっと、家にいます。']}}
@@ -159,11 +159,11 @@ const sections=[
  {
   title:'Drill 2: もう〜ましたか / まだです',
   instruction:'Use もう to ask if something is already done. Use まだです to say it is not done yet.',
-  cards:[
-   [
+  example:[
     {id:'dr2-ex-q',kind:'Q',qa:'question',question:true,cueIds:['mou','asagohan','tsukuru'],cueMarkup:'[もう] / あさごはん / 作る',model:'[もう]、あさごはんを、作りましたか。',answerRule:{type:'exact',accepted:['もう、あさごはんを、作りましたか。']}},
     {id:'dr2-ex-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','ima','tsukuru'],cueMarkup:'いいえ / [まだ] / 今 / 作る',model:'いいえ、[まだです]。今、作ります。',answerRule:{type:'exact',accepted:['いいえ、まだです。今、作ります。']}}
    ],
+  cards:[
    [
     {id:'dr2-1-q',kind:'Q',qa:'question',question:true,cueIds:['mou','tomodachi','denwa_suru'],model:'もう、友だちに、電話しましたか。',answerRule:{type:'exact',accepted:['もう、友だちに、電話しましたか。']}},
     {id:'dr2-1-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','ima','denwa_suru'],model:'いいえ、まだです。今、電話します。',answerRule:{type:'exact',accepted:['いいえ、まだです。今、電話します。']}}
@@ -185,11 +185,11 @@ const sections=[
  {
   title:'Drill 3: Vませんでした (Past) vs Vていません (ているPresent)',
   instruction:'Use Vませんでした for yesterday and まだVていません for something not done today.',
-  cards:[
-   [
+  example:[
     {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
     {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。']}}
    ],
+  cards:[
    [
     {id:'dr3-1-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','shinbun','yomu','kyou','mou','yomu'],cueMarkup:'きのう/新聞/読む⊖/今日/もう/読む',model:'きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。']}},
     {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。']}}
@@ -211,11 +211,11 @@ const sections=[
  {
   title:'Drill 4: Vましたか？ / まだVていません',
   instruction:'Ask if someone has done something. Answer まだVていません if they have not done it yet.',
-  cards:[
-   [
+  example:[
     {id:'dr4-ex-q',kind:'Q',qa:'question',question:true,cueIds:['mou','heya','souji_suru'],cueMarkup:'[もう] / へや / そうじする',model:'[もう]、へやを、そうじしましたか。',answerRule:{type:'exact',accepted:['もう、へやを、そうじしましたか。']}},
     {id:'dr4-ex-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','souji_suru'],cueMarkup:'いいえ / [まだ] / そうじする',model:'いいえ、[まだ]、そうじし[ていません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、そうじしていません。']}}
    ],
+  cards:[
    [
     {id:'dr4-1-q',kind:'Q',qa:'question',question:true,cueIds:['mou','report','kaku'],model:'もう、レポートを、書きましたか。',answerRule:{type:'exact',accepted:['もう、レポートを、書きましたか。']}},
     {id:'dr4-1-a',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','kaku'],model:'いいえ、まだ、書いていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、書いていません。']}}
@@ -237,11 +237,11 @@ const sections=[
  {
   title:'Drill 5: Without もう / まだ',
   instruction:'Use 〜ていません to describe something that has not happened or is still not the case.',
-  cards:[
-   [
+  example:[
     {id:'dr5-ex-q',kind:'Q',qa:'question',question:true,cueIds:['ano','eiga','miru'],model:'あの、えいがを、見ましたか。',answerRule:{type:'exact',accepted:['あの、えいがを、見ましたか。']}},
     {id:'dr5-ex-a',kind:'A',qa:'answer',cueIds:['iie','miru'],model:'いいえ、見[ていません]。',answerRule:{type:'exact',accepted:['いいえ、見ていません。']}}
    ],
+  cards:[
    [
     {id:'dr5-1-q',kind:'Q',qa:'question',question:true,cueIds:['kami','kiru'],model:'かみを、きりましたか。',answerRule:{type:'exact',accepted:['かみを、きりましたか。']}},
     {id:'dr5-1-a',kind:'A',qa:'answer',cueIds:['iie','kiru'],model:'いいえ、きっていません。',answerRule:{type:'exact',accepted:['いいえ、きっていません。']}}
@@ -1043,17 +1043,21 @@ function createExampleArrowSvg(){
 }
 
 function addExample(root,si){
- if(si!==0)return;
+ const exSpecs=sections[si]?.example;
+ if(!Array.isArray(exSpecs)||!exSpecs.length)return;
  const ex=node('div','example-box example-text-layout p81-example');
- const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。'});
- const row=node('div','p81-example-row');
- const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
- const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
- const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
- const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
- listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
- const model=node('span','p81-model');model.innerHTML=modelHTML(r,{withWordTooltips:false});
- row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
+ exSpecs.forEach((spec,ei)=>{
+  const r=makeRow(spec.id||'ex-'+si+'-'+ei,spec);
+  const row=node('div','p81-example-row');
+  const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
+  const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
+  const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
+  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
+  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+  const model=node('span','p81-model');model.innerHTML=modelHTML(r,{withWordTooltips:false});
+  row.append(cue,arrow,listen,model);ex.append(row);
+ });
+ root.append(ex);
 }
 function updateUnlearnedLexicon(){
  const kanjiGroup=$('unlearnedKanjiGroup'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';

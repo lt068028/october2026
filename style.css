@@ -5356,7 +5356,7 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
 
 .uebung00-page .result-incorrect,
 .uebung00-page .result-missing {
-    color: var(--semantic-negative-color, var(--error-text, #be123c));
+    color: var(--semantic-negative-color, var(--error-text, #be123c)) !important;
     font-weight: 400;
 }
 

@@ -62,10 +62,10 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         const dr2a = a.rowsFor(1)[0][1];
         const dr2ShortOnly = a.evaluateAnswer('いいえ、まだです。', dr2a);
         const dr1q = a.rowsFor(0)[0][0];
-        const timeArabic = a.evaluateAnswer('もう、8時ですよ。おきてください。', dr1q);
-        const keepsKatakana = a.rowsFor(2)[0][0].hira.includes('コーヒー')
-            && a.rowsFor(3)[1][0].hira.includes('レポート')
-            && a.rowsFor(4)[2][0].hira.includes('テスト');
+        const timeArabic = a.evaluateAnswer('もう、8時半です。出かけてください。', dr1q);
+        const keepsKatakana = a.rowsFor(2)[2][0].hira.includes('ジム')
+            && a.rowsFor(3)[0][0].hira.includes('レポート')
+            && a.rowsFor(4)[1][0].hira.includes('テスト');
         return { selfFailures, kanjiInHira, dr2ShortOnly, timeArabic, keepsKatakana };
     });
 
@@ -75,6 +75,8 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(res.timeArabic, 'accepted', 'Time expression accepts Arabic numerals (8時)');
     assert.equal(res.keepsKatakana, true, 'Hiragana Only preserves katakana');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
+    assert.equal(await page.locator('.example-box').count(), 5, 'All 5 drills render an example-box');
+    assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');
 
     await browser.close();
     console.log('PASS practice96');
