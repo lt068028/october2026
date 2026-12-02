@@ -166,21 +166,9 @@ function formatTooltipHint(hint, gender, displayContext = "tooltip", vocabularyD
     return marker + escapeText(hint) + detail;
 }
 
-function getRegionalVocabularyDetail(item, index, variety = "DE") {
+function getRegionalVocabularyDetail() {
     return "";
-    if (index !== (item?.regionalCueIndex ?? 2)) return "";
-    const vocabulary = item?.regionalVocabulary?.[variety];
-    if (!vocabulary) return "";
-    return ["singular", "plural"]
-        .filter(form => vocabulary[form])
-        .map(form => {
-            const entry = vocabulary[form];
-            const label = form === "singular" ? "Sg." : "Pl.";
-            return label + ": " + entry.form + " [" + entry.gender + "]";
-        })
-        .join("; ");
 }
-
 function normalizeGerman(text) {
     if (!text) return "";
     const stripped = typeof DrillAnswer !== "undefined" && typeof DrillAnswer.stripSpeechFillers === "function"

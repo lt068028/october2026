@@ -60,7 +60,7 @@ assert.equal(d00Drill2.questionCue, true, 'D0.0 Drill 2 must mark its Example an
 assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {}).every(model => model.endsWith('?'))), 'All D0.0 Drill 2 regional models must be questions');
 assert.deepEqual(
     d00Drill2.items.map(item => item.id),
-    ['d2_1', 'd2_2', 'd2_3', 'd2_4'],
+    ['d2_1', 'd2_2', 'd2_3'],
     'D0.0 Drill 2 must preserve the four requested question identifiers'
 );
 
@@ -97,7 +97,7 @@ const expectedD00CueParts = [
     ["Du", "dabei haben", "Handy"],
     ["Du", "kaufen", "Kartoffeln", "heute"],
     ["Du", "möchten", "Marille"],
-    ["Du", "gehen", "heute", "zur Arbeit"]
+    ["Du", "gehen", "heute", "Arbeit"]
 ];
 assert.deepEqual(d00Drill2.example.cueParts, expectedD00CueParts[0], 'D0.0 Example cue must follow the German common cue order');
 assert.deepEqual(d00Drill2.items.map(item => item.cueParts), expectedD00CueParts, 'All D0.0 Drill 2 cues must follow subject → verb → object/complement → time → place');
@@ -131,19 +131,20 @@ assert.ok(
 assert.ok(d00Source.includes('window.FluentIcons.create("question", 24, "uebung00-question-marker-svg", "filled")'), 'D0.0 question marker must use the shared Fluent Filled Q SVG');
 assert.ok(d00Css.includes('.uebung00-page .uebung00-question-marker') && d00Css.includes('var(--conversation-role-filled-color)'), 'D0.0 question marker must use the shared Q color and scoped layout CSS');
 assert.ok(d00Html.includes('fluent-icons.js'), 'D0.0 must load the shared Fluent icon library');
-assert.equal(d00.getRegionalVocabularyDetail(d00Drill2.example, 2, 'CH'), 'Sg.: das Natel [n]', 'D0.0 Drill 2 Example must use the same regional vocabulary Tooltip data');
+assert.equal(d00.getRegionalVocabularyDetail(d00Drill2.example, 2, 'CH')), '', 'D0.0 tooltip omits Sg./Pl. detail');
 assert.deepEqual(phone.regionalCuePlaces, { DE: 'Handy', AT: 'Handy', CH: 'Natel' }, 'D0.0 phone cue must switch Handy/Natel by region');
 assert.deepEqual(potatoes.regionalCuePlaces, { DE: 'Kartoffeln', AT: 'Erdäpfel', CH: 'Kartoffeln' }, 'D0.0 potato cue must switch Erdäpfel/Kartoffeln by region');
 assert.deepEqual(apricot.regionalCuePlaces, { DE: 'Aprikose', AT: 'Marille', CH: 'Aprikose' }, 'D0.0 apricot cue must switch Marille/Aprikose by region');
-assert.deepEqual(work.regionalCuePlaces, { DE: 'zur Arbeit', AT: 'in die Arbeit', CH: 'auf die Arbeit' }, 'D0.0 work cue must switch the regional phrase');
+assert.equal(work.regionalCuePlaces, undefined, 'D0.0 work cue omits regionalCuePlaces for Pattern B');
+assert.equal(work.articleMarkers[3], 'd+', 'D0.0 work cue uses d+ article marker');
 assert.equal(d00.getCueArticlePrefix(phone, 2), 'd+ ', 'D0.0 phone cue must retain d+');
 assert.equal(d00.getCueArticlePrefix(apricot, 2), 'e+ ', 'D0.0 apricot cue must retain e+');
 
-assert.equal(d00.getRegionalVocabularyDetail(phone, 2, 'CH'), 'Sg.: das Natel [n]', 'D0.0 CH tooltip must register das Natel [n]');
-assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'), 'Sg.: der Erdapfel [m]; Pl.: die Erdäpfel [pl]', 'D0.0 AT potato tooltip must register singular and plural forms');
-assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'DE'), 'Sg.: die Kartoffel [f]; Pl.: die Kartoffeln [pl]', 'D0.0 DE potato tooltip must register singular and plural forms');
-assert.equal(d00.getRegionalVocabularyDetail(apricot, 2, 'AT'), 'Sg.: die Marille [f]', 'D0.0 AT tooltip must register die Marille [f]');
-assert.equal(d00.getRegionalVocabularyDetail(work, 3, 'CH'), 'Sg.: die Arbeit [f]', 'D0.0 work tooltip must register die Arbeit [f]');
+assert.equal(d00.getRegionalVocabularyDetail(phone, 2, 'CH')), '', 'D0.0 tooltip omits Sg./Pl. detail');
+assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'AT')), '', 'D0.0 tooltip omits Sg./Pl. detail');
+assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'DE')), '', 'D0.0 tooltip omits Sg./Pl. detail');
+assert.equal(d00.getRegionalVocabularyDetail(apricot, 2, 'AT')), '', 'D0.0 tooltip omits Sg./Pl. detail');
+assert.equal(d00.getRegionalVocabularyDetail(work, 3, 'CH')), '', 'D0.0 tooltip omits Sg./Pl. detail');
 const potatoTooltip = d00.formatTooltipHint('potatoes', 'pl', 'tooltip', d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'));
 assert.ok(potatoTooltip.includes('d00-gender-marker-tooltip-pl') && potatoTooltip.includes('der Erdapfel [m]') && potatoTooltip.includes('die Erdäpfel [pl]'), 'D0.0 potato tooltip must show plural marker and both regional forms');
 

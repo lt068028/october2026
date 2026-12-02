@@ -280,7 +280,7 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
 - ロケールタグ：DE = `de-DE`, AT = `de-AT`, CH = `de-CH`。
 - `normalizeLang()` でアンダースコア（`de_DE`）とハイフン（`de-DE`）の表記揺れを吸収。
 - 探索順位：
-  1. `localStorage` に保存された選択音声（`october2026.german.selectedVoiceName`）
+  1. `localStorage` に保存された選択音声（`october2026.german.selectedVoiceName.v2`）。未保存時は選択ロケール一致＋高品質音声（`-local` / `-language` を除外し、`localService === false` または `-network` / `Natural` / `Neural` / `Online` / `Google` を含む音声）を最優先で上位・デフォルト選定する。
   2. 完全一致ロケール（例: `de-AT`）
   3. 前方一致ロケール（例: `de-at-*`）
   4. 標準ドイツ語（`de-DE`）

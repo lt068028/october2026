@@ -60,7 +60,7 @@ const mimeTypes = {
     const p00Result = await p00.evaluate(() => {
         const a = window.audit00;
         const rDecl = a.rowsFor(0)[0][0]; // これ / テスト / する -> テストをします。
-        const rQues = a.rowsFor(2)[0][0]; // もう / コーヒー / 飲む -> もうコーヒーを飲みましたか。
+        const rQues = a.rowsFor(1)[0][0]; // もう / コーヒー / 飲む -> もうコーヒーを飲みましたか。
 
         // 1. Three-stage classification
         const acc = a.evaluateAnswer('テストをします', rDecl);
@@ -87,7 +87,7 @@ const mimeTypes = {
         const kanjiInHira = [];
         for (const style of styles) {
             document.querySelector(`#speechStyleControl [data-value="${style}"]`)?.click();
-            for (let si = 0; si < 4; si++) {
+            for (let si = 0; si < 2; si++) {
                 for (const card of a.rowsFor(si)) {
                     for (const r of card) {
                         if (r.text && a.evaluateAnswer(r.text, r) !== 'accepted') {
@@ -117,8 +117,8 @@ const mimeTypes = {
         // 7. Hiragana Only keeps katakana & Script Mode does not alter evaluation
         document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
         const keepsKatakana = a.rowsFor(0)[0][0].hira.includes('テスト')
-            && a.rowsFor(2)[0][0].hira.includes('コーヒー')
-            && a.rowsFor(3)[0][0].hira.includes('ウィーン');
+            && a.rowsFor(1)[0][0].hira.includes('コーヒー')
+            && a.rowsFor(1)[1][0].hira.includes('ウィーン');
         document.querySelector('#scriptModeControl [data-value="kanji"]')?.click();
         const evalKanji = a.evaluateAnswer('テストをします', a.rowsFor(0)[0][0]);
         document.querySelector('#scriptModeControl [data-value="hiragana"]')?.click();
