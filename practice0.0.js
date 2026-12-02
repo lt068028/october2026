@@ -46,7 +46,7 @@ function leadingFillerLength(text){
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?:よね|よ|ね)(?=[?？]?$)/u,'');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
 function normalize(text){return normalizeToken(text);}
 function makeOptionalAnswerCandidates(required, optionalParts) {
  const normalizedRequired=normalizeToken(required);
@@ -123,8 +123,6 @@ function styledCandidate(candidate,style,spec){
  if(ending)value=value.slice(0,-ending[0].length)+ending[1];
  if(style==='casual'){
   value=value.replace(/([てで])い(る|た|なかった|ない)$/u,'$1$2');
-  value=value.replace(/^これは/u,'これ');
-  value=value.replace(/を(?=する|はじめる|のんだ|のんで)/u,'');
   if(!spec.question)value+='よ';
  }
  if(spec.responsePolarity)value=value.replace(/^(?:はい|いいえ)/u,'');
@@ -140,7 +138,7 @@ function styleAnswerCandidates(spec,style){
  }
  if(style==='casual'){
   candidates.push(...candidates.map(value=>value.replace(/を/g,'')));
-  candidates=candidates.map(value=>value.replace(/^これは/u,'これ'));
+  candidates.push(...candidates.map(value=>value.replace(/^これは/u,'これ')));
  }
  return [...new Set(candidates.filter(Boolean))];
 }

@@ -67,10 +67,15 @@ const mimeTypes = {
         const inc = a.evaluateAnswer('テストを', rDecl);
         const mis = a.evaluateAnswer('テストを食べます', rDecl);
 
-        // 2. Question mark preservation
+        // 2. Question mark preservation & Formal か+よ/ね/よね rejection
         const declWithQ = a.evaluateAnswer('テストをします？', rDecl);
         const quesWithQ = a.evaluateAnswer('もうコーヒーを飲みましたか？', rQues);
         const quesNoQ = a.evaluateAnswer('もうコーヒーを飲みましたか', rQues);
+        const quesKaParticles = [
+            a.evaluateAnswer('もうコーヒーを飲みましたかよ', rQues),
+            a.evaluateAnswer('もうコーヒーを飲みましたかね', rQues),
+            a.evaluateAnswer('もうコーヒーを飲みましたかよね', rQues)
+        ];
 
         // 3. Fillers: あの/まあ kept, えーと stripped at start
         const keepAno = DrillAnswer.stripSpeechFillers('あの人は学生です', 'ja');
@@ -104,14 +109,19 @@ const mimeTypes = {
             }
         }
 
-        // 6. Casual sentence-final particles (none / よ / ね / よね)
+        // 6. Casual sentence-final particles (none / よ / ね / よね) & particle-retained/omitted
         document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
         const casRow = a.rowsFor(0)[0][0];
+        const casBegin = a.rowsFor(0)[0][1];
         const casParticles = [
             a.evaluateAnswer('これ、テストだ', casRow),
             a.evaluateAnswer('これ、テストだよ', casRow),
             a.evaluateAnswer('これ、テストだね', casRow),
-            a.evaluateAnswer('これ、テストだよね', casRow)
+            a.evaluateAnswer('これ、テストだよね', casRow),
+            a.evaluateAnswer('これはテストだよ', casRow),
+            a.evaluateAnswer('これテストだよ', casRow),
+            a.evaluateAnswer('テストをはじめるよ', casBegin),
+            a.evaluateAnswer('テストはじめるよ', casBegin)
         ];
 
         // 7. Hiragana Only keeps katakana & Script Mode does not alter evaluation
@@ -140,7 +150,7 @@ const mimeTypes = {
         const fireTip = rowEl?.querySelector('.feedback-retry-label .custom-tip-box')?.textContent || '';
 
         return {
-            acc, inc, mis, declWithQ, quesWithQ, quesNoQ,
+            acc, inc, mis, declWithQ, quesWithQ, quesNoQ, quesKaParticles,
             keepAno, keepMaa, stripEeto, noCollapse, iroiro,
             selfFailures, kanjiInHira, casParticles,
             keepsKatakana, evalKanji, evalHira, beginKanji,
@@ -154,13 +164,14 @@ const mimeTypes = {
     eq(p00Result.declWithQ, 'mismatch', 'P0.0 declarative + ？ is mismatch');
     eq(p00Result.quesWithQ, 'accepted', 'P0.0 question + ？ is accepted');
     eq(p00Result.quesNoQ, 'accepted', 'P0.0 question without ？ is accepted');
+    eq(p00Result.quesKaParticles, ['mismatch', 'mismatch', 'mismatch'], 'P0.0 Formal question + かよ/かね/かよね is mismatch');
     eq(p00Result.keepAno, 'あの人は学生です', 'P0.0 keeps あの');
     eq(p00Result.keepMaa, 'まあまあです', 'P0.0 keeps まあ');
     eq(p00Result.stripEeto, 'テストをします', 'P0.0 strips leading えーと');
     eq(p00Result.noCollapse, true, 'C4 collapseAdjacentRepeats removed');
     eq(p00Result.selfFailures, [], 'P0.0 all models across all styles self-evaluate as accepted');
     eq(p00Result.kanjiInHira, [], 'P0.0 Hiragana Only has no kanji');
-    eq(p00Result.casParticles, ['accepted', 'accepted', 'accepted', 'accepted'], 'P0.0 Casual accepts none/よ/ね/よね');
+    eq(p00Result.casParticles, Array(8).fill('accepted'), 'P0.0 Casual accepts none/よ/ね/よね and particle-retained/omitted');
     eq(p00Result.keepsKatakana, true, 'P0.0 Hiragana Only keeps katakana');
     eq(p00Result.evalKanji, 'accepted', 'P0.0 Script Mode kanji evaluation');
     eq(p00Result.evalHira, 'accepted', 'P0.0 Script Mode hiragana evaluation');
