@@ -364,8 +364,11 @@ function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'f
 function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
  const ids=r.cueIds||[];
- if(isDrill&&englishCues)return ids.map(id=>'<span class="target-word">'+escape(words[id]?.english||id)+'</span>').join(' / ');
- return ids.map(id=>hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id)).join(hintMode==='paren'?'':' / ');
+ const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
+ const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):-1;
+ const addNeg=(html,idx)=>idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
+ if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
+ return ids.map((id,idx)=>addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id),idx)).join(sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
 const indefiniteParts={

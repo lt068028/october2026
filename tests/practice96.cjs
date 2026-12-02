@@ -74,6 +74,7 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(res.dr2ShortOnly, 'incomplete', 'Drill 2 requires 2 sentences (short answer is incomplete)');
     assert.equal(res.timeArabic, 'accepted', 'Time expression accepts Arabic numerals (8時)');
     assert.equal(res.keepsKatakana, true, 'Hiragana Only preserves katakana');
+    assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');
 
     await browser.close();
     console.log('PASS practice96');
