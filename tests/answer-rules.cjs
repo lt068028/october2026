@@ -566,11 +566,11 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
   const casNotYet=a.evaluateAnswer('まだのんでない',a.rowsFor(1)[0][1]);
   const casLive=a.evaluateAnswer('すんでる',a.rowsFor(1)[1][1]);
-  const casStart=a.evaluateAnswer('テスト始めるよ',a.rowsFor(0)[0][1]);
+  const casStart=a.evaluateAnswer('テスト始めるよ',a.rowsFor(0)[1][0]);
   document.querySelector('#speechStyleControl [data-value="informal"]')?.click();
-  const infStart=a.evaluateAnswer('テストを始める',a.rowsFor(0)[0][1]);
+  const infStart=a.evaluateAnswer('テストを始める',a.rowsFor(0)[1][0]);
   document.querySelector('#speechStyleControl [data-value="formal"]')?.click();
-  const formStart=a.evaluateAnswer('テストを始めます',a.rowsFor(0)[0][1]);
+  const formStart=a.evaluateAnswer('テストを始めます',a.rowsFor(0)[1][0]);
   return {failures,infDrink,infNotYet,infLive,casNotYet,casLive,casStart,infStart,formStart};
  });
  assert.deepEqual(p00SelfConsistency,{failures:[],infDrink:'accepted',infNotYet:'accepted',infLive:'accepted',casNotYet:'accepted',casLive:'accepted',casStart:'accepted',infStart:'accepted',formStart:'accepted'},'Practice 0.0 all models across all styles must self-evaluate as accepted and kanji STT / Informal-Casual forms must pass');

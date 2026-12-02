@@ -55,7 +55,7 @@ assert.ok(
 );
 const d00Drill2 = d00.drillsData.find(drill => drill.number === 2);
 assert.ok(d00Drill2, 'D0.0 must register Drill 2');
-assert.equal(d00Drill2.items.length, 3, 'D0.0 Drill 2 must contain exactly four questions');
+assert.equal(d00Drill2.items.length, 3, 'D0.0 Drill 2 must contain exactly three questions');
 assert.equal(d00Drill2.questionCue, true, 'D0.0 Drill 2 must mark its Example and exercise cues as question cues');
 assert.ok(d00Drill2.items.every(item => Object.values(item.regionalModels || {}).every(model => model.endsWith('?'))), 'All D0.0 Drill 2 regional models must be questions');
 assert.deepEqual(
