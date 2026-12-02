@@ -99,7 +99,7 @@ async function renderContract(page, name, width, theme) {
       accepted: Boolean(accepted),
       acceptedSvg: accepted?.querySelector('svg')?.outerHTML || '',
       mismatch: Boolean(retry),
-      retryText: retry?.textContent || '',
+      retryText: retry?.querySelector('.custom-tip-box')?.textContent || retry?.textContent || '',
       fire: fire?.outerHTML || '',
       color: retry && getComputedStyle(retry).color,
       visible: retry?.getBoundingClientRect().width > 0,

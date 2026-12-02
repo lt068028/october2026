@@ -112,7 +112,7 @@ const mimeTypes = {
         // 6. Casual sentence-final particles (none / よ / ね / よね) & particle-retained/omitted
         document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
         const casRow = a.rowsFor(0)[0][0];
-        const casBegin = a.rowsFor(0)[0][1];
+        const casBegin = a.rowsFor(0)[1][0];
         const casParticles = [
             a.evaluateAnswer('これ、テストだ', casRow),
             a.evaluateAnswer('これ、テストだよ', casRow),
@@ -135,7 +135,7 @@ const mimeTypes = {
         const evalHira = a.evaluateAnswer('テストをします', a.rowsFor(0)[0][0]);
 
         // 8. Shared kanji-to-reading dictionary (テストを始めます)
-        const rBegin = a.rowsFor(0)[0][1];
+        const rBegin = a.rowsFor(0)[1][0];
         const beginKanji = a.evaluateAnswer('テストを始めます', rBegin);
 
         // 9. Mismatch display: no permanent Keep going! text, Fire icon has tooltip
