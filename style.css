@@ -7267,15 +7267,15 @@ html[data-theme="dark"] .stt-guide-standalone .p82-guide-boundary-arrow {
 }
 
 /* Practice 0.0: structural Y/N answer-row placement aligned with UI_LAYOUT_SPEC §8. */
-body.site-scale.practice00-page table.recording-table:not([data-content-layout="stacked"]) > tbody > tr > :is(.prompt-label, .drill-cue-cell):has(.answer-choice) {
+body.practice00-page table.recording-table:not([data-content-layout="stacked"]) .drill-cue-cell:has(.answer-choice) {
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
 }
-body.site-scale.practice00-page table.recording-table:not([data-content-layout="stacked"]) > tbody > tr > :is(.prompt-label, .drill-cue-cell):has(.answer-choice) > .answer-choice:last-of-type {
+body.practice00-page table.recording-table:not([data-content-layout="stacked"]) .drill-cue-cell:has(.answer-choice) > .answer-choice:last-of-type {
     margin-right: 4px;
 }
-body.site-scale.practice00-page table.recording-table > tbody > tr:has(.answer-choice) > :is(.prompt-label, .drill-cue-cell, .p81-controls) {
+body.practice00-page table.recording-table tr:has(.answer-choice) > :is(.prompt-label, .drill-cue-cell, .p81-controls) {
     padding-top: 0;
     padding-bottom: 0;
 }

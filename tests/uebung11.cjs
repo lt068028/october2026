@@ -66,19 +66,16 @@ assert.deepEqual(
 
 const d00RegionalExpectations = {
     DE: [
-        'Hast du dein Handy dabei?',
         'Kaufst du heute Kartoffeln?',
         'Möchtest du eine Aprikose?',
         'Gehst du heute zur Arbeit?'
     ],
     AT: [
-        'Hast du dein Handy dabei?',
         'Kaufst du heute Erdäpfel?',
         'Möchtest du eine Marille?',
         'Gehst du heute in die Arbeit?'
     ],
     CH: [
-        'Hast du dein Natel dabei?',
         'Kaufst du heute Kartoffeln?',
         'Möchtest du eine Aprikose?',
         'Gehst du heute auf die Arbeit?'

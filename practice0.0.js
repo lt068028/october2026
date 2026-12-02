@@ -137,7 +137,7 @@ function styleAnswerCandidates(spec,style){
   candidates.push(...candidates.map(value=>prefix+value));
  }
  if(style==='casual'){
-  candidates.push(...candidates.map(value=>value.replace(/(?<!何)を(?=する|はじめる|のんだ|のんで)/g,'')));
+  candidates.push(...candidates.map(value=>value.replace(/(?<!何)を[、,]?(?=する|はじめる|のんだ|のんで)/g,'')));
   candidates.push(...candidates.map(value=>value.replace(/^これは/u,'これ')));
  }
  return [...new Set(candidates.filter(Boolean))];
