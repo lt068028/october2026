@@ -45,8 +45,8 @@ assert.equal(d00.copyRawWithMissingMarkers('mache einen Test', [
     { text: '＿', status: 'missing' }, { text: 'mache', status: 'correct' },
     { text: 'einen', status: 'correct' }, { text: 'Test', status: 'correct' }
 ]), '＿ mache einen Test', 'D0.0 Copy must preserve a sentence-initial missing marker');
-assert.ok(p00Html.includes('style.css?v=20261130-mismatch-color-unify'), 'Practice 0.0 must load the current shared stylesheet');
-assert.ok(d00Html.includes('style.css?v=20261130-mismatch-color-unify'), 'D0.0 must load the current shared stylesheet');
+assert.ok(p00Html.includes('style.css?v=20261201-altline-top-fix'), 'Practice 0.0 must load the current shared stylesheet');
+assert.ok(d00Html.includes('style.css?v=20261201-altline-top-fix'), 'D0.0 must load the current shared stylesheet');
 assert.ok(
     d00Css.includes(':is(.practice82-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {\n    display: flex;\n    align-items: flex-start;') &&
     d00Css.includes('.practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {\n    display: block;\n    flex: 0 1 auto;') &&
@@ -137,7 +137,7 @@ assert.deepEqual(potatoes.regionalCuePlaces, { DE: 'Kartoffeln', AT: 'Erdäpfel'
 assert.deepEqual(apricot.regionalCuePlaces, { DE: 'Aprikose', AT: 'Marille', CH: 'Aprikose' }, 'D0.0 apricot cue must switch Marille/Aprikose by region');
 assert.equal(work.regionalCuePlaces, undefined, 'D0.0 work cue omits regionalCuePlaces for Pattern B');
 assert.equal(work.articleMarkers[3], 'd+', 'D0.0 work cue uses d+ article marker');
-assert.equal(d00.getCueArticlePrefix(phone, 2), 'd+ ', 'D0.0 phone cue must retain d+');
+assert.equal(d00.getCueArticlePrefix(d00Drill2.example, 2), 'd+ ', 'D0.0 phone cue must retain d+');
 assert.equal(d00.getCueArticlePrefix(apricot, 2), 'e+ ', 'D0.0 apricot cue must retain e+');
 
 assert.equal(d00.getRegionalVocabularyDetail(potatoes, 2, 'AT'), '', 'D0.0 tooltip omits Sg./Pl. detail');

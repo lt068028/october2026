@@ -114,12 +114,12 @@ const mimeTypes = {
         const casRow = a.rowsFor(0)[0][0];
         const casBegin = a.rowsFor(0)[1][0];
         const casParticles = [
-            a.evaluateAnswer('これ、テストだ', casRow),
-            a.evaluateAnswer('これ、テストだよ', casRow),
-            a.evaluateAnswer('これ、テストだね', casRow),
-            a.evaluateAnswer('これ、テストだよね', casRow),
-            a.evaluateAnswer('これはテストだよ', casRow),
-            a.evaluateAnswer('これテストだよ', casRow),
+            a.evaluateAnswer('テストする', casRow),
+            a.evaluateAnswer('テストするよ', casRow),
+            a.evaluateAnswer('テストするね', casRow),
+            a.evaluateAnswer('テストするよね', casRow),
+            a.evaluateAnswer('テストをするよ', casRow),
+            a.evaluateAnswer('テストするよ', casRow),
             a.evaluateAnswer('テストをはじめるよ', casBegin),
             a.evaluateAnswer('テストはじめるよ', casBegin)
         ];
