@@ -177,9 +177,13 @@ function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
 function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
 function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
- const ids=r.cueIds||[];
- if(isDrill&&englishCues)return ids.map(id=>'<span class="target-word">'+escape(words[id]?.english||id)+'</span>').join(' / ');
- return ids.map(id=>hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id)).join(hintMode==='paren'?'':' / ');
+ let ids=[...(r.cueIds||[])];
+ const isInfNeg=speechStyle==='informal'&&r.responsePolarity==='no'&&ids[0]==='iie';
+ if(isInfNeg)ids=ids.slice(1);
+ const negIdx=isInfNeg?ids.length-1:-1;
+ const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
+ if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(' / ');
+ return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(hintMode==='paren'?'':' / ');
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
 const indefiniteParts={
@@ -867,7 +871,7 @@ function addExample(root,si){
  row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
 }
 function updateUnlearnedLexicon(){
- const kanjiGroup=$('unlearnedKanjiGroup'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
+ const kanjiGroup=$('unlearnedKanjiGroup')||document.querySelector('.unlearned-kanji-group'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
  document.querySelectorAll('.unlearned-vocab-group code[data-beyond-kanji]').forEach(el=>{
   el.textContent=isKanji?el.dataset.beyondKanji:el.dataset.beyondHiragana;
  });
@@ -876,7 +880,7 @@ function updateUnlearnedLexicon(){
  let kanjiCount=0;
  if(kanjiGroup){
   const unique=new Set();
-  kanjiGroup.querySelectorAll('.unlearned-kanji-phrase code').forEach(c=>{
+  kanjiGroup.querySelectorAll('.unlearned-kanji-phrase code, li code').forEach(c=>{
    for(const ch of c.textContent){
     if(/\p{Script=Han}/u.test(ch))unique.add(ch);
    }
