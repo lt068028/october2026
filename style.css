@@ -4535,7 +4535,7 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
 .practice82-page :is(#drill1,#drill2) .p81-example-cue { grid-column: 2; }
 .practice82-page :is(#drill1,#drill2) .p81-arrow { grid-column: 3; }
 .practice82-page :is(#drill1,#drill2) .p81-example-row > button { grid-column: 4; width: max-content; }
-.practice82-page :is(#drill1,#drill2) .p81-model {
+.practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-model {
     grid-column: 5;
     display: flex;
     align-items: baseline;
@@ -7411,16 +7411,31 @@ body.site-scale.practice00-page .answer-choice {
     display: inline;
 }
 
+.practice96-page #drill3 .p81-example-cue {
+    width: max-content;
+    max-width: none;
+}
+
 .practice96-page .p96-ex3-model-line {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
+    line-height: 1.4;
 }
 
 .practice96-page .p96-ex3-model-line .tense-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     flex-shrink: 0;
     margin-left: auto;
+}
+
+.practice96-page .tense-badge--present {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
 }
 
 .practice96-page .p96-neg-highlight {
