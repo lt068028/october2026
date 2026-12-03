@@ -1142,7 +1142,7 @@ async function runRecordingLifecycleTests() {
         await page.locator("#drill5Container .drill-cue-button").click();
         recordingContinued = await page.evaluate(() => ({ count: window.t.audios.length, paused: window.t.audios.at(-1)?.paused }));
         assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 second cue switch keeps the same recording Audio object");
-        if (await recordingPlayButton.evaluate(b => b.classList.contains("is-playing"))) await recordingPlayButton.click();
+        await page.evaluate(() => { const a = window.t.audios.at(-1); if (a) { a.paused = true; a.onended?.(); } });
 
         // =========================================================================
         // 19 Scenarios based on Section 7 Requirements
