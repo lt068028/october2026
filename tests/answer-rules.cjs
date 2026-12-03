@@ -580,16 +580,17 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  const p00ParticleCheck=await p00.evaluate(()=>{
   const a=window.practice00State;
   document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
+  document.querySelector('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="no"]')?.click();
   const r0=a.rowsFor(0)[0][0];
   const r2a=a.rowsFor(1)[0][0];
   const r2b=a.rowsFor(1)[0][1];
   const r3b=a.rowsFor(1)[1][1];
   const results=[
-   a.evaluateAnswer('これ、テストだ',r0),
-   a.evaluateAnswer('これ、テストだよ',r0),
-   a.evaluateAnswer('これ、テストだね',r0),
-   a.evaluateAnswer('これ、テストだよね',r0),
-   a.evaluateAnswer('もう飲んだ',r2a),
+   a.evaluateAnswer('テストする',r0),
+   a.evaluateAnswer('テストするよ',r0),
+   a.evaluateAnswer('テストするね',r0),
+   a.evaluateAnswer('テストするよね',r0),
+   a.evaluateAnswer('もうコーヒー飲んだ',r2a),
    a.evaluateAnswer('まだ飲んでない',r2b),
    a.evaluateAnswer('2020年から住んでる',r3b),
   ];
