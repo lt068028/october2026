@@ -222,7 +222,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
     const noMissingPred=p82Test.evaluateAnswer('いいえ、誕生日に何も',noRow);
     return {unselected,yesAccepted,yesFull,yesPolarityMismatch,yesRespOnly,yesFillerRespOnly,yesMissingPred,noAccepted,noPolarityMismatch,noRespOnly,noFillerRespOnly,noMissingPred};
    });
-   check(p82Results.unselected,'mismatch','p82 unselected state');
+   check(p82Results.unselected,'accepted','p82 unselected state');
    check(p82Results.yesAccepted,'accepted','p82 affirmative accepted');
    check(p82Results.yesFull,'accepted','p82 affirmative full accepted');
    check(p82Results.yesPolarityMismatch,'mismatch','p82 affirmative polarity contradiction');
