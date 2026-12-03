@@ -7388,7 +7388,7 @@ body.site-scale.practice00-page .answer-choice {
 }
 
 .practice96-page .p81-example-cue {
-    flex-wrap: wrap;
+    display: block;
     line-height: 1.4;
 }
 
@@ -7397,8 +7397,18 @@ body.site-scale.practice00-page .answer-choice {
 }
 
 .practice96-page .p81-example-cue .target-word,
-.practice96-page .p81-example-cue .display-cue-unit {
+.practice96-page .p81-example-cue .display-cue-unit,
+.practice96-page .p96-cue-neg-unit {
     white-space: nowrap;
+}
+
+.practice96-page .p81-model {
+    display: block;
+}
+
+.practice96-page .p81-model .grammar-highlight,
+.practice96-page .p81-model .p96-neg-highlight {
+    display: inline;
 }
 
 .practice96-page .p96-ex3-model-line {

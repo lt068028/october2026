@@ -371,13 +371,10 @@ function cues(r,isDrill=false){
  if(isInfNeg&&!isDr5)ids=ids.slice(1);
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
- const addNeg=(html,idx)=>{
-  let out=idx===negIdx?html+'<span class="p96-neg-symbol">⊖</span>':html;
-  if(r.id==='dr3-ex-q'&&idx===3)out='<br>'+out;
-  return out;
- };
- if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(r.compactSep?'/':' / ');
- return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):(speechStyle==='informal'&&isDr5&&id==='iie')?word('iie','いや'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(sep);
+ const addNeg=(html,idx)=>idx===negIdx?'<span class="p96-cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
+ const joinCues=(arr,j)=>r.id==='dr3-ex-q'?arr.slice(0,3).join(j)+'<br>'+arr.slice(3).join(j):arr.join(j);
+ if(isDrill&&englishCues)return joinCues(ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)),r.compactSep?'/':' / ');
+ return joinCues(ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):(speechStyle==='informal'&&isDr5&&id==='iie')?word('iie','いや'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}),sep);
 }
 // Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
 const indefiniteParts={
@@ -1084,7 +1081,7 @@ function addExample(root,si){
  root.append(ex);
 }
 function updateUnlearnedLexicon(){
- const kanjiGroup=$('unlearnedKanjiGroup'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
+ const kanjiGroup=$('unlearnedKanjiGroup')||document.querySelector('.unlearned-kanji-group'),counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
  document.querySelectorAll('.unlearned-vocab-group code[data-beyond-kanji]').forEach(el=>{
   el.textContent=isKanji?el.dataset.beyondKanji:el.dataset.beyondHiragana;
  });
@@ -1093,7 +1090,7 @@ function updateUnlearnedLexicon(){
  let kanjiCount=0;
  if(kanjiGroup){
   const unique=new Set();
-  kanjiGroup.querySelectorAll('.unlearned-kanji-phrase code').forEach(c=>{
+  kanjiGroup.querySelectorAll('.unlearned-kanji-phrase code, li code').forEach(c=>{
    for(const ch of c.textContent){
     if(/\p{Script=Han}/u.test(ch))unique.add(ch);
    }
