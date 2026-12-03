@@ -1160,7 +1160,7 @@ async function runRecordingLifecycleTests() {
         assert.equal(d1OrderOk, true, 'D1.1 section order must place .example-box before .info-panel and .drill-row');
 
         // --- Scenario 1: Autostop ONで未発話5秒停止 ---
-        await page.evaluate(() => { window.t.holdGetUserMedia = false; });
+        await page.evaluate(() => { window.t.holdGetUserMedia = false; const rm = document.getElementById('toggleRecordMode'); if (rm && !rm.checked) rm.click(); });
         await clickRecord(false);
         await page.waitForFunction(() => document.querySelector('#drill1 .drill-row .drill-record-btn')?.classList.contains('is-recording'), { timeout: 5000 }).catch(() => {});
         assert.ok(await isRecording(), 'S1: Recording started in Autostop ON');
