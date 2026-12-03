@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +13,29 @@
   "@type": "WebSite",
   "name": "Japanese & German Language Practice",
   "url": "https://october2026.vercel.app/",
-  "description": "Japanese and German language practice with interactive exercises, listening, speaking, and speech recognition. Build your skills through structured practice."
+  "description": "Japanese and German language practice with interactive exercises, listening, speaking, and speech recognition. Build your skills through structured practice.",
+  "mainEntity": {
+    "@type": "ItemList",
+    "name": "Language Learning Drills",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Practice 1.1: N₁はN₂です", "url": "https://october2026.vercel.app/practice1.1.html" },
+      { "@type": "ListItem", "position": 2, "name": "Practice 1.2: N₁はN₂ですか", "url": "https://october2026.vercel.app/practice1.2.html" },
+      { "@type": "ListItem", "position": 3, "name": "Practice 2.1: これ・それ・あれ・どれ — Demonstrative Pronouns", "url": "https://october2026.vercel.app/practice2.1.html" },
+      { "@type": "ListItem", "position": 4, "name": "Practice 2.2: この・その・あの・どの — Demonstrative Adjectives", "url": "https://october2026.vercel.app/practice2.2.html" },
+      { "@type": "ListItem", "position": 5, "name": "Practice 2.3: ここ・そこ・あそこ・どこ — Demonstratives of Place", "url": "https://october2026.vercel.app/practice2.3.html" },
+      { "@type": "ListItem", "position": 6, "name": "Practice 7.1: ているform① Ongoing", "url": "https://october2026.vercel.app/practice7.1.html" },
+      { "@type": "ListItem", "position": 7, "name": "Practice 7.2: ているform② Present State", "url": "https://october2026.vercel.app/practice7.2.html" },
+      { "@type": "ListItem", "position": 8, "name": "Practice 7.3: ているform③ Past Ongoing / Past State", "url": "https://october2026.vercel.app/practice7.3.html" },
+      { "@type": "ListItem", "position": 9, "name": "Practice 8.1: VerbのがAdj", "url": "https://october2026.vercel.app/practice8.1.html" },
+      { "@type": "ListItem", "position": 10, "name": "Practice 8.2: 何か・何も・何でも", "url": "https://october2026.vercel.app/practice8.2.html" },
+      { "@type": "ListItem", "position": 11, "name": "Practice 8.3: だれが？何が？", "url": "https://october2026.vercel.app/practice8.3.html" },
+      { "@type": "ListItem", "position": 12, "name": "Practice 9.6: もう・まだ — Already / Not Yet", "url": "https://october2026.vercel.app/practice9.6.html" },
+      { "@type": "ListItem", "position": 13, "name": "Pronunciation Drill 1", "url": "https://october2026.vercel.app/pronunciation1.html" },
+      { "@type": "ListItem", "position": 14, "name": "Pronunciation Drill 2", "url": "https://october2026.vercel.app/pronunciation2.html" },
+      { "@type": "ListItem", "position": 15, "name": "English → Japanese Approach (いAdj)", "url": "https://october2026.vercel.app/composition1.html" },
+      { "@type": "ListItem", "position": 16, "name": "Deutsche Übung 1.1: nach / in / zum / zur", "url": "https://october2026.vercel.app/uebung1.1.html" }
+    ]
+  }
 }
     </script>
 </head>
@@ -27,7 +49,7 @@
 
         <nav aria-label="練習一覧">
             <section class="menu-section" aria-labelledby="section-grammar">
-                <h2 id="section-grammar" class="menu-section-title">日本語文法練習</h2>
+                <h2 id="section-grammar" class="menu-section-title">Japanese Grammar</h2>
                 <ul class="menu-list">
                     <li>
                         <a href="practice1.1.html">
@@ -141,17 +163,8 @@
             </section>
 
             <section class="menu-section" aria-labelledby="section-other">
-                <h2 id="section-other" class="menu-section-title">その他：発音と作文</h2>
+                <h2 id="section-other" class="menu-section-title">Pronunciation, etc</h2>
                 <ul class="menu-list">
-                    <li>
-                        <a href="composition1.html">
-                            <span class="menu-card-body">
-                                <span class="menu-card-eyebrow">Composition</span>
-                                <span class="menu-card-title">English → Japanese Approach (いAdj)</span>
-                            </span>
-                            <span class="menu-card-chevron" aria-hidden="true">›</span>
-                        </a>
-                    </li>
                     <li>
                         <a href="pronunciation1.html">
                             <span class="menu-card-body">
@@ -170,11 +183,20 @@
                             <span class="menu-card-chevron" aria-hidden="true">›</span>
                         </a>
                     </li>
+                    <li>
+                        <a href="composition1.html">
+                            <span class="menu-card-body">
+                                <span class="menu-card-eyebrow">Composition</span>
+                                <span class="menu-card-title">English → Japanese Approach (いAdj)</span>
+                            </span>
+                            <span class="menu-card-chevron" aria-hidden="true">›</span>
+                        </a>
+                    </li>
                 </ul>
             </section>
 
             <section class="menu-section" aria-labelledby="section-german">
-                <h2 id="section-german" class="menu-section-title">ドイツ語</h2>
+                <h2 id="section-german" class="menu-section-title">German Grammar</h2>
                 <ul class="menu-list">
                     <li>
                         <a href="uebung1.1.html">
@@ -195,8 +217,8 @@
 
             <div class="index-guide-grid">
                 <div class="index-guide-item">
-                    <h3 class="index-guide-question">Can I practise speaking Japanese without typing?</h3>
-                    <p class="index-guide-answer">Yes. Selected Japanese exercises let you answer aloud using your microphone. Practise forming sentences and responding to questions with speech recognition.</p>
+                    <h3 class="index-guide-question">Speaking with Speech Recognition</h3>
+                    <p class="index-guide-answer">Answer aloud using your microphone on a computer. Selected Japanese drills evaluate your spoken responses in real time without typing.</p>
                     <p class="index-guide-links">
                         <a href="practice8.1.html">Practice 8.1: VerbのがAdj</a>
                         <a href="practice8.2.html">Practice 8.2: 何か・何も・何でも</a>
@@ -206,20 +228,21 @@
                 </div>
 
                 <div class="index-guide-item">
-                    <h3 class="index-guide-question">How can I practise building Japanese sentences?</h3>
-                    <p class="index-guide-answer">Start with English prompts and form your own Japanese sentences. You can also practise expressing ideas and answering questions in Japanese.</p>
+                    <h3 class="index-guide-question">Grammar, Sentence Building &amp; Pronunciation</h3>
+                    <p class="index-guide-answer">Practise foundational Japanese grammar, build sentences from English prompts, and refine pronunciation with structured audio drills.</p>
                     <p class="index-guide-links">
+                        <a href="practice1.1.html">Practice 1.1: N₁はN₂です</a>
+                        <a href="practice2.1.html">Practice 2.1: これ・それ・あれ・どれ</a>
+                        <a href="practice7.1.html">Practice 7.1: ているform①</a>
+                        <a href="pronunciation1.html">Pronunciation Drill 1</a>
+                        <a href="pronunciation2.html">Pronunciation Drill 2</a>
                         <a href="composition1.html">English → Japanese Approach (いAdj)</a>
-                        <a href="practice8.1.html">Practice 8.1: VerbのがAdj</a>
-                        <a href="practice8.2.html">Practice 8.2: 何か・何も・何でも</a>
-                        <a href="practice8.3.html">Practice 8.3: だれが？何が？</a>
-                        <a href="practice9.6.html">Practice 9.6: もう・まだ — Already / Not Yet</a>
                     </p>
                 </div>
 
                 <div class="index-guide-item">
-                    <h3 class="index-guide-question">Can I practise speaking German?</h3>
-                    <p class="index-guide-answer">Yes. Deutsche Übung 1.1 lets you build German sentences from cues and answer aloud using your microphone.</p>
+                    <h3 class="index-guide-question">German Speaking Practice</h3>
+                    <p class="index-guide-answer">Form German sentences from cues and practise speaking aloud with microphone-based speech recognition.</p>
                     <p class="index-guide-links">
                         <a href="uebung1.1.html">Deutsche Übung 1.1: nach / in / zum / zur</a>
                     </p>
