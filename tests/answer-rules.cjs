@@ -41,7 +41,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    },{name,style});
    result.suffix.forEach((v,i)=>check(v,true,`${name} ${style} suffix ${i}`));
    result.quoted.forEach((v,i)=>check(v,true,`${name} ${style} quoted suffix ${i}`));
-   check(result.question,style!=='formal'||name==='practice7.1',`${name} ${style} question mark without ka`);
+   check(result.question,style!=='formal'&&name!=='practice8.2',`${name} ${style} question mark without ka`);
    check(result.extra,false,`${name} ${style} unrelated word`);
   }
   await p.locator('#speechStyleControl [data-value="formal"]').click();

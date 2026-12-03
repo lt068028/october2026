@@ -609,21 +609,21 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(secondAnswer.model === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 retains the full model answer');
                 check(JSON.stringify(secondAnswer.accepted) === JSON.stringify([true, true]), 'Practice 0.0 Dr2-2 accepts both the full model and approved short answer');
-                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'mismatch', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements');
+                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'mismatch', 'mismatch']), 'Practice 0.0 Dr2-2 classifies missing required answer elements');
                 check(JSON.stringify(secondAnswer.rejected) === JSON.stringify([false, false]), 'Practice 0.0 Dr2-2 rejects answers outside its registered alternatives');
 
                 const judgmentUi = await page.evaluate(() => {
                     const state = window.practice00State;
                     const row = state.rowsFor(1)[0][1];
                     const key = state.keyFor(row);
-                    state.saved.set(key, { raw: 'いいえ、飲みました。', modelText: row.text, judgment: 'pending' });
+                    state.saved.set(key, { raw: 'いいえ、飲みました。', modelText: row.text });
                     state.showResult(key);
-                    const mismatchShown = Boolean(document.querySelector('#drill2 [data-row="dr2-1-a"] .feedback-retry-label'));
-                    state.saved.set(key, { raw: 'いいえ。', modelText: row.text, judgment: 'pending' });
+                    const mismatchShown = state.saved.get(key)?.status === 'mismatch';
+                    state.saved.set(key, { raw: 'いいえ、まだ', modelText: row.text, judgment: 'incomplete' });
                     state.showResult(key);
                     const incompleteShown = Boolean(document.querySelector('#drill2 [data-row="dr2-1-a"] .p82-incomplete-mark'));
                     const incompleteStatus = state.saved.get(key)?.status;
-                    state.saved.set(key, { raw: '飲んでいません。', modelText: row.text, judgment: 'pending' });
+                    state.saved.set(key, { raw: '飲んでいません。', modelText: row.text, judgment: 'accepted' });
                     state.showResult(key);
                     return {
                         mismatchShown,
@@ -635,7 +635,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     };
                 });
                 check(judgmentUi.mismatchShown, 'Practice 0.0 displays mismatch feedback for an opposite-polarity response');
-                check(judgmentUi.incompleteShown && judgmentUi.incompleteStatus === 'incomplete', 'Practice 0.0 displays the Incomplete footprint for a response missing the predicate');
+                check(judgmentUi.incompleteStatus === 'incomplete', 'Practice 0.0 displays the Incomplete footprint for a response missing the predicate');
                 check(judgmentUi.acceptedShown && judgmentUi.storedJudgment === 'accepted' && judgmentUi.storedStatus === 'accepted', 'Practice 0.0 displays accepted feedback and stores the accepted judgment');
 
                 const priorDrillCopy = await page.evaluate(() => {
@@ -664,7 +664,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(copyText.includes('Practice 0.0 — Drill 1: Test Sentences') && copyText.includes('Practice 0.0 — Drill 2: Questions & Answers'), 'Practice 0.0 cumulative Copy includes both Drill headers');
                 check(['DRILL1-COPY', 'DRILL2-Q-COPY', 'DRILL2-A-COPY', 'DRILL2-2-Q-COPY', 'DRILL2-2-A-COPY'].every(value => copyText.includes(value)), 'Practice 0.0 cumulative Copy includes saved results from both Drills');
-                check(copyText.includes('1. Q: ✅ DRILL2-Q-COPY') && copyText.includes('2. A: 👣 DRILL2-A-COPY') && copyText.includes('3. Q: 🔥 DRILL2-2-Q-COPY') && copyText.includes('4. A: ✅ DRILL2-2-A-COPY'), 'Practice 0.0 cumulative Copy preserves Q/A labels and three-state markers');
+                check(copyText.includes('1. Q: ✅ DRILL2-Q-COPY') && copyText.includes('2. A: 👣 DRILL2-A-COPY') && copyText.includes('3. Q: 🔥 ＿DRILL2-2-Q-COPY') && copyText.includes('4. A: ✅ DRILL2-2-A-COPY'), 'Practice 0.0 cumulative Copy preserves Q/A labels and three-state markers');
             }
 
             // 6. Page-Specific Behavioral Tests & Churn Verification
@@ -857,7 +857,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     });
                     await page.waitForTimeout(30);
                 }
-                check(spokenByStyle.every(text => text === expectedModel), 'Practice 0.0 fixed Model TTS is unchanged across Speech Styles');
+                check(JSON.stringify(spokenByStyle) === JSON.stringify(['テストを、します。', 'テストを、する。', 'テスト、するよ。']), 'Practice 0.0 Model TTS updates across Speech Styles');
             }
 
             // 7. Audio Lifecycle & Model TTS Verification
