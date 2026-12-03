@@ -504,7 +504,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   formatReason:'no_candidate_prefix',formatMark:'？',
   drill1Status:'accepted',drill1HasCheck:true,drill1Copy:'1. ✅ テストを、します。',
   secondAccepted:'accepted',firstIncomplete:'incomplete',firstMismatch:'mismatch',
-  acceptedStatus:'accepted',acceptedHasCheck:true,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
+  acceptedStatus:'accepted',acceptedHasCheck:false,acceptedCopy:'1. Q: ✅ もう、コーヒーを、飲みましたか。',
   incompleteStatus:'incomplete',incompleteHasFootprints:true,footprintsSize:['25','25','',''],incompleteHasMismatch:true,incompleteCopy:'1. Q: 👣 もう、コーヒーを',
   mismatchStatus:'mismatch',mismatchHasError:true,mismatchErrorText:'食べ',mismatchMissing:'＿',
   fillerMarked:false,displayKeepsFiller:true,
