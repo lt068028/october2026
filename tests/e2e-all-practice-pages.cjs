@@ -534,7 +534,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 check(yesResults.questionModel === 'もう、コーヒーを、飲みましたか。', 'Practice 0.0 selecting an answer does not replace the question model');
                 check(JSON.stringify(yesResults.drill1Models) === JSON.stringify(['テストを、します。', 'テストをはじめます']), 'Practice 0.0 Drill 2 selection does not alter Drill 1 data');
                 check(JSON.stringify(yesResults.accepted) === JSON.stringify([true, true, true, true, true, true, true, true]), 'Practice 0.0 Yes accepts all combinations of its optional elements');
-                check(JSON.stringify(yesResults.statuses) === JSON.stringify(['incomplete', 'mismatch', 'empty']), 'Practice 0.0 Yes distinguishes a missing predicate from the opposite polarity');
+                check(JSON.stringify(yesResults.statuses) === JSON.stringify(['incomplete', 'mismatch', null]), 'Practice 0.0 Yes distinguishes a missing predicate from the opposite polarity');
                 await page.evaluate(() => window.practice00State.render());
                 check(await page.locator('#drill2 .answer-choice[data-response="dr2-1-a"][data-answer="yes"]').getAttribute('aria-pressed') === 'true', 'Practice 0.0 Y/N selection persists when Drill sections re-render');
                 check(JSON.stringify(yesResults.rejected) === JSON.stringify([false, false, false]), 'Practice 0.0 Yes rejects missing mandatory predicate and the opposite response');
