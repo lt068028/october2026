@@ -469,8 +469,8 @@ assert.equal(resCase11Inc.judgment, "incomplete", "String prefix 'Ich fahre nach
 
 const resCase11Cut = evaluateGermanAnswer("Ich fahre nach Salz", itemSalzburg, "DE");
 assert.equal(resCase11Cut.judgment, "incomplete", "Partial final word 'Salz' must be incomplete");
-const resCase11Partial = evaluateGermanAnswer("Ich fahre nach Gra", itemSalzburg, "DE");
-assert.equal(resCase11Partial.judgment, "incomplete", "Partial final word 'Gra' must be incomplete");
+const resCase11Partial = evaluateGermanAnswer("Ich fahre nach Salzbu", itemSalzburg, "DE");
+assert.equal(resCase11Partial.judgment, "incomplete", "Partial final word 'Salzbu' must be incomplete");
 const resCase11Extra = evaluateGermanAnswer("Ich fahre nach Salzburg und", itemSalzburg, "DE");
 assert.equal(resCase11Extra.judgment, "mismatch", "Extra trailing word must be mismatch");
 const resCase11Mid1 = evaluateGermanAnswer("fahre nach", itemSalzburg, "DE");

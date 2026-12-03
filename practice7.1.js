@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
         )
             .replace(/[\s、。．,.!?！？「」『』]/g, '')
             .replace(/(?:よね|よ|ね)$/, '');
-        if (style() === 'casual') {
+        if (document.querySelector('#speechStyleControl button[aria-pressed="true"]')?.dataset.value === 'casual') {
             value = DrillAnswer.canonicalizeCasualProgressive(value);
         }
 

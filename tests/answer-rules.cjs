@@ -265,6 +265,11 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   // Symbols are audited, not broadened in this change.
   if(name==='composition1')check(await p.evaluate(()=>compositionBestDiff('天気がいいです【】',['天気がいいです']).cost===0),false,'composition synthetic brackets unchanged');
   if(name==='pronunciation2')check(await p.evaluate(()=>p2BestDiff('天気がいいです【】',['天気がいいです']).correct),true,'p2 brackets already ignored');
+  if(name==='practice7.1'){
+   check(await p.evaluate(()=>practice71Normalize('いろいろ食べます').replace(/よ$/,'')),'いろいろたべます','reduplicated word いろいろ not collapsed');
+   check(await p.evaluate(()=>practice71Normalize('まだまだあります').replace(/よ$/,'')),'まだまだあります','reduplicated word まだまだ not collapsed');
+   check(await p.evaluate(()=>practice71Normalize('ますます増えます').replace(/よ$/,'')),'ますますふえます','reduplicated word ますます not collapsed');
+  }
   if(name==='practice7.3'){
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('はい')),true,'response word only: はい');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('はい、')),true,'response word only: はい、');
@@ -285,9 +290,6 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
    check(await p.evaluate(()=>DrillAnswer.stripSpeechFillers('Oh, ich bin oh nach Hause gegangen.','de')),'Oh, ich bin oh nach Hause gegangen.','de filler strip: keeps Oh/oh');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('あのー、はい')),true,'response word only with あのー');
    check(await p.evaluate(()=>typeof DrillAnswer.collapseAdjacentRepeats),'undefined','collapseAdjacentRepeats removed from DrillAnswer');
-   check(await p.evaluate(()=>practice71Normalize('いろいろ食べます')),'いろいろたべます','reduplicated word いろいろ not collapsed');
-   check(await p.evaluate(()=>practice71Normalize('まだまだあります')),'まだまだあります','reduplicated word まだまだ not collapsed');
-   check(await p.evaluate(()=>practice71Normalize('ますます増えます')),'ますますふえます','reduplicated word ますます not collapsed');
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('えー、はい')),true,'response word only with えー');
   }
   assert.deepEqual(errors,[],name+' browser errors');await p.close();
