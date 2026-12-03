@@ -1160,6 +1160,7 @@ async function runRecordingLifecycleTests() {
         assert.equal(d1OrderOk, true, 'D1.1 section order must place .example-box before .info-panel and .drill-row');
 
         // --- Scenario 1: Autostop ONで未発話5秒停止 ---
+        await page.evaluate(() => { window.t.holdGetUserMedia = false; });
         await clickRecord(false);
         assert.ok(await isRecording(), 'S1: Recording started in Autostop ON');
         const tipDuringAutostop = await page.evaluate(() => {
