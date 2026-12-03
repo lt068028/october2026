@@ -413,7 +413,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   };
  });
  const expectedP00={
-  unselected:null,accepted:'accepted',partialWord:'incomplete',responseOnly:'incomplete',
+  unselected:'mismatch',accepted:'accepted',partialWord:'incomplete',responseOnly:'incomplete',
   opposite:'mismatch',extra:'mismatch',internal:'mismatch',
   questionFormat:'mismatch',questionExact:'accepted',
   helper:{exact:'accepted',partial:'incomplete',fragment:'mismatch',trailing:'mismatch',format:'mismatch',empty:null},

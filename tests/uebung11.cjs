@@ -1162,6 +1162,7 @@ async function runRecordingLifecycleTests() {
         // --- Scenario 1: Autostop ONで未発話5秒停止 ---
         await page.evaluate(() => { window.t.holdGetUserMedia = false; });
         await clickRecord(false);
+        await page.waitForFunction(() => document.querySelector('#drill1 .drill-row .drill-record-btn')?.classList.contains('is-recording'), { timeout: 5000 }).catch(() => {});
         assert.ok(await isRecording(), 'S1: Recording started in Autostop ON');
         const tipDuringAutostop = await page.evaluate(() => {
             const row = document.querySelector('#drill1 .drill-row');
