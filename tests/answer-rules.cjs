@@ -518,7 +518,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  assert.deepEqual(p00Feedback,expectedP00Feedback,'Practice 0.0 candidate-aware feedback, leading filler diff, responsive Mismatch layout and Copy must match the common contract');
  count+=1;
  const p00HiraCheck=await p00.evaluate(()=>{
-  const a=window.audit00;
+  const a=window.practice00State;
   const styles=['formal','informal','casual'];
   const kanjiRemaining=[];
   for(const style of styles){
