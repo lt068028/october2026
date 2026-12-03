@@ -4528,7 +4528,7 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
 
 /* Practice 8.2 Ex1/Ex2: intrinsic widths, selected from the card content box.
    Keep explicit columns together; only English text may be ellipsized. */
-.practice82-page :is(#drill1,#drill2) .p81-example {
+.practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-example {
     grid-template-columns: var(--p82-concept-track) var(--p82-example-cue-width) var(--p82-example-arrow-width) var(--p82-example-button-width) minmax(0,1fr);
 }
 .practice82-page :is(#drill1,#drill2) .p81-example-row > .p81-kind { grid-column: 1; }
@@ -4552,7 +4552,7 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.practice82-page :is(#drill1,#drill2) .p81-example[data-layout="model-below"] {
+.practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-example[data-layout="model-below"] {
     grid-template-columns: var(--p82-concept-track) var(--p82-example-cue-width) var(--p82-example-arrow-width) var(--p82-example-button-width);
 }
 .practice82-page :is(#drill1,#drill2) [data-layout="model-below"] .p81-model { grid-column: 1 / -1; }
@@ -7428,10 +7428,12 @@ body.site-scale.practice00-page .answer-choice {
     overflow-wrap: break-word;
 }
 
+.practice96-page .p81-example-cue:has(.p96-ex3-cue-line),
 .practice96-page .p81-model:has(.p96-ex3-model-line) {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    line-height: 1.4;
 }
 
 .practice96-page .p96-ex3-model-line {

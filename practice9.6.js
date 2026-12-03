@@ -372,7 +372,7 @@ function cues(r,isDrill=false){
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
  const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
  const addNeg=(html,idx)=>idx===negIdx?'<span class="p96-cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
- const joinCues=(arr,j)=>r.id==='dr3-ex-q'?arr.slice(0,3).join(j)+'<br>'+arr.slice(3).join(j):arr.join(j);
+ const joinCues=(arr,j)=>r.id==='dr3-ex-q'?'<span class="p96-ex3-cue-line">'+arr.slice(0,3).join(j)+'</span><span class="p96-ex3-cue-line">'+arr.slice(3).join(j)+'</span>':arr.join(j);
  if(isDrill&&englishCues)return joinCues(ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)),r.compactSep?'/':' / ');
  return joinCues(ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):(speechStyle==='informal'&&isDr5&&id==='iie')?word('iie','いや'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}),sep);
 }
