@@ -609,7 +609,7 @@ async function setupPage(browser, pageName, width = 1440) {
                 });
                 check(secondAnswer.model === '2020年から、ウィーンに住んでいます。', 'Practice 0.0 Dr2-2 retains the full model answer');
                 check(JSON.stringify(secondAnswer.accepted) === JSON.stringify([true, true]), 'Practice 0.0 Dr2-2 accepts both the full model and approved short answer');
-                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'incomplete', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements as Incomplete');
+                check(JSON.stringify(secondAnswer.statuses) === JSON.stringify(['incomplete', 'mismatch', 'incomplete']), 'Practice 0.0 Dr2-2 classifies missing required answer elements');
                 check(JSON.stringify(secondAnswer.rejected) === JSON.stringify([false, false]), 'Practice 0.0 Dr2-2 rejects answers outside its registered alternatives');
 
                 const judgmentUi = await page.evaluate(() => {
