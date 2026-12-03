@@ -547,7 +547,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  assert.deepEqual(p00HiraCheck,{kanjiRemaining:[],keepsTest:true,keepsCoffee:true,keepsVienna:true,evalKanji:'accepted',evalHira:'accepted'},'Practice 0.0 Hiragana Only must have no kanji in r.hira across all styles, preserve katakana, and Script Mode must not alter evaluation');
  count+=1;
  const p00SelfConsistency=await p00.evaluate(()=>{
-  const a=window.audit00;
+  const a=window.practice00State;
   const styles=['formal','informal','casual'];
   const failures=[];
   for(const style of styles){
@@ -578,7 +578,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  assert.deepEqual(p00SelfConsistency,{failures:[],infDrink:'accepted',infNotYet:'accepted',infLive:'accepted',casNotYet:'accepted',casLive:'accepted',casStart:'accepted',infStart:'accepted',formStart:'accepted'},'Practice 0.0 all models across all styles must self-evaluate as accepted and kanji STT / Informal-Casual forms must pass');
  count+=1;
  const p00ParticleCheck=await p00.evaluate(()=>{
-  const a=window.audit00;
+  const a=window.practice00State;
   document.querySelector('#speechStyleControl [data-value="casual"]')?.click();
   const r0=a.rowsFor(0)[0][0];
   const r2a=a.rowsFor(1)[0][0];
