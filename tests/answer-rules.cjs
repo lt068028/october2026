@@ -268,7 +268,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   if(name==='practice7.1'){
    check(await p.evaluate(()=>practice71Normalize('いろいろ食べます').replace(/よ$/,'')),'いろいろたべます','reduplicated word いろいろ not collapsed');
    check(await p.evaluate(()=>practice71Normalize('まだまだあります').replace(/よ$/,'')),'まだまだあります','reduplicated word まだまだ not collapsed');
-   check(await p.evaluate(()=>practice71Normalize('ますます増えます').replace(/よ$/,'')),'ますますふえます','reduplicated word ますます not collapsed');
+   check(await p.evaluate(()=>practice71Normalize('ますます増えます').replace(/よ$/,'')),'ますます増えます','reduplicated word ますます not collapsed');
   }
   if(name==='practice7.3'){
    check(await p.evaluate(()=>DrillAnswer.isResponseWordOnly('はい')),true,'response word only: はい');
