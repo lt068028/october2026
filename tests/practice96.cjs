@@ -119,7 +119,7 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         'もう、十七時だよ。うちに、帰って。',
         'まだ、十七時だよ。もうちょっと、あそぶよ。',
         'もう、二十一時だよ。おふろに、入って。',
-        'まだ、二十一時だよ。もうちょっと、勉強するよ.'
+        'まだ、二十一時だよ。もうちょっと、勉強するよ。'
     ], 'Casual Dr1 displays よ in all eight model rows');
     assert.deepEqual(casualModels.ex2, ['[もう]、あさごはん、作った？', 'ううん、[まだだ]よ。今、作るね。'], 'Casual Ex2 displays よ and ね in the answer');
     assert.deepEqual(casualModels.dr2, [
@@ -133,7 +133,16 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         'ううん、[まだだ]よ。今、かりに行くね。'
     ], 'Casual Dr2 displays よ and ね in all corresponding answer models');
     assert.equal(casualModels.tts.length, 20, 'TTS check covers all Ex1/Ex2 and Dr1/Dr2 model texts');
-    assert.equal(casualModels.tts.every(text => /(?:だよ|よ。|ね。|？)$/u.test(text)), true, 'TTS strings retain the selected Casual end particles and question form');
+    assert.equal(
+        casualModels.tts[0].includes('八時だよ。')
+            && casualModels.tts[1].includes('八時だよ。') && casualModels.tts[1].endsWith('ねるよ。')
+            && casualModels.tts.slice(2, 10).every(text => text.includes('だよ。'))
+            && casualModels.tts[10].endsWith('？')
+            && casualModels.tts[11].includes('まだだよ。') && casualModels.tts[11].endsWith('作るね。')
+            && casualModels.tts.slice(12, 20).every((text, i) => i % 2 === 0 ? text.endsWith('？') : text.includes('まだだよ。') && text.endsWith('ね。')),
+        true,
+        'TTS strings retain the selected Casual end particles and question form'
+    );
     assert.equal(casualModels.formalUnchanged, true, 'Formal model source remains unchanged');
     assert.equal(casualModels.informalHasNoCasualParticles, true, 'Informal models do not receive the new Casual particles');
     assert.equal(await page.locator('#drill1 .p81-example-row:nth-child(2) .p81-example-cue .tooltip-tip').textContent(), 'only', 'Ex1 まだ tooltip is only');
