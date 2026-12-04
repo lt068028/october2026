@@ -14,7 +14,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   const diff=audit82.findDiff('飲みます',['何か飲みます']);
   return {gaps:[...diff.gaps],red:[...diff.red],cost:diff.cost};
  });
- eq(sharedDiffAudit,{gaps:[0],red:[],cost:1},'P8.2 projects the shared mismatch diff into the displayed Japanese text');
+ eq(sharedDiffAudit,{gaps:[0],red:[],cost:3},'P8.2 projects the character-level shared mismatch diff into the displayed Japanese text');
  const copyMissingMarker=await p.evaluate(()=>{
   const a=window.audit82,diff=a.findDiff('飲みます',['何か飲みます']);
   return {copy:a.copyRawWithMissingMarkers('飲みます',diff),raw:'飲みます'};
