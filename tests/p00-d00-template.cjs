@@ -37,6 +37,12 @@ const mimeTypes = {
                 if (i !== -1) {
                     s = s.slice(0, i) + `window.${hookName}=${hookExpr};` + s.slice(i);
                     body = s;
+                } else {
+                    const j = s.lastIndexOf('renderAll();');
+                    if (j !== -1) {
+                        s = s.slice(0, j) + `window.${hookName}=${hookExpr};` + s.slice(j);
+                        body = s;
+                    }
                 }
             }
             const ext = path.extname(filePath);
@@ -256,16 +262,182 @@ const mimeTypes = {
     eq(d00Module.getRegionalVocabularyDetail(d2_3, 2, 'DE'), '', 'D0.0 heute tooltip has no Sg./Pl. detail');
     eq(d00Module.getRegionalVocabularyDetail(d2_3, 3, 'DE'), '', 'D0.0 noun tooltip has no Sg./Pl. detail');
 
-    // Browser check for D0.0: alt-line, Mismatch Fire tooltip, subRow
+    // Browser check for D0.0: alt-line, Q marker geometry/non-overlap, Mismatch Fire tooltip, subRow
     const { page: d00Page, errors: d00Errors } = await openWithHook(
         'uebung0.0.html',
         'uebung0.0.js',
         'auditD00',
-        '{}'
+        '{saved,showResult,views,drillsData,evaluateGermanAnswer}'
     );
     eq(d00Errors, [], 'D0.0 loads without page errors');
     const d00AltCount = await d00Page.locator('#drill2 .uebung-cue-alt-line').count();
     eq(d00AltCount >= 2, true, 'D0.0 Drill 2 renders .uebung-cue-alt-line for Pattern A');
+
+    // D0.0 Q marker real-browser visibility, position, and non-overlap (Example + Drill items)
+    const qMarkerCheck = await d00Page.evaluate(() => {
+        const drill1Count = document.querySelectorAll('#drill1 .uebung00-question-marker').length;
+        const measureMarkers = (selector) => Array.from(document.querySelectorAll(selector)).map((marker, index) => {
+            const svg = marker.querySelector('.uebung00-question-marker-svg');
+            const cue = marker.nextElementSibling;
+            const markerRect = marker.getBoundingClientRect();
+            const svgRect = svg ? svg.getBoundingClientRect() : null;
+            const cueRect = cue ? cue.getBoundingClientRect() : null;
+            const cueFirstRect = cue ? (cue.getClientRects()[0] || cueRect) : null;
+            const visible = markerRect.width > 0 && markerRect.height > 0
+                && Boolean(svgRect && svgRect.width > 0 && svgRect.height > 0);
+            const cueVisible = Boolean(cue && cue.classList.contains('cue-content') && cueRect && cueRect.width > 0 && cueRect.height > 0);
+            const noHorizontalOverlap = Boolean(
+                svgRect && cueFirstRect && cueRect
+                && markerRect.right <= cueFirstRect.left + 0.5
+                && svgRect.right <= cueFirstRect.left + 0.5
+                && markerRect.right <= cueRect.left + 0.5
+            );
+            const sameLine = Boolean(
+                cueFirstRect
+                && markerRect.bottom > cueFirstRect.top
+                && markerRect.top < cueFirstRect.bottom
+            );
+            return { index, visible, cueVisible, noHorizontalOverlap, sameLine };
+        });
+        return {
+            drill1Count,
+            exampleMarkers: measureMarkers('#drill2 .example-box .uebung00-question-marker'),
+            drillMarkers: measureMarkers('#drill2 .drill-row .uebung00-question-marker')
+        };
+    });
+    eq(qMarkerCheck.drill1Count, 0, 'D0.0 Drill 1 declarative cues have no Q marker');
+    eq(qMarkerCheck.exampleMarkers.length, 1, 'D0.0 Drill 2 Example renders 1 Q marker');
+    eq(qMarkerCheck.drillMarkers.length, 3, 'D0.0 Drill 2 renders 3 Drill Q markers');
+    for (const [kind, entries] of [['Example', qMarkerCheck.exampleMarkers], ['Drill', qMarkerCheck.drillMarkers]]) {
+        for (const entry of entries) {
+            eq(entry.visible, true, `D0.0 ${kind} Q marker[${entry.index}] and SVG have non-zero bounding rect`);
+            eq(entry.cueVisible, true, `D0.0 ${kind} Q marker[${entry.index}] has visible adjacent .cue-content`);
+            eq(entry.noHorizontalOverlap, true, `D0.0 ${kind} Q marker[${entry.index}] does not overlap adjacent cue text`);
+            eq(entry.sameLine, true, `D0.0 ${kind} Q marker[${entry.index}] aligns on the same line as adjacent cue text`);
+        }
+    }
+
+    // D0.0 Mismatch Fire tooltip and .result-sub-row real-browser verification
+    const d00MismatchBeforeHover = await d00Page.evaluate(() => {
+        const a = window.auditD00;
+        const item = a.drillsData[0].items[0]; // d1_1
+        const evalMis = a.evaluateGermanAnswer('Ich esse einen Test.', item, 'DE');
+        a.saved.set('d1_1', {
+            raw: 'Ich esse einen Test.',
+            judgment: evalMis.judgment,
+            correct: false,
+            diffTokens: evalMis.diffTokens
+        });
+        a.showResult('d1_1');
+
+        const v = a.views.get('d1_1');
+        const fireWrap = v.result.querySelector('.feedback-retry-label.custom-tip-wrap');
+        const fireSvg = fireWrap?.querySelector('.feedback-retry-fire');
+        const tip = fireWrap?.querySelector('.custom-tip-box');
+        const hasKeepGoingTextOutsideTip = Array.from(v.result.querySelectorAll('*')).some(
+            el => !el.classList.contains('custom-tip-box')
+                && Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.includes('Keep going!'))
+        );
+        const fireRect = fireSvg ? fireSvg.getBoundingClientRect() : null;
+        const tipStyle = tip ? getComputedStyle(tip) : null;
+        const subRowStyle = getComputedStyle(v.subRow);
+
+        return {
+            judgment: evalMis.judgment,
+            hasFireWrap: Boolean(fireWrap),
+            ariaLabel: fireWrap?.getAttribute('aria-label') || '',
+            tabIndex: fireWrap?.tabIndex,
+            fireSvgVisible: Boolean(fireRect && fireRect.width > 0 && fireRect.height > 0),
+            tipRole: tip?.getAttribute('role') || '',
+            tipText: tip?.textContent || '',
+            hasKeepGoingTextOutsideTip,
+            tipHiddenBeforeHover: Boolean(tipStyle && tipStyle.visibility === 'hidden' && tipStyle.opacity === '0'),
+            plainMismatchSubRowHidden: v.subRow.hidden && subRowStyle.display === 'none'
+        };
+    });
+    eq(d00MismatchBeforeHover.judgment, 'mismatch', 'D0.0 browser evaluation classifies wrong verb as mismatch');
+    eq(d00MismatchBeforeHover.hasFireWrap, true, 'D0.0 Mismatch renders .feedback-retry-label.custom-tip-wrap');
+    eq(d00MismatchBeforeHover.ariaLabel, 'Keep going!', 'D0.0 Mismatch Fire wrapper has Keep going! aria-label');
+    eq(d00MismatchBeforeHover.tabIndex, 0, 'D0.0 Mismatch Fire wrapper is keyboard focusable');
+    eq(d00MismatchBeforeHover.fireSvgVisible, true, 'D0.0 Mismatch Fire SVG has non-zero bounding rect');
+    eq(d00MismatchBeforeHover.tipRole, 'tooltip', 'D0.0 Mismatch Fire tooltip has role=tooltip');
+    eq(d00MismatchBeforeHover.tipText, 'Keep going!', 'D0.0 Mismatch Fire tooltip text is Keep going!');
+    eq(d00MismatchBeforeHover.hasKeepGoingTextOutsideTip, false, 'D0.0 Mismatch has no permanent Keep going! text outside tooltip');
+    eq(d00MismatchBeforeHover.tipHiddenBeforeHover, true, 'D0.0 Mismatch Fire tooltip is hidden before hover');
+    eq(d00MismatchBeforeHover.plainMismatchSubRowHidden, true, 'D0.0 plain Mismatch without notice keeps .result-sub-row hidden');
+
+    // Hover on Fire wrapper reveals Keep going! tooltip in browser (wait for 0.2s opacity transition)
+    const d00FireWrap = d00Page.locator('#drill1 .drill-row').first().locator('.feedback-retry-label.custom-tip-wrap');
+    await d00FireWrap.hover();
+    await d00Page.waitForFunction(() => {
+        const tip = window.auditD00.views.get('d1_1').result.querySelector('.feedback-retry-label .custom-tip-box');
+        return tip && parseFloat(getComputedStyle(tip).opacity) >= 0.99;
+    }, { timeout: 2000 });
+    const d00TipOnHover = await d00Page.evaluate(() => {
+        const tip = window.auditD00.views.get('d1_1').result.querySelector('.feedback-retry-label .custom-tip-box');
+        const cs = tip ? getComputedStyle(tip) : null;
+        const rect = tip ? tip.getBoundingClientRect() : null;
+        return {
+            visibility: cs?.visibility || '',
+            opacityPositive: Boolean(cs && parseFloat(cs.opacity) >= 0.99),
+            hasSize: Boolean(rect && rect.width > 0 && rect.height > 0)
+        };
+    });
+    eq(d00TipOnHover.visibility, 'visible', 'D0.0 Mismatch Fire tooltip becomes visible on hover');
+    eq(d00TipOnHover.opacityPositive, true, 'D0.0 Mismatch Fire tooltip reaches full opacity on hover');
+    eq(d00TipOnHover.hasSize, true, 'D0.0 Mismatch Fire tooltip has non-zero bounding rect on hover');
+
+    // D0.0 .result-sub-row becomes visible for Mismatch + session notice and Accepted + regional supplement
+    const d00SubRowVisibleCheck = await d00Page.evaluate(() => {
+        const a = window.auditD00;
+        const noticeText = 'No speech detected within 5 seconds.';
+        a.showResult('d1_1', noticeText);
+        const v1 = a.views.get('d1_1');
+        const noticeSubHidden = v1.subRow.hidden;
+        const noticeSubDisplay = getComputedStyle(v1.subRow).display;
+        const noticeSubRect = v1.subRow.getBoundingClientRect();
+        const noticeDisplayed = v1.subRow.querySelector('.result-notice')?.textContent || '';
+
+        const d2Item = a.drillsData[1].items[0]; // d2_1
+        const evalReg = a.evaluateGermanAnswer('Kaufst du heute Erdäpfel?', d2Item, 'DE');
+        a.saved.set('d2_1', {
+            raw: 'Kaufst du heute Erdäpfel?',
+            judgment: evalReg.judgment,
+            correct: true,
+            supplement: evalReg.supplement
+        });
+        a.showResult('d2_1');
+        const v2 = a.views.get('d2_1');
+        const regSubHidden = v2.subRow.hidden;
+        const regSubDisplay = getComputedStyle(v2.subRow).display;
+        const regSubRect = v2.subRow.getBoundingClientRect();
+        const regNote = v2.subRow.querySelector('.uebung-regional-note');
+        const regFlag = regNote?.querySelector('svg');
+        const regFlagRect = regFlag ? regFlag.getBoundingClientRect() : null;
+
+        // Clean up synthetic test entries before TTS checks
+        a.saved.delete('d1_1');
+        a.saved.delete('d2_1');
+        a.showResult('d1_1');
+        a.showResult('d2_1');
+
+        return {
+            noticeSubHidden,
+            noticeSubVisible: noticeSubDisplay !== 'none' && noticeSubRect.height > 0,
+            noticeDisplayed,
+            regSubHidden,
+            regSubVisible: regSubDisplay !== 'none' && regSubRect.height > 0,
+            regNoteText: regNote?.textContent?.trim() || '',
+            regFlagVisible: Boolean(regFlagRect && regFlagRect.width > 0 && regFlagRect.height > 0)
+        };
+    });
+    eq(d00SubRowVisibleCheck.noticeSubHidden, false, 'D0.0 Mismatch with notice sets .result-sub-row hidden=false');
+    eq(d00SubRowVisibleCheck.noticeSubVisible, true, 'D0.0 Mismatch with notice renders visible .result-sub-row');
+    eq(d00SubRowVisibleCheck.noticeDisplayed, 'No speech detected within 5 seconds.', 'D0.0 Mismatch .result-sub-row displays session notice');
+    eq(d00SubRowVisibleCheck.regSubHidden, false, 'D0.0 Accepted with regional supplement sets .result-sub-row hidden=false');
+    eq(d00SubRowVisibleCheck.regSubVisible, true, 'D0.0 Accepted with regional supplement renders visible .result-sub-row');
+    eq(d00SubRowVisibleCheck.regNoteText, d2_1.regionalModels.DE, 'D0.0 regional supplement .result-sub-row displays DE model');
+    eq(d00SubRowVisibleCheck.regFlagVisible, true, 'D0.0 regional supplement .result-sub-row renders visible flag SVG');
 
     // D0.0 TTS mock verification: DE / AT / CH region switching updates utterance text and lang
     await d00Page.evaluate(() => {
