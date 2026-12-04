@@ -121,21 +121,21 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         'もう、二十一時だよ。おふろに、入って。',
         'まだ、二十一時だよ。もうちょっと、勉強するよ。'
     ], 'Casual Dr1 displays よ in all eight model rows');
-    assert.deepEqual(casualModels.ex2, ['[もう]、あさごはん、作った？', 'ううん、[まだだ]よ。今、作るね。'], 'Casual Ex2 displays よ and ね in the answer');
+    assert.deepEqual(casualModels.ex2, ['[もう]、あさごはん、作った？', 'ううん、まだだよ。今、作るね。'], 'Casual Ex2 displays よ and ね in the answer');
     assert.deepEqual(casualModels.dr2, [
         'もう、友だちに、電話した？',
-        'ううん、[まだだ]よ。今、電話するね。',
+        'ううん、まだだよ。今、電話するね。',
         'もう、まど、しめた？',
-        'ううん、[まだだ]よ。今、しめるね。',
+        'ううん、まだだよ。今、しめるね。',
         'もう、としょかんの本、かえした？',
-        'ううん、[まだだ]よ。今、かえしに行くね。',
+        'ううん、まだだよ。今、かえしに行くね。',
         'もう、クラスメートのノート、かりた？',
-        'ううん、[まだだ]よ。今、かりに行くね。'
+        'ううん、まだだよ。今、かりに行くね。'
     ], 'Casual Dr2 displays よ and ね in all corresponding answer models');
     assert.equal(casualModels.tts.length, 20, 'TTS check covers all Ex1/Ex2 and Dr1/Dr2 model texts');
     assert.equal(
         casualModels.tts[0].includes('八時だよ。')
-            && casualModels.tts[1].includes('八時だよ。') && casualModels.tts[1].endsWith('ねるよ。')
+            && casualModels.tts[1].includes('八時だよ。') && casualModels.tts[1].endsWith('寝るよ。')
             && casualModels.tts.slice(2, 10).every(text => text.includes('だよ。'))
             && casualModels.tts[10].endsWith('？')
             && casualModels.tts[11].includes('まだだよ。') && casualModels.tts[11].endsWith('作るね。')
@@ -145,8 +145,12 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     );
     assert.equal(casualModels.formalUnchanged, true, 'Formal model source remains unchanged');
     assert.equal(casualModels.informalHasNoCasualParticles, true, 'Informal models do not receive the new Casual particles');
-    assert.equal(await page.locator('#drill1 .p81-example-row:nth-child(2) .p81-example-cue .tooltip-tip').textContent(), 'only', 'Ex1 まだ tooltip is only');
-    assert.equal(await page.locator('#drill1 [data-row="dr1-1-a"] .drill-cue-cell .tooltip-tip').textContent(), 'only', 'Dr1 まだ tooltip is only');
+    const exMadaTooltip = page.locator('#drill1 .p81-example-row:nth-child(2) .p81-example-cue .tooltip-tip').filter({ hasText: /^mada, only$/u });
+    const drillMadaTooltip = page.locator('#drill1 [data-row="dr1-1-a"] .drill-cue-cell .tooltip-tip').filter({ hasText: /^mada, only$/u });
+    assert.equal(await exMadaTooltip.count(), 1, 'Ex1 まだ tooltip is unique');
+    assert.equal(await exMadaTooltip.textContent(), 'mada, only', 'Ex1 まだ tooltip includes reading and meaning');
+    assert.equal(await drillMadaTooltip.count(), 1, 'Dr1 まだ tooltip is unique');
+    assert.equal(await drillMadaTooltip.textContent(), 'mada, only', 'Dr1 まだ tooltip includes reading and meaning');
     await page.locator('#speechStyleControl [data-value="informal"]').click();
     assert.equal(await page.locator('#drill5 [data-row="dr5-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('いや') && el.querySelectorAll('.p96-neg-symbol').length === 1), true, 'Informal Drill 5 shows いや and ⊖');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');

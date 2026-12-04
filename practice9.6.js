@@ -290,7 +290,7 @@ function applyCasualEndParticles(spec,body){
  if(id.startsWith('dr1-')){
   body=body.replace(/(\[(?:もう|まだ)\]|(?:もう|まだ))、([^。]*?だ)。/u,'$1、$2よ。');
  }else if(id.startsWith('dr2-')&&!spec.question&&spec.qa==='answer'){
-  body=body.replace(/(\[?まだだ\]?)。/u,'$1よ。');
+  body=body.replace(/\[?まだだ\]?。/u,'まだだよ。');
   body=body.replace(/今、([^。]+)。$/u,'今、$1ね。');
  }
  return body;
