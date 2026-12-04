@@ -17,7 +17,7 @@ ok(js.includes('Copy my sentences'), 'Copy button label');
 ok(count(js, /Copy your drill results to review or share\./g) === 1, 'one Copy helper text');
 ok(js.includes('saved.get(keyFor(r))'), 'Copy reads the existing saved recording map');
 ok(js.includes("typeof raw !== 'string' || !raw.trim()"), 'blank transcripts are excluded');
-ok(js.includes('if (r.pending) return'), 'pending Drill 3 answers are excluded');
+ok(js.includes('if (r.unselected) return'), 'unselected Drill 3 answers are excluded');
 ok(js.includes('Boolean(session || preparing)'), 'recording/preparation disables Copy');
 ok(js.includes('FeedbackStatus.clipboardMarker'), 'Copy uses shared feedback marker semantics');
 ok(!js.includes("'— '"), 'legacy clipboard dash marker is not used');
