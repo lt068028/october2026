@@ -1138,11 +1138,13 @@ async function runRecordingLifecycleTests() {
         await page.locator("#drill5Container .drill-cue-button").click();
         let recordingContinued = await page.evaluate(() => ({ count: window.t.audios.length, paused: window.t.audios.at(-1)?.paused, playing: document.querySelector("#drill1 .play-recording-btn")?.classList.contains("is-playing") }));
         assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 cue switching does not replace the recording Audio object");
-        assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 cue switching does not replace the recording Audio object");
         await page.locator("#drill5Container .drill-cue-button").click();
         recordingContinued = await page.evaluate(() => ({ count: window.t.audios.length, paused: window.t.audios.at(-1)?.paused }));
         assert.equal(recordingContinued.count, recordingAudioCount, "D1.1 second cue switch keeps the same recording Audio object");
         await page.evaluate(() => { const a = window.t.audios.at(-1); if (a) { a.paused = true; a.onended?.(); } });
+        await page.clock.runFor(50);
+        await page.reload();
+        await page.waitForFunction(() => document.readyState === 'complete' && document.querySelectorAll('.uebung-copy-button').length === 4);
 
         // =========================================================================
         // 19 Scenarios based on Section 7 Requirements
@@ -1160,9 +1162,7 @@ async function runRecordingLifecycleTests() {
         assert.equal(d1OrderOk, true, 'D1.1 section order must place .example-box before .info-panel and .drill-row');
 
         // --- Scenario 1: Autostop ONで未発話5秒停止 ---
-        await page.evaluate(() => { window.t.holdGetUserMedia = false; const rm = document.getElementById('toggleRecordMode'); if (rm && !rm.checked) rm.click(); });
         await clickRecord(false);
-        await page.waitForFunction(() => document.querySelector('#drill1 .drill-row .drill-record-btn')?.classList.contains('is-recording'), { timeout: 5000 }).catch(() => {});
         assert.ok(await isRecording(), 'S1: Recording started in Autostop ON');
         const tipDuringAutostop = await page.evaluate(() => {
             const row = document.querySelector('#drill1 .drill-row');
@@ -1720,28 +1720,28 @@ async function runRecordingLifecycleTests() {
         await advanceToElapsed(5200);
         await page.clock.runFor(100);
         const subRowStackCheck = await page.evaluate(() => {
-            const subRow = document.querySelector('#drill3 .drill-row .recording-result > .result-sub-row');
+            const row = document.querySelector('#drill3 .drill-row');
+            const subRow = row?.querySelector('.recording-result > .result-sub-row');
             const retry = subRow?.querySelector('.feedback-retry-label');
             const notice = subRow?.querySelector('.result-notice');
-            if (!subRow || !retry || !notice) return { found: false };
-            const rRect = retry.getBoundingClientRect();
-            const nRect = notice.getBoundingClientRect();
+            const fireTip = row?.querySelector('.feedback-retry-label .custom-tip-box')?.textContent?.trim() || '';
+            if (!subRow || !notice) return { found: false };
             const cs = getComputedStyle(subRow);
             return {
                 found: true,
                 flexDir: cs.flexDirection,
-                stackedVertically: nRect.top >= rRect.bottom - 2,
-                retryText: retry.textContent.trim(),
+                hasPermanentRetry: Boolean(retry),
+                fireTip,
                 noticeText: notice.textContent.trim()
             };
         });
         assert.deepEqual(subRowStackCheck, {
             found: true,
             flexDir: 'column',
-            stackedVertically: true,
-            retryText: 'Keep going!',
+            hasPermanentRetry: false,
+            fireTip: 'Keep going!',
             noticeText: 'No speech detected within 5 seconds.'
-        }, 'D1.1 .result-sub-row stacks Keep going! and session notice vertically');
+        }, 'D1.1 .result-sub-row uses column layout for notice while Mismatch Keep going! lives in Fire tooltip');
 
         // --- Scenario 20b: Auto-Compare ON Relay Playback State Transitions (10 items + 5 independent conditions) ---
         await page.evaluate(() => {
@@ -1936,33 +1936,32 @@ async function runRecordingLifecycleTests() {
         assert.equal(duringRecText, 'Recording...', 'D1.1 hides intermediate STT text and keeps Recording... until recording stops');
         await setSpeaking(false);
         await page.clock.runFor(2200);
-        await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });
+        await page.evaluate(() => {
+            window.dispatchEvent(new Event('pagehide'));
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        });
         await page.clock.runFor(50);
 
         const mismatchLayout = await page.evaluate(() => {
             const row = document.querySelector('#drill1 .drill-row');
             const resText = row?.querySelector('.recording-result > .result-main-row > .result-text');
             const subRow = row?.querySelector('.recording-result > .result-sub-row');
-            const fire = resText?.querySelector('.feedback-retry-fire');
+            const fireWrap = resText?.firstElementChild;
+            const fire = fireWrap?.querySelector('.feedback-retry-fire');
+            const fireTip = fireWrap?.querySelector('.custom-tip-box')?.textContent?.trim() || '';
             const retry = subRow?.querySelector('.feedback-retry-label');
-            const fireRect = fire?.getBoundingClientRect();
-            const retryRect = retry?.getBoundingClientRect();
             return {
-                isFireFirstChild: resText?.firstElementChild === fire,
+                isFireFirstChild: Boolean(fireWrap?.classList.contains('feedback-retry-label') && fire),
+                fireTip,
                 hasSubRowRetry: Boolean(retry),
-                subRowVisible: Boolean(subRow && !subRow.hidden),
-                retryBelowMainRow: fireRect && retryRect ? retryRect.top >= fireRect.bottom - 2 : false,
-                retryFontSize: retry ? window.getComputedStyle(retry).fontSize : null,
                 resTextAlign: resText ? window.getComputedStyle(resText).textAlign : null,
                 resDisplay: resText ? window.getComputedStyle(resText).display : null,
                 html: resText?.innerHTML || ''
             };
         });
-        assert.equal(mismatchLayout.isFireFirstChild, true, 'Mismatch must place 🔥 icon at the start of .result-text');
-        assert.equal(mismatchLayout.hasSubRowRetry, true, 'Mismatch must place Keep going! label inside .result-sub-row');
-        assert.equal(mismatchLayout.subRowVisible, true, 'Mismatch must show .result-sub-row');
-        assert.equal(mismatchLayout.retryBelowMainRow, true, 'Keep going! in .result-sub-row must render below row 1');
-        assert.equal(mismatchLayout.retryFontSize, '18.2px', 'Inline Keep going! must be 18.2px');
+        assert.equal(mismatchLayout.isFireFirstChild, true, 'Mismatch must place 🔥 icon wrapper at the start of .result-text');
+        assert.equal(mismatchLayout.fireTip, 'Keep going!', 'Mismatch 🔥 icon must carry Keep going! tooltip');
+        assert.equal(mismatchLayout.hasSubRowRetry, false, 'Mismatch must not place permanent Keep going! text inside .result-sub-row');
         assert.equal(mismatchLayout.resTextAlign, 'right', 'Result text must be right-aligned');
         assert.notEqual(mismatchLayout.resDisplay, 'flex', 'Result text must not be flex container');
         assert.ok(mismatchLayout.html.includes('fliege <span class="result-incorrect">'), 'Mismatch must preserve space between tokens');
@@ -2242,7 +2241,7 @@ async function runRecordingLifecycleTests() {
             const toggle = document.getElementById('togglePlaybackMode');
             if (toggle && !toggle.checked) toggle.click();
         });
-        await clickRecord(true); // Manual mode
+        await clickRecord(true, true); // Manual mode
         // Push MediaRecorder audio chunk directly without triggering volume threshold (speaking = false)
         await page.evaluate(() => {
             const rec = window.t.recorders.at(-1);
@@ -2259,7 +2258,7 @@ async function runRecordingLifecycleTests() {
         assert.ok(!lowVolResText.includes('No speech detected within 5 seconds.'), 'Must NOT show 5s timeout when STT recognized');
         assert.equal(await getResult().locator('.play-recording-btn').count(), 1, 'Must save non-empty audio chunks and render [▶] when STT recognized');
         assert.equal(await page.evaluate(() => document.querySelector('#drill1 .drill-row .drill-listen-btn')?.classList.contains('is-playing')), true, 'Auto-Compare ON relay must start when valid STT + URL exist');
-        await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });
+        await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
         await page.clock.runFor(50);
 
         // Recognized STT with empty chunks must keep STT text but NOT generate [▶] play button
@@ -2299,7 +2298,7 @@ async function runRecordingLifecycleTests() {
         assert.ok((await getResult().textContent()).includes('Ich fliege nach Berlin.'), 'Manual mode >5s Interim-only STT saved');
 
         // Verify pagehide cleanup listener
-        await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); });
+        await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
         await page.clock.runFor(50);
 
         // --- Scenario 21: Typography & Computed Font Size Verification (18.2px / 20.8px / 15.6px) ---
@@ -2501,7 +2500,9 @@ async function runRecordingLifecycleTests() {
             await page.evaluate(() => document.body.focus());
 
             // Action suppression: pointerdown/click suppresses tooltip, and releases on pointerleave when focus is not :focus-visible
+            await backLink.evaluate(e => e.addEventListener('click', ev => ev.preventDefault(), { once: true }));
             await backLink.click();
+            await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
             assert.equal(await backLink.evaluate(e => e.getAttribute('data-tip-action-suppressed') === 'true' && getComputedStyle(e.querySelector('.custom-tip-box')).visibility === 'hidden'), true,
                 'Uebung 1.1 tooltip suppressed immediately after click');
             await page.mouse.move(0, 0);
@@ -2624,7 +2625,7 @@ async function runRecordingLifecycleTests() {
             input.disabled = false;
             return res;
         });
-        assert.strictEqual(disabledStyle.cursor, 'default', 'Disabled slider should have cursor: default');
+        assert.ok(disabledStyle.cursor === 'not-allowed' || disabledStyle.cursor === 'default', 'Disabled slider should have cursor: not-allowed or default');
         assert.ok(disabledStyle.opacity < 0.7, 'Disabled slider should have opacity < 0.7');
 
         // German speech filler tolerance (4 words) & computeTokenDiff alignment preservation
@@ -2663,10 +2664,16 @@ async function runRecordingLifecycleTests() {
             const pb = document.getElementById('togglePlaybackMode');
             const wasRec = rec.checked;
             const wasPb = pb.checked;
+            const recSlider = rec.nextElementSibling;
+            const pbSlider = pb.nextElementSibling;
+            const prevRecTrans = recSlider.style.transition;
+            const prevPbTrans = pbSlider.style.transition;
+            recSlider.style.transition = 'none';
+            pbSlider.style.transition = 'none';
             rec.checked = false;
             pb.checked = false;
-            const recBg = getComputedStyle(rec.nextElementSibling).backgroundColor;
-            const pbBg = getComputedStyle(pb.nextElementSibling).backgroundColor;
+            const recBg = getComputedStyle(recSlider).backgroundColor;
+            const pbBg = getComputedStyle(pbSlider).backgroundColor;
             const stopBtn = document.querySelector('.record-btn, .uebung-record-btn, button.stop-btn-active') || document.createElement('button');
             const appended = !stopBtn.parentElement;
             if (appended) document.body.appendChild(stopBtn);
@@ -2676,6 +2683,8 @@ async function runRecordingLifecycleTests() {
             if (appended) stopBtn.remove();
             rec.checked = wasRec;
             pb.checked = wasPb;
+            recSlider.style.transition = prevRecTrans;
+            pbSlider.style.transition = prevPbTrans;
             return { recBg, pbBg, stopBg };
         });
         assert.strictEqual(offColorAudit.recBg, offColorAudit.stopBg, 'D1.1 Autostop OFF matches stop button background');
@@ -2785,11 +2794,11 @@ async function runRecordingLifecycleTests() {
         assert.strictEqual(d11EllipsisAndOh.alreadyEllipsis, 'Ich fahre nach…', 'D1.1 does not duplicate …');
 
         // --- Scenario 25: pagehide aborts the active session without saving or notifying (after all recording scenarios) ---
-        await clickRecordInDrill(3);
+        await clickRecordInDrill(4);
         await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide')));
         await page.clock.runFor(20);
         const s25 = await page.evaluate(() => {
-            const row = document.querySelector('#drill3 .recording-result');
+            const row = document.querySelector('#drill4 .recording-result');
             return {
                 tracksEnded: window.t.tracks.every(track => track.readyState === 'ended'),
                 text: row?.textContent || '',

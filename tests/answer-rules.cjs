@@ -599,6 +599,7 @@ const pages=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
  });
  assert.deepEqual(p00ParticleCheck,Array(7).fill('accepted'),'Practice 0.0 Casual must accept answers with or without よ/ね/よね');
  count+=1;
+ global.window=global;require(path.join(root,'drill-answer-rules.js'));global.DrillAnswer=global.window.DrillAnswer;
  const d00=require(path.join(root,'uebung0.0.js'));
  const d00Decl=d00.drillsData[0].items[1];
  const d00Ques=d00.drillsData[0].items[0];

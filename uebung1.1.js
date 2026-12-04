@@ -1459,7 +1459,7 @@ function initGermanDrill() {
 
         const voice = selectVoiceForVariety(currentVariety);
         if (voice) {
-            u.voice = voice;
+            try { u.voice = voice; } catch (_) {}
         }
 
         const playGen = playbackGeneration;
@@ -1980,7 +1980,12 @@ function initGermanDrill() {
                 transform: "none"
             });
             host.append(copy);
-            const w = copy.getBoundingClientRect().width;
+            const copyRect = copy.getBoundingClientRect();
+            let w = copyRect.width;
+            copy.querySelectorAll(".uebung-cue-alt-line").forEach(alt => {
+                const altRect = alt.getBoundingClientRect();
+                w = Math.max(w, altRect.right - copyRect.left);
+            });
             copy.remove();
             return w;
         };

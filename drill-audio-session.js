@@ -1194,6 +1194,7 @@ window.DrillAudio = (() => {
             }
             cancelSpeech();
             window.DrillTooltips?.endAudioAction?.();
+            return playbackGeneration;
         },
         // Ordinary grammar rows: keep both labels throughout a single relay.
         // The toggle is sampled by the recorder, never by this running sequence.
