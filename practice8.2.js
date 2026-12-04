@@ -239,8 +239,6 @@ function normalizeAnswerInput(raw, r) {
     return normalize(value);
 }
 function evaluateAnswer(raw, r) {
-    const normVal = normalizeAnswerInput(raw, r);
-    if (!normVal) return 'mismatch';
     const isQuestion = r.mode === 'q' || r.qa === 'question' || r.refs.some(t => /[?？]/.test(t));
     const candidates = isQuestion
         ? [...new Set(r.refs.flatMap(t => {
@@ -248,9 +246,15 @@ function evaluateAnswer(raw, r) {
             return [t, base, base + '？'];
         }))]
         : r.refs;
-    if (!DrillAnswer.isResponseWordOnly(raw) && candidates.some(t => normalize(t) === normVal)) return 'accepted';
-    if (candidates.some(t => normalize(t).startsWith(normVal))) return 'incomplete';
-    return 'mismatch';
+    const acceptedCandidates = candidates.filter(candidate =>
+        !DrillAnswer.isResponseWordOnly(candidate)
+    );
+    const result = DrillAnswer.classifyThreeStage(
+        raw,
+        acceptedCandidates,
+        value => normalizeAnswerInput(value, r)
+    );
+    return result?.judgment || 'mismatch';
 }
 function matchesAnswer(raw, r) { return evaluateAnswer(raw, r) === 'accepted'; }
 function feedback(){return null;}
