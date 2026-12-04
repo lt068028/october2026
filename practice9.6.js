@@ -19,7 +19,7 @@ function W(id,kanji,hira,romaji,meaning,cue,english) {
 W('this','これ','これ','kore','this');
 W('test','テスト','テスト','tesuto','test');
 W('mou','もう','もう','mō','already');
-W('mada_still','まだ','まだ','mada','still');
+W('mada_still','まだ','まだ','mada','only');
 W('mada_notyet','まだ','まだ','mada','not yet');
 W('mouchotto','もうちょっと','もうちょっと','mō chotto','a little longer');
 W('ima','今','いま','ima','now');
@@ -285,6 +285,16 @@ function applyPlainReplacements(text){
  for(const [a,b] of P96_PLAIN_REPLACEMENTS) v=v.split(a).join(b);
  return v;
 }
+function applyCasualEndParticles(spec,body){
+ const id=String(spec?.id||'');
+ if(id.startsWith('dr1-')){
+  body=body.replace(/(\\[(?:もう|まだ)\\]|(?:もう|まだ))、([^。]*?だ)。/u,'$1、$2よ。');
+ }else if(id.startsWith('dr2-')&&!spec.question&&spec.qa==='answer'){
+  body=body.replace(/(\\[?まだだ\\]?)。/u,'$1よ。');
+  body=body.replace(/今、([^。]+)。$/u,'今、$1ね。');
+ }
+ return body;
+}
 function styledModelText(spec,style=speechStyle){
  const source=String(spec?.model||'');
  if(style==='formal'||!source)return source;
@@ -294,6 +304,7 @@ function styledModelText(spec,style=speechStyle){
   body=body.replace(/([てで])(\[?)い(ない|る|た|なかった)/u,'$1$2$3');
   body=body.replace(/^いいえ[、,]?/u,'ううん、');
   body=body.replace(/(?<!何)を(、?)(?=食べ|作|しめ|かえし|かり|飲|読|し|そうじ|書|せんたく|おぼえ|はじめ|見|きっ|わすれ|かっ|もって)/u,'$1');
+  body=applyCasualEndParticles(spec,body);
   if(!spec.question && !/(?:おきて|出かけて|食べて|帰って|入って)。$/u.test(body) && !body.endsWith('ね。')){
    body=body.replace(/。$/u,'よ。');
   }
@@ -310,6 +321,7 @@ function styledCandidate(candidate,style,spec){
   value=value.replace(/(?:飲ま|読ま|し|話さ)なかった。/u,m=>m.slice(0,-1)+'ね。');
   value=value.replace(/([てで])い(ない|る|た|なかった)([。？]?)/u,'$1$2$3');
   value=value.replace(/^いいえ[、,]?/u,'ううん、');
+  value=applyCasualEndParticles(spec,value);
   if(!spec.question && !/(?:おきて|出かけて|食べて|帰って|入って)。$/u.test(value) && !value.endsWith('ね。')){
    value=value.replace(/。$/u,'よ。');
   }

@@ -25,7 +25,7 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         if (pathname.endsWith('/practice9.6.js')) {
             let s = body.toString('utf8');
             const i = s.lastIndexOf('})();');
-            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render,speechText};' + s.slice(i);
+            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render,speechText,sections,styledModelText};' + s.slice(i);
             body = s;
         }
         const ext = path.extname(filePath);
@@ -92,6 +92,52 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(await page.evaluate(() => window.audit96.speechText('おきてください。').includes('起きて')), true, 'TTS converts おきて to 起きて');
     await page.locator('#speechStyleControl [data-value="casual"]').click();
     assert.equal(await page.locator('#drill2 [data-row="dr2-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('ううん')), true, 'Casual cue shows ううん');
+    const casualModels = await page.evaluate(() => {
+        const a = window.audit96;
+        const ex = si => a.sections[si].example.map(spec => a.styledModelText(spec, 'casual'));
+        const dr = si => a.rowsFor(si).flat().map(row => row.text);
+        const all = [...ex(0), ...dr(0), ...ex(1), ...dr(1)];
+        return {
+            ex1: ex(0),
+            dr1: dr(0),
+            ex2: ex(1),
+            dr2: dr(1),
+            tts: all.map(text => a.speechText(text)),
+            formalUnchanged: [0,1].every(si => a.sections[si].example.every(spec => a.styledModelText(spec, 'formal') === spec.model)),
+            informalHasNoCasualParticles: [0,1].every(si => {
+                const models = [...a.sections[si].example.map(spec => a.styledModelText(spec, 'informal')), ...a.rowsFor(si).flat().map(row => a.styledModelText(row, 'informal'))];
+                return models.every(text => !/(?:だよ|するね|るね|たよ)。(?:今|$)/u.test(text));
+            })
+        };
+    });
+    assert.deepEqual(casualModels.ex1, ['[もう]、八時だよ。おきて。', '[まだ]、八時だよ。もうちょっと、ねるよ。'], 'Casual Ex1 displays よ on both required clauses');
+    assert.deepEqual(casualModels.dr1, [
+        'もう、八時半だよ。出かけて。',
+        'まだ、八時半だよ。もうちょっと、家にいるよ。',
+        'もう、十二時だよ。ひるごはん、食べて。',
+        'まだ、十二時だよ。もうちょっと、仕事するよ。',
+        'もう、十七時だよ。うちに、帰って。',
+        'まだ、十七時だよ。もうちょっと、あそぶよ。',
+        'もう、二十一時だよ。おふろに、入って。',
+        'まだ、二十一時だよ。もうちょっと、勉強するよ.'
+    ], 'Casual Dr1 displays よ in all eight model rows');
+    assert.deepEqual(casualModels.ex2, ['[もう]、あさごはん、作った？', 'ううん、[まだだ]よ。今、作るね。'], 'Casual Ex2 displays よ and ね in the answer');
+    assert.deepEqual(casualModels.dr2, [
+        'もう、友だちに、電話した？',
+        'ううん、[まだだ]よ。今、電話するね。',
+        'もう、まど、しめた？',
+        'ううん、[まだだ]よ。今、しめるね。',
+        'もう、としょかんの本、かえした？',
+        'ううん、[まだだ]よ。今、かえしに行くね。',
+        'もう、クラスメートのノート、かりた？',
+        'ううん、[まだだ]よ。今、かりに行くね。'
+    ], 'Casual Dr2 displays よ and ね in all corresponding answer models');
+    assert.equal(casualModels.tts.length, 20, 'TTS check covers all Ex1/Ex2 and Dr1/Dr2 model texts');
+    assert.equal(casualModels.tts.every(text => /(?:だよ|よ。|ね。|？)$/u.test(text)), true, 'TTS strings retain the selected Casual end particles and question form');
+    assert.equal(casualModels.formalUnchanged, true, 'Formal model source remains unchanged');
+    assert.equal(casualModels.informalHasNoCasualParticles, true, 'Informal models do not receive the new Casual particles');
+    assert.equal(await page.locator('#drill1 .p81-example-row:nth-child(2) .p81-example-cue .tooltip-tip').textContent(), 'only', 'Ex1 まだ tooltip is only');
+    assert.equal(await page.locator('#drill1 [data-row="dr1-1-a"] .drill-cue-cell .tooltip-tip').textContent(), 'only', 'Dr1 まだ tooltip is only');
     await page.locator('#speechStyleControl [data-value="informal"]').click();
     assert.equal(await page.locator('#drill5 [data-row="dr5-1-a"] .drill-cue-cell').evaluate(el => el.textContent.includes('いや') && el.querySelectorAll('.p96-neg-symbol').length === 1), true, 'Informal Drill 5 shows いや and ⊖');
     assert.ok(await page.locator('#drill3 .p96-neg-symbol').count() >= 1, 'Drill 3 renders .p96-neg-symbol');

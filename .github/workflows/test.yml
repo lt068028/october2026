@@ -121,6 +121,7 @@ jobs:
           - group: 5
             name: "End-to-End Suite (11 Pages)"
             tests: >-
+              tests/practice96.cjs
               tests/e2e-all-practice-pages.cjs
 
     steps:
