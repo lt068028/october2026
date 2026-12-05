@@ -34,6 +34,8 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
 
     await page.goto('http://p96.test/practice9.6.html');
     assert.deepEqual(errors, [], 'Practice 9.6 loads without page errors');
+    assert.equal((await page.locator('#drill1 .info-panel-title').textContent()).trim(), 'Drill 1: もう vs まだ — Already vs. Still Only', 'Drill 1 title uses the approved C wording');
+    assert.equal((await page.locator('#drill1 .info-panel-desc').innerText()).replace(/\\s+/g, ' ').trim(), 'Use もう for already at the time, and まだ for still only at that time.', 'Drill 1 description uses the approved C wording');
 
     const res = await page.evaluate(() => {
         const a = window.audit96;
