@@ -5,6 +5,65 @@ const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let scriptMode='kanji',hintMode='hover',speechStyle='formal';
 let englishCues=false;
+const TRANSLATION_STORAGE_KEY='october2026.translationLanguage';
+const TRANSLATION_LANGUAGES=[
+ {id:'en',label:'English'}, {id:'de',label:'Deutsch'}, {id:'it',label:'Italiano'},
+ {id:'fr',label:'Français'}, {id:'es',label:'Español'}
+];
+const P96_TRANSLATIONS={
+ 'dr1-ex-q':{en:'It is already eight o’clock. Please wake up.',de:'Es ist schon acht Uhr. Bitte wach auf.',it:'Sono già le otto. Per favore, svegliati.',fr:'Il est déjà huit heures. Réveille-toi, s’il te plaît.',es:'Ya son las ocho. Por favor, despierta.'},
+ 'dr1-ex-a':{en:'It is still eight o’clock. I will sleep a little longer.',de:'Es ist erst acht Uhr. Ich schlafe noch ein bisschen.',it:'Sono ancora le otto. Dormo ancora un po’.',fr:'Il n’est encore que huit heures. Je vais dormir encore un peu.',es:'Todavía son las ocho. Dormiré un poco más.'},
+ 'dr1-1-q':{en:'It is already eight-thirty. Please go out.',de:'Es ist schon halb neun. Bitte geh los.',it:'Sono già le otto e mezza. Per favore, esci.',fr:'Il est déjà huit heures et demie. Sors, s’il te plaît.',es:'Ya son las ocho y media. Por favor, sal.'},
+ 'dr1-1-a':{en:'It is still eight-thirty. I will stay home a little longer.',de:'Es ist erst halb neun. Ich bleibe noch ein bisschen zu Hause.',it:'Sono ancora le otto e mezza. Resto ancora un po’ a casa.',fr:'Il n’est encore que huit heures et demie. Je reste encore un peu à la maison.',es:'Todavía son las ocho y media. Me quedaré en casa un poco más.'},
+ 'dr1-2-q':{en:'It is already twelve o’clock. Please eat lunch.',de:'Es ist schon zwölf Uhr. Bitte iss zu Mittag.',it:'È già mezzogiorno. Per favore, pranza.',fr:'Il est déjà midi. Mange ton déjeuner, s’il te plaît.',es:'Ya son las doce. Por favor, almuerza.'},
+ 'dr1-2-a':{en:'It is still twelve o’clock. I will work a little longer.',de:'Es ist erst zwölf Uhr. Ich arbeite noch ein bisschen.',it:'È ancora mezzogiorno. Lavoro ancora un po’.',fr:'Il n’est encore que midi. Je travaille encore un peu.',es:'Todavía son las doce. Trabajaré un poco más.'},
+ 'dr1-3-q':{en:'It is already five p.m. Please go home.',de:'Es ist schon siebzehn Uhr. Bitte geh nach Hause.',it:'Sono già le diciassette. Per favore, torna a casa.',fr:'Il est déjà dix-sept heures. Rentre à la maison, s’il te plaît.',es:'Ya son las cinco de la tarde. Por favor, vuelve a casa.'},
+ 'dr1-3-a':{en:'It is still five p.m. I will play a little longer.',de:'Es ist erst siebzehn Uhr. Ich spiele noch ein bisschen.',it:'Sono ancora le diciassette. Gioco ancora un po’.',fr:'Il n’est encore que dix-sept heures. Je joue encore un peu.',es:'Todavía son las cinco de la tarde. Jugaré un poco más.'},
+ 'dr1-4-q':{en:'It is already nine p.m. Please take a bath.',de:'Es ist schon einundzwanzig Uhr. Bitte geh baden.',it:'Sono già le ventuno. Per favore, fai il bagno.',fr:'Il est déjà vingt-et-une heures. Prends un bain, s’il te plaît.',es:'Ya son las nueve de la noche. Por favor, báñate.'},
+ 'dr1-4-a':{en:'It is still nine p.m. I will study a little longer.',de:'Es ist erst einundzwanzig Uhr. Ich lerne noch ein bisschen.',it:'Sono ancora le ventuno. Studio ancora un po’.',fr:'Il n’est encore que vingt-et-une heures. J’étudie encore un peu.',es:'Todavía son las nueve de la noche. Estudiaré un poco más.'},
+ 'dr2-ex-q':{en:'Have you already made breakfast?',de:'Hast du schon Frühstück gemacht?',it:'Hai già preparato la colazione?',fr:'As-tu déjà préparé le petit-déjeuner ?',es:'¿Ya has preparado el desayuno?'},
+ 'dr2-ex-a':{en:'No, not yet. I will make it now.',de:'Nein, noch nicht. Ich mache es jetzt.',it:'No, non ancora. Lo preparo adesso.',fr:'Non, pas encore. Je le prépare maintenant.',es:'No, todavía no. Lo preparo ahora.'},
+ 'dr2-1-q':{en:'Have you already called your friend?',de:'Hast du deinen Freund schon angerufen?',it:'Hai già chiamato il tuo amico?',fr:'As-tu déjà appelé ton ami ?',es:'¿Ya has llamado a tu amigo?'},
+ 'dr2-1-a':{en:'No, not yet. I will call now.',de:'Nein, noch nicht. Ich rufe jetzt an.',it:'No, non ancora. Chiamo adesso.',fr:'Non, pas encore. J’appelle maintenant.',es:'No, todavía no. Llamo ahora.'},
+ 'dr2-2-q':{en:'Have you already closed the window?',de:'Hast du das Fenster schon zugemacht?',it:'Hai già chiuso la finestra?',fr:'As-tu déjà fermé la fenêtre ?',es:'¿Ya has cerrado la ventana?'},
+ 'dr2-2-a':{en:'No, not yet. I will close it now.',de:'Nein, noch nicht. Ich mache es jetzt zu.',it:'No, non ancora. La chiudo adesso.',fr:'Non, pas encore. Je la ferme maintenant.',es:'No, todavía no. La cierro ahora.'},
+ 'dr2-3-q':{en:'Have you already returned the library book?',de:'Hast du das Buch aus der Bibliothek schon zurückgegeben?',it:'Hai già restituito il libro della biblioteca?',fr:'As-tu déjà rendu le livre de la bibliothèque ?',es:'¿Ya has devuelto el libro de la biblioteca?'},
+ 'dr2-3-a':{en:'No, not yet. I am going to return it now.',de:'Nein, noch nicht. Ich gehe es jetzt zurückgeben.',it:'No, non ancora. Vado a restituirlo adesso.',fr:'Non, pas encore. Je vais le rendre maintenant.',es:'No, todavía no. Voy a devolverlo ahora.'},
+ 'dr2-4-q':{en:'Have you already borrowed your classmate’s notebook?',de:'Hast du dir das Heft deines Mitschülers schon geliehen?',it:'Hai già preso in prestito il quaderno del tuo compagno?',fr:'As-tu déjà emprunté le cahier de ton camarade ?',es:'¿Ya has pedido prestado el cuaderno de tu compañero?'},
+ 'dr2-4-a':{en:'No, not yet. I am going to borrow it now.',de:'Nein, noch nicht. Ich gehe es mir jetzt ausleihen.',it:'No, non ancora. Vado a prenderlo in prestito adesso.',fr:'Non, pas encore. Je vais l’emprunter maintenant.',es:'No, todavía no. Voy a pedirlo prestado ahora.'},
+ 'dr3-ex-q':{en:'You didn’t drink coffee yesterday, did you? Have you already drunk it today?',de:'Du hast gestern keinen Kaffee getrunken, oder? Hast du ihn heute schon getrunken?',it:'Ieri non hai bevuto il caffè, vero? L’hai già bevuto oggi?',fr:'Tu n’as pas bu de café hier, n’est-ce pas ? En as-tu déjà bu aujourd’hui ?',es:'Ayer no tomaste café, ¿verdad? ¿Ya lo has tomado hoy?'},
+ 'dr3-ex-a':{en:'No, I haven’t drunk it yet.',de:'Nein, ich habe noch keinen getrunken.',it:'No, non l’ho ancora bevuto.',fr:'Non, je n’en ai pas encore bu.',es:'No, todavía no lo he tomado.'},
+ 'dr3-1-q':{en:'You didn’t read the newspaper yesterday, did you? Have you already read it today?',de:'Du hast gestern keine Zeitung gelesen, oder? Hast du sie heute schon gelesen?',it:'Ieri non hai letto il giornale, vero? L’hai già letto oggi?',fr:'Tu n’as pas lu le journal hier, n’est-ce pas ? L’as-tu déjà lu aujourd’hui ?',es:'Ayer no leíste el periódico, ¿verdad? ¿Ya lo has leído hoy?'},
+ 'dr3-1-a':{en:'No, I haven’t read it yet.',de:'Nein, ich habe sie noch nicht gelesen.',it:'No, non l’ho ancora letto.',fr:'Non, je ne l’ai pas encore lu.',es:'No, todavía no lo he leído.'},
+ 'dr3-2-q':{en:'You didn’t walk the dog yesterday, did you? Have you already done it today?',de:'Du bist gestern nicht mit dem Hund spazieren gegangen, oder? Hast du es heute schon gemacht?',it:'Ieri non hai portato a spasso il cane, vero? L’hai già fatto oggi?',fr:'Tu n’as pas promené le chien hier, n’est-ce pas ? L’as-tu déjà fait aujourd’hui ?',es:'Ayer no paseaste al perro, ¿verdad? ¿Ya lo has hecho hoy?'},
+ 'dr3-2-a':{en:'No, I haven’t walked it yet.',de:'Nein, ich bin noch nicht spazieren gegangen.',it:'No, non l’ho ancora portato a spasso.',fr:'Non, je ne l’ai pas encore promené.',es:'No, todavía no lo he paseado.'},
+ 'dr3-3-q':{en:'You didn’t exercise at the gym yesterday, did you? Have you already done it today?',de:'Du hast gestern im Fitnessstudio keinen Sport gemacht, oder? Hast du es heute schon gemacht?',it:'Ieri non ti sei allenato in palestra, vero? L’hai già fatto oggi?',fr:'Tu n’as pas fait de sport à la salle hier, n’est-ce pas ? En as-tu déjà fait aujourd’hui ?',es:'Ayer no hiciste ejercicio en el gimnasio, ¿verdad? ¿Ya lo has hecho hoy?'},
+ 'dr3-3-a':{en:'No, I haven’t exercised yet.',de:'Nein, ich habe noch keinen Sport gemacht.',it:'No, non mi sono ancora allenato.',fr:'Non, je n’en ai pas encore fait.',es:'No, todavía no he hecho ejercicio.'},
+ 'dr3-4-q':{en:'You didn’t talk with your family yesterday, did you? Have you already talked today?',de:'Du hast gestern nicht mit deiner Familie gesprochen, oder? Hast du heute schon gesprochen?',it:'Ieri non hai parlato con la tua famiglia, vero? Hai già parlato oggi?',fr:'Tu n’as pas parlé avec ta famille hier, n’est-ce pas ? As-tu déjà parlé aujourd’hui ?',es:'Ayer no hablaste con tu familia, ¿verdad? ¿Ya has hablado hoy?'},
+ 'dr3-4-a':{en:'No, I haven’t talked yet.',de:'Nein, ich habe noch nicht gesprochen.',it:'No, non ho ancora parlato.',fr:'Non, je n’ai pas encore parlé.',es:'No, todavía no he hablado.'},
+ 'dr4-ex-q':{en:'Have you already cleaned your room?',de:'Hast du dein Zimmer schon aufgeräumt?',it:'Hai già pulito la tua stanza?',fr:'As-tu déjà rangé ta chambre ?',es:'¿Ya has limpiado tu habitación?'},
+ 'dr4-ex-a':{en:'No, I haven’t cleaned it yet.',de:'Nein, ich habe es noch nicht aufgeräumt.',it:'No, non l’ho ancora pulita.',fr:'Non, je ne l’ai pas encore rangée.',es:'No, todavía no la he limpiado.'},
+ 'dr4-1-q':{en:'Have you already written the report?',de:'Hast du den Bericht schon geschrieben?',it:'Hai già scritto la relazione?',fr:'As-tu déjà écrit le rapport ?',es:'¿Ya has escrito el informe?'},
+ 'dr4-1-a':{en:'No, I haven’t written it yet.',de:'Nein, ich habe ihn noch nicht geschrieben.',it:'No, non l’ho ancora scritta.',fr:'Non, je ne l’ai pas encore écrit.',es:'No, todavía no lo he escrito.'},
+ 'dr4-2-q':{en:'Have you already washed the T-shirt?',de:'Hast du das T-Shirt schon gewaschen?',it:'Hai già lavato la maglietta?',fr:'As-tu déjà lavé le t-shirt ?',es:'¿Ya has lavado la camiseta?'},
+ 'dr4-2-a':{en:'No, I haven’t washed it yet.',de:'Nein, ich habe es noch nicht gewaschen.',it:'No, non l’ho ancora lavata.',fr:'Non, je ne l’ai pas encore lavé.',es:'No, todavía no la he lavado.'},
+ 'dr4-3-q':{en:'Have you already memorized katakana?',de:'Hast du Katakana schon auswendig gelernt?',it:'Hai già imparato i katakana?',fr:'As-tu déjà mémorisé les katakana ?',es:'¿Ya has memorizado los katakana?'},
+ 'dr4-3-a':{en:'No, I haven’t memorized them yet.',de:'Nein, ich habe sie noch nicht auswendig gelernt.',it:'No, non li ho ancora imparati.',fr:'Non, je ne les ai pas encore mémorisés.',es:'No, todavía no los he memorizado.'},
+ 'dr4-4-q':{en:'Have you already started your homework?',de:'Hast du schon mit den Hausaufgaben angefangen?',it:'Hai già iniziato i compiti?',fr:'As-tu déjà commencé tes devoirs ?',es:'¿Ya has empezado los deberes?'},
+ 'dr4-4-a':{en:'No, I haven’t started it yet.',de:'Nein, ich habe noch nicht damit angefangen.',it:'No, non li ho ancora iniziati.',fr:'Non, je ne les ai pas encore commencés.',es:'No, todavía no los he empezado.'},
+ 'dr5-ex-q':{en:'Did you see that movie?',de:'Hast du diesen Film gesehen?',it:'Hai visto quel film?',fr:'As-tu vu ce film ?',es:'¿Viste esa película?'},
+ 'dr5-ex-a':{en:'No, I haven’t seen it.',de:'Nein, ich habe ihn nicht gesehen.',it:'No, non l’ho visto.',fr:'Non, je ne l’ai pas vu.',es:'No, no la he visto.'},
+ 'dr5-1-q':{en:'Did you cut your hair?',de:'Hast du dir die Haare geschnitten?',it:'Ti sei tagliato i capelli?',fr:'T’es-tu coupé les cheveux ?',es:'¿Te cortaste el pelo?'},
+ 'dr5-1-a':{en:'No, I haven’t cut it.',de:'Nein, ich habe sie nicht geschnitten.',it:'No, non li ho tagliati.',fr:'Non, je ne me les suis pas coupés.',es:'No, no me lo he cortado.'},
+ 'dr5-2-q':{en:'Did you forget the test day?',de:'Hast du den Prüfungstag vergessen?',it:'Hai dimenticato il giorno dell’esame?',fr:'As-tu oublié le jour de l’examen ?',es:'¿Olvidaste el día del examen?'},
+ 'dr5-2-a':{en:'No, I haven’t forgotten it.',de:'Nein, ich habe ihn nicht vergessen.',it:'No, non l’ho dimenticato.',fr:'Non, je ne l’ai pas oublié.',es:'No, no lo he olvidado.'},
+ 'dr5-3-q':{en:'Did you buy the concert ticket?',de:'Hast du das Konzertticket gekauft?',it:'Hai comprato il biglietto del concerto?',fr:'As-tu acheté le billet de concert ?',es:'¿Compraste la entrada del concierto?'},
+ 'dr5-3-a':{en:'No, I haven’t bought it.',de:'Nein, ich habe es nicht gekauft.',it:'No, non l’ho comprato.',fr:'Non, je ne l’ai pas acheté.',es:'No, no la he comprado.'},
+ 'dr5-4-q':{en:'Did you bring your textbook to school today?',de:'Hast du heute dein Lehrbuch mit in die Schule gebracht?',it:'Hai portato il libro di testo a scuola oggi?',fr:'As-tu apporté ton manuel à l’école aujourd’hui ?',es:'¿Trajiste tu libro de texto a la escuela hoy?'},
+ 'dr5-4-a':{en:'No, I haven’t brought it.',de:'Nein, ich habe es nicht mitgebracht.',it:'No, non l’ho portato.',fr:'Non, je ne l’ai pas apporté.',es:'No, no lo he traído.'}
+};
+let translationLanguage='en';
+const translationControls=new Set(),translationEligible=new Set();
 let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map();
@@ -1043,8 +1102,67 @@ function showResult(key,notice='') {
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.mainRow.append(play);}
  if(notice&&notice!=='No transcription available.'){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
+ if(value?.raw?.trim()||value?.url||notice)translationEligible.add(v.r.id);
+ v.translationControl?.setVisible(false);
 }
 function node(tag,className='',text=''){const e=document.createElement(tag);e.className=className;e.textContent=text;return e;}
+
+function selectedTranslationLanguage(){
+ try{const saved=localStorage.getItem(TRANSLATION_STORAGE_KEY);if(TRANSLATION_LANGUAGES.some(language=>language.id===saved))translationLanguage=saved;}catch(_){}
+ return translationLanguage;
+}
+function closeTranslationMenus(except=null){
+ translationControls.forEach(control=>{if(control!==except){control.menu.hidden=true;control.trigger.setAttribute('aria-expanded','false');}});
+}
+function refreshTranslationControls(){
+ translationControls.forEach(control=>control.refresh());
+}
+function createTranslationIcon(){
+ return window.FluentIcons.create('localLanguageGlobe',20,'translation-icon translation-icon-localLanguageGlobe');
+}
+function createTranslationControl(key,getText,visible=true){
+ const parent=node('span','translation-control notranslate');
+ const host=node('span','tooltip-wrap translation-tooltip');
+ const trigger=node('span','target-word translation-trigger');
+ trigger.tabIndex=0;trigger.setAttribute('role','button');trigger.setAttribute('aria-label','Translation');
+ trigger.setAttribute('aria-expanded','false');
+ trigger.dataset.translationIcon='localLanguageGlobe';
+ const tipId=`p96-translation-tip-${++createTranslationControl.sequence}`;
+ trigger.setAttribute('aria-describedby',tipId);
+ trigger.append(createTranslationIcon());
+ const tip=node('span','tooltip-tip');tip.id=tipId;tip.setAttribute('role','tooltip');
+ host.append(trigger,tip);
+ const menu=node('span','translation-language-menu');menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Translation language');
+ const refresh=()=>{
+  const language=TRANSLATION_LANGUAGES.find(item=>item.id===selectedTranslationLanguage())||TRANSLATION_LANGUAGES[0];
+  tip.textContent=String(getText(language.id)||'');
+  tip.setAttribute('lang',language.id);
+  menu.querySelectorAll('button[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===language.id)));
+  host.dataset.translationKey=key;
+  parent.hidden=!visible&&!translationEligible.has(key);
+  window.DrillTooltips?.position(host,tip);
+ };
+ TRANSLATION_LANGUAGES.forEach(language=>{
+  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.setAttribute('aria-pressed','false');
+  option.addEventListener('click',event=>{
+   event.stopPropagation();translationLanguage=language.id;
+   try{localStorage.setItem(TRANSLATION_STORAGE_KEY,language.id);}catch(_){}
+   closeTranslationMenus();refreshTranslationControls();
+  });menu.append(option);
+ });
+ const toggleMenu=event=>{event.preventDefault();event.stopPropagation();const open=menu.hidden;closeTranslationMenus();menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
+ trigger.addEventListener('click',toggleMenu);
+ trigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){toggleMenu(event);}else if(event.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
+ parent.append(host,menu);parent.setVisible=value=>{visible=value;refresh();};parent.refresh=refresh;parent.menu=menu;parent.trigger=trigger;
+ parent.setVisible(visible);translationControls.add(parent);return parent;
+}
+createTranslationControl.sequence=0;
+function installTranslationMenuDismissal(){
+ if(document.documentElement.dataset.translationDismissReady)return;
+ document.documentElement.dataset.translationDismissReady='true';
+ document.addEventListener('click',()=>closeTranslationMenus());
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTranslationMenus();});
+}
 
 function exampleTranslation(text,className){
  const wrap=node('span',className);
@@ -1092,7 +1210,9 @@ function addExample(root,si){
    if(kind==='present')return '<span class="tense-badge tense-badge--present"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Present</span>';
    return '<span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>';
   };
-  const model=node('span','p81-model');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');const styledM=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');if(r.id==='dr3-ex-q'){const parts=styledM.split('<br>');model.innerHTML=parts.map(p=>'<span class="p96-ex3-model-line"><span>'+p+'</span>'+tenseBadgeHtml('past')+'</span>').join('');}else if(r.id==='dr2-ex-q'||r.id==='dr4-ex-q'||r.id==='dr5-ex-q'){model.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('past')+'</span>';}else if(r.id==='dr2-ex-a'){model.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('present')+'</span>';}else if(r.id==='dr3-ex-a'||r.id==='dr4-ex-a'||r.id==='dr5-ex-a'){model.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('presentState')+'</span>';}else{model.innerHTML=styledM;}
+  const model=node('span','p81-model');const modelText=node('span','p00-model-text');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');const styledM=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');if(r.id==='dr3-ex-q'){const parts=styledM.split('<br>');modelText.innerHTML=parts.map(p=>'<span class="p96-ex3-model-line"><span>'+p+'</span>'+tenseBadgeHtml('past')+'</span>').join('');}else if(r.id==='dr2-ex-q'||r.id==='dr4-ex-q'||r.id==='dr5-ex-q'){modelText.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('past')+'</span>';}else if(r.id==='dr2-ex-a'){modelText.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('present')+'</span>';}else if(r.id==='dr3-ex-a'||r.id==='dr4-ex-a'||r.id==='dr5-ex-a'){modelText.innerHTML='<span class="p96-ex3-model-line"><span>'+styledM+'</span>'+tenseBadgeHtml('presentState')+'</span>';}else{modelText.innerHTML=styledM;}
+  const translation=createTranslationControl(r.id,language=>P96_TRANSLATIONS[r.id]?.[language]||'',true);
+  model.append(modelText,translation);
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  root.append(ex);
@@ -1166,13 +1286,14 @@ function updateYnChoice(rowId, value) {
  sync();
 }
 function render(){
+ translationControls.clear();
  updateUnlearnedLexicon();
  const root=$('drill1Container');root.replaceChildren();views.clear();
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(r.id,language=>P96_TRANSLATIONS[viewRef.r.id]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap,translation);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
@@ -1355,6 +1476,8 @@ function record(key,r) {
 }
 // Settings and footer
 function init() {
+ selectedTranslationLanguage();
+ installTranslationMenuDismissal();
     const anchor = $('scriptModeControl')
         ?.closest('.control-item');
 
