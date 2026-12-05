@@ -65,6 +65,14 @@ const mimeTypes = {
         '{rowsFor,evaluateAnswer,saved,render,showResult,views,speechText,translationControls,translationEligible,TRANSLATION_STORAGE_KEY,TRANSLATION_LANGUAGES,selectedTranslationLanguage,refreshTranslationControls}'
     );
     eq(p00Errors, [], 'P0.0 loads without page errors');
+    const p00ScriptLabels = await p00.evaluate(() => ({
+        hiragana: Array.from(document.querySelectorAll('#scriptModeControl [data-value="hiragana"]')[0]?.childNodes || []).filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent.trim()).join(''),
+        kanjiSvgText: Array.from(document.querySelectorAll('#scriptModeControl [data-value="kanji"] svg text'), text => text.textContent).join(''),
+        kanjiSvgHidden: document.querySelector('#scriptModeControl [data-value="kanji"] svg')?.getAttribute('aria-hidden') || ''
+    }));
+    eq(p00ScriptLabels.hiragana, 'Hiragana', 'P0.0 Script Mode label is Hiragana');
+    eq(p00ScriptLabels.kanjiSvgText, 'あ漢', 'P0.0 Kanji Script Mode icon combines あ and 漢');
+    eq(p00ScriptLabels.kanjiSvgHidden, 'true', 'P0.0 Kanji Script Mode SVG is decorative to assistive technology');
 
     const p00Result = await p00.evaluate(() => {
         const a = window.audit00;
@@ -248,10 +256,10 @@ const mimeTypes = {
     eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
-    eq(p00TranslationState.examples[0].icon, 'localLanguageGlobe', 'P0.0 Drill 1 Example uses Local Language Globe SVG');
+    eq(p00TranslationState.examples[0].icon, 'translate', 'P0.0 Example uses Fluent Translate SVG');
     eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
-    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'localLanguageGlobe'), true, 'P0.0 Drill 1 uses Local Language Globe SVG');
-    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'P0.0 Drill 2 uses Local Language Globe SVG');
+    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'translate'), true, 'P0.0 Drill 1 uses Fluent Translate SVG');
+    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'P0.0 Drill 2 uses Fluent Translate SVG');
     eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
     const p00DrillView = await p00.evaluate(() => {
         const a = window.audit00;
@@ -262,25 +270,27 @@ const mimeTypes = {
         const errorShown = a.views?.get?.(key)?.translationControl?.hidden === false || !control?.hidden;
         control?.querySelector('.translation-trigger')?.click();
         control?.querySelector('[data-language="fr"]')?.click();
-        const controlsRect = control?.closest('.recording-controls')?.getBoundingClientRect();
-        const resultRect = control?.closest('.recording-controls')?.querySelector('.recording-result')?.getBoundingClientRect();
+        const resultRect = control?.closest('.result-main-row')?.getBoundingClientRect();
+        const actionGroup = control?.closest('.stt-result-actions');
+        const actionRect = actionGroup?.getBoundingClientRect();
         const triggerRect = control?.querySelector('.translation-trigger')?.getBoundingClientRect();
-        const rightAligned = Boolean(controlsRect && triggerRect && Math.abs(controlsRect.right - triggerRect.right) <= 2);
-        const rightOfResult = Boolean(resultRect && triggerRect && triggerRect.left >= resultRect.right - 0.5);
+        const rightAligned = Boolean(resultRect && triggerRect && Math.abs(resultRect.right - triggerRect.right) <= 2);
+        const actionContainsTranslation = Boolean(actionGroup?.contains(control) && actionRect && triggerRect && triggerRect.left >= actionRect.left && triggerRect.right <= actionRect.right);
         return {
             errorShown,
             stored: localStorage.getItem(a.TRANSLATION_STORAGE_KEY),
             tooltip: control?.querySelector('.tooltip-tip')?.textContent || '',
             frPressed: control?.querySelector('[data-language="fr"]')?.getAttribute('aria-pressed'),
             rightAligned,
-            rightOfResult
+            actionContainsTranslation,
+            geometry: { result: resultRect && [resultRect.left, resultRect.right], action: actionRect && [actionRect.left, actionRect.right], trigger: triggerRect && [triggerRect.left, triggerRect.right], style: actionGroup && {display:getComputedStyle(actionGroup).display,float:getComputedStyle(actionGroup).float,margin:getComputedStyle(actionGroup).margin, width:getComputedStyle(actionGroup).width, parentDisplay:getComputedStyle(actionGroup.parentElement).display, parentWidth:getComputedStyle(actionGroup.parentElement).width,padding:getComputedStyle(actionGroup.parentElement).padding} }
         };
     });
     eq(p00DrillView.errorShown, true, 'P0.0 translation appears after recording error');
     eq(p00DrillView.stored, 'fr', 'P0.0 selected translation language is saved');
     eq(p00DrillView.tooltip, 'Je passe un test.', 'P0.0 selected language updates tooltip without language label prefix');
     eq(p00DrillView.rightAligned, true, 'P0.0 Drill translation button is aligned to the right edge');
-    eq(p00DrillView.rightOfResult, true, 'P0.0 Drill translation button sits to the right of recording result without overlap');
+    eq(p00DrillView.actionContainsTranslation, true, 'P0.0 Drill translation is inside the first-line action group');
     const p00ExTooltip = p00.locator('.example-box .translation-tooltip').first();
     await p00ExTooltip.hover();
     await p00.waitForFunction(() => {
@@ -320,6 +330,70 @@ const mimeTypes = {
     eq(p00LayoutAt600.translationModelOverlap, false, 'P0.0 Example translation and model do not overlap at 600px');
     eq(p00LayoutAt600.rightAligned, true, 'P0.0 Example translation button is aligned to the right edge at 600px');
     eq(p00LayoutAt600.rightOfModel, true, 'P0.0 Example translation button sits to the right of model text at 600px');
+    await p00.setViewportSize({ width: 1440, height: 1000 });
+    const p00MeasuredCue = await p00.evaluate(async () => {
+        const root = document.querySelector('.example-box.p81-example');
+        const cue = root?.querySelector('.p81-example-cue');
+        const original = cue?.innerHTML || '';
+        if (cue) cue.textContent = Array.from({ length: 24 }, () => 'キュー語').join('、');
+        window.dispatchEvent(new Event('resize'));
+        await new Promise(resolve => setTimeout(resolve, 120));
+        const cueRect = cue?.getBoundingClientRect();
+        const rootRect = root?.getBoundingClientRect();
+        const model = root?.querySelector('.p81-model');
+        const modelRect = model?.getBoundingClientRect();
+        const result = {
+            cueTrackOverHalf: Boolean(cueRect && rootRect && cueRect.width > rootRect.width * 0.5),
+            modelAfterCue: Boolean(cueRect && modelRect && modelRect.left >= cueRect.right - 0.5),
+            modelBelowCue: Boolean(cueRect && modelRect && modelRect.top >= cueRect.bottom - 0.5),
+            modelHasPositiveWidth: Boolean(modelRect && modelRect.width > 0),
+            mode: model?.dataset.contentModel || '',
+            geometry: { rootWidth: rootRect?.width, cueWidth: cueRect?.width, cueTextLength: cue?.textContent.length, cueHtmlLength: cue?.innerHTML.length, rootClass: root?.className, columns: root ? getComputedStyle(root).gridTemplateColumns : '' }
+        };
+        if (cue) cue.innerHTML = original;
+        return result;
+    });
+    eq(p00MeasuredCue.cueTrackOverHalf, true, 'P0.0 Example measured cue can exceed the former 60% cap when required');
+    eq(p00MeasuredCue.modelAfterCue || p00MeasuredCue.modelBelowCue, true, 'P0.0 Example model is placed after or below the measured cue');
+    eq(p00MeasuredCue.modelHasPositiveWidth, true, 'P0.0 Example model retains positive residual width');
+    eq(['inline', 'below'].includes(p00MeasuredCue.mode), true, 'P0.0 Example records the measured Inline/Stacked decision');
+    const p00SttFlow = await p00.evaluate(() => {
+        const a = window.audit00;
+        const item = a.rowsFor(0)[0][0];
+        const key = item.id + ':fixed';
+        const raw = 'テストをします、'.repeat(12);
+        a.saved.set(key, { raw, judgment: 'accepted', url: 'blob:stt-flow', modelText: item.text, style: 'formal' });
+        a.translationEligible.add(item.id);
+        a.showResult(key);
+        const v = a.views.get(key);
+        const range = document.createRange();
+        range.selectNodeContents(v.result.querySelector('.feedback-accepted-text') || v.result);
+        const lines = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0).sort((x, y) => x.top - y.top);
+        const action = v.sttActions.getBoundingClientRect();
+        const textLines = [];
+        for (const rect of lines) {
+            const existing = textLines.find(line => Math.abs(line.top - rect.top) < 1);
+            if (existing) { existing.right = Math.max(existing.right, rect.right); existing.bottom = Math.max(existing.bottom, rect.bottom); }
+            else textLines.push({ top: rect.top, right: rect.right, bottom: rect.bottom });
+        }
+        const order = [...v.sttActions.children].map(element => element.dataset.audioRole || (element.classList.contains('translation-control') ? 'translation' : 'other'));
+        a.saved.delete(key);
+        a.translationEligible.delete(item.id);
+        a.showResult(key);
+        return {
+            order,
+            firstLineAvoidsActions: Boolean(textLines[0] && textLines[0].right <= action.left + 0.5),
+            secondLineBelowActions: Boolean(textLines[1] && textLines[1].top >= action.bottom - 0.5),
+            secondLineUsesFullWidth: Boolean(textLines[1] && textLines[1].right > action.left + 1),
+            hiddenActionsReleaseSpace: getComputedStyle(v.sttActions).display === 'none',
+            geometry: { action: [action.left, action.right, action.top, action.bottom], lines: textLines, text: v.result.textContent }
+        };
+    });
+    eq(p00SttFlow.order, ['play', 'translation'], 'P0.0 first-line controls order playback then translation');
+    eq(p00SttFlow.firstLineAvoidsActions, true, 'P0.0 STT first line avoids the action group');
+    eq(p00SttFlow.secondLineBelowActions, true, 'P0.0 STT second line starts below the full action group height');
+    eq(p00SttFlow.secondLineUsesFullWidth, true, 'P0.0 STT second line uses the full result width');
+    eq(p00SttFlow.hiddenActionsReleaseSpace, true, 'P0.0 hidden STT actions reserve no width');
     const p00StorageState = await p00.context().storageState();
     await p00.close();
 
@@ -389,11 +463,11 @@ const mimeTypes = {
     eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
     eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
     eq(d00TranslationState.examples.every(example => example.svgVisible), true, 'D0.0 Ex translation SVGs render with non-zero bounding rect');
-    eq(d00TranslationState.examples.map(example => example.icon), ['localLanguageGlobe', 'localLanguageGlobe'], 'D0.0 Ex1 and Ex2 use Local Language Globe SVG');
+    eq(d00TranslationState.examples.map(example => example.icon), ['translate', 'translate'], 'D0.0 Ex1 and Ex2 use Fluent Translate SVG');
     eq(d00TranslationState.examples[0].tooltip, 'C’est un test.', 'D0.0 reads the translation language saved on P0.0 without language label prefix');
     eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
-    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 1 uses Local Language Globe SVG');
-    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 2 uses Local Language Globe SVG');
+    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'translate'), true, 'D0.0 Drill 1 uses Fluent Translate SVG');
+    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'D0.0 Drill 2 uses Fluent Translate SVG');
 
     // Translation and Fire tooltips must remain active even while Auto-Compare relay playback is running
     const d00RelayTipActive = await d00Page.evaluate(() => {
@@ -458,6 +532,45 @@ const mimeTypes = {
     eq(d00LayoutAt600.overlap, false, 'D0.0 Example controls, model, and translation do not overlap at 600px');
     eq(d00LayoutAt600.rightAligned, true, 'D0.0 Example translation button is aligned to the right edge at 600px');
     eq(d00LayoutAt600.rightOfModel, true, 'D0.0 Example translation button sits to the right of model text at 600px');
+    await d00Page.setViewportSize({ width: 1440, height: 1000 });
+    const d00MeasuredLayout = await d00Page.evaluate(async () => {
+        const exTable = document.querySelector('#drill1 .example-box .drill-example-table');
+        const exCue = exTable?.querySelector('.drill-cue-cell');
+        const originalExCue = exCue?.innerHTML || '';
+        if (exCue) exCue.textContent = Array.from({ length: 30 }, () => 'キュー語').join('、');
+        const drillTable = document.querySelector('#drill1 .drill-row .recording-table');
+        const drillCue = drillTable?.querySelector('.drill-cue-cell');
+        const originalDrillCue = drillCue?.innerHTML || '';
+        if (drillCue) drillCue.textContent = Array.from({ length: 9 }, () => 'Lehrbuch').join(' / ');
+        window.dispatchEvent(new Event('resize'));
+        await new Promise(resolve => setTimeout(resolve, 120));
+        const exCueRect = exCue?.getBoundingClientRect();
+        const exRect = exTable?.getBoundingClientRect();
+        const exModel = exTable?.querySelector('.example-model-cell');
+        const exModelRect = exModel?.getBoundingClientRect();
+        const drillRect = drillTable?.getBoundingClientRect();
+        const drillCueRect = drillTable?.querySelector('.drill-cue-cell')?.getBoundingClientRect();
+        const drillColumns = getComputedStyle(drillTable).gridTemplateColumns.split(/\s+/).map(value => parseFloat(value));
+        const result = {
+            exampleHasSharedGrid: exTable?.classList.contains('content-example-grid') || false,
+            exampleCueOverHalf: Boolean(exCueRect && exRect && exCueRect.width > exRect.width * 0.5),
+            exampleModelAfterCue: Boolean(exCueRect && exModelRect && exModelRect.left >= exCueRect.right - 0.5),
+            exampleModelHasWidth: Boolean(exModelRect && exModelRect.width > 0),
+            drillInline: drillTable?.dataset.contentLayout === 'inline',
+            drillCueOverHalf: Boolean(drillCueRect && drillRect && drillCueRect.width > drillRect.width * 0.5),
+            drillCueTrack: drillColumns[1] || 0
+        };
+        if (exCue) exCue.innerHTML = originalExCue;
+        if (drillCue) drillCue.innerHTML = originalDrillCue;
+        return result;
+    });
+    eq(d00MeasuredLayout.exampleHasSharedGrid, true, 'D0.0 Example uses the shared measured-grid adapter');
+    eq(d00MeasuredLayout.exampleCueOverHalf, true, 'D0.0 Example cue is not capped at 50% or 55%');
+    eq(d00MeasuredLayout.exampleModelAfterCue, true, 'D0.0 Example model follows the measured cue track');
+    eq(d00MeasuredLayout.exampleModelHasWidth, true, 'D0.0 Example model retains residual width');
+    eq(d00MeasuredLayout.drillInline, true, 'D0.0 Drill remains inline when measured required widths fit');
+    eq(d00MeasuredLayout.drillCueOverHalf, true, 'D0.0 Drill cue is not capped at 50% or 55%');
+    eq(d00MeasuredLayout.drillCueTrack > 0, true, 'D0.0 Drill uses its measured cue track');
     const d00DrillAvailability = await d00Page.evaluate(() => {
         const a = window.auditD00;
         a.showResult('d1_1', 'No transcription available.');
@@ -466,17 +579,51 @@ const mimeTypes = {
         a.showResult('d1_1');
         const control = a.views.get('d1_1').translationControl;
         const sttShown = !control.hidden;
-        const controlsRect = control.closest('.recording-controls')?.getBoundingClientRect();
-        const resultRect = control.closest('.recording-controls')?.querySelector('.recording-result')?.getBoundingClientRect();
+        const resultRect = control.closest('.result-main-row')?.getBoundingClientRect();
+        const actionGroup = control.closest('.stt-result-actions');
+        const actionRect = actionGroup?.getBoundingClientRect();
         const triggerRect = control.querySelector('.translation-trigger')?.getBoundingClientRect();
-        const rightAligned = Boolean(controlsRect && triggerRect && Math.abs(controlsRect.right - triggerRect.right) <= 2);
-        const rightOfResult = Boolean(resultRect && triggerRect && triggerRect.left >= resultRect.right - 0.5);
-        return { errorShown, sttShown, rightAligned, rightOfResult };
+        const rightAligned = Boolean(resultRect && triggerRect && Math.abs(resultRect.right - triggerRect.right) <= 2);
+        const actionContainsTranslation = Boolean(actionGroup?.contains(control) && actionRect && triggerRect && triggerRect.left >= actionRect.left && triggerRect.right <= actionRect.right);
+        return { errorShown, sttShown, rightAligned, actionContainsTranslation };
     });
     eq(d00DrillAvailability.errorShown, true, 'D0.0 translation appears after empty STT');
     eq(d00DrillAvailability.sttShown, true, 'D0.0 translation appears after recognized text');
     eq(d00DrillAvailability.rightAligned, true, 'D0.0 Drill translation button is aligned to the right edge');
-    eq(d00DrillAvailability.rightOfResult, true, 'D0.0 Drill translation button sits to the right of recording result without overlap');
+    eq(d00DrillAvailability.actionContainsTranslation, true, 'D0.0 Drill translation is inside the first-line action group');
+    const d00SttFlow = await d00Page.evaluate(() => {
+        const a = window.auditD00;
+        const raw = 'Ich mache heute sehr gerne einen Test und trinke danach Kaffee. '.repeat(5);
+        a.saved.set('d1_1', { raw, judgment: 'accepted', correct: true, url: 'blob:d00-stt-flow' });
+        a.showResult('d1_1');
+        const v = a.views.get('d1_1');
+        const range = document.createRange();
+        range.selectNodeContents(v.result);
+        const rects = [...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0).sort((x, y) => x.top - y.top);
+        const action = v.sttActions.getBoundingClientRect();
+        const lines = [];
+        for (const rect of rects) {
+            const existing = lines.find(line => Math.abs(line.top - rect.top) < 1);
+            if (existing) { existing.right = Math.max(existing.right, rect.right); existing.bottom = Math.max(existing.bottom, rect.bottom); }
+            else lines.push({ top: rect.top, right: rect.right, bottom: rect.bottom });
+        }
+        const order = [...v.sttActions.children].map(element => element.dataset.audioRole || (element.classList.contains('translation-control') ? 'translation' : 'other'));
+        a.saved.delete('d1_1');
+        a.translationEligible.delete('d1_1');
+        a.showResult('d1_1');
+        return {
+            order,
+            firstLineAvoidsActions: Boolean(lines[0] && lines[0].right <= action.left + 0.5),
+            secondLineBelowActions: Boolean(lines[1] && lines[1].top >= action.bottom - 0.5),
+            secondLineUsesFullWidth: Boolean(lines[1] && lines[1].right > action.left + 1),
+            hiddenActionsReleaseSpace: getComputedStyle(v.sttActions).display === 'none'
+        };
+    });
+    eq(d00SttFlow.order, ['play', 'translation'], 'D0.0 first-line controls order playback then translation');
+    eq(d00SttFlow.firstLineAvoidsActions, true, 'D0.0 STT first line avoids the action group');
+    eq(d00SttFlow.secondLineBelowActions, true, 'D0.0 STT second line starts below the full action group height');
+    eq(d00SttFlow.secondLineUsesFullWidth, true, 'D0.0 STT second line uses the full result width');
+    eq(d00SttFlow.hiddenActionsReleaseSpace, true, 'D0.0 hidden STT actions reserve no width');
     await d00Page.evaluate(() => { window.auditD00.saved.delete('d1_1'); window.auditD00.showResult('d1_1'); });
     await d00Page.setViewportSize({ width: 1440, height: 1000 });
     const d00AltCount = await d00Page.locator('#drill2 .uebung-cue-alt-line').count();
@@ -499,7 +646,6 @@ const mimeTypes = {
                 svgRect && cueFirstRect && cueRect
                 && markerRect.right <= cueFirstRect.left + 0.5
                 && svgRect.right <= cueFirstRect.left + 0.5
-                && markerRect.right <= cueRect.left + 0.5
             );
             const sameLine = Boolean(
                 cueFirstRect

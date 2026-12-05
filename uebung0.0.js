@@ -392,7 +392,7 @@ function initGermanDrill() {
     }
 
     function createTranslationIcon() {
-        return window.FluentIcons.create("localLanguageGlobe", 20, "translation-icon translation-icon-localLanguageGlobe");
+        return window.FluentIcons.create("translate", 20, "translation-icon translation-icon-translate");
     }
 
     function createTranslationControl(key, getText, visible = true) {
@@ -403,7 +403,7 @@ function initGermanDrill() {
         trigger.setAttribute("role", "button");
         trigger.setAttribute("aria-label", "Translation");
         trigger.setAttribute("aria-expanded", "false");
-        trigger.dataset.translationIcon = "localLanguageGlobe";
+        trigger.dataset.translationIcon = "translate";
         const tipId = `d00-translation-tip-${++createTranslationControl.sequence}`;
         trigger.setAttribute("aria-describedby", tipId);
         trigger.append(createTranslationIcon());
@@ -1340,7 +1340,8 @@ function initGermanDrill() {
         sync();
         const v = views.get(key);
         if (v) {
-            v.mainRow.replaceChildren(v.result);
+            v.sttActions.querySelectorAll('.play-recording-btn').forEach(button => button.remove());
+            v.mainRow.replaceChildren(v.sttActions, v.result);
             v.subRow.replaceChildren();
             v.subRow.hidden = true;
             v.result.classList.remove("not-recorded-yet");
@@ -1457,7 +1458,8 @@ function initGermanDrill() {
         v.result.classList.remove("recording-status");
         v.result.classList.remove("not-recorded-yet");
         v.result.replaceChildren();
-        v.mainRow.replaceChildren(v.result);
+        v.sttActions.querySelectorAll('.play-recording-btn').forEach(button => button.remove());
+        v.mainRow.replaceChildren(v.sttActions, v.result);
         v.subRow.replaceChildren();
         v.subRow.hidden = true;
         v.correction.replaceChildren();
@@ -1558,7 +1560,7 @@ function initGermanDrill() {
             });
             play.classList.add("play-recording-btn");
             play.dataset.audioRole = "play";
-            v.mainRow.append(play);
+            v.sttActions.insertBefore(play, v.translationControl);
         }
 
         if (val?.raw && val.judgment === "accepted" && val.supplement) {
@@ -1660,94 +1662,6 @@ function initGermanDrill() {
 
         area.append(btn, help);
         container.append(area);
-    }
-
-    const lastRowWidths = new WeakMap();
-
-    function alignDrillCues(force = true) {
-        const measureIntrinsicWidth = (target, host, displayMode = "inline-block") => {
-            const copy = target.cloneNode(true);
-            copy.querySelectorAll(".tooltip-tip, .custom-tip-box").forEach(t => t.remove());
-            Object.assign(copy.style, {
-                position: "absolute",
-                visibility: "hidden",
-                display: displayMode,
-                width: "max-content",
-                minWidth: "0",
-                maxWidth: "none",
-                whiteSpace: "nowrap",
-                transform: "none"
-            });
-            host.append(copy);
-            const w = copy.getBoundingClientRect().width;
-            copy.remove();
-            return w;
-        };
-
-        ["drill1", "drill2", "drill3", "drill4"].forEach(drillId => {
-            const section = document.getElementById(drillId);
-            if (!section) return;
-            const rows = [...section.querySelectorAll(".drill-row")];
-            if (!rows.length) return;
-
-            const widthChanged = force || rows.some(row => {
-                const style = getComputedStyle(row);
-                const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-                const available = row.clientWidth - pad;
-                const prev = lastRowWidths.get(row);
-                return prev === undefined || Math.abs(available - prev) >= 0.25;
-            });
-            if (!widthChanged) return;
-
-            const measureCueCellWidth = cell => {
-                const content = document.createElement("span");
-                content.className = "drill-cue-measure-content";
-                cell.childNodes.forEach(child => content.append(child.cloneNode(true)));
-                return measureIntrinsicWidth(content, cell, "inline-block");
-            };
-
-            const cues = section.querySelectorAll(".drill-row .drill-cue-cell");
-            let max = 0;
-            cues.forEach(cell => {
-                const w = measureCueCellWidth(cell);
-                if (w > max) max = w;
-            });
-            const cueWidth = max > 0 ? Math.ceil(max) + 8 : 0;
-            if (cueWidth > 0) {
-                section.style.setProperty("--drill-cue-width", `${cueWidth}px`);
-            }
-
-            const minResultWidth = 120;
-            rows.forEach(row => {
-                const table = row.querySelector(".recording-table");
-                const actions = row.querySelector(".recording-actions");
-                if (!table || !actions) return;
-
-                const style = getComputedStyle(row);
-                const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-                const available = row.clientWidth - pad;
-                if (available <= 0) return;
-
-                lastRowWidths.set(row, available);
-
-                const actionsWidth = Math.ceil(measureIntrinsicWidth(actions, row, "inline-flex"));
-                const maxCueAllowed = Math.max(0, Math.floor(available - 34 - 16 - actionsWidth - minResultWidth));
-                table.style.setProperty("--drill-cue-max-width", `${maxCueAllowed}px`);
-
-                const needed = 34 + 16 + cueWidth + actionsWidth + minResultWidth;
-                const currentLayout = table.dataset.controlsLayout || "";
-                const nextLayout = !currentLayout
-                    ? (needed <= available + 0.25 ? "inline" : "stacked")
-                    : (needed <= available - 25
-                        ? "inline"
-                        : (needed > available + 0.25 ? "stacked" : currentLayout));
-                table.dataset.controlsLayout = nextLayout;
-            });
-        });
-    }
-
-    function alignDrill1Cues(force = true) {
-        alignDrillCues(force);
     }
 
     // -------------------------------------------------------------
@@ -1934,13 +1848,15 @@ function initGermanDrill() {
                 const wrap = node("span", "recording-result");
                 const mainRow = node("div", "result-main-row");
                 const result = node("span", "result-text");
-                mainRow.append(result);
+                const sttActions = node("span", "stt-result-actions");
+                sttActions.append(translationControl);
+                mainRow.append(sttActions, result);
                 const subRow = node("div", "result-sub-row");
                 subRow.hidden = true;
                 const correction = node("div", "correction-box");
                 correction.hidden = true;
                 wrap.append(mainRow, subRow, correction);
-                layout.append(actions, wrap, translationControl);
+                layout.append(actions, wrap);
 
                 ctrlTd.append(layout);
                 tr.append(numTd, cueTd, ctrlTd);
@@ -1954,6 +1870,7 @@ function initGermanDrill() {
                     rec: recBtn,
                     listen: listenBtn,
                     translationControl,
+                    sttActions,
                     result,
                     mainRow,
                     subRow,
@@ -1971,7 +1888,6 @@ function initGermanDrill() {
             container.append(section);
         });
 
-        alignDrill1Cues(true);
         renderEnglishCuePanel();
         sync();
     }
@@ -2130,10 +2046,6 @@ function initGermanDrill() {
         }
     });
 
-    window.addEventListener("resize", () => {
-        alignDrill1Cues(false);
-    });
-
     const cleanupOnLeave = () => {
         stopAllPlayback();
         preparing = false;
@@ -2147,9 +2059,6 @@ function initGermanDrill() {
     updateVoiceSelector();
     diagnoseTtsStartup();
     renderAll();
-    document.fonts?.ready?.then(() => {
-        alignDrill1Cues(true);
-    });
 }
 
 if (typeof document !== "undefined") {

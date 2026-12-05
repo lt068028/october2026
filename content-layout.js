@@ -132,6 +132,12 @@
         }
         return Math.min(cueWidth,room);
     }
+    function reserveMeasuredCue(cueWidth,cueMin,modelMin,room){
+        if(room<=0)return 0;
+        const cueFloor=Math.min(cueWidth,cueMin);
+        if(cueFloor+modelMin>room+.25)return Math.min(cueWidth,room);
+        return Math.min(cueWidth,Math.max(cueFloor,room-modelMin));
+    }
     // Five-cell Examples and their shared Yes/No presentation. Original nodes
     // remain in place so playback closures and accessibility order are retained.
     function examples() {
@@ -146,6 +152,8 @@
                     if(combined) cells[4].dataset.contentFlatten='true';
                     rows.push({owner:tr,label:cells[0],cue:cells[1],arrow:cells[2],audio:combined?cells[4].querySelector('button'):cells[3],model:combined?cells[4].lastElementChild:cells[4]});
                     if(combined) cells[3].dataset.contentEmpty='true';
+                } else if(cells.length===4 && table.closest('.uebung00-page') && cells[0].matches('.drill-cue-cell') && cells[1].matches('.example-arrow-cell') && cells[2].matches('.example-audio-cell') && cells[3].matches('.example-model-cell')) {
+                    rows.push({owner:tr,cue:cells[0],arrow:cells[1],audio:cells[2],model:cells[3]});
                 } else if(cells.length===2 && cells[1].querySelector('.practice12-example-answer')) {
                     cells[1].dataset.contentFlatten='true';
                     cells[1].querySelectorAll('.practice12-example-answer').forEach((answer,index)=>{
@@ -159,6 +167,7 @@
             table.classList.add('content-example-grid');
             valid.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentExampleCell='true';}));
             const width=table.clientWidth,gap=4;
+            const hasLabel=valid.some(r=>r.label);
             const label=Math.max(0,...valid.map(r=>r.label?intrinsic(r.label):0));
             const cue=Math.max(0,...valid.map(r=>r.cue?intrinsic(r.cue):0));
             const arrow=Math.max(0,...valid.map(r=>r.arrow?intrinsic(r.arrow):0));
@@ -166,11 +175,14 @@
             const cueMinimum=Math.max(0,...valid.map(r=>r.cue?modelMinimum(r.cue):0));
             const modelMax=Math.max(...valid.map(r=>intrinsic(r.model)));
             const modelMin=Math.max(...valid.map(r=>modelMinimum(r.model)));
-            const essential=label+cueMinimum+arrow+audio+gap*4;
-            const compact=essential>width+.25;
-            const cueRoom=Math.max(0,width-audio-arrow-gap*4-(compact?0:label));
-            const cueTrack=balanceCueTrack(cue,cueMinimum,modelMax,modelMin,cueRoom);
-            const tracks=[compact?'0px':label+'px',cueTrack+'px',arrow+'px',audio+'px','minmax(0,1fr)'];
+            const essential=(hasLabel?label:0)+cueMinimum+arrow+audio+gap*(hasLabel?4:3);
+            const compact=hasLabel&&essential>width+.25;
+            const keepLabel=hasLabel&&!compact;
+            const cueRoom=Math.max(0,width-audio-arrow-gap*(hasLabel?4:3)-(keepLabel?label:0));
+            const naturalCue=Boolean(table.closest('.uebung00-page'));
+            const cueTrack=naturalCue?reserveMeasuredCue(cue,cueMinimum,modelMin,cueRoom):balanceCueTrack(cue,cueMinimum,modelMax,modelMin,cueRoom);
+            const cueCol=hasLabel?2:1,arrowCol=cueCol+1,audioCol=arrowCol+1,modelCol=audioCol+1;
+            const tracks=[...(hasLabel?[compact?'0px':label+'px']:[]),cueTrack+'px',arrow+'px',audio+'px','minmax(0,1fr)'];
             table.classList.add('content-example-grid');
             table.style.setProperty('grid-template-columns',tracks.join(' '),'important');
             table.dataset.contentExample=compact?'label-above':'inline';
@@ -179,13 +191,13 @@
             for(const r of valid){
                 if(owner!==r.owner){owner=r.owner;line=1;owner.dataset.contentExampleOwner='true';}
                 if(compact&&r.label){place(r.label,'1 / -1',line++);}
-                else place(r.label,'1',line);
-                place(r.cue,'2',line);place(r.arrow,'3',line);place(r.audio,'4',line);
+                else place(r.label,hasLabel?'1':null,line);
+                place(r.cue,String(cueCol),line);place(r.arrow,String(arrowCol),line);place(r.audio,String(audioCol),line);
                 const modelWidth=modelMinimum(r.model);
-                const remaining=width-(compact?0:label)-cueTrack-arrow-audio-gap*4;
+                const remaining=width-(keepLabel?label:0)-cueTrack-arrow-audio-gap*(hasLabel?4:3);
                 const inline=modelWidth<=remaining+.25;
-                const belowColumn=intrinsic(r.model)>width-(compact?0:label)-gap+.25?'1 / -1':'2 / -1';
-                place(r.model,inline?'5':belowColumn,inline?line:line+1);
+                const belowColumn=intrinsic(r.model)>width-(compact||!hasLabel?0:label)-gap+.25?'1 / -1':`${cueCol} / -1`;
+                place(r.model,inline?String(modelCol):belowColumn,inline?line:line+1);
                 r.model.dataset.contentModel=inline?'inline':'below';
                 line+=inline?1:2;
             }
@@ -212,7 +224,8 @@
         if(required()>width+.25)hasLabel=false;
         const cueAbove=required()>width+.25;
         const fixed=(hasCategory?categoryWidth+gap:0)+(hasLabel?labelWidth+gap:0)+(hasArrow?arrowWidth+gap:0)+audioWidth+gap;
-        const cueTrack=cueAbove?0:balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,Math.max(0,width-fixed));
+        const naturalCue=Boolean(root.closest('.practice00-page'));
+        const cueTrack=cueAbove?0:(naturalCue?reserveMeasuredCue(cueWidth,cueMin,modelMin,Math.max(0,width-fixed)):balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,Math.max(0,width-fixed)));
         const modelRoom=width-fixed-cueTrack-gap;
         const hasModelTrack=!cueAbove&&rows.some(r=>modelMinimum(r.model)<=modelRoom+.25);
         const tracks=[];let catCol,labelCol,arrowCol;
