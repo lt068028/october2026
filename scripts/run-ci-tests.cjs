@@ -1,0 +1,322 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const TESTS_DIR = path.join(ROOT, 'tests');
+const CONFIG_PATH = path.join(TESTS_DIR, 'ci-groups.json');
+
+function usage() {
+  console.log([
+    'Usage:',
+    '  node scripts/run-ci-tests.cjs --check',
+    '  node scripts/run-ci-tests.cjs --list',
+    '  node scripts/run-ci-tests.cjs --matrix',
+    '  node scripts/run-ci-tests.cjs --group <group-id>',
+    '  node scripts/run-ci-tests.cjs --all',
+    '',
+    'Options:',
+    '  --check       Validate the CI manifest against all tests/*.cjs files.',
+    '  --list        List CI groups and their assigned test files.',
+    '  --matrix      Print the GitHub Actions matrix JSON (internal workflow use).',
+    '  --group ID    Run every test assigned to one CI group.',
+    '  --all         Run every CI-registered test in all groups, sequentially.'
+  ].join('\n'));
+}
+
+function assertSafeTestPath(file) {
+  if (typeof file !== 'string' || !file.startsWith('tests/') || !file.endsWith('.cjs')) {
+    throw new Error('Invalid test path in manifest: ' + String(file));
+  }
+  if (file.includes('\\') || file.split('/').some(part => part === '..' || part === '.')) {
+    throw new Error('Non-canonical test path in manifest: ' + file);
+  }
+  const absolute = path.resolve(ROOT, file);
+  if (!absolute.startsWith(TESTS_DIR + path.sep)) {
+    throw new Error('Test path escapes tests directory: ' + file);
+  }
+  if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) {
+    throw new Error('Test file does not exist: ' + file);
+  }
+}
+
+function loadAndValidateManifest() {
+  if (!fs.existsSync(CONFIG_PATH)) {
+    throw new Error('Missing CI test manifest: tests/ci-groups.json');
+  }
+
+  let config;
+  try {
+    config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+  } catch (error) {
+    throw new Error('Unable to parse tests/ci-groups.json: ' + error.message);
+  }
+
+  if (!config || config.schemaVersion !== 1 || !Array.isArray(config.groups) || !Array.isArray(config.excluded)) {
+    throw new Error('Unsupported or invalid CI test manifest structure.');
+  }
+
+  const groupIds = new Set();
+  const registered = [];
+  for (const group of config.groups) {
+    if (!group || typeof group.id !== 'string' || !group.id.trim() ||
+        typeof group.name !== 'string' || !group.name.trim() ||
+        !Array.isArray(group.tests) || group.tests.length === 0) {
+      throw new Error('Invalid group definition in tests/ci-groups.json.');
+    }
+    if (groupIds.has(group.id)) {
+      throw new Error('Duplicate CI group id: ' + group.id);
+    }
+    groupIds.add(group.id);
+    for (const file of group.tests) {
+      assertSafeTestPath(file);
+      registered.push(file);
+    }
+  }
+
+  const excluded = [];
+  for (const file of config.excluded) {
+    assertSafeTestPath(file);
+    excluded.push(file);
+  }
+
+  const allDeclared = registered.concat(excluded);
+  const declaredSet = new Set(allDeclared);
+  if (declaredSet.size !== allDeclared.length) {
+    throw new Error('A test file is assigned more than once or is both CI-registered and excluded.');
+  }
+
+  const actual = fs.readdirSync(TESTS_DIR, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.cjs'))
+    .map(entry => 'tests/' + entry.name)
+    .sort();
+  const expected = allDeclared.slice().sort();
+  const missingFromManifest = actual.filter(file => !declaredSet.has(file));
+  const missingFromDisk = expected.filter(file => !actual.includes(file));
+
+  if (missingFromManifest.length || missingFromDisk.length) {
+    const details = [];
+    if (missingFromManifest.length) details.push('Unclassified test files: ' + missingFromManifest.join(', '));
+    if (missingFromDisk.length) details.push('Manifest files missing from disk: ' + missingFromDisk.join(', '));
+    throw new Error(details.join('\n'));
+  }
+
+  return {
+    config,
+    registeredCount: registered.length,
+    excludedCount: excluded.length,
+    totalCount: actual.length
+  };
+}
+
+function printList(config) {
+  for (const group of config.groups) {
+    console.log('Group ' + group.id + ': ' + group.name + ' (' + group.tests.length + ' tests)');
+    for (const file of group.tests) console.log('  ' + file);
+  }
+  console.log('CI registered: ' + config.groups.reduce((sum, group) => sum + group.tests.length, 0));
+  console.log('CI excluded: ' + config.excluded.length);
+}
+
+function appendStepSummary(group, results, durationMs) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+
+  const passed = results.filter(result => result.status === 'PASS').length;
+  const failed = results.length - passed;
+  const lines = [
+    '### Group ' + group.id + ': ' + group.name,
+    '',
+    '| # | Test File | Result | Duration |',
+    '|---:|---|:---:|---:|'
+  ];
+
+  results.forEach((result, index) => {
+    const icon = result.status === 'PASS' ? ':white_check_mark:' : ':x:';
+    lines.push('| ' + (index + 1) + ' | `' + result.file + '` | ' + icon + ' ' + result.status + ' | ' + result.durationSeconds + 's |');
+  });
+
+  lines.push(
+    '',
+    '**Group ' + group.id + ' Summary**: Total: ' + results.length +
+      ' | Passed: ' + passed + ' | Failed: ' + failed +
+      ' | Duration: ' + (durationMs / 1000).toFixed(1) + 's',
+    ''
+  );
+
+  try {
+    fs.appendFileSync(summaryPath, lines.join('\n') + '\n', 'utf8');
+  } catch (error) {
+    console.error('Warning: unable to write GitHub Step Summary: ' + error.message);
+  }
+}
+
+function runOneTest(file, childEnv) {
+  return new Promise(resolve => {
+    const started = Date.now();
+    const absolute = path.resolve(ROOT, file);
+    let child;
+    let spawnError = null;
+
+    try {
+      child = spawn(process.execPath, [absolute], {
+        cwd: ROOT,
+        env: childEnv,
+        stdio: 'inherit'
+      });
+    } catch (error) {
+      resolve({
+        file,
+        status: 'FAIL',
+        exitCode: null,
+        signal: null,
+        error: error.message,
+        durationSeconds: ((Date.now() - started) / 1000).toFixed(1)
+      });
+      return;
+    }
+
+    child.on('error', error => {
+      spawnError = error;
+    });
+
+    child.on('close', (code, signal) => {
+      const passed = code === 0 && !spawnError;
+      resolve({
+        file,
+        status: passed ? 'PASS' : 'FAIL',
+        exitCode: code,
+        signal: signal || null,
+        error: spawnError ? spawnError.message : null,
+        durationSeconds: ((Date.now() - started) / 1000).toFixed(1)
+      });
+    });
+  });
+}
+
+async function runGroup(group) {
+  console.log('');
+  console.log('============================================================');
+  console.log('Group ' + group.id + ': ' + group.name);
+  console.log('Scheduled tests: ' + group.tests.length);
+  console.log('============================================================');
+
+  const started = Date.now();
+  const childEnv = { ...process.env };
+  if (!childEnv.CHROMIUM_PATH && fs.existsSync('/usr/bin/chromium')) {
+    childEnv.CHROMIUM_PATH = '/usr/bin/chromium';
+  }
+
+  const results = [];
+  for (let index = 0; index < group.tests.length; index += 1) {
+    const file = group.tests[index];
+    console.log('');
+    console.log('------------------------------------------------------------');
+    console.log('Running [' + (index + 1) + '/' + group.tests.length + ']: ' + file);
+    console.log('------------------------------------------------------------');
+    const result = await runOneTest(file, childEnv);
+    results.push(result);
+
+    const details = result.status === 'PASS'
+      ? ''
+      : ' (exit=' + String(result.exitCode) + (result.signal ? ', signal=' + result.signal : '') +
+        (result.error ? ', error=' + result.error : '') + ')';
+    console.log('>>> [' + result.status + ']: ' + file + ' (' + result.durationSeconds + 's)' + details);
+  }
+
+  const durationMs = Date.now() - started;
+  const passed = results.filter(result => result.status === 'PASS').length;
+  const failed = results.length - passed;
+
+  console.log('');
+  console.log('============================================================');
+  console.log('Group ' + group.id + ' Summary: ' + group.name);
+  console.log('Scheduled: ' + group.tests.length);
+  console.log('Executed:  ' + results.length);
+  console.log('Passed:    ' + passed);
+  console.log('Failed:    ' + failed);
+  console.log('Duration:  ' + (durationMs / 1000).toFixed(1) + 's');
+  if (failed) {
+    console.log('Failed test files:');
+    for (const result of results.filter(item => item.status === 'FAIL')) {
+      console.log('  - ' + result.file);
+    }
+  }
+  console.log('============================================================');
+
+  appendStepSummary(group, results, durationMs);
+  return { group, results, durationMs, passed, failed };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length === 0 || args.includes('--help') || args.includes('-h')) {
+    usage();
+    return;
+  }
+
+  const { config, registeredCount, excludedCount, totalCount } = loadAndValidateManifest();
+
+  if (args.length === 1 && args[0] === '--check') {
+    console.log('CI test manifest is valid.');
+    console.log('Groups: ' + config.groups.length);
+    console.log('CI-registered tests: ' + registeredCount);
+    console.log('CI-excluded tests: ' + excludedCount);
+    console.log('Total tests/*.cjs files: ' + totalCount);
+    return;
+  }
+
+  if (args.length === 1 && args[0] === '--list') {
+    printList(config);
+    return;
+  }
+
+  if (args.length === 1 && args[0] === '--matrix') {
+    const matrix = {
+      include: config.groups.map(group => ({ group: group.id, name: group.name }))
+    };
+    process.stdout.write(JSON.stringify(matrix));
+    return;
+  }
+
+  let selectedGroups;
+  if (args.length === 1 && args[0] === '--all') {
+    selectedGroups = config.groups;
+  } else if (args.length === 2 && args[0] === '--group') {
+    const group = config.groups.find(item => item.id === args[1]);
+    if (!group) throw new Error('Unknown group id: ' + args[1]);
+    selectedGroups = [group];
+  } else {
+    usage();
+    throw new Error('Invalid command arguments.');
+  }
+
+  const overallStarted = Date.now();
+  const groupResults = [];
+  for (const group of selectedGroups) {
+    groupResults.push(await runGroup(group));
+  }
+
+  const totalTests = groupResults.reduce((sum, item) => sum + item.results.length, 0);
+  const passed = groupResults.reduce((sum, item) => sum + item.passed, 0);
+  const failed = groupResults.reduce((sum, item) => sum + item.failed, 0);
+
+  console.log('');
+  console.log('================ CI TEST SUMMARY ================');
+  console.log('Groups executed: ' + groupResults.length);
+  console.log('Tests executed:  ' + totalTests);
+  console.log('Passed:          ' + passed);
+  console.log('Failed:          ' + failed);
+  console.log('Duration:        ' + ((Date.now() - overallStarted) / 1000).toFixed(1) + 's');
+  console.log('==================================================');
+
+  if (failed > 0) process.exitCode = 1;
+}
+
+main().catch(error => {
+  console.error('[run-ci-tests] ' + error.message);
+  process.exitCode = 2;
+});

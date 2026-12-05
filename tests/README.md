@@ -1,10 +1,10 @@
 # テスト運用ガイドとテスト一覧
 
-> **版：2026-12-05.1**
+> **版：2026-12-05.2**
 >
 > - 既存のテスト運用方針：ユーザー承認済み（2026-11-14）
 > - 通常テスト／受入テストの区分とPush前検証方式：2026-12-05更新
-> - CI登録状況：現行Workflowに基づき72件へ整合
+> - CI登録状況：共通マニフェストに基づき72件へ整合
 
 本ドキュメントは、October2026 プロジェクト（`lt068028/october2026`）における回帰テストの運用方針およびテスト一覧をまとめたものです。
 
@@ -15,7 +15,7 @@
 ### 1.1 通常テスト・受入テストの区分と対象選択
 
 - **通常テスト**：通常の小修正・制作では、変更箇所と直接影響する範囲に対応する関連テストを選択し、Push前に実行します。ページ固有の変更では対象ページ固有テストと関連ロジックのテスト、共通機能・共通CSSの変更では変更した共通部品と実際の影響範囲に対応するテストを選びます。変更と無関係なテストを追加せず、CI登録済み全72件を一律には実行しません。
-- **受入テスト**：ユーザーが明示的に受入テストを指定した場合、Push前に `.github/workflows/test.yml` の現行CI登録済み全テストを実行します。現行構成ではGroup 1、2、3A、3B、4A、4B、5の全72件です。CI対象外の16件は全72件に含めず、別途指定または関連性がある場合にのみ追加します。
+- **受入テスト**：ユーザーが明示的に受入テストを指定した場合、Push前に `tests/ci-groups.json` に登録された全CIテストを実行します。現行構成ではGroup 1、2、3A、3B、4A、4B、5の全72件です。CI対象外の16件は全72件に含めず、別途指定または関連性がある場合にのみ追加します。CI Workflowはこの定義から実行Matrixを生成します。
 - **全72件の実行継続**：受入テストでは、先行テストがFAILしても後続テストを省略せず、全対象の結果を取得します。修正後の再検証では、該当テストだけでなく全72件を再実行します。既知の既存失敗・環境差は今回の変更による失敗と分けて報告します。
 - **エージェントに依存しない基準**：Codex、Google Antigravity等の担当エージェントや、GitHub Codespaces／Antigravity Remote Agents等のクラウド作業環境によって、テスト対象・期待値・合格条件を変えません。環境差がある場合は、バージョン等の実行条件を明記します。
 - **ページ最終確認との区別**：ページの教材・表示・操作・実機確認等を対象にしたページ最終確認は、通常テスト／受入テストの自動テスト実行とは別に扱います。ページ最終確認を行っただけで全72件の受入テストを実施したことにはなりません。
@@ -37,8 +37,8 @@
 - **クラウド作業環境とPush前実行**：通常テスト・受入テストは、Node.js／Playwright／Chromiumを実行できるクラウド作業環境でPush前に実行します。GitHub CodespacesとGoogle Antigravity Remote Agentsはいずれも利用候補です。ユーザーPCのローカル環境にはNode.jsを導入しません。
 - **エージェント非依存**：利用するエージェントがCodexかAntigravityかによって、テスト範囲・期待値・PASS条件を変えません。両環境で同じテスト資産と共通手順を使えるようにします。環境のNode.js、Playwright、Chromiumのバージョンを確認し、GitHub Actionsと一致しない場合はその差を報告します。
 - **通常テスト・受入テストの正本**：区分・開始条件・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
-- **コマンド記載の位置づけ**：本書に記載する `node tests/...` コマンドは各テストの個別実行方法を示します。受入テスト全72件を一括実行する共通ランナーは後続整備の対象であり、現時点で `npm test` を全72件の実行コマンドとして扱ってはいけません。`package.json` の現行 `npm test` は `tests/e2e-all-practice-pages.cjs` のみを実行します。
-- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub ActionsのNode.jsバージョンはWorkflowの設定を正本とし、現行はNode.js 20です。Node.js 24への更新は後続の環境統一作業で行います。Chromiumの実行ファイルが `/usr/bin/chromium` に存在しなければ、環境変数 `CHROMIUM_PATH` に実行ファイルパスを指定します。
+- **共通CIランナー**：受入テスト全72件の一括実行は `npm run test:ci`、マニフェストと `tests/*.cjs` の登録状態の照合だけは `npm run test:ci:check` で実行します。GitHub Actionsは `scripts/run-ci-tests.cjs --group <ID>` を各Jobで呼び出し、同じグループ定義・実行ループを使用します。`npm test` は従来どおり `tests/e2e-all-practice-pages.cjs` のみを実行し、全72件を意味しません。通常テストでは対象ファイルを直接 `node tests/...` で実行できます。
+- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub ActionsのNode.jsバージョンはWorkflowの設定を正本とし、現行はNode.js 20です。Node.js 24への更新は後続の環境統一作業で行います。Chromiumの実行ファイルが `/usr/bin/chromium` に存在しなければ、環境変数 `CHROMIUM_PATH` に実行ファイルパスを指定します。共通ランナーはNode.js組み込みAPIのみを使用します。受入テストの `npm run test:ci` はリソース競合を避けるため、7グループを順番に実行し、各グループ内も登録順に実行します。GitHub Actionsは同じグループ定義を使い、7グループを並列Jobで実行します。実行順・並列度は異なりますが、テスト対象と各テストの実行内容は同じです。
 
 ### 1.5 GitHub Actions CIの起動・重複実行制御
 
@@ -53,13 +53,13 @@
 ### 1.6 検証方法の選択とCI対象との照合
 
 - **通常テストの対象選択**：変更範囲・直接影響する範囲・リスクに基づき、関連するテストを選択します。通常テストでCI登録済み全72件を一律に実行せず、無関係なテストを追加しません。
-- **受入テストの対象**：ユーザーが明示した受入テストでは、現行Workflowに登録された全72件を実行します。作業内容に関連するテストだけに縮小しません。
-- **CI対象の確認**：選択した自動テストについて、テストファイルが存在することだけでCI実行対象と判断せず、`.github/workflows/test.yml` の実際の実行対象と起動条件を確認します。本書のテスト一覧・説明はテストの用途を示し、CIへの登録を保証しません。
+- **受入テストの対象**：ユーザーが明示した受入テストでは、`tests/ci-groups.json` に登録された全72件を実行します。作業内容に関連するテストだけに縮小しません。
+- **CI対象の確認**：選択した自動テストについて、テストファイルが存在することだけでCI実行対象と判断せず、`tests/ci-groups.json` のCI登録一覧と、それを使用する `.github/workflows/test.yml` の実行設定と起動条件を確認します。本書のテスト一覧・説明はテストの用途を示し、CIへの登録を保証しません。
 - **CI対象に含まれる場合**：必要な自動検証はGitHub Actions CIを基本経路とします。対象テストがPush等で実行される条件を満たすかを確認し、実際の実行結果で判定します。
 - **CI対象に含まれない場合**：必要性に応じてCIへの追加を提案するか、ユーザーが今回の作業で利用を許可した環境、またはユーザー自身によるブラウザ・実機確認等の適切な方法を選びます。CIワークフローの変更は、具体的な変更内容を提示し、ユーザーの承認を得てから実施します。
 - **未検証の扱い**：どの方法でも必要な検証を実施できない場合は、未検証の項目と理由を報告し、検証済みと扱いません。CIが起動しなかった場合や、必要なテストが実行対象に含まれていなかった場合も、その事実と未検証範囲を明示します。
 - **結果の意味**：GitHub Actionsの成功は、そのRunで実際に実行されたテストの成功を意味します。Codespaces／Antigravity Remote AgentsでのPush前PASSは事前検証結果であり、GitHub Actionsの正式なCI PASSを代替しません。CI対象外の16テストやユーザーの実機確認まで成功したことも意味しません。
-- **不一致への対応**：本書のテスト一覧・説明とWorkflowの実行対象に不一致がある場合は、不一致として報告します。どちらかを独断で正しいと決めたり、CI対象を独断で変更したりしません。実際のCI実行対象・起動条件は `.github/workflows/test.yml` を根拠として確認します。
+- **不一致への対応**：本書のテスト一覧・説明とWorkflowの実行対象に不一致がある場合は、不一致として報告します。どちらかを独断で正しいと決めたり、CI対象を独断で変更したりしません。実際のCI実行対象・起動条件は `tests/ci-groups.json` をテスト登録の正本、`.github/workflows/test.yml` を起動・実行方法の正本として確認します。
 
 ### 1.7 テスト作成・改訂時の検証対象および共通テスト整合規定（2026-11-18追記）
 
@@ -86,7 +86,7 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **CI 登録状況（全88テスト）**：`.github/workflows/test.yml` のGroup 1、2、3A、3B、4A、4B、5に登録されている**72テスト**がCI実行対象です。残り16テスト（`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`）は**CI対象外（個別補助検証）**です。
+- **CI 登録状況（全88テスト）**：`tests/ci-groups.json` のGroup 1、2、3A、3B、4A、4B、5に登録されている**72テスト**がCI実行対象です。残り16テスト（`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`）は**CI対象外（個別補助検証）**です。
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.1 音声操作・録音・リレー・ライフサイクル

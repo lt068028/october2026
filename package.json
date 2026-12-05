@@ -7,7 +7,9 @@
     "test": "node tests/e2e-all-practice-pages.cjs",
     "test:e2e": "node tests/e2e-all-practice-pages.cjs",
     "test:p71": "node tests/practice71-answer-selection.cjs",
-    "test:english-cues": "node tests/english-cues-expansion.cjs"
+    "test:english-cues": "node tests/english-cues-expansion.cjs",
+    "test:ci": "node scripts/run-ci-tests.cjs --all",
+    "test:ci:check": "node scripts/run-ci-tests.cjs --check"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

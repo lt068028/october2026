@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "1",
+      "name": "Layout & Spacing",
+      "tests": [
+        "tests/content-layout.cjs",
+        "tests/content-food-callout.cjs",
+        "tests/content-photograph-controls.cjs",
+        "tests/content-price-cues.cjs",
+        "tests/layout-rules.cjs",
+        "tests/fluid-width.cjs",
+        "tests/section-spacing.cjs",
+        "tests/example-arrow-alignment.cjs",
+        "tests/example-vertical-spacing.cjs",
+        "tests/display-cue-lines.cjs",
+        "tests/display-size.cjs",
+        "tests/lesson2-cue-spacing.cjs",
+        "tests/p11-cue-resize.cjs",
+        "tests/practice11-topic.cjs",
+        "tests/tooltip-layout.cjs",
+        "tests/beyond-button.cjs",
+        "tests/english-cues-expansion.cjs"
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Examples, Audio & Speech",
+      "tests": [
+        "tests/content-examples.cjs",
+        "tests/audio-lifecycle.cjs",
+        "tests/audio-recovery.cjs",
+        "tests/audio-relay.cjs",
+        "tests/audio-transitions.cjs",
+        "tests/relay-zero-gap.cjs",
+        "tests/listen-help.cjs",
+        "tests/model-recorder.cjs",
+        "tests/tts-model-script.cjs",
+        "tests/voice-default.cjs",
+        "tests/speaker-guide.cjs",
+        "tests/labels-and-speakers.cjs",
+        "tests/lesson2-speaker-pulse.cjs",
+        "tests/stt-display.cjs",
+        "tests/uebung11.cjs",
+        "tests/content-layout-boundaries.cjs",
+        "tests/practice72-audio-interruption.cjs",
+        "tests/f4-recording-limits.cjs"
+      ]
+    },
+    {
+      "id": "3A",
+      "name": "Practice 1-2, QA & Order (core)",
+      "tests": [
+        "tests/practice21.cjs",
+        "tests/practice21-inline-wrap-geometry.cjs",
+        "tests/practice2-next-inline-wrap-geometry.cjs",
+        "tests/practice2-next.cjs",
+        "tests/practice22-qa.cjs",
+        "tests/practice22-umbrellas.cjs",
+        "tests/practice23-cities.cjs",
+        "tests/common-yn-examples.cjs"
+      ]
+    },
+    {
+      "id": "3B",
+      "name": "Practice 1-2, QA & Order (long)",
+      "tests": [
+        "tests/example-negative.cjs",
+        "tests/example-order.cjs",
+        "tests/qa-icons.cjs",
+        "tests/shared-conversation-display.cjs",
+        "tests/english-cue-navigation.cjs",
+        "tests/copy72.cjs",
+        "tests/preview73.cjs"
+      ]
+    },
+    {
+      "id": "4A",
+      "name": "Content States & Practice 7-8 (core)",
+      "tests": [
+        "tests/content-layout-states.cjs",
+        "tests/css-regression.cjs",
+        "tests/question-indicator.cjs",
+        "tests/practice71-answer-selection.cjs",
+        "tests/practice81.cjs",
+        "tests/practice81-activity-select.cjs",
+        "tests/practice81-cue-fit.cjs",
+        "tests/practice81-final.cjs",
+        "tests/practice81-timing.cjs"
+      ]
+    },
+    {
+      "id": "4B",
+      "name": "Content States & Practice 7-8 (long and feedback)",
+      "tests": [
+        "tests/practice82.cjs",
+        "tests/practice82-example-layout.cjs",
+        "tests/practice83-speech-style.cjs",
+        "tests/answer-rules.cjs",
+        "tests/p00-d00-template.cjs",
+        "tests/global-display.cjs",
+        "tests/semantic-colors.cjs",
+        "tests/settings-availability.cjs",
+        "tests/feedback-rendering-contract.cjs",
+        "tests/copy82.cjs",
+        "tests/copy83.cjs"
+      ]
+    },
+    {
+      "id": "5",
+      "name": "End-to-End Suite (11 Pages)",
+      "tests": [
+        "tests/practice96.cjs",
+        "tests/e2e-all-practice-pages.cjs"
+      ]
+    }
+  ],
+  "excluded": [
+    "tests/copy11.cjs",
+    "tests/copy12.cjs",
+    "tests/copy21.cjs",
+    "tests/copy22.cjs",
+    "tests/copy23.cjs",
+    "tests/copy71.cjs",
+    "tests/copy81.cjs",
+    "tests/eyeless-answer-icons.cjs",
+    "tests/fluent-filled.cjs",
+    "tests/practice21-checkmark-stroke.cjs",
+    "tests/practice21-feedback-icons-preview.cjs",
+    "tests/practice21-feedback-status.cjs",
+    "tests/practice21-feedback-wrap.cjs",
+    "tests/practice21-keep-going.cjs",
+    "tests/qa-role-policy.cjs",
+    "tests/recording-session-engine.cjs"
+  ]
+}

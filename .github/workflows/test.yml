@@ -22,107 +22,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare:
+    name: Prepare CI test matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.value }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate CI test manifest and generate matrix
+        id: set-matrix
+        run: echo "value=$(node scripts/run-ci-tests.cjs --matrix)" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: prepare
     name: Group ${{ matrix.group }} - ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - group: 1
-            name: "Layout & Spacing"
-            tests: >-
-              tests/content-layout.cjs
-              tests/content-food-callout.cjs
-              tests/content-photograph-controls.cjs
-              tests/content-price-cues.cjs
-              tests/layout-rules.cjs
-              tests/fluid-width.cjs
-              tests/section-spacing.cjs
-              tests/example-arrow-alignment.cjs
-              tests/example-vertical-spacing.cjs
-              tests/display-cue-lines.cjs
-              tests/display-size.cjs
-              tests/lesson2-cue-spacing.cjs
-              tests/p11-cue-resize.cjs
-              tests/practice11-topic.cjs
-              tests/tooltip-layout.cjs
-              tests/beyond-button.cjs
-              tests/english-cues-expansion.cjs
-          - group: 2
-            name: "Examples, Audio & Speech"
-            tests: >-
-              tests/content-examples.cjs
-              tests/audio-lifecycle.cjs
-              tests/audio-recovery.cjs
-              tests/audio-relay.cjs
-              tests/audio-transitions.cjs
-              tests/relay-zero-gap.cjs
-              tests/listen-help.cjs
-              tests/model-recorder.cjs
-              tests/tts-model-script.cjs
-              tests/voice-default.cjs
-              tests/speaker-guide.cjs
-              tests/labels-and-speakers.cjs
-              tests/lesson2-speaker-pulse.cjs
-              tests/stt-display.cjs
-              tests/uebung11.cjs
-              tests/content-layout-boundaries.cjs
-              tests/practice72-audio-interruption.cjs
-              tests/f4-recording-limits.cjs
-          - group: 3A
-            name: "Practice 1-2, QA & Order (core)"
-            tests: >-
-              tests/practice21.cjs
-              tests/practice21-inline-wrap-geometry.cjs
-              tests/practice2-next-inline-wrap-geometry.cjs
-              tests/practice2-next.cjs
-              tests/practice22-qa.cjs
-              tests/practice22-umbrellas.cjs
-              tests/practice23-cities.cjs
-              tests/common-yn-examples.cjs
-          - group: 3B
-            name: "Practice 1-2, QA & Order (long)"
-            tests: >-
-              tests/example-negative.cjs
-              tests/example-order.cjs
-              tests/qa-icons.cjs
-              tests/shared-conversation-display.cjs
-              tests/english-cue-navigation.cjs
-              tests/copy72.cjs
-              tests/preview73.cjs
-          - group: 4A
-            name: "Content States & Practice 7-8 (core)"
-            tests: >-
-              tests/content-layout-states.cjs
-              tests/css-regression.cjs
-              tests/question-indicator.cjs
-              tests/practice71-answer-selection.cjs
-              tests/practice81.cjs
-              tests/practice81-activity-select.cjs
-              tests/practice81-cue-fit.cjs
-              tests/practice81-final.cjs
-              tests/practice81-timing.cjs
-          - group: 4B
-            name: "Content States & Practice 7-8 (long and feedback)"
-            tests: >-
-              tests/practice82.cjs
-              tests/practice82-example-layout.cjs
-              tests/practice83-speech-style.cjs
-              tests/answer-rules.cjs
-              tests/p00-d00-template.cjs
-              tests/global-display.cjs
-              tests/semantic-colors.cjs
-              tests/settings-availability.cjs
-              tests/feedback-rendering-contract.cjs
-              tests/copy82.cjs
-              tests/copy83.cjs
-          - group: 5
-            name: "End-to-End Suite (11 Pages)"
-            tests: >-
-              tests/practice96.cjs
-              tests/e2e-all-practice-pages.cjs
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
 
     steps:
       - name: Checkout repository
@@ -134,18 +59,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-
-      - name: Verify assigned tests on disk
-        run: |
-          read -r -a TESTS_ARRAY <<< "${{ matrix.tests }}"
-          echo "Verifying ${#TESTS_ARRAY[@]} assigned test files..."
-          for t in "${TESTS_ARRAY[@]}"; do
-            if [ ! -f "$t" ]; then
-              echo "Error: Test file $t does not exist on disk!"
-              exit 1
-            fi
-          done
-          echo "All ${#TESTS_ARRAY[@]} test files verified on disk."
 
       - name: Install Playwright test dependencies
         run: |
@@ -159,93 +72,11 @@ jobs:
           fi
           /usr/bin/chromium --version || true
 
-      - name: Run test suite (${{ matrix.name }})
+      - name: Run CI test group
         env:
           CHROMIUM_PATH: /usr/bin/chromium
-          TEST_FILES: ${{ matrix.tests }}
-          GROUP_NAME: ${{ matrix.name }}
           GROUP_ID: ${{ matrix.group }}
-        run: |
-          echo "=== Group $GROUP_ID: $GROUP_NAME ==="
-          read -r -a TESTS_ARRAY <<< "$TEST_FILES"
-          TOTAL_SCHEDULED=${#TESTS_ARRAY[@]}
-
-          echo "Scheduled tests ($TOTAL_SCHEDULED files):"
-          for t in "${TESTS_ARRAY[@]}"; do
-            echo "  - $t"
-          done
-          echo "----------------------------------------------------"
-
-          # Initialize GitHub Step Summary table
-          echo "### Group $GROUP_ID: $GROUP_NAME Results" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| # | Test File | Result | Duration |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|:---:|---:|" >> "$GITHUB_STEP_SUMMARY"
-
-          TOTAL_COUNT=0
-          PASSED_COUNT=0
-          FAILED_COUNT=0
-          FAILED_TESTS=()
-          RESULTS=()
-
-          GROUP_START=$(date +%s)
-
-          for test_file in "${TESTS_ARRAY[@]}"; do
-            TOTAL_COUNT=$((TOTAL_COUNT + 1))
-            echo ""
-            echo "----------------------------------------------------"
-            echo "Running [$TOTAL_COUNT/$TOTAL_SCHEDULED]: $test_file"
-            echo "----------------------------------------------------"
-
-            START_TIME=$(date +%s)
-            if node "$test_file"; then
-              END_TIME=$(date +%s)
-              DURATION=$((END_TIME - START_TIME))
-              echo ">>> [PASS]: $test_file (${DURATION}s)"
-              PASSED_COUNT=$((PASSED_COUNT + 1))
-              RESULTS+=("PASS | ${DURATION}s | $test_file")
-              echo "| $TOTAL_COUNT | \`$test_file\` | :white_check_mark: PASS | ${DURATION}s |" >> "$GITHUB_STEP_SUMMARY"
-            else
-              END_TIME=$(date +%s)
-              DURATION=$((END_TIME - START_TIME))
-              echo ">>> [FAIL]: $test_file (${DURATION}s)"
-              FAILED_COUNT=$((FAILED_COUNT + 1))
-              FAILED_TESTS+=("$test_file (${DURATION}s)")
-              RESULTS+=("FAIL | ${DURATION}s | $test_file")
-              echo "| $TOTAL_COUNT | \`$test_file\` | :x: FAIL | ${DURATION}s |" >> "$GITHUB_STEP_SUMMARY"
-            fi
-          done
-
-          GROUP_END=$(date +%s)
-          GROUP_DURATION=$((GROUP_END - GROUP_START))
-
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Group $GROUP_ID Summary**: Total: $TOTAL_COUNT | Passed: $PASSED_COUNT | Failed: $FAILED_COUNT | Duration: ${GROUP_DURATION}s" >> "$GITHUB_STEP_SUMMARY"
-
-          echo ""
-          echo "===================================================="
-          echo "Group $GROUP_ID Summary: $GROUP_NAME (${GROUP_DURATION}s)"
-          echo "Scheduled: $TOTAL_SCHEDULED"
-          echo "Executed:  $TOTAL_COUNT"
-          echo "Passed:    $PASSED_COUNT"
-          echo "Failed:    $FAILED_COUNT"
-          echo "----------------------------------------------------"
-          echo "Detailed Results:"
-          for res in "${RESULTS[@]}"; do
-            echo "  $res"
-          done
-          echo "===================================================="
-
-          if [ $FAILED_COUNT -gt 0 ]; then
-            echo "Failed tests in Group $GROUP_ID ($GROUP_NAME):"
-            for ft in "${FAILED_TESTS[@]}"; do
-              echo "  - $ft"
-            done
-            exit 1
-          fi
-
-          echo "All $TOTAL_SCHEDULED tests in Group $GROUP_ID passed successfully!"
-          exit 0
+        run: node scripts/run-ci-tests.cjs --group "$GROUP_ID"
 
       - name: Upload Practice 2.1–2.3 DOM geometry evidence
         if: always() && matrix.group == '3A'
