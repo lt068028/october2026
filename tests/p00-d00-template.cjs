@@ -395,20 +395,22 @@ const mimeTypes = {
     eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 1 uses Local Language Globe SVG');
     eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 2 uses Local Language Globe SVG');
 
-    // Translation tooltip must remain active even while Auto-Compare relay playback is running
+    // Translation and Fire tooltips must remain active even while Auto-Compare relay playback is running
     const d00RelayTipActive = await d00Page.evaluate(() => {
         const a = window.auditD00;
-        a.saved.set('d1_1', { raw: 'Ich mache einen Test.', judgment: 'accepted', correct: true });
+        a.saved.set('d1_1', { raw: 'Ich esse einen Test.', judgment: 'mismatch', correct: false });
         a.showResult('d1_1');
         const tok = window.DrillTooltips?.beginAudioAction?.();
-        const host = a.views.get('d1_1').translationControl.querySelector('.translation-tooltip');
-        const suppressed = host?.hasAttribute('data-tip-action-suppressed');
+        const transHost = a.views.get('d1_1').translationControl.querySelector('.translation-tooltip');
+        const fireHost = a.views.get('d1_1').result.querySelector('.feedback-retry-label');
+        const transSuppressed = transHost?.hasAttribute('data-tip-action-suppressed');
+        const fireSuppressed = fireHost?.hasAttribute('data-tip-action-suppressed');
         window.DrillTooltips?.endAudioAction?.(tok);
         a.saved.delete('d1_1');
         a.showResult('d1_1');
-        return !suppressed;
+        return !transSuppressed && !fireSuppressed;
     });
-    eq(d00RelayTipActive, true, 'D0.0 translation tooltip is not suppressed during relay audio playback');
+    eq(d00RelayTipActive, true, 'D0.0 translation and Fire tooltips are not suppressed during relay audio playback');
     eq(d00TranslationState.languages, [
         { id: 'en', label: 'English' },
         { id: 'ja', label: 'Japanese' },
