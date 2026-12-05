@@ -5,6 +5,23 @@ const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let scriptMode='kanji',hintMode='hover',speechStyle='formal';
 let englishCues=false;
+const TRANSLATION_STORAGE_KEY='october2026.translationLanguage';
+const TRANSLATION_LANGUAGES=[
+ {id:'en',label:'English'}, {id:'de',label:'Deutsch'}, {id:'it',label:'Italiano'},
+ {id:'fr',label:'Français'}, {id:'es',label:'Español'}
+];
+const P00_TRANSLATIONS={
+ 'example-model':{en:'This is a test.',de:'Das ist ein Test.',it:'Questo è un test.',fr:'C’est un test.',es:'Esto es una prueba.'},
+ 'drill-1-1':{en:'I take a test.',de:'Ich mache einen Test.',it:'Faccio un test.',fr:'Je passe un test.',es:'Hago una prueba.'},
+ 'drill-1-2':{en:'I start a test.',de:'Ich beginne einen Test.',it:'Inizio un test.',fr:'Je commence un test.',es:'Empiezo una prueba.'},
+ 'dr2-1-q':{en:'Have you already had coffee?',de:'Hast du schon Kaffee getrunken?',it:'Hai già bevuto il caffè?',fr:'As-tu déjà pris un café ?',es:'¿Ya has tomado café?'},
+ 'dr2-1-a-yes':{en:'Yes, I have already had some.',de:'Ja, ich habe schon welchen getrunken.',it:'Sì, ne ho già bevuto.',fr:'Oui, j’en ai déjà bu.',es:'Sí, ya he tomado.'},
+ 'dr2-1-a-no':{en:'No, not yet.',de:'Nein, noch nicht.',it:'No, non ancora.',fr:'Non, pas encore.',es:'No, todavía no.'},
+ 'dr2-2-q':{en:'Since when have you lived in Vienna?',de:'Seit wann lebst du in Wien?',it:'Da quando vivi a Vienna?',fr:'Depuis quand habites-tu à Vienne ?',es:'¿Desde cuándo vives en Viena?'},
+ 'dr2-2-a':{en:'I have lived in Vienna since 2020.',de:'Ich lebe seit 2020 in Wien.',it:'Vivo a Vienna dal 2020.',fr:'J’habite à Vienne depuis 2020.',es:'Vivo en Viena desde 2020.'}
+};
+let translationLanguage='en';
+const translationControls=new Set(),translationEligible=new Set();
 let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map();
@@ -145,6 +162,7 @@ function styleAnswerCandidates(spec,style){
 function sentenceFor(spec,style=speechStyle){return styledModelText(spec,style);}
 function makeRow(id,spec,extra={}){
  const r={id,...spec,...extra};
+ r.translationKey=spec.translationKey||(spec.responsePolarity?`${spec.id}-${spec.responsePolarity}`:spec.id);
  r.style=speechStyle;
  r.question=Boolean(spec.question);
  r.text=sentenceFor(r,r.style);
@@ -825,8 +843,62 @@ function showResult(key,notice='') {
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.mainRow.append(play);}
  if(notice&&notice!=='No transcription available.'){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
+ if(value?.raw?.trim()||value?.url||notice)translationEligible.add(v.r.id);
+ v.translationControl?.setVisible(false);
 }
 function node(tag,className='',text=''){const e=document.createElement(tag);e.className=className;e.textContent=text;return e;}
+
+function selectedTranslationLanguage(){
+ try{const saved=localStorage.getItem(TRANSLATION_STORAGE_KEY);if(TRANSLATION_LANGUAGES.some(language=>language.id===saved))translationLanguage=saved;}catch(_){}
+ return translationLanguage;
+}
+function closeTranslationMenus(except=null){
+ translationControls.forEach(control=>{if(control!==except){control.menu.hidden=true;control.trigger.setAttribute('aria-expanded','false');}});
+}
+function refreshTranslationControls(){
+ translationControls.forEach(control=>control.refresh());
+}
+function createTranslationControl(key,getText,visible=true){
+ const parent=node('span','translation-control notranslate');
+ const host=node('span','tooltip-wrap translation-tooltip');
+ const trigger=node('span','target-word translation-trigger');
+ trigger.tabIndex=0;trigger.setAttribute('role','button');trigger.setAttribute('aria-label','Translation');
+ trigger.setAttribute('aria-expanded','false');
+ const tipId=`p00-translation-tip-${++createTranslationControl.sequence}`;
+ trigger.setAttribute('aria-describedby',tipId);
+ if(window.FluentIcons)trigger.append(window.FluentIcons.create('translate',20));
+ const tip=node('span','tooltip-tip');tip.id=tipId;tip.setAttribute('role','tooltip');
+ host.append(trigger,tip);
+ const menu=node('span','translation-language-menu');menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Translation language');
+ const refresh=()=>{
+  const language=TRANSLATION_LANGUAGES.find(item=>item.id===selectedTranslationLanguage())||TRANSLATION_LANGUAGES[0];
+  tip.textContent=`${language.label}: ${String(getText(language.id)||'')}`;
+  menu.querySelectorAll('button[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===language.id)));
+  host.dataset.translationKey=key;
+  parent.hidden=!visible&&!translationEligible.has(key);
+  window.DrillTooltips?.position(host,tip);
+ };
+ TRANSLATION_LANGUAGES.forEach(language=>{
+  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.setAttribute('aria-pressed','false');
+  option.addEventListener('click',event=>{
+   event.stopPropagation();translationLanguage=language.id;
+   try{localStorage.setItem(TRANSLATION_STORAGE_KEY,language.id);}catch(_){}
+   closeTranslationMenus();refreshTranslationControls();
+  });menu.append(option);
+ });
+ const toggleMenu=event=>{event.preventDefault();event.stopPropagation();const open=menu.hidden;closeTranslationMenus();menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
+ trigger.addEventListener('click',toggleMenu);
+ trigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){toggleMenu(event);}else if(event.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
+ parent.append(host,menu);parent.setVisible=value=>{visible=value;refresh();};parent.refresh=refresh;parent.menu=menu;parent.trigger=trigger;
+ parent.setVisible(visible);translationControls.add(parent);return parent;
+}
+createTranslationControl.sequence=0;
+function installTranslationMenuDismissal(){
+ if(document.documentElement.dataset.translationDismissReady)return;
+ document.documentElement.dataset.translationDismissReady='true';
+ document.addEventListener('click',()=>closeTranslationMenus());
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTranslationMenus();});
+}
 
 function exampleTranslation(text,className){
  const wrap=node('span',className);
@@ -860,7 +932,7 @@ function createExampleArrowSvg(){
 function addExample(root,si){
  if(si!==0)return;
  const ex=node('div','example-box example-text-layout p81-example');
- const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。'});
+ const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。',translationKey:'example-model'});
  const row=node('div','p81-example-row');
  const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
  const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
@@ -868,6 +940,8 @@ function addExample(root,si){
  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
  const model=node('span','p81-model');model.innerHTML=modelHTML(r,{withWordTooltips:false});
+ const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+ model.prepend(translation);
  row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
 }
 function updateUnlearnedLexicon(){
@@ -939,13 +1013,14 @@ function updateYnChoice(rowId, value) {
  sync();
 }
 function render(){
+ translationControls.clear();
  updateUnlearnedLexicon();
  const root=$('drill1Container');root.replaceChildren();views.clear();
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,translation,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
@@ -1128,6 +1203,8 @@ function record(key,r) {
 }
 // Settings and footer
 function init() {
+ selectedTranslationLanguage();
+ installTranslationMenuDismissal();
     const anchor = $('scriptModeControl')
         ?.closest('.control-item');
 

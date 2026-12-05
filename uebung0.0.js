@@ -4,6 +4,37 @@
 // -------------------------------------------------------------
 // 1. Data Model
 // -------------------------------------------------------------
+const TRANSLATION_STORAGE_KEY = "october2026.translationLanguage";
+const TRANSLATION_LANGUAGES = [
+    { id: "en", label: "English" }, { id: "de", label: "Deutsch" },
+    { id: "it", label: "Italiano" }, { id: "fr", label: "Français" },
+    { id: "es", label: "Español" }
+];
+const D00_TRANSLATIONS = {
+    ex_drill1: { DE: { en: "This is a test.", de: "Das ist ein Test.", it: "Questo è un test.", fr: "C’est un test.", es: "Esto es una prueba." } },
+    d1_1: { DE: { en: "I am taking a test.", de: "Ich mache einen Test.", it: "Sto facendo un test.", fr: "Je passe un test.", es: "Estoy haciendo una prueba." } },
+    d1_2: { DE: { en: "I am starting a test.", de: "Ich beginne einen Test.", it: "Sto iniziando un test.", fr: "Je commence un test.", es: "Estoy empezando una prueba." } },
+    ex_drill2: {
+        DE: { en: "Have you got your mobile phone with you?", de: "Hast du dein Handy dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
+        AT: { en: "Have you got your mobile phone with you?", de: "Hast du dein Handy dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
+        CH: { en: "Have you got your mobile phone with you?", de: "Hast du dein Natel dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" }
+    },
+    d2_1: {
+        DE: { en: "Are you buying potatoes today?", de: "Kaufst du heute Kartoffeln?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
+        AT: { en: "Are you buying potatoes today?", de: "Kaufst du heute Erdäpfel?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
+        CH: { en: "Are you buying potatoes today?", de: "Kaufst du heute Kartoffeln?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" }
+    },
+    d2_2: {
+        DE: { en: "Would you like an apricot?", de: "Möchtest du eine Aprikose?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
+        AT: { en: "Would you like an apricot?", de: "Möchtest du eine Marille?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
+        CH: { en: "Would you like an apricot?", de: "Möchtest du eine Aprikose?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" }
+    },
+    d2_3: {
+        DE: { en: "Are you going to work today?", de: "Gehst du heute zur Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
+        AT: { en: "Are you going to work today?", de: "Gehst du heute in die Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
+        CH: { en: "Are you going to work today?", de: "Gehst du heute auf die Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al lavoro oggi?" }
+    }
+};
 const drillsData = [
     {
         id: "drill1",
@@ -311,6 +342,7 @@ function initGermanDrill() {
     let currentVariety = "DE"; // 'DE', 'AT', 'CH'
     let hintMode = "hover"; // 'off', 'hover', 'paren'
     let englishCues = false;
+    let translationLanguage = "en";
     let manual = false; // true = manual stop, false = autostop ON
     let autoplay = true; // true = relay model + user voice
 
@@ -322,6 +354,8 @@ function initGermanDrill() {
 
     const saved = new Map(); // key -> { url, raw, correct, modelText, supplement, variety }
     const views = new Map(); // key -> { item, rec, listen, result, correction }
+    const translationControls = new Set();
+    const translationEligible = new Set();
 
     const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName.v2";
     let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
@@ -340,6 +374,89 @@ function initGermanDrill() {
         }
         return el;
     }
+
+    try {
+        const storedLanguage = localStorage.getItem(TRANSLATION_STORAGE_KEY);
+        if (TRANSLATION_LANGUAGES.some(language => language.id === storedLanguage)) translationLanguage = storedLanguage;
+    } catch (_) {}
+
+    function closeTranslationMenus() {
+        translationControls.forEach(control => {
+            control.menu.hidden = true;
+            control.trigger.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    function refreshTranslationControls() {
+        translationControls.forEach(control => control.refresh());
+    }
+
+    function createTranslationControl(key, getText, visible = true) {
+        const parent = node("span", "translation-control notranslate");
+        const host = node("span", "tooltip-wrap translation-tooltip");
+        const trigger = node("span", "target-word translation-trigger");
+        trigger.tabIndex = 0;
+        trigger.setAttribute("role", "button");
+        trigger.setAttribute("aria-label", "Translation");
+        trigger.setAttribute("aria-expanded", "false");
+        const tipId = `d00-translation-tip-${++createTranslationControl.sequence}`;
+        trigger.setAttribute("aria-describedby", tipId);
+        trigger.append(window.FluentIcons.create("translate", 20));
+        const tip = node("span", "tooltip-tip");
+        tip.id = tipId;
+        tip.setAttribute("role", "tooltip");
+        host.append(trigger, tip);
+        const menu = node("span", "translation-language-menu");
+        menu.hidden = true;
+        menu.setAttribute("role", "group");
+        menu.setAttribute("aria-label", "Translation language");
+        const refresh = () => {
+            const language = TRANSLATION_LANGUAGES.find(item => item.id === translationLanguage) || TRANSLATION_LANGUAGES[0];
+            tip.textContent = `${language.label}: ${String(getText(language.id) || "")}`;
+            menu.querySelectorAll("button[data-language]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.language === language.id)));
+            host.dataset.translationKey = key;
+            parent.hidden = !visible && !translationEligible.has(key);
+            window.DrillTooltips?.position(host, tip);
+        };
+        TRANSLATION_LANGUAGES.forEach(language => {
+            const option = node("button", "translation-language-option", language.label);
+            option.type = "button";
+            option.dataset.language = language.id;
+            option.setAttribute("aria-pressed", "false");
+            option.addEventListener("click", event => {
+                event.stopPropagation();
+                translationLanguage = language.id;
+                try { localStorage.setItem(TRANSLATION_STORAGE_KEY, language.id); } catch (_) {}
+                closeTranslationMenus();
+                refreshTranslationControls();
+            });
+            menu.append(option);
+        });
+        const toggleMenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const open = menu.hidden;
+            closeTranslationMenus();
+            menu.hidden = !open;
+            trigger.setAttribute("aria-expanded", String(open));
+        };
+        trigger.addEventListener("click", toggleMenu);
+        trigger.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") toggleMenu(event);
+            else if (event.key === "Escape") closeTranslationMenus();
+        });
+        parent.append(host, menu);
+        parent.menu = menu;
+        parent.trigger = trigger;
+        parent.refresh = refresh;
+        parent.setVisible = value => { visible = value; refresh(); };
+        translationControls.add(parent);
+        parent.refresh();
+        return parent;
+    }
+    createTranslationControl.sequence = 0;
+    document.addEventListener("click", () => closeTranslationMenus());
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeTranslationMenus(); });
 
     function createExampleArrowSvg() {
         const NS = "http://www.w3.org/2000/svg";
@@ -1451,6 +1568,8 @@ function initGermanDrill() {
         }
 
         v.subRow.hidden = v.subRow.childElementCount === 0;
+        if (val?.raw?.trim() || val?.url || notice) translationEligible.add(v.item.id);
+        v.translationControl?.setVisible(false);
     }
 
     // -------------------------------------------------------------
@@ -1633,6 +1752,7 @@ function initGermanDrill() {
         if (!container) return;
         container.replaceChildren();
         views.clear();
+        translationControls.clear();
 
         drillsData.forEach(drill => {
             const isDrill1 = drill.number === 1;
@@ -1705,7 +1825,8 @@ function initGermanDrill() {
             exListenBtn.dataset.isExAudio = "true";
             exListenBtn.dataset.audioRole = "listen";
             exListenBtn.setAttribute("aria-label", "Beispiel anhören");
-            exAudioTd.append(exListenBtn);
+            const exTranslation = createTranslationControl(`example-${drill.id}`, language => D00_TRANSLATIONS[`ex_${drill.id}`]?.[currentVariety]?.[language] || "", true);
+            exAudioTd.append(exListenBtn, exTranslation);
 
             // Model text
             const exModelTd = node("td", "example-model-cell");
@@ -1763,6 +1884,7 @@ function initGermanDrill() {
                 listenBtn.classList.add("drill-listen-btn");
                 listenBtn.dataset.audioRole = "listen";
                 listenBtn.setAttribute("aria-label", "Modellantwort anhören");
+                const translationControl = createTranslationControl(item.id, language => D00_TRANSLATIONS[item.id]?.[currentVariety]?.[language] || "", false);
 
                 const recTip = isFirstItemOfDrill1 ? "Record your answer." : "";
                 const recIcon = wrapAudioIcon(window.FluentIcons.create("mic", 20));
@@ -1789,7 +1911,7 @@ function initGermanDrill() {
                 autostopTip.setAttribute("role", "tooltip");
                 autostopHost.append(recBtn, autostopTip);
 
-                actions.append(listenBtn, autostopHost);
+                actions.append(listenBtn, translationControl, autostopHost);
 
                 const wrap = node("span", "recording-result");
                 const mainRow = node("div", "result-main-row");
@@ -1813,6 +1935,7 @@ function initGermanDrill() {
                     item,
                     rec: recBtn,
                     listen: listenBtn,
+                    translationControl,
                     result,
                     mainRow,
                     subRow,

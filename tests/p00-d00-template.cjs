@@ -22,8 +22,11 @@ const mimeTypes = {
     let count = 0;
     const eq = (a, b, label) => { assert.deepEqual(a, b, label); count++; };
 
-    async function openWithHook(htmlName, jsName, hookName, hookExpr) {
-        const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    async function openWithHook(htmlName, jsName, hookName, hookExpr, context = null) {
+        const page = context
+            ? await context.newPage()
+            : await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+        if (context) await page.setViewportSize({ width: 1440, height: 1000 });
         const errors = [];
         page.on('pageerror', e => errors.push(e.message));
         await page.route('http://tpl.test/**', route => {
@@ -59,7 +62,7 @@ const mimeTypes = {
         'practice0.0.html',
         'practice0.0.js',
         'audit00',
-        '{rowsFor,evaluateAnswer,saved,render,speechText}'
+        '{rowsFor,evaluateAnswer,saved,render,showResult,views,speechText,translationControls,translationEligible,TRANSLATION_STORAGE_KEY,TRANSLATION_LANGUAGES,selectedTranslationLanguage,refreshTranslationControls}'
     );
     eq(p00Errors, [], 'P0.0 loads without page errors');
 
@@ -222,6 +225,71 @@ const mimeTypes = {
         const call = await p00.evaluate(() => window.__ttsCalls.slice(-1)[0]);
         eq(call && call.text, expectedText, `P0.0 ${styleVal} TTS receives ${expectedText}`);
     }
+
+    // P0.0 static translation assistance: Ex is visible; Drill translation appears after STT/error.
+    await p00.evaluate(() => {
+        window.audit00.saved.clear();
+        window.audit00.translationEligible.clear();
+        window.audit00.render();
+    });
+    const p00TranslationState = await p00.evaluate(() => ({
+        examples: Array.from(document.querySelectorAll('.example-box .translation-control')).map(control => ({
+            hidden: control.hidden,
+            tooltip: control.querySelector('.tooltip-tip')?.textContent || ''
+        })),
+        drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
+        languages: window.audit00.TRANSLATION_LANGUAGES.map(language => language.id)
+    }));
+    eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
+    eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
+    eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
+    eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
+    const p00DrillView = await p00.evaluate(() => {
+        const a = window.audit00;
+        const row = a.rowsFor(0)[0][0];
+        const key = row.id + ':fixed';
+        a.showResult(key, 'Recording error.');
+        const errorShown = a.views?.get?.(key)?.translationControl?.hidden === false
+            || !document.querySelector(`#drill1 tr[data-row="${row.id}"] .translation-control`)?.hidden;
+        const control = document.querySelector(`#drill1 tr[data-row="${row.id}"] .translation-control`);
+        control?.querySelector('.translation-trigger')?.click();
+        control?.querySelector('[data-language="fr"]')?.click();
+        return { errorShown, stored: localStorage.getItem(a.TRANSLATION_STORAGE_KEY), tooltip: control?.querySelector('.tooltip-tip')?.textContent || '', frPressed: control?.querySelector('[data-language="fr"]')?.getAttribute('aria-pressed') };
+    });
+    eq(p00DrillView.errorShown, true, 'P0.0 translation appears after recording error');
+    eq(p00DrillView.stored, 'fr', 'P0.0 selected translation language is saved');
+    eq(p00DrillView.tooltip.startsWith('Français: '), true, 'P0.0 selected language updates the static tooltip');
+    const p00ExTooltip = p00.locator('.example-box .translation-tooltip').first();
+    await p00ExTooltip.hover();
+    await p00.waitForFunction(() => {
+        const tip = document.querySelector('.example-box .translation-tooltip .tooltip-tip');
+        return tip && getComputedStyle(tip).visibility === 'visible' && parseFloat(getComputedStyle(tip).opacity) >= 0.99;
+    }, { timeout: 2000 });
+    eq(await p00ExTooltip.locator('.tooltip-tip').textContent(), 'Français: C’est un test.', 'P0.0 translation tooltip appears on mouse hover');
+    await p00.mouse.move(1430, 980);
+    await p00ExTooltip.evaluate(host => {
+        const trigger = host.querySelector('.translation-trigger');
+        trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: 20, clientY: 20 }));
+        trigger.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, pointerType: 'touch', clientX: 20, clientY: 20 }));
+    });
+    eq(await p00ExTooltip.evaluate(host => host.classList.contains('tap-tip-open')), true, 'P0.0 translation tooltip opens on a Touch tap');
+    await p00.setViewportSize({ width: 600, height: 900 });
+    const p00LayoutAt600 = await p00.evaluate(() => {
+        const row = document.querySelector('.p81-example-row');
+        const listen = row?.querySelector('.ex-audio-btn')?.getBoundingClientRect();
+        const translation = row?.querySelector('.translation-trigger')?.getBoundingClientRect();
+        const model = row?.querySelector('.p81-model');
+        const textNode = model && [...(function* walk(node) { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, { acceptNode: text => text.parentElement?.closest('.translation-control') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }); let text; while ((text = walker.nextNode())) yield text; })(model)][0];
+        const range = document.createRange();
+        if (textNode) range.selectNodeContents(textNode);
+        const modelText = textNode ? range.getBoundingClientRect() : null;
+        const overlaps = (a, b) => a && b && a.right > b.left + 0.5 && b.right > a.left + 0.5 && a.bottom > b.top + 0.5 && b.bottom > a.top + 0.5;
+        return { visible: [listen, translation, modelText].every(rect => rect && rect.width > 0 && rect.height > 0), listenTranslationOverlap: overlaps(listen, translation), translationModelOverlap: overlaps(translation, modelText) };
+    });
+    eq(p00LayoutAt600.visible, true, 'P0.0 Example listen, translation, and model remain visible at 600px');
+    eq(p00LayoutAt600.listenTranslationOverlap, false, 'P0.0 Example listen and translation do not overlap at 600px');
+    eq(p00LayoutAt600.translationModelOverlap, false, 'P0.0 Example translation and model do not overlap at 600px');
+    const p00StorageState = await p00.context().storageState();
     await p00.close();
 
     // -----------------------------------------------------------------
@@ -263,13 +331,49 @@ const mimeTypes = {
     eq(d00Module.getRegionalVocabularyDetail(d2_3, 3, 'DE'), '', 'D0.0 noun tooltip has no Sg./Pl. detail');
 
     // Browser check for D0.0: alt-line, Q marker geometry/non-overlap, Mismatch Fire tooltip, subRow
+    const sharedLanguageContext = await browser.newContext({ storageState: p00StorageState });
     const { page: d00Page, errors: d00Errors } = await openWithHook(
         'uebung0.0.html',
         'uebung0.0.js',
         'auditD00',
-        '{saved,showResult,views,drillsData,evaluateGermanAnswer}'
+        '{saved,showResult,views,drillsData,evaluateGermanAnswer,translationControls,translationEligible,TRANSLATION_STORAGE_KEY,TRANSLATION_LANGUAGES,D00_TRANSLATIONS}',
+        sharedLanguageContext
     );
     eq(d00Errors, [], 'D0.0 loads without page errors');
+    const d00TranslationState = await d00Page.evaluate(() => ({
+        examples: Array.from(document.querySelectorAll('.example-box .translation-control')).map(control => ({ hidden: control.hidden, tooltip: control.querySelector('.tooltip-tip')?.textContent || '' })),
+        drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
+        languages: window.auditD00.TRANSLATION_LANGUAGES.map(language => language.id),
+        regionalTranslations: ['DE', 'AT', 'CH'].map(variety => window.auditD00.D00_TRANSLATIONS.ex_drill2[variety].de)
+    }));
+    eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
+    eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
+    eq(d00TranslationState.examples[0].tooltip, 'Français: C’est un test.', 'D0.0 reads the translation language saved on P0.0');
+    eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
+    eq(d00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'D0.0 uses the shared translation language list');
+    eq(d00TranslationState.regionalTranslations, ['Hast du dein Handy dabei?', 'Hast du dein Handy dabei?', 'Hast du dein Natel dabei?'], 'D0.0 German translation follows DE/AT/CH model variant');
+    await d00Page.setViewportSize({ width: 600, height: 900 });
+    const d00LayoutAt600 = await d00Page.evaluate(() => {
+        const row = document.querySelector('#drill1 .drill-example-table tr');
+        const controls = row?.querySelector('.example-audio-cell')?.getBoundingClientRect();
+        const model = row?.querySelector('.example-model-cell')?.getBoundingClientRect();
+        return { controlsVisible: Boolean(controls && controls.width > 0 && controls.height > 0), modelVisible: Boolean(model && model.width > 0 && model.height > 0), overlap: Boolean(controls && model && controls.right > model.left + 0.5 && model.right > controls.left + 0.5 && controls.bottom > model.top + 0.5 && model.bottom > controls.top + 0.5) };
+    });
+    eq(d00LayoutAt600.controlsVisible, true, 'D0.0 Example listen and translation controls remain visible at 600px');
+    eq(d00LayoutAt600.modelVisible, true, 'D0.0 Example model remains visible at 600px');
+    eq(d00LayoutAt600.overlap, false, 'D0.0 Example controls and model do not overlap at 600px');
+    const d00DrillAvailability = await d00Page.evaluate(() => {
+        const a = window.auditD00;
+        a.showResult('d1_1', 'No transcription available.');
+        const errorShown = !a.views.get('d1_1').translationControl.hidden;
+        a.saved.set('d1_1', { raw: 'Ich mache einen Test.', judgment: 'accepted', correct: true });
+        a.showResult('d1_1');
+        const sttShown = !a.views.get('d1_1').translationControl.hidden;
+        return { errorShown, sttShown };
+    });
+    eq(d00DrillAvailability.errorShown, true, 'D0.0 translation appears after empty STT');
+    eq(d00DrillAvailability.sttShown, true, 'D0.0 translation appears after recognized text');
+    await d00Page.evaluate(() => { window.auditD00.saved.delete('d1_1'); window.auditD00.showResult('d1_1'); });
     const d00AltCount = await d00Page.locator('#drill2 .uebung-cue-alt-line').count();
     eq(d00AltCount >= 2, true, 'D0.0 Drill 2 renders .uebung-cue-alt-line for Pattern A');
 
@@ -469,7 +573,9 @@ const mimeTypes = {
         eq(dr2Call && dr2Call.lang, expectedLang, `D0.0 ${reg} Drill 2 TTS lang is ${expectedLang}`);
         eq(dr2Call && dr2Call.text, expectedDr2Text, `D0.0 ${reg} Drill 2 TTS text is ${expectedDr2Text}`);
     }
+    await d00Page.evaluate(() => { localStorage.removeItem(window.auditD00.TRANSLATION_STORAGE_KEY); });
     await d00Page.close();
+    await sharedLanguageContext.close();
 
     await browser.close();
     console.log('PASS p00-d00-template', count);
