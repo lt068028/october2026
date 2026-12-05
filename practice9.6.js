@@ -191,8 +191,8 @@ function normalize(text){return normalizeToken(text);}
 
 const sections=[
  {
-  title:'Drill 1: もう Already vs まだ Yet',
-  instruction:'Use もう to say it is already time. Use まだ to say it is still early.',
+  title:'Drill 1: もう vs まだ — Already vs. Still Only',
+  instruction:'Use もう for already at the time, and まだ for still only at that time.',
   example:[
     {id:'dr1-ex-q',kind:'Q',qa:'question',cueIds:['mou','hachiji','okiru'],cueMarkup:'[もう] / 八時 / おきる',model:'[もう]、八時ですよ。おきてください。',answerRule:{type:'exact',accepted:['もう、八時ですよ。おきてください。','もう、八時です。おきてください。']}},
     {id:'dr1-ex-a',kind:'A',qa:'answer',cueIds:['mada_still','hachiji','mouchotto','neru'],cueMarkup:'[まだ] / 八時 / もうちょっと / ねる',model:'[まだ]、八時です。もうちょっと、ねます。',answerRule:{type:'exact',accepted:['まだ、八時です。もうちょっと、ねます。']}}
