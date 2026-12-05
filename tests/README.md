@@ -1,6 +1,6 @@
 # テスト運用ガイドとテスト一覧
 
-> **版：2026-12-05.2**
+> **版：2026-12-05.3**
 >
 > - 既存のテスト運用方針：ユーザー承認済み（2026-11-14）
 > - 通常テスト／受入テストの区分とPush前検証方式：2026-12-05更新
@@ -38,7 +38,7 @@
 - **エージェント非依存**：利用するエージェントがCodexかAntigravityかによって、テスト範囲・期待値・PASS条件を変えません。両環境で同じテスト資産と共通手順を使えるようにします。環境のNode.js、Playwright、Chromiumのバージョンを確認し、GitHub Actionsと一致しない場合はその差を報告します。
 - **通常テスト・受入テストの正本**：区分・開始条件・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
 - **共通CIランナー**：受入テスト全72件の一括実行は `npm run test:ci`、マニフェストと `tests/*.cjs` の登録状態の照合だけは `npm run test:ci:check` で実行します。GitHub Actionsは `scripts/run-ci-tests.cjs --group <ID>` を各Jobで呼び出し、同じグループ定義・実行ループを使用します。`npm test` は従来どおり `tests/e2e-all-practice-pages.cjs` のみを実行し、全72件を意味しません。通常テストでは対象ファイルを直接 `node tests/...` で実行できます。
-- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub ActionsのNode.jsバージョンはWorkflowの設定を正本とし、現行はNode.js 20です。Node.js 24への更新は後続の環境統一作業で行います。Chromiumの実行ファイルが `/usr/bin/chromium` に存在しなければ、環境変数 `CHROMIUM_PATH` に実行ファイルパスを指定します。共通ランナーはNode.js組み込みAPIのみを使用します。受入テストの `npm run test:ci` はリソース競合を避けるため、7グループを順番に実行し、各グループ内も登録順に実行します。GitHub Actionsは同じグループ定義を使い、7グループを並列Jobで実行します。実行順・並列度は異なりますが、テスト対象と各テストの実行内容は同じです。
+- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub Actionsのテスト実行用Node.jsはWorkflowで24を指定します。`actions/checkout@v5` と `actions/setup-node@v5` もNode.js 24ランタイム対応版です。Artifact保存の `actions/upload-artifact@v4` は今回変更していないため、このアクションに関するNode.jsランタイム警告は残る可能性があります。テスト本体のNode.jsバージョンと、JavaScript Action内部のランタイムは区別して扱います。Chromiumの実行ファイルが `/usr/bin/chromium` に存在しなければ、環境変数 `CHROMIUM_PATH` に実行ファイルパスを指定します。共通ランナーはNode.js組み込みAPIのみを使用します。受入テストの `npm run test:ci` はリソース競合を避けるため、7グループを順番に実行し、各グループ内も登録順に実行します。GitHub Actionsは同じグループ定義を使い、7グループを並列Jobで実行します。実行順・並列度は異なりますが、テスト対象と各テストの実行内容は同じです。
 
 ### 1.5 GitHub Actions CIの起動・重複実行制御
 
