@@ -89,8 +89,8 @@ W('ano','あの','あの','ano','that');
 W('hachiji','八時','はちじ','hachiji','8 o\'clock');
 W('hachijihan','八時半','はちじはん','hachijihan','8:30');
 W('juuniji','十二時','じゅうにじ','jūniji','12 o\'clock');
-W('juushichiji','十七時','じゅうしちじ','jūshichiji','5 p.m.');
-W('nijuuichiji','二十一時','にじゅういちじ','nijūichiji','9 p.m.');
+W('juushichiji','五時','ごじ','goji','5 p.m.');
+W('nijuuichiji','九時','くじ','kuji','9 p.m.');
 W('hirugohan','ひるごはん','ひるごはん','hirugohan','lunch');
 W('uchi','うち','うち','uchi','home');
 W('ofuro','おふろ','おふろ','ofuro','bath');
@@ -151,7 +151,7 @@ W('kau','かう','かう','kau','buy');
 W('mottekuru','もってくる','もってくる','motte kuru','bring');
 
 const dictionary=[
- ['八時半','はちじはん'],['八時','はちじ'],['十二時','じゅうにじ'],['十七時','じゅうしちじ'],['二十一時','にじゅういちじ'],
+ ['八時半','はちじはん'],['八時','はちじ'],['十二時','じゅうにじ'],['五時','ごじ'],['九時','くじ'],
  ['出かける','でかける'],['出かけ','でかけ'],['家にいる','いえにいる'],['家にいま','いえにいま'],
  ['食べる','たべる'],['食べ','たべ'],['仕事する','しごとする'],['仕事し','しごとし'],
  ['帰る','かえる'],['帰っ','かえっ'],['帰り','かえり'],['入る','はいる'],['入っ','はいっ'],['入り','はいり'],
@@ -171,9 +171,9 @@ function leadingFillerLength(text){
 }
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 const comparisonReadings=[
- ['八時半','8じはん'],['八時','8じ'],['十二時','12じ'],['十七時','17じ'],['二十一時','21じ'],
- ['8時半','8じはん'],['8時','8じ'],['12時','12じ'],['17時','17じ'],['21時','21じ'],
- ['はちじはん','8じはん'],['はちじ','8じ'],['じゅうにじ','12じ'],['じゅうしちじ','17じ'],['にじゅういちじ','21じ'],
+ ['八時半','8じはん'],['八時','8じ'],['十二時','12じ'],['五時','17じ'],['十七時','17じ'],['九時','21じ'],['二十一時','21じ'],
+ ['8時半','8じはん'],['8時','8じ'],['12時','12じ'],['5時','17じ'],['17時','17じ'],['9時','21じ'],['21時','21じ'],
+ ['はちじはん','8じはん'],['はちじ','8じ'],['じゅうにじ','12じ'],['ごじ','17じ'],['じゅうしちじ','17じ'],['くじ','21じ'],['にじゅういちじ','21じ'],
  ['時','じ'],['半','はん'],
  ['出かけ','でかけ'],['仕事','しごと'],['勉強','べんきょう'],['電話','でんわ'],
  ['作っ','つくっ'],['作り','つくり'],['作る','つくる'],
@@ -181,12 +181,17 @@ const comparisonReadings=[
  ['話さ','はなさ'],['話し','はなし'],['話す','はなす'],
  ['書か','かか'],['書き','かき'],['書い','かい'],['書く','かく'],
  ['食べ','たべ'],['食べる','たべる'],
- ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','いえに'],['行っ','いっ'],['行き','いき'],['行く','いく'],
+ ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','うちに'],['行っ','いっ'],['行き','いき'],['行く','いく'],
  ['の本','のほん'],['の日','のひ'],['今日','きょう'],['今','いま'],['学校','がっこう'],['新聞','しんぶん'],['友だち','ともだち']
 ];
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
+function normalizeAnswerToken(text,r){
+ let value=String(text??'');
+ if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/(です|ます|だ|る|た)よ(?=[、,。．.!！?？\\s]|$)/gu,'$1');
+ return normalizeToken(value);
+}
 function normalize(text){return normalizeToken(text);}
 
 const sections=[
@@ -207,12 +212,12 @@ const sections=[
     {id:'dr1-2-a',kind:'A',qa:'answer',cueIds:['mada_still','juuniji','mouchotto','shigoto_suru'],model:'まだ、十二時です。もうちょっと、仕事します。',answerRule:{type:'exact',accepted:['まだ、十二時です。もうちょっと、仕事します。']}}
    ],
    [
-    {id:'dr1-3-q',kind:'Q',qa:'question',cueIds:['mou','juushichiji','uchi','kaeru'],model:'もう、十七時ですよ。うちに、帰ってください。',answerRule:{type:'exact',accepted:['もう、十七時ですよ。うちに、帰ってください。','もう、十七時です。うちに、帰ってください。']}},
-    {id:'dr1-3-a',kind:'A',qa:'answer',cueIds:['mada_still','juushichiji','mouchotto','asobu'],model:'まだ、十七時です。もうちょっと、あそびます。',answerRule:{type:'exact',accepted:['まだ、十七時です。もうちょっと、あそびます。']}}
+    {id:'dr1-3-q',kind:'Q',qa:'question',cueIds:['mou','juushichiji','uchi','kaeru'],model:'もう、五時ですよ。うちに、帰ってください。',answerRule:{type:'exact',accepted:['もう、五時ですよ。うちに、帰ってください。','もう、五時です。うちに、帰ってください。']}},
+    {id:'dr1-3-a',kind:'A',qa:'answer',cueIds:['mada_still','juushichiji','mouchotto','asobu'],model:'まだ、五時です。もうちょっと、あそびます。',answerRule:{type:'exact',accepted:['まだ、五時です。もうちょっと、あそびます。']}}
    ],
    [
-    {id:'dr1-4-q',kind:'Q',qa:'question',cueIds:['mou','nijuuichiji','ofuro','hairu'],model:'もう、二十一時ですよ。おふろに、入ってください。',answerRule:{type:'exact',accepted:['もう、二十一時ですよ。おふろに、入ってください。','もう、二十一時です。おふろに、入ってください。']}},
-    {id:'dr1-4-a',kind:'A',qa:'answer',cueIds:['mada_still','nijuuichiji','mouchotto','benkyou_suru'],model:'まだ、二十一時です。もうちょっと、勉強します。',answerRule:{type:'exact',accepted:['まだ、二十一時です。もうちょっと、勉強します。']}}
+    {id:'dr1-4-q',kind:'Q',qa:'question',cueIds:['mou','nijuuichiji','ofuro','hairu'],model:'もう、九時ですよ。おふろに、入ってください。',answerRule:{type:'exact',accepted:['もう、九時ですよ。おふろに、入ってください。','もう、九時です。おふろに、入ってください。']}},
+    {id:'dr1-4-a',kind:'A',qa:'answer',cueIds:['mada_still','nijuuichiji','mouchotto','benkyou_suru'],model:'まだ、九時です。もうちょっと、勉強します。',answerRule:{type:'exact',accepted:['まだ、九時です。もうちょっと、勉強します。']}}
    ]
   ]
  },
@@ -427,7 +432,7 @@ function classifyAnswer(raw,r){
  return DrillAnswer.classifyThreeStage(
   raw,
   candidates,
-  normalizeToken
+  text=>normalizeAnswerToken(text,r)
  );
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
