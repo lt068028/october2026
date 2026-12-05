@@ -391,32 +391,12 @@ function initGermanDrill() {
         translationControls.forEach(control => control.refresh());
     }
 
-    function createTranslationIcon(variant = "languages") {
-        if (variant === "translate" && window.FluentIcons) {
-            return window.FluentIcons.create("translate", 20, "translation-icon translation-icon-translate");
-        }
-        const NS = "http://www.w3.org/2000/svg";
-        const svg = document.createElementNS(NS, "svg");
-        svg.setAttribute("xmlns", NS);
-        svg.setAttribute("width", "20");
-        svg.setAttribute("height", "20");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("stroke", "currentColor");
-        svg.setAttribute("stroke-width", "2");
-        svg.setAttribute("stroke-linecap", "round");
-        svg.setAttribute("stroke-linejoin", "round");
-        svg.setAttribute("aria-hidden", "true");
-        svg.setAttribute("class", "translation-icon translation-icon-languages");
-        ["m5 8 6 6", "m4 14 6-6 2-3", "M2 5h12", "M7 2h1", "m22 22-5-10-5 10", "M14 18h6"].forEach(d => {
-            const path = document.createElementNS(NS, "path");
-            path.setAttribute("d", d);
-            svg.append(path);
-        });
-        return svg;
+    function createTranslationIcon(variant = "bookGlobe") {
+        const iconName = variant === "localLanguageGlobe" ? "localLanguageGlobe" : "bookGlobe";
+        return window.FluentIcons.create(iconName, 20, `translation-icon translation-icon-${iconName}`);
     }
 
-    function createTranslationControl(key, getText, visible = true, iconVariant = "languages") {
+    function createTranslationControl(key, getText, visible = true, iconVariant = "bookGlobe") {
         const parent = node("span", "translation-control notranslate");
         const host = node("span", "tooltip-wrap translation-tooltip");
         const trigger = node("span", "target-word translation-trigger");
@@ -1854,7 +1834,7 @@ function initGermanDrill() {
             exListenBtn.setAttribute("aria-label", "Beispiel anhören");
             exAudioTd.append(exListenBtn);
 
-            const translationIconVariant = drill.number === 1 ? "languages" : "translate";
+            const translationIconVariant = drill.number === 1 ? "bookGlobe" : "localLanguageGlobe";
             const exTranslation = createTranslationControl(
                 `example-${drill.id}`,
                 language => (D00_TRANSLATIONS[`ex_${drill.id}`]?.[currentVariety] || D00_TRANSLATIONS[`ex_${drill.id}`]?.DE)?.[language] || "",

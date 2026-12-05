@@ -248,10 +248,10 @@ const mimeTypes = {
     eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
-    eq(p00TranslationState.examples[0].icon, 'languages', 'P0.0 Drill 1 Example uses Languages SVG');
+    eq(p00TranslationState.examples[0].icon, 'bookGlobe', 'P0.0 Drill 1 Example uses Book Globe SVG');
     eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
-    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'languages'), true, 'P0.0 Drill 1 uses Languages SVG');
-    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'P0.0 Drill 2 uses Translate SVG');
+    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'bookGlobe'), true, 'P0.0 Drill 1 uses Book Globe SVG');
+    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'P0.0 Drill 2 uses Local Language Globe SVG');
     eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
     const p00DrillView = await p00.evaluate(() => {
         const a = window.audit00;
@@ -389,11 +389,11 @@ const mimeTypes = {
     eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
     eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
     eq(d00TranslationState.examples.every(example => example.svgVisible), true, 'D0.0 Ex translation SVGs render with non-zero bounding rect');
-    eq(d00TranslationState.examples.map(example => example.icon), ['languages', 'translate'], 'D0.0 Ex1 uses Languages SVG and Ex2 uses Translate SVG');
+    eq(d00TranslationState.examples.map(example => example.icon), ['bookGlobe', 'localLanguageGlobe'], 'D0.0 Ex1 uses Book Globe SVG and Ex2 uses Local Language Globe SVG');
     eq(d00TranslationState.examples[0].tooltip, 'C’est un test.', 'D0.0 reads the translation language saved on P0.0 without language label prefix');
     eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
-    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'languages'), true, 'D0.0 Drill 1 uses Languages SVG');
-    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'D0.0 Drill 2 uses Translate SVG');
+    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'bookGlobe'), true, 'D0.0 Drill 1 uses Book Globe SVG');
+    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 2 uses Local Language Globe SVG');
     eq(d00TranslationState.languages, [
         { id: 'en', label: 'English' },
         { id: 'ja', label: 'Japanese' },
