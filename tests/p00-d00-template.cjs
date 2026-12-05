@@ -248,9 +248,9 @@ const mimeTypes = {
     eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
-    eq(p00TranslationState.examples[0].icon, 'bookGlobe', 'P0.0 Drill 1 Example uses Book Globe SVG');
+    eq(p00TranslationState.examples[0].icon, 'localLanguageGlobe', 'P0.0 Drill 1 Example uses Local Language Globe SVG');
     eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
-    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'bookGlobe'), true, 'P0.0 Drill 1 uses Book Globe SVG');
+    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'localLanguageGlobe'), true, 'P0.0 Drill 1 uses Local Language Globe SVG');
     eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'P0.0 Drill 2 uses Local Language Globe SVG');
     eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
     const p00DrillView = await p00.evaluate(() => {
@@ -389,11 +389,26 @@ const mimeTypes = {
     eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
     eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
     eq(d00TranslationState.examples.every(example => example.svgVisible), true, 'D0.0 Ex translation SVGs render with non-zero bounding rect');
-    eq(d00TranslationState.examples.map(example => example.icon), ['bookGlobe', 'localLanguageGlobe'], 'D0.0 Ex1 uses Book Globe SVG and Ex2 uses Local Language Globe SVG');
+    eq(d00TranslationState.examples.map(example => example.icon), ['localLanguageGlobe', 'localLanguageGlobe'], 'D0.0 Ex1 and Ex2 use Local Language Globe SVG');
     eq(d00TranslationState.examples[0].tooltip, 'C’est un test.', 'D0.0 reads the translation language saved on P0.0 without language label prefix');
     eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
-    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'bookGlobe'), true, 'D0.0 Drill 1 uses Book Globe SVG');
+    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 1 uses Local Language Globe SVG');
     eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'localLanguageGlobe'), true, 'D0.0 Drill 2 uses Local Language Globe SVG');
+
+    // Translation tooltip must remain active even while Auto-Compare relay playback is running
+    const d00RelayTipActive = await d00Page.evaluate(() => {
+        const a = window.auditD00;
+        a.saved.set('d1_1', { raw: 'Ich mache einen Test.', judgment: 'accepted', correct: true });
+        a.showResult('d1_1');
+        const tok = window.DrillTooltips?.beginAudioAction?.();
+        const host = a.views.get('d1_1').translationControl.querySelector('.translation-tooltip');
+        const suppressed = host?.hasAttribute('data-tip-action-suppressed');
+        window.DrillTooltips?.endAudioAction?.(tok);
+        a.saved.delete('d1_1');
+        a.showResult('d1_1');
+        return !suppressed;
+    });
+    eq(d00RelayTipActive, true, 'D0.0 translation tooltip is not suppressed during relay audio playback');
     eq(d00TranslationState.languages, [
         { id: 'en', label: 'English' },
         { id: 'ja', label: 'Japanese' },

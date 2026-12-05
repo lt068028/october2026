@@ -325,7 +325,7 @@
     let audioTokenSeq = 0;
 
     const suppressActionHost = host => {
-        if (!host || isStatusIndicator(host)) return;
+        if (!host || isStatusIndicator(host) || host.matches('.translation-tooltip')) return;
         host.setAttribute('data-tip-action-suppressed', 'true');
         host.classList.remove('is-tip-open');
         const tip = host.querySelector('.tooltip-tip, .custom-tip-box') || document.getElementById(host.dataset.portalTip || '');

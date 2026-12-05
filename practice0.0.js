@@ -858,20 +858,19 @@ function closeTranslationMenus(except=null){
 function refreshTranslationControls(){
  translationControls.forEach(control=>control.refresh());
 }
-function createTranslationIcon(variant='bookGlobe'){
- const iconName=variant==='localLanguageGlobe'?'localLanguageGlobe':'bookGlobe';
- return window.FluentIcons.create(iconName,20,`translation-icon translation-icon-${iconName}`);
+function createTranslationIcon(){
+ return window.FluentIcons.create('localLanguageGlobe',20,'translation-icon translation-icon-localLanguageGlobe');
 }
-function createTranslationControl(key,getText,visible=true,iconVariant='bookGlobe'){
+function createTranslationControl(key,getText,visible=true){
  const parent=node('span','translation-control notranslate');
  const host=node('span','tooltip-wrap translation-tooltip');
  const trigger=node('span','target-word translation-trigger');
  trigger.tabIndex=0;trigger.setAttribute('role','button');trigger.setAttribute('aria-label','Translation');
  trigger.setAttribute('aria-expanded','false');
- trigger.dataset.translationIcon=iconVariant;
+ trigger.dataset.translationIcon='localLanguageGlobe';
  const tipId=`p00-translation-tip-${++createTranslationControl.sequence}`;
  trigger.setAttribute('aria-describedby',tipId);
- trigger.append(createTranslationIcon(iconVariant));
+ trigger.append(createTranslationIcon());
  const tip=node('span','tooltip-tip');tip.id=tipId;tip.setAttribute('role','tooltip');
  host.append(trigger,tip);
  const menu=node('span','translation-language-menu');menu.hidden=true;menu.setAttribute('role','group');menu.setAttribute('aria-label','Translation language');
