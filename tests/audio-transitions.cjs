@@ -46,7 +46,8 @@ function mock(){
  assert.notEqual(await p.evaluate(()=>getComputedStyle([...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.startsWith('🎙️とる'))[1]).cursor),'not-allowed',name+' enabled record cursor');checks++;
  await start(p,1);await finish(p);await start(p,0);await finish(p);assert.deepEqual(p.errors,[],name);checks++}await p.close()}
  for(const name of ['pronunciation1','pronunciation2']){const p=await open(name);await p.evaluate(()=>states[0].listenBtn.click());await p.waitForTimeout(30);console.log('MODEL',name,await p.evaluate(()=>({record:states[0].recordBtn.disabled,otherListen:states[1]?.listenBtn.disabled,toggle:document.querySelector('#toggleRecordMode').disabled})));if(!process.env.BASELINE){assert(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.startsWith('🔊きく')).every(b=>b.disabled)),name+' other listens blocked during mic capture');checks++;
- assert.equal(await p.locator('#voiceDropdownBtn').evaluate(b=>getComputedStyle(b).cursor),'not-allowed',name+' Voice cursor');checks++;
+ assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' Voice disabled during model capture');checks++;
+ assert.equal(await p.locator('#voiceDropdownBtn').evaluate(b=>getComputedStyle(b).cursor),'default',name+' Voice cursor');checks++;
  assert.equal(await p.locator('#toggleRecordMode').evaluate(b=>getComputedStyle(b.parentElement.querySelector('.slider')).cursor),'not-allowed',name+' toggle cursor');checks++;
  }
  await p.evaluate(()=>t.spoken.at(-1).onend());await p.waitForTimeout(300);
