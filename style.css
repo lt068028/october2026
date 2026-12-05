@@ -7975,8 +7975,8 @@ body.dark-mode.index2-page .index2-hero h1 span {
     background: color-mix(in srgb, var(--accent-color) 20%, transparent);
     outline-color: var(--accent-color);
 }
-.practice00-page .p81-example-row .p81-model,
-.uebung00-page .example-box .drill-example-table .example-model-cell {
+.practice00-page .p81-example-row .p81-model:has(> .translation-control),
+.uebung00-page .example-box .drill-example-table .example-model-cell:has(> .translation-control) {
     display: flex;
     width: 100%;
     align-items: baseline;
