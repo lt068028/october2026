@@ -64,11 +64,13 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         const dr2a = a.rowsFor(1)[0][1];
         const dr2ShortOnly = a.evaluateAnswer('いいえ、まだです。', dr2a);
         const dr1q = a.rowsFor(0)[0][0];
+        const dr1TwoQ = a.rowsFor(0)[1][0];
         const dr1a = a.rowsFor(0)[0][1];
         const dr1FiveQ = a.rowsFor(0)[2][0];
         const dr1NineQ = a.rowsFor(0)[3][0];
         const timeArabic = a.evaluateAnswer('もう、8時半です。出かけてください。', dr1q);
         const formalOptionalYo = a.evaluateAnswer('もう、8時半ですよ 出かけてください。', dr1q);
+        const formalOptionalYoNoon = a.evaluateAnswer('もう、12時ですよ ひるごはんを、食べてください。', dr1TwoQ);
         const houseUchi = a.evaluateAnswer('まだ、8時半です。もうちょっと、うちにいます。', dr1a);
         const houseKanji = a.evaluateAnswer('もう、五時ですよ。家に、帰ってください。', dr1FiveQ);
         const old17Hour = a.evaluateAnswer('もう、17時ですよ。家に、帰ってください。', dr1FiveQ);
@@ -77,14 +79,15 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         const keepsKatakana = a.rowsFor(2)[2][0].hira.includes('ジム')
             && a.rowsFor(3)[0][0].hira.includes('レポート')
             && a.rowsFor(4)[1][0].hira.includes('テスト');
-        return { selfFailures, kanjiInHira, dr2ShortOnly, timeArabic, formalOptionalYo, houseUchi, houseKanji, old17Hour, old21Hour, modelTimes, keepsKatakana };
+        return { selfFailures, kanjiInHira, dr2ShortOnly, timeArabic, formalOptionalYo, formalOptionalYoNoon, houseUchi, houseKanji, old17Hour, old21Hour, modelTimes, keepsKatakana };
     });
 
     assert.deepEqual(res.selfFailures, [], 'All 5 drills across all 3 styles self-evaluate as accepted');
     assert.deepEqual(res.kanjiInHira, [], 'Hiragana Only has no kanji');
     assert.equal(res.dr2ShortOnly, 'incomplete', 'Drill 2 requires 2 sentences (short answer is incomplete)');
     assert.equal(res.timeArabic, 'accepted', 'Time expression accepts Arabic numerals (8時)');
-    assert.equal(res.formalOptionalYo, 'accepted', 'Formal Dr1 accepts optional よ at an internal declarative clause');
+    assert.equal(res.formalOptionalYo, 'accepted', 'Formal Dr1-1 accepts optional よ at an internal declarative clause');
+    assert.equal(res.formalOptionalYoNoon, 'accepted', 'Formal Dr1-2 accepts optional よ at an internal declarative clause');
     assert.equal(res.houseUchi, 'accepted', 'Dr1 accepts うち as a reading variant of 家 in the home context');
     assert.equal(res.houseKanji, 'accepted', 'Dr1 accepts STT 家 for model うち');
     assert.equal(res.old17Hour, 'accepted', 'Dr1 retains 17時 as a recognition variant of 五時 (5 p.m.)');
