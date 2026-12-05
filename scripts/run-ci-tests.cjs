@@ -121,6 +121,19 @@ function printList(config) {
   console.log('CI excluded: ' + config.excluded.length);
 }
 
+function resolveChromiumPath() {
+  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
+
+  const systemChromiumPath = '/usr/bin/chromium';
+  if (fs.existsSync(systemChromiumPath)) return systemChromiumPath;
+
+  try {
+    return require('playwright').chromium.executablePath();
+  } catch (error) {
+    throw new Error('Unable to resolve Chromium executable: ' + error.message);
+  }
+}
+
 function appendStepSummary(group, results, durationMs) {
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;
   if (!summaryPath) return;
@@ -205,10 +218,10 @@ async function runGroup(group) {
   console.log('============================================================');
 
   const started = Date.now();
-  const childEnv = { ...process.env };
-  if (!childEnv.CHROMIUM_PATH && fs.existsSync('/usr/bin/chromium')) {
-    childEnv.CHROMIUM_PATH = '/usr/bin/chromium';
-  }
+  const childEnv = {
+    ...process.env,
+    CHROMIUM_PATH: resolveChromiumPath()
+  };
 
   const results = [];
   for (let index = 0; index < group.tests.length; index += 1) {

@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
 const root=path.resolve(__dirname,'..'),source=fs.readFileSync(path.join(__dirname,'practice21.cjs'),'utf8');
 const mock=source.slice(source.indexOf('function mock()'),source.indexOf('(async()=>'));
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let checks=0;
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});let checks=0;
  const check=(a,b,label)=>{assert.deepEqual(a,b,label);checks++};
  const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.addInitScript('('+mock.trim()+')()');
  const errors=[];page.on('pageerror',e=>errors.push(e.message));

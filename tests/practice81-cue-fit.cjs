@@ -40,7 +40,7 @@ async function checkLayout(page,check,context={}){
 }
 module.exports={checkLayout};
 if(require.main===module)(async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']}),page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const audio=fs.readFileSync(path.join(__dirname,'audio-relay.cjs'),'utf8'),mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=>'));
  await page.addInitScript('('+mock.trim()+')();');
  await page.route('http://practice81.test/**',r=>{const file=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(file))return r.fulfill({status:404,body:''});let s=fs.readFileSync(file,'utf8');if(file.endsWith('practice8.1.js'))s=s.replace(/\}\)\(\);\s*$/,'window.layout81={saved,views,choices,rowsFor,keyFor,render,showResult};})();');return r.fulfill({body:s,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});});

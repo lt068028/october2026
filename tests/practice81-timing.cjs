@@ -6,7 +6,7 @@ const audio=fs.readFileSync(path.join(__dirname,'audio-relay.cjs'),'utf8'),mock=
 async function open(browser,hasTouch=false){const page=await browser.newPage({viewport:{width:375,height:1000},hasTouch});page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));await page.addInitScript('('+mock.trim()+')();');
  await page.route('http://final81.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f,'utf8');if(f.endsWith('practice8.1.js'))s=s.replace(/\}\)\(\);\s*$/,'window.final81={rowsFor,choices,saved,views,render,showResult,keyFor,matchesAnswer,words,comparisonOptionOrder};})();');return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});await page.goto('http://final81.test/practice8.1.html');return page;}
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
  for(const scenario of ['denied','autostop','pre-speech','upper','recognition-error']){
   const p=await open(browser);if(scenario!=='denied')await p.clock.install();console.log('TIMING',scenario);
   await p.locator('#togglePlaybackMode').evaluate(e=>e.click());

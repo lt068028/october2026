@@ -1,7 +1,7 @@
 const{chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),s=fs.readFileSync(path.join(__dirname,'practice2-next.cjs'),'utf8');
 const mock=new Function(s.slice(s.indexOf('function mock()'),s.indexOf('(async()=>'))+';return mock')();
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let count=0;const eq=(a,e,label)=>{assert.deepEqual(a,e,label);count++};
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});let count=0;const eq=(a,e,label)=>{assert.deepEqual(a,e,label);count++};
 const p=await b.newPage();await p.addInitScript(mock);await p.route('http://shared.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);return r.fulfill({status:fs.existsSync(f)?200:404,body:fs.existsSync(f)?fs.readFileSync(f):'',contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.json')?'application/json':'text/html'});});
 for(const name of ['practice1.1','practice1.2','practice2.1','practice2.2','practice2.3','practice7.1','practice7.2','practice7.3','practice8.1','practice8.2','pronunciation1','pronunciation2','composition1']){
  const errors=[];const error=e=>errors.push(e.message);p.on('pageerror',error);await p.goto('http://shared.test/'+name+'.html');

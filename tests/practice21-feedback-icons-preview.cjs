@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),out=process.env.FEEDBACK_PREVIEW_OUTPUT||'/tmp/p21-feedback-preview';
 fs.mkdirSync(out,{recursive:true});let count=0;const check=(v,label)=>{assert.ok(v,label);count++};
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});try{
  for(const width of [375,600,1440])for(const theme of ['light','dark']){
   const page=await browser.newPage({viewport:{width,height:1000},colorScheme:theme});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{window.recordingCalls=0;window.MediaRecorder=function(){window.recordingCalls++;throw Error('Static preview must not record')};});

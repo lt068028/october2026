@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const code=fs.readFileSync(path.join(__dirname,'content-layout.cjs'),'utf8');
 const h=new Function('require','__dirname','process',code.slice(0,code.indexOf('\n(async()=>{const browser'))+';return {open,settings,settle,inspect};')(require,__dirname,process);
 const root=path.resolve(__dirname,'..'),failures=[],observations=[];let checks=0;function check(ok,label,details){checks++;if(!ok)failures.push({label,details});}
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const p=await h.open(browser,'practice2.2',root),before=process.env.CONTENT_BASELINE?await h.open(browser,'practice2.2',process.env.CONTENT_BASELINE):null;
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});const p=await h.open(browser,'practice2.2',root),before=process.env.CONTENT_BASELINE?await h.open(browser,'practice2.2',process.env.CONTENT_BASELINE):null;
 for(const mode of ['kanji','hiragana'])for(const hint of ['hover','paren','off'])for(const style of ['formal','informal','casual']){
  for(const q of[p,before].filter(Boolean)){await q.emulateMedia({colorScheme:style==='casual'?'dark':'light'});await h.settings(q,mode,hint,style);}
  for(const width of [375,458,459,460,461,600,1280]){

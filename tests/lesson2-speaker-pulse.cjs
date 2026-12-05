@@ -3,7 +3,7 @@ const root=path.resolve(__dirname,'..');
 const source=fs.readFileSync(path.join(__dirname,'practice21.cjs'),'utf8');
 const mock=source.slice(source.indexOf('function mock()'),source.indexOf('(async()=>'));
 (async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let count=0;const report=[];
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});let count=0;const report=[];
  for(const name of ['practice2.1','practice2.2']){
   const p=await b.newPage();await p.addInitScript('('+mock.trim()+')()');
   await p.route('http://pulse.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);return fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.json')?'application/json':'image/png'}):r.fulfill({status:404,body:''});});

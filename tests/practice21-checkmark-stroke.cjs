@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),base=process.env.CHECKMARK_BASELINE_ROOT
 const prefix=fs.readFileSync(path.join(__dirname,'practice21-keep-going.cjs'),'utf8').split('(async () => {')[0];const {open,settle}=new Function('require','__dirname',prefix+';return {open,settle};')(require,__dirname);
 const out=process.env.CHECKMARK_OUTPUT||'/tmp/p21-checkmark-stroke';fs.mkdirSync(out,{recursive:true});let checks=0;const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++};
 async function fixture(p,raw,isCorrect=true,judgment){await p.evaluate(({raw,isCorrect,judgment})=>{const k=Object.keys(practice2State.views)[0];practice2State.savedResults[k]={rawTranscript:raw,expectedText:raw,modelText:raw,isCorrect,...(judgment?{judgment}:{})};renderAll();},{raw,isCorrect,judgment});await settle(p);}
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{const p=await open(b,root),old=await open(b,base);const records=[];
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});try{const p=await open(b,root),old=await open(b,base);const records=[];
 for(const width of [375,600,1440])for(const theme of ['light','dark']){
  for(const q of [p,old]){await q.setViewportSize({width,height:1000});await q.emulateMedia({colorScheme:theme});}
  for(const raw of ['これはほんです。','これは長い抽出テキストの表示見本です。'.repeat(8),'LongUnbrokenText'.repeat(20)]){

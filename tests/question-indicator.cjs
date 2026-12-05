@@ -4,7 +4,7 @@ const {chromium} = require('playwright'), fs = require('fs'), path = require('pa
 const root = path.resolve(__dirname, '..');
 
 (async () => {
-    const browser = await chromium.launch({executablePath: '/usr/bin/chromium', args: ['--no-sandbox']});
+    const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox']});
     let checks = 0;
     const check = (a, b, label) => { assert.deepEqual(a, b, label); checks++; };
 

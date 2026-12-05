@@ -8,7 +8,7 @@ const harness=fs.readFileSync(path.join(__dirname,'practice21-keep-going.cjs'),'
 const {open,settle}=new Function('require','__dirname',harness+';return {open,settle};')(require,__dirname);
 let count=0;const eq=(a,b,label)=>{assert.deepEqual(a,b,label);count++};
 async function answer(p,raw){return p.evaluate(raw=>{isAutoPlay=false;const key=Object.keys(practice2State.views)[0],v=practice2State.views[key];processResult(raw,'これはほんです。',()=> 'これは本です。',v.resultSpan,v.correctionBox,v.corrListenBtn,v.corrTextSpan,()=>null,1,key);return {key,saved:practice2State.savedResults[key]};},raw);}
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});try{
  const p=await open(b,root),old=await open(b,baseline);
  eq(await p.locator('.feedback-status').count(),0,'initially no verdict');
  for(const width of [375,600,1440])for(const theme of ['light','dark']){

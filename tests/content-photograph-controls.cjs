@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const code=fs.readFileSync(path.join(__dirname,'content-layout.cjs'),'utf8');
 const h=new Function('require','__dirname','process',code.slice(0,code.indexOf('\n(async()=>{const browser'))+';return {open,settings,settle};')(require,__dirname,process);
 const root=path.resolve(__dirname,'..'),failures=[],observations=[];let checks=0;function check(ok,label,details){checks++;if(!ok)failures.push({label,details});}
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});for(const name of ['practice2.1','practice2.2','practice2.3']){
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});for(const name of ['practice2.1','practice2.2','practice2.3']){
  const p=await h.open(browser,name,root);
  for(const width of [375,422,423,424,449,450,451,600,760,850,900,1024,1280])for(const mode of ['kanji','hiragana'])for(const hint of ['hover','paren']){
   await p.setViewportSize({width,height:1100});await h.settings(p,mode,hint,mode==='kanji'?'formal':'casual');

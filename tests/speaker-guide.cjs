@@ -18,7 +18,7 @@ function mock(){
  window.AudioContext=class{constructor(){this.state='running';this.sampleRate=48000}resume(){return Promise.resolve()}close(){this.state='closed';return Promise.resolve()}createMediaStreamSource(){return{connect(){},disconnect(){}}}createAnalyser(){return{fftSize:2048,getFloatTimeDomainData(a){a.fill(t.speaking?.08:0)},disconnect(){}}}decodeAudioData(){const buffer={sampleRate:48000,numberOfChannels:1,length:48000,getChannelData:()=>new Float32Array(48000)};if(t.decodeDefer)return new Promise(resolve=>t.decodes.push(()=>resolve(buffer)));return Promise.resolve(buffer)}};
 }
 (async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let count=0;const check=(a,v,msg)=>{assert.deepEqual(a,v,msg);count++};
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});let count=0;const check=(a,v,msg)=>{assert.deepEqual(a,v,msg);count++};
  for(const n of ['2.1','2.2','2.3']){const p=await b.newPage({viewport:{width:600,height:1000}});await p.addInitScript(mock);await p.route('http://guide.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);return r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});});await p.goto('http://guide.test/practice'+n+'.html');
  if(n!=='2.3')check(await p.locator('.p21-photo-context').count(),0,n+' no Who guide');
  const boxes=p.locator('.example-box');

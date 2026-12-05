@@ -4,7 +4,7 @@ const code=fs.readFileSync(path.join(__dirname,'content-layout.cjs'),'utf8');
 const h=new Function('require','__dirname','process',code.slice(0,code.indexOf('\n(async()=>{const browser'))+';return {open,settings,settle};')(require,__dirname,process);
 const names=(process.env.PRACTICE_PAGES||'practice1.1 practice1.2 practice2.1 practice2.2 practice2.3 practice7.1 practice7.2 practice7.3 practice8.1 practice8.2 practice8.3').split(/[ ,]+/),root=path.resolve(__dirname,'..');
 let checks=0;const failures=[],boundaries=[],native=[];function check(ok,label,detail){checks++;if(!ok)failures.push({label,detail});}
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});for(const name of names){
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});for(const name of names){
  const p=await h.open(browser,name,root);
  for(const mode of ['kanji','hiragana']){
   await h.settings(p,mode,'hover','formal');

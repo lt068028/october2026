@@ -23,7 +23,7 @@ async function inspect(p){await settle(p);return p.evaluate(()=>{
  geometry:[...document.querySelectorAll('.p22-conversation-line,.example-box,.drill-cue-cell,.recording-actions,.example-box button')].map(rect),
  indicators:[...document.querySelectorAll('.question-indicator')].map(e=>e.innerHTML)};
  });}
-(async()=>{fs.mkdirSync(output,{recursive:true});const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});try{
+(async()=>{fs.mkdirSync(output,{recursive:true});const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});try{
  const p=await open(b,root),old=baseline?await open(b,baseline):null,reference=approved?await open(b,approved):null;
  for(const width of [375,600,1440])for(const theme of ['light','dark']){
   for(const q of [p,old,reference].filter(Boolean)){await q.setViewportSize({width,height:1000});await q.emulateMedia({colorScheme:theme});}

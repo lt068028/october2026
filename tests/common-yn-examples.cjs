@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..');
 (async()=>{
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});let checks=0;
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});let checks=0;
  const eq=(a,e,label)=>{assert.deepEqual(a,e,label);checks++;};
  for(const name of ['practice1.2','practice7.1','practice7.2','practice7.3','practice8.1','practice8.2']){
   const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));

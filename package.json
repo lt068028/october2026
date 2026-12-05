@@ -12,6 +12,7 @@
     "test:ci:check": "node scripts/run-ci-tests.cjs --check"
   },
   "devDependencies": {
-    "playwright": "^1.48.0"
+    "playwright": "1.65.2",
+    "pngjs": "7.0.0"
   }
 }

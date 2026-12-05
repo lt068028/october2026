@@ -12,7 +12,7 @@ async function audit(p,key){
  check(examples.every(b=>b.x>=b.container.x-1&&b.right<=b.container.right+1),key+' Example playback fits',examples);
  observations.push({key,width:a.width,tables:a.tables.length,rows:a.tables.reduce((n,t)=>n+t.rows.length,0),examples:examples.length});
 }
-(async()=>{const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});for(const name of names){
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});for(const name of names){
  const p=await harness.open(browser,name,root);
  for(const [width,mode,style]of [[600,'hiragana','informal'],[850,'kanji','casual']]){
   await p.setViewportSize({width,height:1100});await harness.settings(p,mode,'paren',style);

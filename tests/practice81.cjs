@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 const audioSource=fs.readFileSync(path.join(__dirname,'audio-relay.cjs'),'utf8');
 const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.indexOf('(async()=>'));
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  let checks=0;const check=(a,b,label)=>{assert.deepEqual(a,b,label);checks++};
  await page.addInitScript('('+mock.trim()+')();');
