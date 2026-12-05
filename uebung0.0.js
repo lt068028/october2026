@@ -6,33 +6,33 @@
 // -------------------------------------------------------------
 const TRANSLATION_STORAGE_KEY = "october2026.translationLanguage";
 const TRANSLATION_LANGUAGES = [
-    { id: "en", label: "English" }, { id: "de", label: "Deutsch" },
+    { id: "en", label: "English" }, { id: "ja", label: "Japanese" },
     { id: "it", label: "Italiano" }, { id: "fr", label: "Français" },
     { id: "es", label: "Español" }
 ];
 const D00_TRANSLATIONS = {
-    ex_drill1: { DE: { en: "This is a test.", de: "Das ist ein Test.", it: "Questo è un test.", fr: "C’est un test.", es: "Esto es una prueba." } },
-    d1_1: { DE: { en: "I am taking a test.", de: "Ich mache einen Test.", it: "Sto facendo un test.", fr: "Je passe un test.", es: "Estoy haciendo una prueba." } },
-    d1_2: { DE: { en: "I am starting a test.", de: "Ich beginne einen Test.", it: "Sto iniziando un test.", fr: "Je commence un test.", es: "Estoy empezando una prueba." } },
+    ex_drill1: { DE: { en: "This is a test.", ja: "これはテストです。", it: "Questo è un test.", fr: "C’est un test.", es: "Esto es una prueba." } },
+    d1_1: { DE: { en: "I am taking a test.", ja: "テストを受けます。", it: "Sto facendo un test.", fr: "Je passe un test.", es: "Estoy haciendo una prueba." } },
+    d1_2: { DE: { en: "I am starting a test.", ja: "テストを始めます。", it: "Sto iniziando un test.", fr: "Je commence un test.", es: "Estoy empezando una prueba." } },
     ex_drill2: {
-        DE: { en: "Have you got your mobile phone with you?", de: "Hast du dein Handy dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
-        AT: { en: "Have you got your mobile phone with you?", de: "Hast du dein Handy dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
-        CH: { en: "Have you got your mobile phone with you?", de: "Hast du dein Natel dabei?", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" }
+        DE: { en: "Have you got your mobile phone with you?", ja: "携帯電話を持っていますか？", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
+        AT: { en: "Have you got your mobile phone with you?", ja: "携帯電話を持っていますか？", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" },
+        CH: { en: "Have you got your mobile phone with you?", ja: "携帯電話を持っていますか？", it: "Hai con te il cellulare?", fr: "As-tu ton téléphone portable avec toi ?", es: "¿Llevas contigo el móvil?" }
     },
     d2_1: {
-        DE: { en: "Are you buying potatoes today?", de: "Kaufst du heute Kartoffeln?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
-        AT: { en: "Are you buying potatoes today?", de: "Kaufst du heute Erdäpfel?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
-        CH: { en: "Are you buying potatoes today?", de: "Kaufst du heute Kartoffeln?", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" }
+        DE: { en: "Are you buying potatoes today?", ja: "今日、じゃがいもを買いますか？", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
+        AT: { en: "Are you buying potatoes today?", ja: "今日、じゃがいもを買いますか？", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" },
+        CH: { en: "Are you buying potatoes today?", ja: "今日、じゃがいもを買いますか？", it: "Compri patate oggi?", fr: "Est-ce que tu achètes des pommes de terre aujourd’hui ?", es: "¿Compras patatas hoy?" }
     },
     d2_2: {
-        DE: { en: "Would you like an apricot?", de: "Möchtest du eine Aprikose?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
-        AT: { en: "Would you like an apricot?", de: "Möchtest du eine Marille?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
-        CH: { en: "Would you like an apricot?", de: "Möchtest du eine Aprikose?", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" }
+        DE: { en: "Would you like an apricot?", ja: "あんずはいかがですか？", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
+        AT: { en: "Would you like an apricot?", ja: "あんずはいかがですか？", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" },
+        CH: { en: "Would you like an apricot?", ja: "あんずはいかがですか？", it: "Vorresti un’albicocca?", fr: "Voudrais-tu un abricot ?", es: "¿Te gustaría un albaricoque?" }
     },
     d2_3: {
-        DE: { en: "Are you going to work today?", de: "Gehst du heute zur Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
-        AT: { en: "Are you going to work today?", de: "Gehst du heute in die Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
-        CH: { en: "Are you going to work today?", de: "Gehst du heute auf die Arbeit?", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al lavoro oggi?" }
+        DE: { en: "Are you going to work today?", ja: "今日、仕事に行きますか？", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
+        AT: { en: "Are you going to work today?", ja: "今日、仕事に行きますか？", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al trabajo hoy?" },
+        CH: { en: "Are you going to work today?", ja: "今日、仕事に行きますか？", it: "Vai al lavoro oggi?", fr: "Est-ce que tu vas au travail aujourd’hui ?", es: "¿Vas al lavoro oggi?" }
     }
 };
 const drillsData = [
@@ -391,7 +391,32 @@ function initGermanDrill() {
         translationControls.forEach(control => control.refresh());
     }
 
-    function createTranslationControl(key, getText, visible = true) {
+    function createTranslationIcon(variant = "languages") {
+        if (variant === "translate" && window.FluentIcons) {
+            return window.FluentIcons.create("translate", 20, "translation-icon translation-icon-translate");
+        }
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("xmlns", NS);
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("class", "translation-icon translation-icon-languages");
+        ["m5 8 6 6", "m4 14 6-6 2-3", "M2 5h12", "M7 2h1", "m22 22-5-10-5 10", "M14 18h6"].forEach(d => {
+            const path = document.createElementNS(NS, "path");
+            path.setAttribute("d", d);
+            svg.append(path);
+        });
+        return svg;
+    }
+
+    function createTranslationControl(key, getText, visible = true, iconVariant = "languages") {
         const parent = node("span", "translation-control notranslate");
         const host = node("span", "tooltip-wrap translation-tooltip");
         const trigger = node("span", "target-word translation-trigger");
@@ -399,9 +424,10 @@ function initGermanDrill() {
         trigger.setAttribute("role", "button");
         trigger.setAttribute("aria-label", "Translation");
         trigger.setAttribute("aria-expanded", "false");
+        trigger.dataset.translationIcon = iconVariant;
         const tipId = `d00-translation-tip-${++createTranslationControl.sequence}`;
         trigger.setAttribute("aria-describedby", tipId);
-        trigger.append(window.FluentIcons.create("translate", 20));
+        trigger.append(createTranslationIcon(iconVariant));
         const tip = node("span", "tooltip-tip");
         tip.id = tipId;
         tip.setAttribute("role", "tooltip");
@@ -412,7 +438,8 @@ function initGermanDrill() {
         menu.setAttribute("aria-label", "Translation language");
         const refresh = () => {
             const language = TRANSLATION_LANGUAGES.find(item => item.id === translationLanguage) || TRANSLATION_LANGUAGES[0];
-            tip.textContent = `${language.label}: ${String(getText(language.id) || "")}`;
+            tip.textContent = String(getText(language.id) || "");
+            tip.setAttribute("lang", language.id);
             menu.querySelectorAll("button[data-language]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.language === language.id)));
             host.dataset.translationKey = key;
             parent.hidden = !visible && !translationEligible.has(key);
@@ -1825,14 +1852,21 @@ function initGermanDrill() {
             exListenBtn.dataset.isExAudio = "true";
             exListenBtn.dataset.audioRole = "listen";
             exListenBtn.setAttribute("aria-label", "Beispiel anhören");
-            const exTranslation = createTranslationControl(`example-${drill.id}`, language => D00_TRANSLATIONS[`ex_${drill.id}`]?.[currentVariety]?.[language] || "", true);
-            exAudioTd.append(exListenBtn, exTranslation);
+            exAudioTd.append(exListenBtn);
+
+            const translationIconVariant = drill.number === 1 ? "languages" : "translate";
+            const exTranslation = createTranslationControl(
+                `example-${drill.id}`,
+                language => (D00_TRANSLATIONS[`ex_${drill.id}`]?.[currentVariety] || D00_TRANSLATIONS[`ex_${drill.id}`]?.DE)?.[language] || "",
+                true,
+                translationIconVariant
+            );
 
             // Model text
             const exModelTd = node("td", "example-model-cell");
             const exModelSpan = node("span", "model-text");
             exModelSpan.innerHTML = highlightGrammar(exModelSentence);
-            exModelTd.append(exModelSpan);
+            exModelTd.append(exModelSpan, exTranslation);
 
             exRow.append(exCueTd, exArrowTd, exAudioTd, exModelTd);
             exBody.append(exRow);
@@ -1884,7 +1918,12 @@ function initGermanDrill() {
                 listenBtn.classList.add("drill-listen-btn");
                 listenBtn.dataset.audioRole = "listen";
                 listenBtn.setAttribute("aria-label", "Modellantwort anhören");
-                const translationControl = createTranslationControl(item.id, language => D00_TRANSLATIONS[item.id]?.[currentVariety]?.[language] || "", false);
+                const translationControl = createTranslationControl(
+                    item.id,
+                    language => (D00_TRANSLATIONS[item.id]?.[currentVariety] || D00_TRANSLATIONS[item.id]?.DE)?.[language] || "",
+                    false,
+                    translationIconVariant
+                );
 
                 const recTip = isFirstItemOfDrill1 ? "Record your answer." : "";
                 const recIcon = wrapAudioIcon(window.FluentIcons.create("mic", 20));
@@ -1911,7 +1950,7 @@ function initGermanDrill() {
                 autostopTip.setAttribute("role", "tooltip");
                 autostopHost.append(recBtn, autostopTip);
 
-                actions.append(listenBtn, translationControl, autostopHost);
+                actions.append(listenBtn, autostopHost);
 
                 const wrap = node("span", "recording-result");
                 const mainRow = node("div", "result-main-row");
@@ -1922,7 +1961,7 @@ function initGermanDrill() {
                 const correction = node("div", "correction-box");
                 correction.hidden = true;
                 wrap.append(mainRow, subRow, correction);
-                layout.append(actions, wrap);
+                layout.append(actions, wrap, translationControl);
 
                 ctrlTd.append(layout);
                 tr.append(numTd, cueTd, ctrlTd);
