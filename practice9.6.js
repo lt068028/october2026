@@ -189,7 +189,7 @@ function hira(text){return comparisonKana(String(text).normalize('NFKC')).replac
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
 function normalizeAnswerToken(text,r){
  let value=String(text??'');
- if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/(です|ます|だ|る|た)よ(?=[、,。．.!！?？\\s]|$)/gu,'$1');
+ if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/(です|ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
  return normalizeToken(value);
 }
 function normalize(text){return normalizeToken(text);}
