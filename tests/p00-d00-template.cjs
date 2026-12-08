@@ -74,6 +74,9 @@ const mimeTypes = {
     eq(p00ScriptLabels.kanjiSvgText, 'あ漢', 'P0.0 Kanji Script Mode icon combines あ and 漢');
     eq(p00ScriptLabels.kanjiSvgHidden, 'true', 'P0.0 Kanji Script Mode SVG is decorative to assistive technology');
 
+    const p00DisplayIcon = await p00.locator('#hintModeControl [data-value="paren"] svg path').getAttribute('d');
+    eq(p00DisplayIcon, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'P0.0 Display control uses the requested Material Short Text path');
+
     const p00Result = await p00.evaluate(() => {
         const a = window.audit00;
         const rDecl = a.rowsFor(0)[0][0]; // これ / テスト / する -> テストをします。
@@ -244,7 +247,9 @@ const mimeTypes = {
         examples: Array.from(document.querySelectorAll('.example-box .translation-control')).map(control => ({
             hidden: control.hidden,
             tooltip: control.querySelector('.tooltip-tip')?.textContent || '',
-            icon: control.querySelector('.translation-trigger')?.dataset.translationIcon || ''
+            icon: control.querySelector('.translation-trigger')?.dataset.translationIcon || '',
+            iconViewBox: control.querySelector('.translation-icon')?.getAttribute('viewBox') || '',
+            iconPathCount: control.querySelectorAll('.translation-icon path').length
         })),
         drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
         drillIcons: {
@@ -256,10 +261,12 @@ const mimeTypes = {
     eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
-    eq(p00TranslationState.examples[0].icon, 'translate', 'P0.0 Example uses Fluent Translate SVG');
+    eq(p00TranslationState.examples[0].icon, 'globe_book', 'P0.0 Example uses Google Material Symbols Globe Book');
+    eq(p00TranslationState.examples[0].iconViewBox, '0 -960 960 960', 'P0.0 translation icon uses the Material Symbols viewBox');
+    eq(p00TranslationState.examples[0].iconPathCount, 1, 'P0.0 translation icon contains the Globe Book vector path');
     eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
-    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'translate'), true, 'P0.0 Drill 1 uses Fluent Translate SVG');
-    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'P0.0 Drill 2 uses Fluent Translate SVG');
+    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'globe_book'), true, 'P0.0 Drill 1 uses Google Material Symbols Globe Book');
+    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'globe_book'), true, 'P0.0 Drill 2 uses Google Material Symbols Globe Book');
     eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
     const p00DrillView = await p00.evaluate(() => {
         const a = window.audit00;
@@ -450,7 +457,9 @@ const mimeTypes = {
             hidden: control.hidden,
             tooltip: control.querySelector('.tooltip-tip')?.textContent || '',
             icon: control.querySelector('.translation-trigger')?.dataset.translationIcon || '',
-            svgVisible: (() => { const r = control.querySelector('.translation-icon')?.getBoundingClientRect(); return Boolean(r && r.width > 0 && r.height > 0); })()
+            svgVisible: (() => { const r = control.querySelector('.translation-icon')?.getBoundingClientRect(); return Boolean(r && r.width > 0 && r.height > 0); })(),
+            iconViewBox: control.querySelector('.translation-icon')?.getAttribute('viewBox') || '',
+            iconPathCount: control.querySelectorAll('.translation-icon path').length
         })),
         drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
         drillIcons: {
@@ -463,11 +472,15 @@ const mimeTypes = {
     eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
     eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
     eq(d00TranslationState.examples.every(example => example.svgVisible), true, 'D0.0 Ex translation SVGs render with non-zero bounding rect');
-    eq(d00TranslationState.examples.map(example => example.icon), ['translate', 'translate'], 'D0.0 Ex1 and Ex2 use Fluent Translate SVG');
+    eq(d00TranslationState.examples.map(example => example.icon), ['globe_book', 'globe_book'], 'D0.0 Ex1 and Ex2 use Google Material Symbols Globe Book');
+    eq(d00TranslationState.examples.map(example => example.iconViewBox), ['0 -960 960 960', '0 -960 960 960'], 'D0.0 translation icons use the Material Symbols viewBox');
+    eq(d00TranslationState.examples.map(example => example.iconPathCount), [1, 1], 'D0.0 translation icons contain the Globe Book vector path');
     eq(d00TranslationState.examples[0].tooltip, 'C’est un test.', 'D0.0 reads the translation language saved on P0.0 without language label prefix');
     eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
-    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'translate'), true, 'D0.0 Drill 1 uses Fluent Translate SVG');
-    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'translate'), true, 'D0.0 Drill 2 uses Fluent Translate SVG');
+    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'globe_book'), true, 'D0.0 Drill 1 uses Google Material Symbols Globe Book');
+    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'globe_book'), true, 'D0.0 Drill 2 uses Google Material Symbols Globe Book');
+    const d00DisplayIcon = await d00Page.locator('#hintModeControl [data-value="paren"] svg path').getAttribute('d');
+    eq(d00DisplayIcon, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'D0.0 Display control uses the requested Material Short Text path');
 
     // Translation and Fire tooltips must remain active even while Auto-Compare relay playback is running
     const d00RelayTipActive = await d00Page.evaluate(() => {
