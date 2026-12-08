@@ -771,6 +771,7 @@ function showResult(key,notice='') {
  v.result.classList.remove('not-recorded-yet','recording-status');v.result.replaceChildren();v.sttActions.querySelectorAll('.play-recording-btn').forEach(button=>button.remove());v.mainRow.replaceChildren(v.sttActions,v.result);
  v.subRow.replaceChildren();v.subRow.hidden=true;v.correction.replaceChildren();v.correction.hidden=true;v.feedback.replaceChildren();v.feedback.hidden=true;
  if(session?.key===key){v.result.classList.add('recording-status');v.result.textContent='Recording...';return;}
+ let noticeHandledInMain=false;
  if(value?.raw?.trim()){
   const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
@@ -821,10 +822,13 @@ function showResult(key,notice='') {
    v.result.textContent=displayed;
   }
  }
- else if(value?.url||notice==='No transcription available.'){v.result.append(node('span','result-notice p81-notice','No transcription available.'));}
+ else if(value?.url||notice==='No transcription available.'){
+  v.result.append(node('span','result-notice p81-notice','No transcription available.'));
+  if(notice==='No transcription available.')noticeHandledInMain=true;
+ }
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
- if(notice&&notice!=='No transcription available.'){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
+ if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
  v.translationControl?.setVisible(false);
 }
@@ -1134,7 +1138,7 @@ function record(key,r) {
  const hasValidSttText=text=>{const raw=String(text||'').trim();return Boolean(raw&&normalizeToken(raw).replace(/[\p{S}]/gu,''));};
  DrillAudio.startRecordingSession({
   key,manual,lang:'ja-JP',mediaConstraints:{audio:true,skipSpeechWait:true},isValidStt:hasValidSttText,
-  shouldCreateBlob:({speechStarted,hasValidStt})=>speechStarted||hasValidStt,
+  shouldCreateBlob:({hasValidStt})=>hasValidStt,
   restartErrorNotice:'Could not restart recognition.',
   onStart(handle){preparing=false;session=handle;showResult(key);sync();},
   onStopRequested(){sync();},
@@ -1145,22 +1149,26 @@ function record(key,r) {
     if(res.url&&res.url!==previous.url){try{URL.revokeObjectURL(res.url);}catch(_){}}
    };
    if(res.stopReason==='aborted'){releaseTemporaryUrl();sync();return;}
-   if(wasPreparing||!res.recordingStarted){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
-   if(!res.discard&&(res.hasValidStt||res.hasAudio)){
+   if(wasPreparing||!res.recordingStarted||res.discard){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
+   if(res.hasValidStt){
     const nextUrl=res.url||null;
     if(previous.url&&previous.url!==nextUrl){try{URL.revokeObjectURL(previous.url);}catch(_){}}
     const raw=String(res.raw??'');
     const classification=raw.trim()?classifyAnswer(raw,r):null;
     const judgment=classification?.judgment||null;
     saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,reason:classification?.reason||null,status:judgment});
-   }else releaseTemporaryUrl();
-   showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
-   sync();
-   if(autoplay&&!res.discard&&res.hasAudio){
-    const view=views.get(key);
-    DrillAudio.playRelay({recordButton:view.rec,result:view.mainRow,speak:done=>speak(r.text,null,()=>{if(relayKey===key)done();},true),url:()=>saved.get(key)?.url,keepButtons:true});
-    markRelayPlaying(key);
+    showResult(key,res.notice);
+    sync();
+    if(autoplay&&res.hasAudio){
+     const view=views.get(key);
+     DrillAudio.playRelay({recordButton:view.rec,result:view.mainRow,speak:done=>speak(r.text,null,()=>{if(relayKey===key)done();},true),url:()=>saved.get(key)?.url,keepButtons:true});
+     markRelayPlaying(key);
+    }
+    return;
    }
+   releaseTemporaryUrl();
+   showResult(key,res.notice||(res.hasNonEmptyChunks?'No transcription available.':'Recording error.'));
+   sync();
   }
  });
 }
