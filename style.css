@@ -5152,7 +5152,7 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
 /* Deutsche Übung 1.1 — Drill Items Layout (Drills 1–4) */
 .uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table {
     display: grid;
-    grid-template-columns: 34px minmax(0, min(var(--drill-cue-width, 50%), var(--drill-cue-max-width, 55%))) minmax(0, 1fr);
+    grid-template-columns: var(--content-number-width, 34px) minmax(0, var(--content-cue-width, max-content)) minmax(0, 1fr);
     align-items: start;
     gap: 6px 8px;
 }
@@ -5172,7 +5172,10 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
 .uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table .drill-cue-cell {
     grid-column: 2;
     width: auto !important;
-    white-space: nowrap !important;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: normal;
+    word-break: keep-all;
     padding-top: 5px;
     padding-bottom: 0;
     line-height: 1.35;
@@ -5182,17 +5185,17 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     grid-column: 3;
 }
 
-.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-controls-layout="stacked"] {
-    grid-template-columns: 34px minmax(0, 1fr);
+.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-content-layout="stacked"] {
+    grid-template-columns: var(--content-number-width, 34px) minmax(0, 1fr);
 }
 
-.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-controls-layout="stacked"] .drill-cue-cell {
+.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-content-layout="stacked"] .drill-cue-cell {
     grid-column: 2;
     white-space: normal !important;
     overflow-wrap: anywhere;
 }
 
-.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-controls-layout="stacked"] td:has(> .recording-controls) {
+.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table[data-content-layout="stacked"] td:has(> .recording-controls) {
     grid-column: 1 / -1;
 }
 
@@ -6091,7 +6094,7 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
 body.site-scale.practice81-page.practice82-page .p81-card table.recording-table.p81-table {
     display: grid;
     width: 100%;
-    grid-template-columns: var(--content-number-width, 34px) minmax(0, var(--content-cue-width, min(var(--drill-cue-width, 50%), var(--drill-cue-max-width, 55%)))) minmax(0, 1fr);
+    grid-template-columns: var(--content-number-width, 34px) minmax(0, var(--content-cue-width, max-content)) minmax(0, 1fr);
     align-items: start;
     gap: 6px 8px;
 }
@@ -7544,7 +7547,7 @@ body.site-scale.practice00-page .answer-choice {
 }
 
 .practice96-page .p81-example-row.p81-no-kind {
-    grid-template-columns: fit-content(60%) max-content max-content minmax(0, 1fr);
+    grid-template-columns: fit-content(60%) max-content max-content minmax(min-content, 1fr);
 }
 
 .practice00-page .p81-example-row { grid-template-columns: minmax(0, max-content) max-content max-content minmax(0, 1fr); }
@@ -7572,20 +7575,49 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
     overflow-wrap: break-word;
 }
 
-.practice96-page .p81-example-cue:has(.p96-ex3-cue-line),
-.practice96-page .p81-model:has(.p96-ex3-model-line) {
+.practice96-page .p81-example-cue:has(.p96-ex3-cue-line) {
     display: flex;
     flex-direction: column;
     gap: 6px;
     line-height: 1.4;
 }
 
-.practice96-page .p96-ex3-model-line {
+.practice96-page .p81-model:has(.p96-ex3-model-line) {
+    display: block;
+    width: 100%;
+    min-width: min-content;
+}
+.practice96-page .p81-model:has(> .translation-control) {
     display: flex;
-    justify-content: space-between;
+    width: 100%;
+    min-width: 0;
     align-items: baseline;
     gap: 8px;
+}
+.practice96-page .p81-model:has(> .translation-control) > .p00-model-text {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.practice96-page .p81-model:has(.p96-ex3-model-line) > .p00-model-text {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.practice96-page .p96-ex3-model-line {
+    display: flex;
+    width: 100%;
+    align-items: baseline;
+    gap: 6px;
+    min-width: min-content;
     line-height: 1.4;
+}
+.practice96-page .p96-ex3-model-line > span:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
 }
 
 .practice96-page .p96-ex3-model-line .tense-badge {
@@ -7593,7 +7625,10 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
     align-items: center;
     gap: 3px;
     flex-shrink: 0;
-    margin-left: auto;
+    margin-left: 0;
+}
+.practice96-page .p96-ex3-model-line > .translation-control {
+    flex: 0 0 auto;
 }
 
 .practice96-page .tense-badge--present {
@@ -7604,9 +7639,6 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
 
 .practice96-page .p96-neg-highlight {
     color: var(--semantic-negative-color, var(--error-text, #E11D48));
-    font-weight: 600;
-}
-48));
     font-weight: 600;
 }
 
@@ -8013,18 +8045,23 @@ body.dark-mode.index2-page .index2-hero h1 span {
     margin-left: auto;
     align-self: center;
 }
-:is(.practice00-page, .uebung00-page) .recording-controls > .recording-result {
+:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result {
     flex: 1 1 0;
     width: auto;
+}
+:is(.practice00-page, .uebung00-page) .recording-controls > .recording-result {
     text-align: left;
 }
-body.site-scale:is(.practice00-page, .uebung00-page) .recording-controls > .recording-result > .result-main-row {
+.practice96-page .recording-controls > .recording-result {
+    text-align: right;
+}
+body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row {
     display: block;
     width: 100%;
     min-width: 0;
     line-height: 30px;
 }
-:is(.practice00-page, .uebung00-page) .stt-result-actions {
+:is(.practice00-page, .uebung00-page, .practice96-page) .stt-result-actions {
     display: none;
     float: right;
     align-items: center;
@@ -8033,10 +8070,10 @@ body.site-scale:is(.practice00-page, .uebung00-page) .recording-controls > .reco
     line-height: 1;
     white-space: nowrap;
 }
-:is(.practice00-page, .uebung00-page) .stt-result-actions:has(> .play-recording-btn, > .translation-control:not([hidden])) {
+:is(.practice00-page, .uebung00-page, .practice96-page) .stt-result-actions:has(> .play-recording-btn, > .translation-control:not([hidden])) {
     display: inline-flex;
 }
-:is(.practice00-page, .uebung00-page) .stt-result-actions > .translation-control { margin: 0; }
+:is(.practice00-page, .uebung00-page, .practice96-page) .stt-result-actions > .translation-control { margin: 0; }
 /* Accepted feedback must remain inline so the STT text can wrap beside the float. */
 .practice00-page .result-main-row > .result-text > .feedback-accepted-result,
 .uebung00-page .result-main-row > .result-text > .feedback-accepted-result {
@@ -8047,7 +8084,7 @@ body.site-scale:is(.practice00-page, .uebung00-page) .recording-controls > .reco
     margin-right: 4px;
     vertical-align: middle;
 }
-:is(.practice00-page, .uebung00-page) .recording-result > .result-main-row > .result-text {
+:is(.practice00-page, .uebung00-page, .practice96-page) .recording-result > .result-main-row > .result-text {
     display: inline;
     width: auto;
     max-width: none;
@@ -8055,5 +8092,10 @@ body.site-scale:is(.practice00-page, .uebung00-page) .recording-controls > .reco
     line-height: 34px;
     white-space: normal;
     overflow-wrap: anywhere;
+}
+:is(.practice00-page, .uebung00-page) .recording-result > .result-main-row > .result-text {
     text-align: left;
+}
+.practice96-page .recording-result > .result-main-row > .result-text {
+    text-align: right;
 }

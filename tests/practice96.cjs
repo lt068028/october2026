@@ -25,7 +25,7 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         if (pathname.endsWith('/practice9.6.js')) {
             let s = body.toString('utf8');
             const i = s.lastIndexOf('})();');
-            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render,speechText,sections,styledModelText};' + s.slice(i);
+            if (i !== -1) s = s.slice(0, i) + 'window.audit96={rowsFor,evaluateAnswer,saved,render,speechText,sections,styledModelText,views,showResult};' + s.slice(i);
             body = s;
         }
         const ext = path.extname(filePath);
@@ -231,6 +231,106 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(await page.evaluate(() => [0,1,2,3,4].every(i => window.audit96.rowsFor(i).length === 4)), true, 'All 5 drills have 4 drill cards');
     assert.equal(await page.evaluate(() => document.body.classList.contains('practice96-page')), true, 'body has practice96-page');
     assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('.example-box')).some(e => e.textContent.includes('[') || e.textContent.includes(']'))), false, 'Example boxes have no literal [ or ]');
+
+    const exampleLayoutResults = [];
+    for (const width of [1440, 1280, 768, 600]) {
+        await page.setViewportSize({ width, height: 1000 });
+        for (const scriptMode of ['kanji', 'hiragana']) {
+            for (const speechStyle of ['formal', 'informal', 'casual']) {
+                for (const dark of [false, true]) {
+                    const layout = await page.evaluate(async ({ scriptMode, speechStyle, dark }) => {
+                        document.querySelector(`#scriptModeControl [data-value="${scriptMode}"]`)?.click();
+                        document.querySelector(`#speechStyleControl [data-value="${speechStyle}"]`)?.click();
+                        document.body.classList.toggle('dark-mode', dark);
+                        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                        const rows = [...document.querySelectorAll('.example-box .p81-example-row')];
+                        const issues = [];
+                        const positions = [];
+                        for (const [index, row] of rows.entries()) {
+                            const model = row.querySelector('.p81-model');
+                            const modelText = model?.querySelector('.p00-model-text');
+                            const lines = [...(modelText?.querySelectorAll('.p96-ex3-model-line') || [])];
+                            const units = lines.length ? lines : [model];
+                            const controls = units.map(unit => unit?.querySelector(':scope > .translation-control')).filter(Boolean);
+                            if (!model || !modelText || controls.length !== units.length) {
+                                issues.push({ index, reason: 'control-count', lineCount: lines.length, controlCount: controls.length });
+                                continue;
+                            }
+                            for (const [lineIndex, unit] of units.entries()) {
+                                const control = controls[lineIndex];
+                                const controlRect = control.getBoundingClientRect();
+                                const unitRect = unit.getBoundingClientRect();
+                                const textRect = (lines.length ? unit.firstElementChild : modelText).getBoundingClientRect();
+                                positions.push(controlRect.right);
+                                if (controlRect.right > unitRect.right + 1.5 || Math.abs(controlRect.right - unitRect.right) > 2) {
+                                    issues.push({ index, lineIndex, reason: 'not-right-aligned', controlRight: controlRect.right, unitRight: unitRect.right });
+                                }
+                                if (controlRect.top >= textRect.bottom || controlRect.bottom <= textRect.top) {
+                                    issues.push({ index, lineIndex, reason: 'separate-row', controlTop: controlRect.top, textTop: textRect.top, textBottom: textRect.bottom });
+                                }
+                                if (lines.length) {
+                                    const badge = unit.querySelector('.tense-badge');
+                                    const badgeRect = badge?.getBoundingClientRect();
+                                    if (!badge || badgeRect.right >= controlRect.left || controlRect.left - badgeRect.right < 2) {
+                                        issues.push({ index, lineIndex, reason: 'badge-order-or-gap', badgeRight: badgeRect?.right, controlLeft: controlRect.left });
+                                    }
+                                }
+                            }
+                        }
+                        const ex3Lines = [...document.querySelectorAll('.example-box .p81-example-row')].find(row => row.textContent.includes('コーヒー') && row.querySelectorAll('.p96-ex3-model-line').length === 2)?.querySelectorAll('.p96-ex3-model-line') || [];
+                        const allTranslations = [...document.querySelectorAll('.example-box .translation-control')];
+                        const maxOverflow = Math.max(document.documentElement.scrollWidth - innerWidth, document.body.scrollWidth - innerWidth);
+                        return { issues, rowCount: rows.length, positions, ex3LineCount: ex3Lines.length, translationCount: allTranslations.length, overflow: maxOverflow };
+                    }, { scriptMode, speechStyle, dark });
+                    exampleLayoutResults.push({ width, scriptMode, speechStyle, dark, ...layout });
+                }
+            }
+        }
+    }
+    assert.equal(exampleLayoutResults.every(result => result.issues.length === 0 && result.rowCount === 10 && result.ex3LineCount === 2 && result.translationCount === 11 && result.overflow === 0), true, 'All Example translation controls stay on their model line at 600/768/1280/1440px in both scripts, all speech styles, and both themes');
+    assert.equal(exampleLayoutResults.every(result => Math.max(...result.positions) - Math.min(...result.positions) <= 2), true, 'All Example translation buttons share the same right edge');
+
+    const ex3Translations = [
+        [
+            'You didn’t drink coffee yesterday, did you?',
+            'Du hast gestern keinen Kaffee getrunken, oder?',
+            'Ieri non hai bevuto il caffè, vero?',
+            'Tu n’as pas bu de café hier, n’est-ce pas ?',
+            'Ayer no tomaste café, ¿verdad?'
+        ],
+        [
+            'Have you already drunk it today?',
+            'Hast du ihn heute schon getrunken?',
+            'L’hai già bevuto oggi?',
+            'En as-tu déjà bu aujourd’hui ?',
+            '¿Ya lo has tomado hoy?'
+        ]
+    ];
+    const languages = ['en', 'de', 'it', 'fr', 'es'];
+    for (let lineIndex = 0; lineIndex < 2; lineIndex++) {
+        for (let languageIndex = 0; languageIndex < languages.length; languageIndex++) {
+            const line = page.locator('.example-box .p81-example-row').filter({ hasText: 'コーヒー' }).locator('.p96-ex3-model-line').nth(lineIndex);
+            await line.locator('.translation-trigger').click();
+            await line.locator(`.translation-language-option[data-language="${languages[languageIndex]}"]`).click();
+            assert.equal((await line.locator('.tooltip-tip').textContent()).trim(), ex3Translations[lineIndex][languageIndex], `Ex3-Q line ${lineIndex + 1} ${languages[languageIndex]} translation matches its sentence`);
+        }
+    }
+
+    const drillLayout = await page.evaluate(() => {
+        const a = window.audit96;
+        const entry = [...a.views.entries()].find(([, view]) => view.r.id === 'dr1-1-a');
+        const [key, view] = entry;
+        a.saved.set(key, { raw: 'これは長い録音結果テキストの右寄せと折り返しを確認するための模擬文章です。これは二行目以降も結果領域を利用できることを確認します。', modelText: view.r.text, judgment: 'accepted', answerCandidates: view.r.answerRule?.accepted || [], url: 'blob:practice96-test', style: view.r.style });
+        a.showResult(key);
+        const actions = view.sttActions;
+        const actionNames = [...actions.children].map(element => element.classList.contains('play-recording-btn') ? 'play' : element.classList.contains('translation-control') ? 'translation' : 'other');
+        return { actionNames, rightAlign: getComputedStyle(view.wrap || view.result.parentElement.parentElement).textAlign, resultTextAlign: getComputedStyle(view.result).textAlign, actionsRight: actions.getBoundingClientRect().right, regionRight: view.result.parentElement.parentElement.getBoundingClientRect().right, visible: !view.translationControl.hidden };
+    });
+    assert.deepEqual(drillLayout.actionNames, ['play', 'translation'], 'Drill recording actions contain Play then Translation in one .stt-result-actions group');
+    assert.equal(drillLayout.rightAlign, 'right', 'P9.6 STT result region retains right alignment');
+    assert.equal(drillLayout.resultTextAlign, 'right', 'P9.6 STT text retains right alignment');
+    assert.ok(Math.abs(drillLayout.actionsRight - drillLayout.regionRight) <= 1.5, 'P9.6 STT action group is flush with the result region right edge');
+    assert.equal(drillLayout.visible, true, 'P9.6 translation button becomes visible after a saved result');
 
     await browser.close();
     console.log('PASS practice96');
