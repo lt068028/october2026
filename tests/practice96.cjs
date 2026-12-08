@@ -34,6 +34,44 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
 
     await page.goto('http://p96.test/practice9.6.html');
     assert.deepEqual(errors, [], 'Practice 9.6 loads without page errors');
+    const p96Settings = await page.evaluate(() => {
+        const inspectTextSvg = (sel) => {
+            const btn = document.querySelector(sel);
+            const svg = btn?.querySelector('svg');
+            const texts = Array.from(svg?.querySelectorAll('text') || []).map(t => {
+                const r = t.getBoundingClientRect();
+                return { ch: t.textContent, fs: parseFloat(t.getAttribute('font-size') || '0'), tf: t.getAttribute('transform') || '', top: r.top, left: r.left };
+            });
+            const r = svg?.getBoundingClientRect();
+            const label = Array.from(btn?.childNodes || []).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent.trim()).join('');
+            return { label, text: texts.map(x => x.ch).join(''), hidden: svg?.getAttribute('aria-hidden') || '', vb: svg?.getAttribute('viewBox') || '', w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0, texts };
+        };
+        const dispSvg = document.querySelector('#hintModeControl [data-value="paren"] svg');
+        const dispRect = dispSvg?.getBoundingClientRect();
+        return {
+            kana: inspectTextSvg('#scriptModeControl [data-value="hiragana"]'),
+            kanji: inspectTextSvg('#scriptModeControl [data-value="kanji"]'),
+            display: {
+                d: dispSvg?.querySelector('path')?.getAttribute('d') || '',
+                hidden: dispSvg?.getAttribute('aria-hidden') || '',
+                vb: dispSvg?.getAttribute('viewBox') || '',
+                w: dispRect ? Math.round(dispRect.width) : 0,
+                h: dispRect ? Math.round(dispRect.height) : 0
+            }
+        };
+    });
+    assert.equal(p96Settings.kana.label, 'Hiragana', 'Practice 9.6 Script Mode label is Hiragana');
+    assert.equal(p96Settings.kana.text, 'あア', 'Practice 9.6 Hiragana icon combines あ and ア');
+    assert.equal(p96Settings.kana.hidden, 'true', 'Practice 9.6 Hiragana SVG is aria-hidden');
+    assert.deepEqual([p96Settings.kana.vb, p96Settings.kana.w, p96Settings.kana.h], ['0 0 24 24', 24, 24], 'Practice 9.6 Hiragana SVG is 24x24');
+    assert.equal(p96Settings.kana.texts[0].fs > p96Settings.kana.texts[1].fs && p96Settings.kana.texts[0].top < p96Settings.kana.texts[1].top && p96Settings.kana.texts[0].left < p96Settings.kana.texts[1].left && p96Settings.kana.texts[0].tf.includes('scale(0.62 1)'), true, 'Practice 9.6 Hiragana SVG uses 4-A diagonal condensed layout');
+    assert.equal(p96Settings.kanji.label, 'With漢字', 'Practice 9.6 Kanji label is With漢字');
+    assert.equal(p96Settings.kanji.text, 'あ漢', 'Practice 9.6 Kanji icon combines あ and 漢');
+    assert.equal(p96Settings.kanji.hidden, 'true', 'Practice 9.6 Kanji SVG is aria-hidden');
+    assert.deepEqual([p96Settings.kanji.vb, p96Settings.kanji.w, p96Settings.kanji.h], ['0 0 24 24', 24, 24], 'Practice 9.6 Kanji SVG is 24x24');
+    assert.equal(p96Settings.kanji.texts[1].fs > p96Settings.kanji.texts[0].fs && p96Settings.kanji.texts[0].top < p96Settings.kanji.texts[1].top && p96Settings.kanji.texts[0].left < p96Settings.kanji.texts[1].left && p96Settings.kanji.texts[0].tf.includes('scale(0.62 1)'), true, 'Practice 9.6 Kanji SVG uses 4-A diagonal condensed layout');
+    assert.equal(p96Settings.display.d, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'Practice 9.6 Display icon uses Material Short Text path');
+    assert.deepEqual([p96Settings.display.hidden, p96Settings.display.vb, p96Settings.display.w, p96Settings.display.h], ['true', '0 0 24 24', 24, 24], 'Practice 9.6 Display SVG is aria-hidden 24x24');
     assert.equal((await page.locator('#drill1 .info-panel-title').textContent()).trim(), 'Drill 1: もう vs まだ — Already vs. Still Only', 'Drill 1 title uses the approved C wording');
     assert.equal((await page.locator('#drill1 .info-panel-desc').innerText()).trim(), 'Use もう for already at the time, and まだ for still only at that time.', 'Drill 1 description uses the approved C wording');
 

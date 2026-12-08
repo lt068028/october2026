@@ -917,14 +917,15 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const modelSpeakerPath = modelListenSvg?.getAttribute('d') || null;
 
     // 4. Global settings 9 icon items + Vocabulary OFF (no icon)
+    const SHORT_TEXT_PATH = 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z';
     const settingSpecs = [
-      { key: 'hiragana', sel: '#scriptModeControl [data-value="hiragana"]', icon: 'translate', vb: '0 0 24 24', w: '24px' },
-      { key: 'kanji', sel: '#scriptModeControl [data-value="kanji"]', icon: 'localLanguageGlobe', vb: '0 0 20 20', w: '24px' },
+      { key: 'hiragana', sel: '#scriptModeControl [data-value="hiragana"]', svgText: 'あア', vb: '0 0 24 24', w: '24px', label: 'Hiragana' },
+      { key: 'kanji', sel: '#scriptModeControl [data-value="kanji"]', svgText: 'あ漢', vb: '0 0 24 24', w: '24px', label: 'With漢字' },
       { key: 'formal', sel: '#speechStyleControl [data-value="formal"]', icon: 'buildingFilled', vb: '0 0 24 24', w: '24px', v: 'filled' },
       { key: 'informal', sel: '#speechStyleControl [data-value="informal"]', icon: 'editLineHorizontal3Filled', vb: '0 0 24 24', w: '24px', v: 'filled' },
       { key: 'casual', sel: '#speechStyleControl [data-value="casual"]', icon: 'homeFilled', vb: '0 0 24 24', w: '24px', v: 'filled' },
       { key: 'hover', sel: '#hintModeControl [data-value="hover"]', icon: 'chatHintHalfFilled', vb: '0 0 24 24', w: '24px', v: 'filled' },
-      { key: 'paren', sel: '#hintModeControl [data-value="paren"]', icon: 'editLineHorizontal3Filled', vb: '0 0 24 24', w: '24px', v: 'filled' },
+      { key: 'paren', sel: '#hintModeControl [data-value="paren"]', rawPath: SHORT_TEXT_PATH, vb: '0 0 24 24', w: '24px' },
       { key: 'autostop', sel: '#labelAutoRecord', icon: 'micFilled', vb: '0 0 24 24', w: '24px', v: 'filled' },
       { key: 'autoplay', sel: '#labelAutoPlay', icon: 'playCircle', vb: '0 0 24 24', w: '24px', v: 'regular' }
     ];
@@ -932,13 +933,30 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const settings = settingSpecs.map(sp => {
       const el = document.querySelector(sp.sel);
       const info = inspectSvg(el);
-      const expectedD = FI.create(sp.icon, 20, '', sp.v || 'regular').querySelector('path').getAttribute('d');
+      const svg = el?.querySelector('svg');
+      const directLabel = Array.from(el?.childNodes || []).filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent.trim()).join('');
+      let dMatch = false;
+      if (sp.svgText) {
+        const textEls = Array.from(svg?.querySelectorAll('text') || []);
+        const combined = textEls.map(t => t.textContent).join('');
+        const rects = textEls.map(t => t.getBoundingClientRect());
+        const sizes = textEls.map(t => parseFloat(t.getAttribute('font-size') || '0'));
+        const diagonal = rects.length === 2 && rects[0].top < rects[1].top && rects[0].left < rects[1].left;
+        const sizeOrder = sp.key === 'hiragana' ? sizes[0] > sizes[1] : sizes[1] > sizes[0];
+        const condensed = (textEls[0]?.getAttribute('transform') || '').includes('scale(0.62 1)');
+        dMatch = combined === sp.svgText && svg?.getAttribute('aria-hidden') === 'true' && diagonal && sizeOrder && condensed && directLabel === sp.label;
+      } else if (sp.rawPath) {
+        dMatch = Boolean(info.d && info.d === sp.rawPath && svg?.getAttribute('aria-hidden') === 'true');
+      } else {
+        const expectedD = FI.create(sp.icon, 20, '', sp.v || 'regular').querySelector('path').getAttribute('d');
+        dMatch = Boolean(info.d && info.d === expectedD);
+      }
       return {
         key: sp.key,
         hasSvg: info.hasSvg,
         filled: info.filled,
         vbMatch: info.viewBox === sp.vb,
-        dMatch: Boolean(info.d && info.d === expectedD),
+        dMatch,
         wMatch: info.width === sp.w && info.height === sp.w,
         noLegacyEmoji: !legacyEmojis.some(em => info.text.includes(em)),
         noEmojiWrapper: !el?.querySelector('.icon-emoji')
@@ -978,7 +996,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       let ok = true;
       while (walker.nextNode()) {
         const n = walker.currentNode;
-        if (!n.textContent.trim() || n.parentElement.closest('.custom-tip-box')) continue;
+        if (!n.textContent.trim() || n.parentElement.closest('.custom-tip-box') || n.parentElement.closest('svg')) continue;
         const r = document.createRange(); r.selectNodeContents(n);
         const tr = r.getBoundingClientRect();
         if (svg.right > tr.left + 0.5) ok = false;
@@ -1079,8 +1097,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       wMatch: true,
       noLegacyEmoji: true,
       noEmojiWrapper: true,
-      filled: s.key !== 'hiragana' && s.key !== 'kanji' && s.key !== 'autoplay'
-    }, `Global setting [${s.key}] renders official Fluent SVG with optical size and no legacy emoji`);
+      filled: s.key !== 'hiragana' && s.key !== 'kanji' && s.key !== 'paren' && s.key !== 'autoplay'
+    }, `Global setting [${s.key}] renders approved common SVG with 24px size and no legacy emoji`);
   }
   eq(fluentUiAudit.phaseC, { removedKeys: true, preservedSharedKeys: true, autostopSlate: true, autoplaySlate: true, bulbsAmber: true, micIconPathMatch: true, stopKeyPreserved: true, autostopLabelLayoutOk: true, heightOk: true, noOverlap: true, selectedAmber: true, unselectedNotAmber: true }, 'Mic Filled path, Slate Autostop/Auto-Compare icons, Amber bulbs/selected icons, and unchanged layout');
   await p.emulateMedia({ colorScheme: 'dark' });

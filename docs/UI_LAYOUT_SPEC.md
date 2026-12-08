@@ -1,8 +1,8 @@
 # October2026 共通UI・レイアウト仕様（UI_LAYOUT_SPEC）
 
-> **文書バージョン：V5.9（2026-11-30 録音結果の折り返し時に再生ボタンを先頭行上端へ揃える規則を追加）**
+> **文書バージョン：V5.10（2026-12-08 Global SettingsのScript Modeラベル「Hiragana」およびScript Mode／Displayアイコン3種を共通仕様として改訂）**
 >
-> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、およびY/N選択ボタンの共通配置・CSS実装条件、疑問文Cueマーカーの言語共通適用条件、Deutsche Übung 0.0への適用、疑問文へのQ表示原則、列幅計測時に表示単位全体を含める規則、幅配分規則のページ分類・言語を越えた適用条件、ならびに録音結果テキストの折り返し時に録音再生ボタンを先頭行上端へ揃える規則を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
+> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、2026-11-30の録音結果折り返し時の再生ボタン上端揃え、および2026-12-08のGlobal SettingsにおけるScript Modeラベル（`Hiragana`）・Script Mode 2種（斜め縦長 `あ ア`／`あ 漢`）・Vocabulary Display `Display`（Material Symbols `Short Text`）への共通仕様改訂を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
 > - Q/A Filled：ユーザー承認済み（2026-11-16確認）。
 > - この文書への掲載・承認は、すべての既存ページの実装適合やProductionでの実機確認を意味しない。
 
@@ -272,27 +272,28 @@
 
 ## 13. 共通UIアイコン（Fluent SVG）・光学サイズ調整・音声再生UI・無効化カーソル規定（2026-11-19更新）
 
-### 13.1 共通UI 4領域および音声操作の Microsoft Fluent UI System Icons 仕様
+### 13.1 共通UI 4領域および音声操作のアイコン仕様（2026-12-08 共通仕様改訂）
 
-たたき台ページ（Practice 8.2）をリファレンス実装とし、共通UIの4領域（①もどるボタン、②Drill説明文の電球、③左下Voiceラベル、④グローバル設定の全ボタン）および音声操作ボタンでは、旧絵文字を廃止して公式 Microsoft Fluent UI System Icons（`@fluentui/svg-icons`、`fluent-icons.js`）のSVGを使用する（`currentColor`連動、`aria-hidden="true"`）。
+たたき台ページ（Practice 8.2）および基準テンプレート（Practice 0.0）をリファレンス実装とし、共通UIの4領域（①もどるボタン、②Drill説明文の電球、③左下Voiceラベル、④グローバル設定の全ボタン）および音声操作ボタンでは旧絵文字を廃止する。原則として公式 Microsoft Fluent UI System Icons（`@fluentui/svg-icons`、`fluent-icons.js`）のSVGを使用するが、**Script Mode（`Hiragana`／`With漢字`）は共通の斜め縦長カスタム文字SVG**、**Vocabulary Display — `Display` は Google Material Symbols `Short Text`** を共通仕様として採用する（いずれも `currentColor` 連動、`aria-hidden="true"`、`focusable="false"`）。また、Script Mode のひらがな側ボタンラベルは **`Hiragana`**（旧 `Hiragana Only`）とする。
 
-| 領域・項目 | 公式 Fluent Icon 名 | `fluent-icons.js` キー（variant） | viewBox | 実描画高さ（in vb） | 表示サイズ / 光学補正（Practice 8.2基準） |
+| 領域・項目 | アイコン仕様・名称 | キー／クラス（variant） | viewBox | 実描画高さ（in vb） | 表示サイズ / 光学補正（基準実装） |
 | --- | --- | --- | :---: | :---: | --- |
 | ① もどるボタン（`.back-link`） | `Arrow Hook Down Left 24 Regular` | `arrowHookDownLeft` (`regular`) | `0 0 24 24` | 16.77 | `20×20px`、`translateY(-0.5px)`（Optical Height ≈ 14.0px） |
 
 - **もどるボタン（`.back-link`）の遷移先契約**：全教材ページの `.back-link` は `href="index.html"` 固定とし、`window.history.back()` 等の履歴戻り用インライン `onclick` を使用しない（外部リンクや直接 URL からの遷移でも確実に Index へ戻るため）。
 | ② Drill説明文先頭（`.info-panel-desc`、Practice 8.2の5箇所） | `Lightbulb 24 Filled` | `lightbulbFilled` (`filled`) | `0 0 24 24` | 20.00 | `20×20px`、`vertical-align: -3.5px`（Optical Height ≈ 16.7px） |
 | ③ 左下Voiceラベル（`.voice-select-label`） | `Speaker 2 24 Regular` | `speaker` / `speaker2` (`regular`) | `0 0 24 24` | 17.99 | `20×20px`（モデル音声ボタンと同一パスを共有、Optical Height ≈ 15.0px） |
-| ④ Script Mode — Hiragana Only | `Translate 24 Regular` | `translate` (`regular`) | `0 0 24 24` | 14.73 | `20×20px`、`translateY(-0.5px)`（Optical Height ≈ 12.3px） |
-| ④ Script Mode — With漢字 | `Local Language 24 Regular` | `localLanguageGlobe` (`regular`) | `0 0 20 20` | 約15 | `24×24px`（予備 `localLanguageZi` は保持） |
+| ④ Script Mode — Hiragana | 斜め縦長カスタム文字SVG（`あ`↘`ア`：`あ` `fs=20`/`scale(0.62 1)`、`ア` `fs=15.2`/`scale(0.7 1)`、`font-weight="600"`） | `.p00-script-kana-icon` | `0 0 24 24` | 約21 | `24×24px`（枠内最大） |
+| ④ Script Mode — With漢字 | 斜め縦長カスタム文字SVG（`あ`↘`漢`：`あ` `fs=16`/`scale(0.62 1)`、`漢` `fs=19.2`/`scale(0.72 1)`、`font-weight="600"`） | `.p00-script-kanji-icon` | `0 0 24 24` | 約21 | `24×24px`（枠内最大） |
 | ④ Speech Style — Formal | `Building 24 Filled` | `buildingFilled` (`filled`) | `0 0 24 24` | — | `24×24px`（枠内最大） |
-| ④ Speech Style — Informal | `Edit Line Horizontal 3 24 Filled` | `editLineHorizontal3Filled` (`filled`) | `0 0 24 24` | 20.00 | `16×16px`（Optical Height ≈ 13.3px） |
+| ④ Speech Style — Informal | `Edit Line Horizontal 3 24 Filled` | `editLineHorizontal3Filled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`（枠内最大） |
 | ④ Speech Style — Casual | `Home 24 Filled` | `homeFilled` (`filled`) | `0 0 24 24` | — | `24×24px`（枠内最大） |
 | ④ Vocabulary Display — Hover | `Chat Hint Half 24 Filled` | `chatHintHalfFilled` (`filled`) | `0 0 24 24` | 約20 | `24×24px` |
-| ④ Vocabulary Display — Display | `Edit Line Horizontal 3 24 Filled` | `editLineHorizontal3Filled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px` |
+| ④ Vocabulary Display — Display | Google Material Symbols `Short Text`（`M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z`） | `.display-short-text-icon` | `0 0 24 24` | 4.50 | `24×24px` |
 | ④ Autostop | `Mic 24 Filled` | `micFilled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 | ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 
+- **2026-12-08 改訂の適用状況**：Script Mode ラベル `Hiragana` および上記3アイコン（`あ ア`／`あ 漢`／`Short Text`）は全採用ページの共通仕様とし、まず Practice 0.0・Practice 8.2・Practice 9.6（および Display について Deutsche Übung 0.0）へ適用する。Deutsche Übung 1.1（Display）および旧絵文字世代の既存ページ群は個別適合として順次反映する。
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
 - **アンバーゴールド（`#fbbf24`）の適用範囲**：説明文の電球5箇所にLight/Dark問わず適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。Autostop・Auto-Compareには適用しない。
@@ -307,7 +308,7 @@
 
 | 設定 | 標準ツールチップ文言 |
 | --- | --- |
-| Script Mode — Hiragana Only | `Displays sentences in Hiragana only.` |
+| Script Mode — Hiragana | `Displays sentences in Hiragana only.` |
 | Script Mode — With漢字 | `Displays sentences with Kanji and Kana.` |
 | Speech Style — Formal | `Polite speech for work or unfamiliar people.` |
 | Speech Style — Informal | `Plain forms used in writing.` |
