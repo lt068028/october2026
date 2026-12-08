@@ -385,15 +385,19 @@ function initGermanDrill() {
     }
 
     function resultNotice(text) {
-        const notice = node("span", "result-notice", text);
-        notice.style.fontSize = "18.2px";
-        return notice;
+        return node("span", "result-notice", text);
     }
 
-    try {
-        const storedLanguage = localStorage.getItem(TRANSLATION_STORAGE_KEY);
-        if (TRANSLATION_LANGUAGES.some(language => language.id === storedLanguage)) translationLanguage = storedLanguage;
-    } catch (_) {}
+    function selectedTranslationLanguage() {
+        try {
+            const storedLanguage = localStorage.getItem(TRANSLATION_STORAGE_KEY);
+            if (TRANSLATION_LANGUAGES.some(language => language.id === storedLanguage)) {
+                translationLanguage = storedLanguage;
+            }
+        } catch (_) {}
+        return translationLanguage;
+    }
+    selectedTranslationLanguage();
 
     function closeTranslationMenus() {
         translationControls.forEach(control => {
@@ -443,7 +447,7 @@ function initGermanDrill() {
         menu.setAttribute("role", "group");
         menu.setAttribute("aria-label", "Translation language");
         const refresh = () => {
-            const language = TRANSLATION_LANGUAGES.find(item => item.id === translationLanguage) || TRANSLATION_LANGUAGES[0];
+            const language = TRANSLATION_LANGUAGES.find(item => item.id === selectedTranslationLanguage()) || TRANSLATION_LANGUAGES[0];
             tip.textContent = String(getText(language.id) || "");
             tip.setAttribute("lang", language.id);
             menu.querySelectorAll("button[data-language]").forEach(option => option.setAttribute("aria-pressed", String(option.dataset.language === language.id)));

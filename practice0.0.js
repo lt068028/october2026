@@ -186,7 +186,9 @@ function classifyAnswer(raw,r){
   :rawAccepted;
  const normalizeForAnswer=text=>{
   const value=normalizeToken(text);
-  return r.style==='casual'?DrillAnswer.canonicalizeCasualProgressive(value):value;
+  if(r.style!=='casual')return value;
+  const match=value.match(/^(.*?)([?？]+)$/u);
+  return match?DrillAnswer.canonicalizeCasualProgressive(match[1])+match[2]:DrillAnswer.canonicalizeCasualProgressive(value);
  };
  return DrillAnswer.classifyThreeStage(
   raw,
@@ -206,23 +208,6 @@ function cues(r,isDrill=false){
  const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(' / ');
  return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(hintMode==='paren'?'':' / ');
-}
-// Display-only segmentation: keep cue data, readings, and model/TTS strings intact.
-const indefiniteParts={
- '何か':['何','か','something','something'], 'なにか':['なに','か','something','something'],
- '何も':['何','も','nothing','nothing'], 'なにも':['なに','も','nothing','nothing'],
- '何でも':['何','でも','anything','anything'], 'なんでも':['なん','でも','anything','anything'],
- '何を':['何','を','what',null], 'なにを':['なに','を','what',null]
-};
-function indefiniteHTML(text,withHint=false,withWhatHint=false){
- const [base,suffix,tone,id]=indefiniteParts[text];
- const markup='<span class="p82-indefinite"><span class="p82-indefinite-base">'+(withWhatHint&&tone==='what'?word('what',base):escape(base))+'</span><strong class="p82-indefinite-suffix p82-indefinite-'+tone+'">'+escape(suffix)+'</strong></span>';
- return withHint&&id?word(id,text,markup):markup;
-}
-function conceptHTML(text){
- const mark=Object.keys(indefiniteParts).find(t=>text.startsWith(t));
- const rest=mark?text.slice(mark.length):text;
- return (mark?indefiniteHTML(mark):'')+escape(rest).replace(/〜(?:ません|ない)/,'<span class="degree-negative">$&</span>').replace(' — ','<span class="p82-concept-separator"> — </span>');
 }
 function modelHTML(r,{withWordTooltips=true}={}) {
  const text=scriptMode==='kanji'?r.text:r.hira;
@@ -565,8 +550,9 @@ function setupPreferredVoice82() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    selectEl.disabled = false;
-                    if (btn) btn.disabled = false;
+                    const locked = Boolean(session || preparing || activeExButton || playButton || relayKey);
+                    selectEl.disabled = locked;
+                    if (btn) btn.disabled = locked;
                     japanese.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.name;
@@ -835,10 +821,10 @@ function showResult(key,notice='') {
    v.result.textContent=displayed;
   }
  }
- else if(value?.url||notice==='No transcription available.'){const message=node('span','result-notice p81-notice','No transcription available.');message.style.fontSize='18.2px';v.result.append(message);}
+ else if(value?.url||notice==='No transcription available.'){v.result.append(node('span','result-notice p81-notice','No transcription available.'));}
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
- if(notice&&notice!=='No transcription available.'){const note=document.createElement('span');note.className='result-notice p81-notice';note.style.fontSize='18.2px';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
+ if(notice&&notice!=='No transcription available.'){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
  v.translationControl?.setVisible(false);
 }
@@ -885,7 +871,7 @@ function createTranslationControl(key,getText,visible=true){
   tip.textContent=String(getText(language.id)||'');
   tip.setAttribute('lang',language.id);
   menu.querySelectorAll('button[data-language]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===language.id)));
-  host.dataset.translationKey=key;
+  host.dataset.translationKey=eligibilityKey;
   parent.hidden=!visible&&!translationEligible.has(eligibilityKey);
   window.DrillTooltips?.position(host,tip);
  };
@@ -911,10 +897,6 @@ function installTranslationMenuDismissal(){
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeTranslationMenus();});
 }
 
-function exampleTranslation(text,className){
- const wrap=node('span',className);
- wrap.append(node('span','p82-translation-text'+(className==='p82-model-translation'?' vocab-inline':''),text));return wrap;
-}
 window.__enableDrillTooltipEscapeDismiss=true;window.DrillTooltips?.enableEscapeDismiss();
 
 function createExampleArrowSvg(){
@@ -1022,8 +1004,8 @@ function render(){
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box');autostopTip.setAttribute('role','tooltip');for(const [label,description] of [['ON:','Stops automatically after 2 seconds of silence.'],['OFF:','Uses the stop button.']]){const row=node('span','tip-line');row.style.display='grid';row.style.gridTemplateColumns='3em minmax(0, 1fr)';row.style.columnGap='0.35em';row.append(node('strong','',label),node('span','tip-description',description));autostopTip.append(row);}autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
  const container=$('drill5Container');
@@ -1053,45 +1035,20 @@ function renderEnglishCuePanel(){
  panel.append(copy,toggle);
  container.append(panel);
 }
-function measureExampleColumns(){
- // Measure uncropped content, not the result of the previous layout pass.
- function intrinsic(element){const copy=element.cloneNode(true);copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t=>t.remove());const isButton=element.matches('button'),comp=getComputedStyle(element);Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:isButton&&comp.display.includes('flex')?'inline-flex':'inline-block',alignItems:comp.alignItems,justifyContent:comp.justifyContent,padding:comp.padding,border:comp.border,boxSizing:comp.boxSizing,width:'max-content',minWidth:isButton?(comp.minWidth!=='0px'&&comp.minWidth!=='auto'?comp.minWidth:'46.8px'):'0',maxWidth:'none',whiteSpace:'nowrap',transform:'none'});element.parentElement.append(copy);let width=copy.getBoundingClientRect().width;if(isButton)width=Math.max(width,46.8);copy.remove();return width;}
- for(const [drillId,widthVar,anchorIndex] of [['drill1','--p82-ex1-concept-width',1],['drill2','--p82-ex2-concept-width',0]]){
-  const intro=document.querySelector('#'+drillId+' .example-box');if(!intro)continue;
-  const labels=[...intro.querySelectorAll('.p82-concept-label')];
-  // Ex1 uses row 2 (〜ません/〜ない + None) and Ex2 uses row 1 (何か + Unspecified) as the 6px anchor.
-  const anchor=labels[anchorIndex];if(!anchor)continue;
-  let japaneseWidth=0;
-  for(const label of labels){const width=intrinsic(label.querySelector('.p82-concept-japanese'));label.style.setProperty('--p82-japanese-width',width+'px');japaneseWidth=Math.max(japaneseWidth,width);}
-  const natural=intrinsic(anchor.querySelector('.p82-concept-japanese'))+intrinsic(anchor.querySelector('.p82-concept-english'))+6;
-  intro.style.setProperty(widthVar,natural+'px');intro.style.setProperty('--p82-concept-natural',natural+'px');
-  const style=getComputedStyle(intro),available=intro.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),gap=parseFloat(style.columnGap);
-  const max=selector=>Math.max(...[...intro.querySelectorAll(selector)].map(e=>intrinsic(e)));
-  const cue=max('.p81-example-cue'),arrow=max('.p81-arrow'),button=Math.max(max('.p81-example-row > button'),46.8),model=max('.p82-model-japanese');
-  // Retain an ellipsis-sized, focusable English target before moving a model.
-  const englishStyle=getComputedStyle(anchor.querySelector('.p82-concept-english'));
-  const englishMinimum=parseFloat(englishStyle.fontSize)*1.5+['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+parseFloat(englishStyle[key]),0);
-  const minimumLabel=japaneseWidth+6+englishMinimum;
-  const translationMinimum=parseFloat(getComputedStyle(intro.querySelector('.p82-model-translation')).fontSize)*1.5+4;
-  const fixed=cue+arrow+button;
-  const inline=available>=minimumLabel+fixed+4*gap+model+translationMinimum;
-  const grouped=available>=minimumLabel+fixed+3*gap;
-  intro.dataset.layout=inline?'inline':grouped?'model-below':'compact';
-  const room=available-fixed-(inline?4*gap+model+translationMinimum:3*gap);
-  intro.style.setProperty('--p82-concept-track',Math.min(natural,Math.max(minimumLabel,room))+'px');
-  intro.style.setProperty('--p82-example-cue-width',cue+'px');
-  intro.style.setProperty('--p82-example-arrow-width',arrow+'px');intro.style.setProperty('--p82-example-button-width',button+'px');
- }
-}
-function measureCues(){
- measureExampleColumns();
-}
 function sync() {
     const recBusy = Boolean(session || preparing);
     const exPlaying = Boolean(activeExButton);
     const drPlaying = Boolean(playButton || relayKey);
     const settingsLocked = recBusy || exPlaying || drPlaying;
-    document.querySelectorAll('.compact-settings button,.compact-settings input,#voiceSelect').forEach(e => e.disabled = settingsLocked);
+    document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e => e.disabled = settingsLocked);
+    const voiceLocked = settingsLocked || !preferredVoice81;
+    document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e => e.disabled = voiceLocked);
+    if (settingsLocked) {
+        const voiceMenu = $('voiceDropdownMenu');
+        if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
+        const voiceBtn = $('voiceDropdownBtn');
+        if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
+    }
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {
@@ -1108,6 +1065,10 @@ function sync() {
                 b.disabled = true;
                 b.dataset.selectionHelp = v.r.qa === 'response' ? 'Choose Yes/No first.' : v.r.comparison ? 'Choose an adjective that matches the label.' : 'Choose an expression first.';
             }
+        } else {
+            for (const b of [v.listen, v.rec]) {
+                delete b.dataset.selectionHelp;
+            }
         }
         const isCurrentRecording = session?.key === key;
         const canStop = isCurrentRecording && session.manual && !session.stopping;
@@ -1121,7 +1082,7 @@ function sync() {
             v.rec.classList.remove('stop-btn-active');
             v.rec.removeAttribute('title');
             v.rec.setAttribute('aria-label', '音声を録音する');
-            if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('mic', 23)); }
+            if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('mic', 20)); }
             if (v.rec.dataset.introTip && !isCurrentRecording) {
                 v.rec.classList.add('custom-tip-wrap');
                 v.rec.append(node('span', 'custom-tip-box', v.rec.dataset.introTip));
@@ -1505,6 +1466,4 @@ else initSttGuide00();
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;if(session){const s=session;session=null;s.abort();}}});
-window.addEventListener('resize',()=>{if(!session&&!preparing)measureCues();else measureExampleColumns();});
-document.fonts.ready.then(measureCues);
 })();

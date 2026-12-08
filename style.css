@@ -5206,11 +5206,11 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     line-height: 1.4;
     min-width: 220px;
 }
-/* Practice 8.2 and Deutsche Übung 1.1: Auto-Compare label/content alignment */
-:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box {
+/* Practice 8.2 / 0.0 / 9.6 and Deutsche Übung 1.1 / 0.0: Autostop & Auto-Compare label/content alignment */
+:is(.practice82-page, .uebung11-page) :is(#labelAutoRecord, #labelAutoPlay) > .custom-tip-box {
     min-width: 220px;
 }
-:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-line {
+:is(.practice82-page, .uebung11-page) :is(#labelAutoRecord, #labelAutoPlay) > .custom-tip-box .tip-line {
     display: inline-grid;
     grid-template-columns: max-content minmax(0, 1fr);
     column-gap: 0.35em;
@@ -5219,10 +5219,10 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     max-width: 100%;
     vertical-align: top;
 }
-:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-description {
+:is(.practice82-page, .uebung11-page) :is(#labelAutoRecord, #labelAutoPlay) > .custom-tip-box .tip-description {
     min-width: 0;
 }
-:is(.practice82-page, .uebung11-page) #labelAutoPlay > .custom-tip-box .tip-line + br + .tip-line {
+:is(.practice82-page, .uebung11-page) :is(#labelAutoRecord, #labelAutoPlay) > .custom-tip-box .tip-line + br + .tip-line {
     margin-top: 3px;
 }
 .uebung11-page .undetermined-footprint {
@@ -5940,8 +5940,7 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
     min-width: 0;
     overflow-wrap: anywhere;
 }
-.practice82-page .recording-result .p81-notice,
-.uebung11-page .recording-result .result-notice {
+:is(.practice82-page, .practice00-page, .uebung11-page, .uebung00-page) .recording-result :is(.p81-notice, .result-notice) {
     display: inline-block;
     color: var(--text-secondary);
     font-size: 18.2px;
@@ -7455,19 +7454,8 @@ body.site-scale.practice00-page .answer-choice {
 }
 
 /* Practice 0.0: inline three-stage Mismatch feedback. */
-.practice00-page .recording-controls > .recording-result > .result-main-row > .result-text {
-    display: block;
-    flex: 0 1 auto;
-    min-width: 0;
-    width: auto;
-    max-width: 100%;
-    text-align: right;
-}
 .practice00-page .p00-mismatch-content {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    text-align: right;
+    display: inline;
 }
 .practice00-page .p00-mismatch-start {
     display: inline-block;
@@ -7505,7 +7493,7 @@ body.site-scale.practice00-page .answer-choice {
     white-space: nowrap;
 }
 
-:is(.uebung00-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row {
+.uebung11-page .recording-controls > .recording-result > .result-main-row {
     align-items: center;
 }
 
@@ -8030,6 +8018,7 @@ body.dark-mode.index2-page .index2-hero h1 span {
 .practice00-page .p81-example-row .p81-model:has(> .translation-control),
 .uebung00-page .example-box .drill-example-table .example-model-cell:has(> .translation-control) {
     display: flex;
+    flex-direction: row;
     width: 100%;
     align-items: baseline;
     justify-content: space-between;
@@ -8048,11 +8037,6 @@ body.dark-mode.index2-page .index2-hero h1 span {
 :is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result {
     flex: 1 1 0;
     width: auto;
-}
-:is(.practice00-page, .uebung00-page) .recording-controls > .recording-result {
-    text-align: left;
-}
-.practice96-page .recording-controls > .recording-result {
     text-align: right;
 }
 body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row {
@@ -8084,7 +8068,7 @@ body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recordin
     margin-right: 4px;
     vertical-align: middle;
 }
-:is(.practice00-page, .uebung00-page, .practice96-page) .recording-result > .result-main-row > .result-text {
+:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text {
     display: inline;
     width: auto;
     max-width: none;
@@ -8092,10 +8076,5 @@ body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recordin
     line-height: 34px;
     white-space: normal;
     overflow-wrap: anywhere;
-}
-:is(.practice00-page, .uebung00-page) .recording-result > .result-main-row > .result-text {
-    text-align: left;
-}
-.practice96-page .recording-result > .result-main-row > .result-text {
     text-align: right;
 }
