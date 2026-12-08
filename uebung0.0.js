@@ -358,7 +358,16 @@ function initGermanDrill() {
     const translationEligible = new Set();
 
     const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName.v2";
-    let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
+    function readPreferredVoiceName() {
+        try { return localStorage.getItem(VOICE_STORAGE_KEY) || null; } catch (_) { return null; }
+    }
+    function storePreferredVoiceName(name) {
+        try {
+            if (name) localStorage.setItem(VOICE_STORAGE_KEY, name);
+            else localStorage.removeItem(VOICE_STORAGE_KEY);
+        } catch (_) {}
+    }
+    let preferredVoiceName = readPreferredVoiceName();
     const INCOMPLETE_TIPS = ["Getting closer!", "Almost there!", "Keep it up!", "Nice flow!", "Great start!"];
 
     // -------------------------------------------------------------
@@ -373,6 +382,12 @@ function initGermanDrill() {
             el.append(content);
         }
         return el;
+    }
+
+    function resultNotice(text) {
+        const notice = node("span", "result-notice", text);
+        notice.style.fontSize = "18.2px";
+        return notice;
     }
 
     try {
@@ -1555,7 +1570,7 @@ function initGermanDrill() {
                 v.correction.hidden = true;
             }
         } else if (val?.judgment === "empty" || notice === "No transcription available.") {
-            v.result.append(node("span", "result-notice", "No transcription available."));
+            v.result.append(resultNotice("No transcription available."));
             if (notice === "No transcription available.") {
                 noticeHandledInMain = true;
             }
@@ -1584,7 +1599,7 @@ function initGermanDrill() {
         }
 
         if (notice && !noticeHandledInMain) {
-            v.subRow.append(node("span", "result-notice", notice));
+            v.subRow.append(resultNotice(notice));
         }
 
         v.subRow.hidden = v.subRow.childElementCount === 0;
@@ -1759,12 +1774,10 @@ function initGermanDrill() {
             exListenBtn.setAttribute("aria-label", "Beispiel anhören");
             exAudioTd.append(exListenBtn);
 
-            const translationIconVariant = drill.number === 1 ? "bookGlobe" : "localLanguageGlobe";
             const exTranslation = createTranslationControl(
                 `example-${drill.id}`,
                 language => (D00_TRANSLATIONS[`ex_${drill.id}`]?.[currentVariety] || D00_TRANSLATIONS[`ex_${drill.id}`]?.DE)?.[language] || "",
-                true,
-                translationIconVariant
+                true
             );
 
             // Model text
@@ -1826,8 +1839,7 @@ function initGermanDrill() {
                 const translationControl = createTranslationControl(
                     item.id,
                     language => (D00_TRANSLATIONS[item.id]?.[currentVariety] || D00_TRANSLATIONS[item.id]?.DE)?.[language] || "",
-                    false,
-                    translationIconVariant
+                    false
                 );
 
                 const recTip = isFirstItemOfDrill1 ? "Record your answer." : "";
@@ -2002,9 +2014,12 @@ function initGermanDrill() {
     const autoRecLabel = document.getElementById("labelAutoRecord");
     if (autoRecInput) {
         manual = !autoRecInput.checked;
+        autoRecLabel?.classList.toggle("active-mode", autoRecInput.checked);
+        autoRecLabel?.classList.toggle("inactive-mode", !autoRecInput.checked);
         autoRecInput.addEventListener("change", () => {
             manual = !autoRecInput.checked;
             autoRecLabel?.classList.toggle("active-mode", autoRecInput.checked);
+            autoRecLabel?.classList.toggle("inactive-mode", !autoRecInput.checked);
             sync();
         });
     }
@@ -2013,9 +2028,13 @@ function initGermanDrill() {
     const autoPlayInput = document.getElementById("togglePlaybackMode");
     const autoPlayLabel = document.getElementById("labelAutoPlay");
     if (autoPlayInput) {
+        autoplay = autoPlayInput.checked;
+        autoPlayLabel?.classList.toggle("active-mode", autoPlayInput.checked);
+        autoPlayLabel?.classList.toggle("inactive-mode", !autoPlayInput.checked);
         autoPlayInput.addEventListener("change", () => {
             autoplay = autoPlayInput.checked;
             autoPlayLabel?.classList.toggle("active-mode", autoPlayInput.checked);
+            autoPlayLabel?.classList.toggle("inactive-mode", !autoPlayInput.checked);
         });
     }
 
@@ -2025,11 +2044,7 @@ function initGermanDrill() {
         voiceSelect.addEventListener("change", () => {
             stopAllPlayback();
             preferredVoiceName = voiceSelect.value;
-            if (preferredVoiceName) {
-                localStorage.setItem(VOICE_STORAGE_KEY, preferredVoiceName);
-            } else {
-                localStorage.removeItem(VOICE_STORAGE_KEY);
-            }
+            storePreferredVoiceName(preferredVoiceName);
             updateVoiceSelector();
         });
     }
