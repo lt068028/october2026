@@ -13,6 +13,7 @@ const cssPath = path.join(root, 'style.css');
 const feedbackCssPath = path.join(root, 'feedback-status-icons.css');
 const feedbackJsPath = path.join(root, 'feedback-status-icons.js');
 const indexPath = path.join(root, 'index.html');
+const contentLayoutJs = fs.readFileSync(path.join(root, 'content-layout.js'), 'utf8');
 
 console.log('Testing Deutsche Übung 0.0 and 1.1 static and structural contracts...');
 
@@ -266,7 +267,9 @@ assert.ok(js.includes('wrapAudioIcon') && js.includes('setButtonAudioIcon'), 'Al
 assert.ok(js.includes('node("table", "drill-example-table")'), 'All Ex tables must use drill-example-table without recording-table');
 assert.ok(!js.includes('example-label-title", "Ex: "'), 'Ex: title must be removed from all examples (Drills 1–4)');
 assert.ok(js.includes('tooltip-wrap') && js.includes('target-word'), 'Drills 1–4 cues must use tooltip-wrap with target-word in hover mode');
-assert.ok(js.includes('alignDrillCues') && js.includes('alignDrill1Cues'), 'JS must include alignDrillCues and backward-compatible alignDrill1Cues');
+assert.ok(html.indexOf('uebung1.1.js') < html.indexOf('content-layout.js'), 'The shared content layout engine must load after D1.1 renders its drill DOM');
+assert.ok(html.includes('content-layout.js?v=20261208-shared-five-page-cues'), 'D1.1 must load the shared measured content layout engine');
+assert.ok(!js.includes('alignDrillCues') && !js.includes('alignDrill1Cues') && !js.includes('data-controls-layout'), 'D1.1 must not retain its page-local width allocator');
 assert.ok(html.includes('id="drill5Container"'), 'HTML must include the Drill 5 English Cues operation container');
 assert.ok(js.includes('function formatEnglishCue(item)') && js.includes('let englishCues = false;'), 'D1.1 must provide a page-local English Cues display state and formatter');
 assert.ok(js.includes('node("span", "info-panel-title drill-cue-title", "Drill 5: Practice with English cues")'), 'D1.1 English Cues control must be labelled Drill 5');
@@ -277,19 +280,19 @@ assert.ok(js.includes('hints: ["He", "take a walk", "park"]'), 'D1.1 Drill 3 ite
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .example-box .drill-example-table'), 'style.css must have Drills 1–4 Ex grid rules');
 assert.ok(css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table'), 'style.css must have Drills 1–4 Dr grid rules');
 
-// 5.6 Check Drill 1–4 Cue non-wrapping and intrinsic measurement contracts
+// 5.6 Check shared, measured Drill width allocation contracts
 assert.ok(
     css.includes('.uebung11-page :is(#drill1, #drill2, #drill3, #drill4) .drill-row .recording-table .drill-cue-cell') &&
-    css.includes('white-space: nowrap !important;'),
-    'Drills 1–4 cue cells must enforce white-space: nowrap !important to prevent unwanted wrapping'
+    css.includes('white-space: normal !important;') &&
+    css.includes('var(--content-cue-width, max-content)') &&
+    css.includes('data-content-layout="stacked"'),
+    'D1.1 Cue tracks must use the shared measured width and wrap according to available content width'
 );
 assert.ok(
-    js.includes('copy.querySelectorAll(".tooltip-tip, .custom-tip-box").forEach(t => t.remove());'),
-    'alignDrillCues must exclude hidden tooltip text when measuring natural width'
-);
-assert.ok(
-    js.includes('width: "max-content"') && js.includes('whiteSpace: "nowrap"'),
-    'alignDrillCues must measure natural unconstrained width using max-content and nowrap'
+    contentLayoutJs.includes('body.uebung11-page') &&
+    contentLayoutJs.includes("table.closest('.uebung00-page,.uebung11-page')") &&
+    contentLayoutJs.includes("querySelectorAll('.uebung-cue-alt-line')"),
+    'The shared engine must handle D1.1 drills, four-cell examples, and regional cue alternatives'
 );
 
 // 6. Check German TTS Diagnostic and Notice Banner contracts
@@ -2354,7 +2357,7 @@ async function runRecordingLifecycleTests() {
         });
         assert.equal(feedbackSize, '18.2px', 'Answer feedback (.correction-box) must be 18.2px');
 
-        // --- Scenario 22: Content-Width-First Layout, 25px Hysteresis, and Non-Destructive Resize ---
+        // --- Scenario 22: Shared measured layout and non-destructive resize ---
         await setSpeaking(true);
         await clickRecord(false);
         await page.clock.runFor(400);
@@ -2364,77 +2367,44 @@ async function runRecordingLifecycleTests() {
         assert.equal(await page.locator('#drill1 .drill-row .play-recording-btn').first().count(), 1,
             'Scenario 22 setup creates saved playback button before resize checks');
 
-        await page.setViewportSize({ width: 650, height: 800 });
-        await page.clock.runFor(100);
-        const d11LayoutParams = await page.evaluate(() => {
-            const section = document.getElementById('drill1');
-            const row = section.querySelector('.drill-row');
-            const actions = row.querySelector('.recording-actions');
-            const copy = actions.cloneNode(true);
-            copy.querySelectorAll('.tooltip-tip, .custom-tip-box').forEach(t => t.remove());
-            Object.assign(copy.style, { position: 'absolute', visibility: 'hidden', display: 'inline-flex', width: 'max-content', whiteSpace: 'nowrap' });
-            row.append(copy);
-            const actionsWidth = Math.ceil(copy.getBoundingClientRect().width);
-            copy.remove();
-            const cueWidth = parseFloat(getComputedStyle(section).getPropertyValue('--drill-cue-width')) || 0;
-            const needed = 34 + 16 + cueWidth + actionsWidth + 120;
-            const style = getComputedStyle(row);
-            const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
-            const currentAvailable = row.clientWidth - pad;
-            const chromeDelta = window.innerWidth - currentAvailable;
-            return { needed, chromeDelta };
-        });
-        const setOffsetVp = async (offset) => {
-            const targetVp = Math.max(320, Math.round(d11LayoutParams.chromeDelta + d11LayoutParams.needed + offset));
-            await page.setViewportSize({ width: targetVp, height: 800 });
-            await page.clock.runFor(100);
-        };
-
         await page.setViewportSize({ width: 1280, height: 800 });
         await page.clock.runFor(100);
         const wideD11 = await page.evaluate(() => {
             const tbl = document.querySelector('#drill1 .drill-row .recording-table');
             const cue = tbl.querySelector('.drill-cue-cell').getBoundingClientRect();
             const ctrl = tbl.querySelector('td:has(> .recording-controls)').getBoundingClientRect();
+            const tracks = [...document.querySelectorAll('#drill1 .drill-row .recording-table')].map(t => parseFloat(getComputedStyle(t).getPropertyValue('--content-cue-width')));
             return {
                 validGrid: getComputedStyle(tbl).gridTemplateColumns !== 'none',
-                layout: tbl.dataset.controlsLayout,
+                layout: tbl.dataset.contentLayout,
                 tracks: getComputedStyle(tbl).gridTemplateColumns.trim().split(/\s+/).length,
-                inlineSideBySide: ctrl.left >= cue.right - 2
+                inlineSideBySide: ctrl.left >= cue.right - 2,
+                sharedCueTrack: Math.max(...tracks) - Math.min(...tracks) <= 0.5
             };
         });
-        assert.deepEqual(wideD11, { validGrid: true, layout: 'inline', tracks: 3, inlineSideBySide: true },
-            'D1.1 wide viewport uses valid 3-track inline layout');
+        assert.deepEqual(wideD11, { validGrid: true, layout: 'inline', tracks: 3, inlineSideBySide: true, sharedCueTrack: true },
+            'D1.1 wide viewport uses a shared measured cue track with inline controls');
 
         const playBtnBeforeResize = await page.locator('#drill1 .drill-row .play-recording-btn').first().count();
-        await setOffsetVp(-20);
-        const stackedD11 = await page.evaluate(() => {
+        await page.setViewportSize({ width: 600, height: 800 });
+        await page.clock.runFor(100);
+        const narrowD11 = await page.evaluate(() => {
             const tbl = document.querySelector('#drill1 .drill-row .recording-table');
             const cue = tbl.querySelector('.drill-cue-cell').getBoundingClientRect();
             const ctrl = tbl.querySelector('td:has(> .recording-controls)').getBoundingClientRect();
+            const layout = tbl.dataset.contentLayout;
+            const columnCount = getComputedStyle(tbl).gridTemplateColumns.trim().split(/\s+/).length;
             return {
                 validGrid: getComputedStyle(tbl).gridTemplateColumns !== 'none',
-                layout: tbl.dataset.controlsLayout,
-                tracks: getComputedStyle(tbl).gridTemplateColumns.trim().split(/\s+/).length,
-                controlsBelowCue: ctrl.top >= cue.bottom - 2
+                layout,
+                tracks: columnCount,
+                placementMatchesLayout: layout === 'inline'
+                    ? columnCount === 3 && ctrl.left >= cue.right - 2
+                    : columnCount === 2 && ctrl.top >= cue.bottom - 2
             };
         });
-        assert.deepEqual(stackedD11, { validGrid: true, layout: 'stacked', tracks: 2, controlsBelowCue: true },
-            'D1.1 switches to valid 2-track stacked layout when content exceeds available width');
-
-        await setOffsetVp(10);
-        assert.equal(
-            await page.locator('#drill1 .drill-row .recording-table').first().getAttribute('data-controls-layout'),
-            'stacked',
-            'D1.1 25px hysteresis keeps stacked layout inside [needed, needed + 25) band'
-        );
-
-        await setOffsetVp(35);
-        assert.equal(
-            await page.locator('#drill1 .drill-row .recording-table').first().getAttribute('data-controls-layout'),
-            'inline',
-            'D1.1 restores inline layout once available width clears 25px hysteresis threshold'
-        );
+        assert.ok(narrowD11.validGrid && ['inline', 'stacked'].includes(narrowD11.layout) && narrowD11.placementMatchesLayout,
+            'D1.1 at the supported 600px viewport uses the layout chosen from actual content width');
         assert.equal(
             await page.locator('#drill1 .drill-row .play-recording-btn').first().count(),
             playBtnBeforeResize,

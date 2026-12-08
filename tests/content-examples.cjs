@@ -1,7 +1,7 @@
 // Real-browser fit/geometry checks for shared Example adapters (not curriculum tests).
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
-const names=(process.env.PRACTICE_PAGES||'practice1.1 practice1.2 practice2.1 practice2.2 practice2.3 practice7.1 practice7.2 practice7.3 practice8.1 practice8.2 practice8.3').split(/[ ,]+/);
+const names=(process.env.PRACTICE_PAGES||'practice1.1 practice1.2 practice2.1 practice2.2 practice2.3 practice7.1 practice7.2 practice7.3 practice8.1 practice8.2 practice8.3 uebung1.1').split(/[ ,]+/);
 const source=fs.readFileSync(path.join(root,'tests/audio-relay.cjs'),'utf8'),mock=source.slice(source.indexOf('function mock()'),source.indexOf('(async()=>'));
 const failures=[],observations=[];let checks=0;
 function check(ok,label,details){checks++;if(!ok)failures.push({label,details});}
@@ -54,6 +54,12 @@ function check(ok,label,details){checks++;if(!ok)failures.push({label,details});
      const emphasis = document.querySelectorAll('.p81-example .p81-model strong.p81-gold, .p81-example .p81-model .degree-negative').length;
      return { exRightTips, hasLeftCue: exLeftCueTips > 0, hasDrillTips: drillTips > 0, hasEmphasis: emphasis > 0 };
     }
+    if (pageName === 'uebung1.1') {
+     const examples = [...document.querySelectorAll('.example-box table.content-example-grid')];
+     const hasLeftCue = examples.some(table => table.querySelector('.drill-cue-cell .tooltip-wrap'));
+     const emphasis = examples.some(table => table.querySelector('.example-model-cell .grammar-highlight'));
+     return { exRightTips: 0, hasLeftCue, hasDrillTips: document.querySelectorAll('.recording-table .tooltip-wrap').length > 0, hasEmphasis: emphasis, exampleCount: examples.length };
+    }
     const exRightVocabTips = document.querySelectorAll('.p81-example .p81-model .tooltip-wrap:not(.optional-particle)').length;
     const exOptionalParticleTip = document.querySelector('#drill2 .p81-example .p81-model .optional-particle.tooltip-wrap .tooltip-tip')?.textContent || '';
     const exLeftCueTips = document.querySelectorAll('.p81-example .p81-example-cue .tooltip-wrap').length;
@@ -65,6 +71,7 @@ function check(ok,label,details){checks++;if(!ok)failures.push({label,details});
    check(domainCheck.hasLeftCue, name + ' Example left cue retains vocabulary tooltips', domainCheck);
    check(domainCheck.hasDrillTips, name + ' Drill rows retain vocabulary tooltips', domainCheck);
    check(domainCheck.hasEmphasis, name + ' Example model retains grammar emphasis', domainCheck);
+   if (name === 'uebung1.1') check(domainCheck.exampleCount === 4, name + ' shared Example adapter covers all four Drill examples', domainCheck);
    if (name === 'practice8.2') {
     check(domainCheck.hasOptionalParticle, name + ' Ex2 retains optional particle を explanation tooltip', domainCheck);
    }

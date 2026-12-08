@@ -164,11 +164,11 @@ node tests/relay-zero-gap.cjs
   - **検証内容**: 幅1440〜2560pxでの本文幅連続計算、最大幅1600px上限、左右余白、キュー／音声／録音ボタンの横位置維持、録音結果側への幅拡張、長い認識結果のはみ出し防止。
   - **実行場面**: ページ最大幅やフルード幅計算CSS/JSの変更時。
 - **`node tests/content-layout.cjs`**
-  - **対象**: 全11Practice（Drill部分）
-  - **検証内容**: 幅600〜1280px（過去の375pxも含む）でのDrill要素の必要幅、不必要な強制改行の有無、ボタン収容、表示文言維持の実測検証。
+  - **対象**: 公開Practice 12ページ（Drill部分）および Deutsche Übung 1.1（Drill部分）。Practice 8.2、Practice 9.6、Deutsche Übung 1.1では共有実測トラック・実際のCue最小幅・操作／現在のSTT幅を用いたInline／Stacked判定を検証する。
+  - **検証内容**: 幅600〜1280px（過去の375pxも含む）でのDrill要素の必要幅、不必要な強制改行の有無、グループ内Cue幅共有、ボタン収容、表示文言維持の実測検証。
   - **環境変数**: `CONTENT_BASELINE=/path/to/baseline` で変更前ツリーと比較可能。`PRACTICE_PAGES`、`CONTENT_WIDTHS`、`CONTENT_REPORT` で対象・幅・出力先を指定可能。
   - **関連テスト**:
-    - `node tests/content-examples.cjs`: 表形式・画像付き・8系グリッド等の共有Example行・セル矩形検証。
+    - `node tests/content-examples.cjs`: 表形式・画像付き・8系グリッド・Deutsche Übung 1.1の4セルExample等の共有Example行・セル矩形検証。
     - `node tests/content-layout-states.cjs`: Set切替、英語キュー切替、表示モード切替時の安定性。
     - `node tests/content-layout-boundaries.cjs`: Drill行の実改行境界と前後1pxの測定。
     - `node tests/content-photograph-controls.cjs`: 写真下の操作ボタン配置検証。

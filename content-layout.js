@@ -53,7 +53,8 @@
             child.style.setProperty('white-space','nowrap','important');
         });
         element.parentElement.append(copy);
-        const width=copy.getBoundingClientRect().width;
+        const bounds=copy.getBoundingClientRect();
+        const width=Math.max(bounds.width,...[...copy.querySelectorAll('.uebung-cue-alt-line')].map(line=>line.getBoundingClientRect().right-bounds.left));
         copy.remove();
         return width;
     }
@@ -66,7 +67,7 @@
             const cues = [...table.querySelectorAll('td.prompt-label,td.drill-cue-cell')];
             const controls = [...table.querySelectorAll('.recording-controls')].map(e => e.closest('td')).filter(e => e?.querySelector('.recording-actions'));
             if (!cues.length || !controls.length) return;
-            const targetPage = table.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page');
+            const targetPage = table.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page');
             const numbers = [...table.querySelectorAll('td.drill-number-cell,td.p73-number')];
             const number = Math.max(0, ...numbers.map(intrinsic));
             const cue = Math.max(...cues.map(targetPage ? renderedIntrinsic : intrinsic));
@@ -75,7 +76,7 @@
                 return intrinsic(cell.querySelector('.recording-actions')) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
             }));
             const group = targetPage
-                ? (table.closest('body.practice00-page[data-practice="0.0"] .p81-section,body.uebung00-page .drill-section') || table.parentElement)
+                ? (table.closest('body.practice00-page[data-practice="0.0"] .p81-section,body.uebung00-page .drill-section,body.practice82-page .p81-section,body.uebung11-page .drill-section') || table.parentElement)
                 : (table.closest('.practice-qa-section,.p81-section,[id^="drill"][id$="Container"],[id^="task"][id$="Container"],.practice-section') || table.parentElement);
             const info = {
                 table, cues, controls, numbers, number, cue, actions,
@@ -88,8 +89,8 @@
             groups.get(group).push(info);
             info.group = groups.get(group);
         });
-        // P0.0 / D0.0 use the longest cue in each actual Drill and reserve the
-        // measured minimum needed by its controls and current STT before wrapping.
+        // The adopted five-page set shares each actual Drill's longest measured
+        // cue track, preserving the minimum needed by controls and current STT.
         for (const group of groups.values()) {
             if (!group.some(info => info.shareCueTrack)) continue;
             const number = Math.max(...group.map(info => info.number));
@@ -171,7 +172,7 @@
     }
     function cueMinimumWidth(element) {
         const selectors='.tooltip-wrap,.target-word,.display-cue-unit,.p81-kind,.p81-cue-button-group,.answer-choice,button,select,input,.uebung00-question-marker,.question-indicator';
-        const measure=element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page')?renderedIntrinsic:intrinsic;
+        const measure=element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page')?renderedIntrinsic:intrinsic;
         const units=[...element.querySelectorAll(selectors)].filter(unit=>
             !(unit.matches('.target-word')&&unit.closest('.tooltip-wrap'))&&
             !(unit.matches('button,.answer-choice')&&unit.closest('.p81-cue-button-group'))
@@ -221,7 +222,7 @@
                     if(combined) cells[4].dataset.contentFlatten='true';
                     rows.push({owner:tr,label:cells[0],cue:cells[1],arrow:cells[2],audio:combined?cells[4].querySelector('button'):cells[3],model:combined?cells[4].lastElementChild:cells[4]});
                     if(combined) cells[3].dataset.contentEmpty='true';
-                } else if(cells.length===4 && table.closest('.uebung00-page') && cells[0].matches('.drill-cue-cell') && cells[1].matches('.example-arrow-cell') && cells[2].matches('.example-audio-cell') && cells[3].matches('.example-model-cell')) {
+                } else if(cells.length===4 && table.closest('.uebung00-page,.uebung11-page') && cells[0].matches('.drill-cue-cell') && cells[1].matches('.example-arrow-cell') && cells[2].matches('.example-audio-cell') && cells[3].matches('.example-model-cell')) {
                     rows.push({owner:tr,cue:cells[0],arrow:cells[1],audio:cells[2],model:cells[3]});
                 } else if(cells.length===2 && cells[1].querySelector('.practice12-example-answer')) {
                     cells[1].dataset.contentFlatten='true';
@@ -235,14 +236,14 @@
             if(!valid.length)return;
             table.classList.add('content-example-grid');
             valid.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentExampleCell='true';}));
-            const width=table.clientWidth,gap=4;
+            const width=table.clientWidth,measuredGap=parseFloat(getComputedStyle(table).columnGap),gap=Number.isFinite(measuredGap)?measuredGap:4;
             const hasLabel=valid.some(r=>r.label);
             const label=Math.max(0,...valid.map(r=>r.label?intrinsic(r.label):0));
-            const naturalCue=Boolean(table.closest('.uebung00-page'));
+            const naturalCue=Boolean(table.closest('.uebung00-page,.uebung11-page'));
             const cue=Math.max(0,...valid.map(r=>r.cue?(naturalCue?renderedIntrinsic(r.cue):intrinsic(r.cue)):0));
             const arrow=Math.max(0,...valid.map(r=>r.arrow?intrinsic(r.arrow):0));
             const audio=Math.max(...valid.map(r=>intrinsic(r.audio)));
-            const cueMinimum=Math.max(0,...valid.map(r=>r.cue?modelMinimum(r.cue):0));
+            const cueMinimum=Math.max(0,...valid.map(r=>r.cue?(naturalCue?cueMinimumWidth(r.cue):modelMinimum(r.cue)):0));
             const modelMax=Math.max(...valid.map(r=>intrinsic(r.model)));
             const modelMin=Math.max(...valid.map(r=>modelMinimum(r.model)));
             const essential=(hasLabel?label:0)+cueMinimum+arrow+audio+gap*(hasLabel?4:3);
@@ -462,7 +463,7 @@
         if (records.some(r => {
             const target=r.target.nodeType===Node.ELEMENT_NODE?r.target:r.target.parentElement;
             const sharedContent=target?.closest('.prompt-label,.drill-cue-cell,.recording-actions,.example-box');
-            const targetResult=document.body.matches('body.practice00-page[data-practice="0.0"],body.uebung00-page')&&target?.closest('.recording-result,.result-text');
+            const targetResult=document.body.matches('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page')&&target?.closest('.recording-result,.result-text');
             return sharedContent||targetResult||[...r.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&(n.matches('table.recording-table,.example-box')||n.querySelector('table.recording-table,.example-box')));
         })) schedule();
     });
