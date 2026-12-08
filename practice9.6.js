@@ -206,7 +206,7 @@ const sections=[
   cards:[
    [
     {id:'dr1-1-q',kind:'Q',qa:'question',cueIds:['mou','hachijihan','dekakeru'],model:'もう、八時半です。出かけてください。',answerRule:{type:'exact',accepted:['もう、八時半です。出かけてください。']}},
-    {id:'dr1-1-a',kind:'A',qa:'answer',cueIds:['mada_still','hachijihan','mouchotto','ie_ni_iru'],model:'まだ、八時半です。もうちょっと、家にいます。',answerRule:{type:'exact',accepted:['まだ、八時半です。もうちょっと、家にいます。']}}
+    {id:'dr1-1-a',kind:'A',qa:'answer',cueIds:['mada_still','hachijihan','mouchotto','ie_ni_iru'],model:'まだ、八時半です。もうちょっと、家にいます。',answerRule:{type:'exact',accepted:['まだ、八時半です。もうちょっと、家にいます。','まだ、八時半です。もうちょっと、いえにいます。']}}
    ],
    [
     {id:'dr1-2-q',kind:'Q',qa:'question',cueIds:['mou','juuniji','hirugohan','taberu'],model:'もう、十二時です。ひるごはんを、食べてください。',answerRule:{type:'exact',accepted:['もう、十二時です。ひるごはんを、食べてください。']}},
@@ -335,7 +335,7 @@ const P96_PLAIN_REPLACEMENTS = [
  ['そうじしましたか。','そうじした？'],['書きましたか。','書いた？'],['せんたくしましたか。','せんたくした？'],['おぼえましたか。','おぼえた？'],['はじめましたか。','はじめた？'],
  ['見ましたか。','見た？'],['きりましたか。','きった？'],['わすれましたか。','わすれた？'],['かいましたか。','かった？'],['もってきましたか。','もってきた？'],
  ['おきてください。','おきて。'],['出かけてください。','出かけて。'],['食べてください。','食べて。'],['帰ってください。','帰って。'],['入ってください。','入って。'],
- ['ねます。','ねる。'],['家にいます。','家にいる。'],['仕事します。','仕事する。'],['あそびます。','あそぶ。'],['勉強します。','勉強する。'],
+ ['ねます。','ねる。'],['家にいます。','家にいる。'],['いえにいます。','いえにいる。'],['仕事します。','仕事する。'],['あそびます。','あそぶ。'],['勉強します。','勉強する。'],
  ['作ります。','作る。'],['電話します。','電話する。'],['しめます。','しめる。'],['かえしに行きます。','かえしに行く。'],['かりに行きます。','かりに行く。'],
  ['飲んでいません。','飲んでいない。'],['飲ん[でいません]。','飲ん[でいない]。'],['読んでいません。','読んでいない。'],['さんぽしていません。','さんぽしていない。'],
  ['うんどうしていません。','うんどうしていない。'],['話していません。','話していない。'],['そうじし[ていません]。','そうじし[ていない]。'],['書いていません。','書いていない。'],
@@ -1054,6 +1054,7 @@ function showResult(key,notice='') {
  v.result.classList.remove('not-recorded-yet','recording-status');v.result.replaceChildren();v.sttActions.querySelectorAll('.play-recording-btn').forEach(button=>button.remove());v.mainRow.replaceChildren(v.sttActions,v.result);
  v.subRow.replaceChildren();v.subRow.hidden=true;v.correction.replaceChildren();v.correction.hidden=true;v.feedback.replaceChildren();v.feedback.hidden=true;
  if(session?.key===key){v.result.classList.add('recording-status');v.result.textContent='Recording...';return;}
+ let noticeHandledInMain=false;
  if(value?.raw?.trim()){
   const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
@@ -1104,10 +1105,13 @@ function showResult(key,notice='') {
    v.result.textContent=displayed;
   }
  }
- else if(value?.url||notice==='No transcription available.')v.result.textContent='No transcription available.';
+ else if(value?.url||notice==='No transcription available.'){
+  v.result.textContent='No transcription available.';
+  if(notice==='No transcription available.')noticeHandledInMain=true;
+ }
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
- if(notice&&notice!=='No transcription available.'){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
+ if(notice&&!noticeHandledInMain){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
  v.translationControl?.setVisible(false);
 }
@@ -1465,7 +1469,7 @@ function record(key,r) {
  const hasValidSttText=text=>{const raw=String(text||'').trim();return Boolean(raw&&normalizeToken(raw).replace(/[\p{S}]/gu,''));};
  DrillAudio.startRecordingSession({
   key,manual,lang:'ja-JP',mediaConstraints:{audio:true,skipSpeechWait:true},isValidStt:hasValidSttText,
-  shouldCreateBlob:({speechStarted,hasValidStt})=>speechStarted||hasValidStt,
+  shouldCreateBlob:({hasValidStt})=>hasValidStt,
   restartErrorNotice:'Could not restart recognition.',
   onStart(handle){preparing=false;session=handle;showResult(key);sync();},
   onStopRequested(){sync();},
@@ -1476,22 +1480,26 @@ function record(key,r) {
     if(res.url&&res.url!==previous.url){try{URL.revokeObjectURL(res.url);}catch(_){}}
    };
    if(res.stopReason==='aborted'){releaseTemporaryUrl();sync();return;}
-   if(wasPreparing||!res.recordingStarted){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
-   if(!res.discard&&(res.hasValidStt||res.hasAudio)){
+   if(wasPreparing||!res.recordingStarted||res.discard){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
+   if(res.hasValidStt){
     const nextUrl=res.url||null;
     if(previous.url&&previous.url!==nextUrl){try{URL.revokeObjectURL(previous.url);}catch(_){}}
     const raw=String(res.raw??'');
     const classification=raw.trim()?classifyAnswer(raw,r):null;
     const judgment=classification?.judgment||null;
     saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,reason:classification?.reason||null,status:judgment});
-   }else releaseTemporaryUrl();
-   showResult(key,res.notice||(!res.hasValidStt&&res.speechStarted?'No transcription available.':''));
-   sync();
-   if(autoplay&&!res.discard&&res.hasAudio){
-    const view=views.get(key);
-    DrillAudio.playRelay({recordButton:view.rec,result:view.mainRow,speak:done=>speak(r.text,null,()=>{if(relayKey===key)done();},true),url:()=>saved.get(key)?.url,keepButtons:true});
-    markRelayPlaying(key);
+    showResult(key,res.notice);
+    sync();
+    if(autoplay&&res.hasAudio){
+     const view=views.get(key);
+     DrillAudio.playRelay({recordButton:view.rec,result:view.mainRow,speak:done=>speak(r.text,null,()=>{if(relayKey===key)done();},true),url:()=>saved.get(key)?.url,keepButtons:true});
+     markRelayPlaying(key);
+    }
+    return;
    }
+   releaseTemporaryUrl();
+   showResult(key,res.notice||(res.hasNonEmptyChunks?'No transcription available.':'Recording error.'));
+   sync();
   }
  });
 }

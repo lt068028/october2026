@@ -237,7 +237,7 @@
 - マイク入力の音量レベルを監視する方式として、Web Audio APIの`AudioContext`／`AnalyserNode`等を利用できる。ただし、これらを唯一の必須実装方式とはしない。
 - 音量閾値、平滑化、サンプリング間隔等の具体値は、実装環境での検証に基づいて決定する。本仕様書では未検証の数値を独断で追加しない。
 - 実装方式の選択やページ間の共通化は、技術的な実現性と実装状況に応じて判断できる。ただし、方式にかかわらず、§5.2.1の停止条件と§5.2.2の連続無音判定条件を満たすこと。
-- **空STT時の保存・状態保持規則の適用範囲**：発話検知あり・STT認識テキスト空の場合の録音音源非保存、既存回答保護、通知表示の規則は、現行コードではPractice 0.0・Practice 8.2・Deutsche Übung 0.0・Deutsche Übung 1.1に適用済みである（Practice 9.6は通知表示を持つ一方、空STT時の録音音源非保存・既存回答保護・Auto-Compareリレー抑止は現行コード未反映）。詳細は§5.3および`GERMAN_DRILL_SPEC.md` §5.2に従い、他ページへ自動的に横展開しない。
+- **空STT時の保存・状態保持規則の適用範囲**：発話検知あり・STT認識テキスト空の場合の録音音源非保存、既存回答保護、通知表示の規則は、現行コードではPractice 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 0.0・Deutsche Übung 1.1に適用済みである。詳細は§5.3および`GERMAN_DRILL_SPEC.md` §5.2に従い、他ページへ自動的に横展開しない。
 
 #### 5.2.4 現行実装との差の扱い
 
@@ -269,7 +269,7 @@
 
 #### 空のSTT結果と録音音声の保持
 
-- **適用範囲**：発話検知あり・STT認識テキスト空の場合の以下の規則は、現行コードではPractice 0.0・Practice 8.2・Deutsche Übung 0.0・Deutsche Übung 1.1に適用済みである（Practice 9.6は `No transcription available.` 通知表示を持つ一方、空STT時の録音音源非保存・既存回答保護・Auto-Compareリレー抑止は現行コード未反映）。他ページへ自動的に横展開しない。Practice 8.2の詳細は`PRACTICE82_SPEC.md`、Deutsche Übung 0.0／1.1の詳細は`GERMAN_DRILL_SPEC.md` §5.2を参照する。
+- **適用範囲**：発話検知あり・STT認識テキスト空の場合の以下の規則は、現行コードではPractice 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 0.0・Deutsche Übung 1.1に適用済みである。他ページへ自動的に横展開しない。Practice 8.2の詳細は`PRACTICE82_SPEC.md`、Deutsche Übung 0.0／1.1の詳細は`GERMAN_DRILL_SPEC.md` §5.2を参照する。
 - **新規録音の保存禁止**：対象行で発話が検知された一方、STT原文が空または空白のみの場合、その録音セッションから新しい保存用Blob／ObjectURLを生成・保存せず、空の回答エントリも保存しない。空STTを理由とする新しい録音再生ボタンの生成およびAuto-Compareリレーの開始も行わない。
 - **既存回答がある行**：同じ行に有効な保存済み回答がある場合、そのraw STT・判定結果・録音音声URL・Copy対象としての状態を上書き・削除・revokeせず保持する。既存URLがある場合は、それに対応する既存の録音再生ボタンも引き続き利用可能とする。従来の回答を結果欄に表示したまま、`No transcription available.`を下段の一時通知として表示する。この通知自体は回答データやCopy本文へ追加しない。
 - **既存回答がない行**：空の回答エントリや録音URLを保存せず、結果欄に`No transcription available.`を表示する。録音再生ボタンは表示せず、Copy対象にも含めない。
