@@ -283,13 +283,15 @@ const mimeTypes = {
         window.audit00.translationEligible.clear();
         window.audit00.render();
     });
+    const DICTIONARY_PATH = 'M160-391h45l23-66h104l24 66h44l-97-258h-46l-97 258Zm81-103 38-107h2l38 107h-78Zm319-70v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-499Z';
     const p00TranslationState = await p00.evaluate(() => ({
         examples: Array.from(document.querySelectorAll('.example-box .translation-control')).map(control => ({
             hidden: control.hidden,
             tooltip: control.querySelector('.tooltip-tip')?.textContent || '',
             icon: control.querySelector('.translation-trigger')?.dataset.translationIcon || '',
             iconViewBox: control.querySelector('.translation-icon')?.getAttribute('viewBox') || '',
-            iconPathCount: control.querySelectorAll('.translation-icon path').length
+            iconPathCount: control.querySelectorAll('.translation-icon path').length,
+            iconPathD: control.querySelector('.translation-icon path')?.getAttribute('d') || ''
         })),
         drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
         drillIcons: {
@@ -301,12 +303,13 @@ const mimeTypes = {
     eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
-    eq(p00TranslationState.examples[0].icon, 'globe_book', 'P0.0 Example uses Google Material Symbols Globe Book');
+    eq(p00TranslationState.examples[0].icon, 'dictionary', 'P0.0 Example uses Google Material Symbols Dictionary');
     eq(p00TranslationState.examples[0].iconViewBox, '0 -960 960 960', 'P0.0 translation icon uses the Material Symbols viewBox');
-    eq(p00TranslationState.examples[0].iconPathCount, 1, 'P0.0 translation icon contains the Globe Book vector path');
+    eq(p00TranslationState.examples[0].iconPathCount, 1, 'P0.0 translation icon contains the Dictionary vector path');
+    eq(p00TranslationState.examples[0].iconPathD, DICTIONARY_PATH, 'P0.0 translation icon path matches official Material Symbols Dictionary');
     eq(p00TranslationState.drills.every(hidden => hidden), true, 'P0.0 Drill translations start hidden');
-    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'globe_book'), true, 'P0.0 Drill 1 uses Google Material Symbols Globe Book');
-    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'globe_book'), true, 'P0.0 Drill 2 uses Google Material Symbols Globe Book');
+    eq(p00TranslationState.drillIcons.drill1.every(icon => icon === 'dictionary'), true, 'P0.0 Drill 1 uses Google Material Symbols Dictionary');
+    eq(p00TranslationState.drillIcons.drill2.every(icon => icon === 'dictionary'), true, 'P0.0 Drill 2 uses Google Material Symbols Dictionary');
     eq(p00TranslationState.languages, ['en', 'de', 'it', 'fr', 'es'], 'P0.0 exposes the five selected translation languages');
     const p00DrillView = await p00.evaluate(() => {
         const a = window.audit00;
@@ -499,7 +502,8 @@ const mimeTypes = {
             icon: control.querySelector('.translation-trigger')?.dataset.translationIcon || '',
             svgVisible: (() => { const r = control.querySelector('.translation-icon')?.getBoundingClientRect(); return Boolean(r && r.width > 0 && r.height > 0); })(),
             iconViewBox: control.querySelector('.translation-icon')?.getAttribute('viewBox') || '',
-            iconPathCount: control.querySelectorAll('.translation-icon path').length
+            iconPathCount: control.querySelectorAll('.translation-icon path').length,
+            iconPathD: control.querySelector('.translation-icon path')?.getAttribute('d') || ''
         })),
         drills: Array.from(document.querySelectorAll('.drill-row .translation-control')).map(control => control.hidden),
         drillIcons: {
@@ -512,13 +516,14 @@ const mimeTypes = {
     eq(d00TranslationState.examples.length, 2, 'D0.0 retains one Ex per Drill with translation controls');
     eq(d00TranslationState.examples.every(example => !example.hidden), true, 'D0.0 Ex translations are initially visible');
     eq(d00TranslationState.examples.every(example => example.svgVisible), true, 'D0.0 Ex translation SVGs render with non-zero bounding rect');
-    eq(d00TranslationState.examples.map(example => example.icon), ['globe_book', 'globe_book'], 'D0.0 Ex1 and Ex2 use Google Material Symbols Globe Book');
+    eq(d00TranslationState.examples.map(example => example.icon), ['dictionary', 'dictionary'], 'D0.0 Ex1 and Ex2 use Google Material Symbols Dictionary');
     eq(d00TranslationState.examples.map(example => example.iconViewBox), ['0 -960 960 960', '0 -960 960 960'], 'D0.0 translation icons use the Material Symbols viewBox');
-    eq(d00TranslationState.examples.map(example => example.iconPathCount), [1, 1], 'D0.0 translation icons contain the Globe Book vector path');
+    eq(d00TranslationState.examples.map(example => example.iconPathCount), [1, 1], 'D0.0 translation icons contain the Dictionary vector path');
+    eq(d00TranslationState.examples.map(example => example.iconPathD), [DICTIONARY_PATH, DICTIONARY_PATH], 'D0.0 translation icon paths match official Material Symbols Dictionary');
     eq(d00TranslationState.examples[0].tooltip, 'C’est un test.', 'D0.0 reads the translation language saved on P0.0 without language label prefix');
     eq(d00TranslationState.drills.every(hidden => hidden), true, 'D0.0 Drill translations start hidden');
-    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'globe_book'), true, 'D0.0 Drill 1 uses Google Material Symbols Globe Book');
-    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'globe_book'), true, 'D0.0 Drill 2 uses Google Material Symbols Globe Book');
+    eq(d00TranslationState.drillIcons.drill1.every(icon => icon === 'dictionary'), true, 'D0.0 Drill 1 uses Google Material Symbols Dictionary');
+    eq(d00TranslationState.drillIcons.drill2.every(icon => icon === 'dictionary'), true, 'D0.0 Drill 2 uses Google Material Symbols Dictionary');
     const d00DisplayIcon = await d00Page.locator('#hintModeControl [data-value="paren"] svg path').getAttribute('d');
     eq(d00DisplayIcon, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'D0.0 Display control uses the requested Material Short Text path');
 

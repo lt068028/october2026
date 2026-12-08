@@ -624,7 +624,7 @@ assert.ok(html.includes('fluent-icon-speaker'), 'Voice label must use Speaker 2 
 assert.ok(html.includes('fluent-icon-playCircle'), 'Auto-Compare must use Play Circle 24 Regular Fluent SVG');
 assert.ok(html.includes('fluent-icon-micFilled'), 'Autostop must use Mic 24 Filled Fluent SVG');
 assert.ok(html.includes('fluent-icon-chatHintHalfFilled'), 'Hover must use Chat Hint Half 24 Filled Fluent SVG');
-assert.ok(html.includes('fluent-icon-editLineHorizontal3Filled'), 'Display must use Edit Line Horizontal 3 24 Filled Fluent SVG');
+assert.ok(html.includes('display-short-text-icon') && html.includes('M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z'), 'Display must use Material Symbols Short Text SVG');
 assert.ok(js.includes('FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular")'), 'D1.1 Drill 5 must request the Regular Lightbulb Fluent SVG');
 assert.ok(fluentJs.includes('"lightbulb": "M12.000008,2.00139734'), 'fluent-icons.js must provide the official Regular Lightbulb path');
 assert.ok(!js.includes('b.textContent = "Playing..."'), 'Must abolish Playing... text during Drill model playback');

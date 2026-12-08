@@ -293,7 +293,7 @@
 | ④ Autostop | `Mic 24 Filled` | `micFilled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 | ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 
-- **2026-12-08 改訂の適用状況**：Script Mode ラベル `Hiragana` および上記3アイコン（`あ ア`／`あ 漢`／`Short Text`）は全採用ページの共通仕様とし、まず Practice 0.0・Practice 8.2・Practice 9.6（および Display について Deutsche Übung 0.0）へ適用する。Deutsche Übung 1.1（Display）および旧絵文字世代の既存ページ群は個別適合として順次反映する。
+- **2026-12-08 改訂の適用状況**：Script Mode ラベル `Hiragana` および上記3アイコン（`あ ア`／`あ 漢`／`Short Text`）は全採用ページの共通仕様とし、Practice 0.0・Practice 8.2・Practice 9.6（および Display について Deutsche Übung 0.0・Deutsche Übung 1.1）へ適用済み。旧絵文字世代の既存ページ群は個別適合として順次反映する。
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
 - **アンバーゴールド（`#fbbf24`）の適用範囲**：説明文の電球5箇所にLight/Dark問わず適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。Autostop・Auto-Compareには適用しない。
