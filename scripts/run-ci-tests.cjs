@@ -14,16 +14,18 @@ function usage() {
     'Usage:',
     '  node scripts/run-ci-tests.cjs --check',
     '  node scripts/run-ci-tests.cjs --list',
-    '  node scripts/run-ci-tests.cjs --matrix',
+    '  node scripts/run-ci-tests.cjs --smoke',
+    '  node scripts/run-ci-tests.cjs --matrix [--group <group-id>]',
     '  node scripts/run-ci-tests.cjs --group <group-id>',
     '  node scripts/run-ci-tests.cjs --all',
     '',
     'Options:',
     '  --check       Validate the CI manifest against all tests/*.cjs files.',
-    '  --list        List CI groups and their assigned test files.',
-    '  --matrix      Print the GitHub Actions matrix JSON (internal workflow use).',
-    '  --group ID    Run every test assigned to one CI group.',
-    '  --all         Run every CI-registered test in all groups, sequentially.'
+    '  --list        List smoke and legacy CI groups with their assigned test files.',
+    '  --smoke       Run the minimum Push CI smoke tests.',
+    '  --matrix      Print the GitHub Actions legacy matrix JSON (optionally filtered by --group ID).',
+    '  --group ID    Run every test assigned to one legacy CI group.',
+    '  --all         Run every test in all legacy CI groups, sequentially.'
   ].join('\n'));
 }
 
@@ -55,8 +57,15 @@ function loadAndValidateManifest() {
     throw new Error('Unable to parse tests/ci-groups.json: ' + error.message);
   }
 
-  if (!config || config.schemaVersion !== 1 || !Array.isArray(config.groups) || !Array.isArray(config.excluded)) {
+  if (!config || config.schemaVersion !== 1 || !Array.isArray(config.groups) || !Array.isArray(config.excluded) ||
+      (config.smoke !== undefined && !Array.isArray(config.smoke))) {
     throw new Error('Unsupported or invalid CI test manifest structure.');
+  }
+
+  const smoke = [];
+  for (const file of (config.smoke || [])) {
+    assertSafeTestPath(file);
+    smoke.push(file);
   }
 
   const groupIds = new Set();
@@ -83,10 +92,10 @@ function loadAndValidateManifest() {
     excluded.push(file);
   }
 
-  const allDeclared = registered.concat(excluded);
+  const allDeclared = smoke.concat(registered, excluded);
   const declaredSet = new Set(allDeclared);
   if (declaredSet.size !== allDeclared.length) {
-    throw new Error('A test file is assigned more than once or is both CI-registered and excluded.');
+    throw new Error('A test file is assigned more than once across smoke, groups, or excluded.');
   }
 
   const actual = fs.readdirSync(TESTS_DIR, { withFileTypes: true })
@@ -106,6 +115,7 @@ function loadAndValidateManifest() {
 
   return {
     config,
+    smokeCount: smoke.length,
     registeredCount: registered.length,
     excludedCount: excluded.length,
     totalCount: actual.length
@@ -113,11 +123,15 @@ function loadAndValidateManifest() {
 }
 
 function printList(config) {
+  const smoke = config.smoke || [];
+  console.log('Smoke (Push CI minimum) (' + smoke.length + ' tests)');
+  for (const file of smoke) console.log('  ' + file);
   for (const group of config.groups) {
-    console.log('Group ' + group.id + ': ' + group.name + ' (' + group.tests.length + ' tests)');
+    console.log('Legacy Group ' + group.id + ': ' + group.name + ' (' + group.tests.length + ' tests)');
     for (const file of group.tests) console.log('  ' + file);
   }
-  console.log('CI registered: ' + config.groups.reduce((sum, group) => sum + group.tests.length, 0));
+  console.log('Smoke tests (Push CI): ' + smoke.length);
+  console.log('Legacy group tests (manual/acceptance): ' + config.groups.reduce((sum, group) => sum + group.tests.length, 0));
   console.log('CI excluded: ' + config.excluded.length);
 }
 
@@ -271,12 +285,13 @@ async function main() {
     return;
   }
 
-  const { config, registeredCount, excludedCount, totalCount } = loadAndValidateManifest();
+  const { config, smokeCount, registeredCount, excludedCount, totalCount } = loadAndValidateManifest();
 
   if (args.length === 1 && args[0] === '--check') {
     console.log('CI test manifest is valid.');
-    console.log('Groups: ' + config.groups.length);
-    console.log('CI-registered tests: ' + registeredCount);
+    console.log('Smoke tests (Push CI): ' + smokeCount);
+    console.log('Legacy groups: ' + config.groups.length);
+    console.log('Legacy group tests: ' + registeredCount);
     console.log('CI-excluded tests: ' + excludedCount);
     console.log('Total tests/*.cjs files: ' + totalCount);
     return;
@@ -287,16 +302,29 @@ async function main() {
     return;
   }
 
-  if (args.length === 1 && args[0] === '--matrix') {
+  if (args[0] === '--matrix') {
+    let matrixGroups = config.groups;
+    if (args.length === 3 && args[1] === '--group') {
+      const target = config.groups.find(item => item.id === args[2]);
+      if (!target) throw new Error('Unknown group id: ' + args[2]);
+      matrixGroups = [target];
+    } else if (args.length !== 1) {
+      usage();
+      throw new Error('Invalid --matrix command arguments.');
+    }
     const matrix = {
-      include: config.groups.map(group => ({ group: group.id, name: group.name }))
+      include: matrixGroups.map(group => ({ group: group.id, name: group.name }))
     };
     process.stdout.write(JSON.stringify(matrix));
     return;
   }
 
   let selectedGroups;
-  if (args.length === 1 && args[0] === '--all') {
+  if (args.length === 1 && args[0] === '--smoke') {
+    const smokeTests = config.smoke || [];
+    if (!smokeTests.length) throw new Error('No smoke tests defined in tests/ci-groups.json.');
+    selectedGroups = [{ id: 'smoke', name: 'Minimum Smoke (P0.0 & D0.0)', tests: smokeTests }];
+  } else if (args.length === 1 && args[0] === '--all') {
     selectedGroups = config.groups;
   } else if (args.length === 2 && args[0] === '--group') {
     const group = config.groups.find(item => item.id === args[1]);

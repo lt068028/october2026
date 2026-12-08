@@ -1,5 +1,8 @@
 {
   "schemaVersion": 1,
+  "smoke": [
+    "tests/smoke-p00-d00.cjs"
+  ],
   "groups": [
     {
       "id": "1",

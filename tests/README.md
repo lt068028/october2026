@@ -1,10 +1,10 @@
 # テスト運用ガイドとテスト一覧
 
-> **版：2026-12-05.3**
+> **版：2026-12-08.1**
 >
 > - 既存のテスト運用方針：ユーザー承認済み（2026-11-14）
-> - 通常テスト／受入テストの区分とPush前検証方式：2026-12-05更新
-> - CI登録状況：共通マニフェストに基づき72件へ整合
+> - 最小スモーク（Push 時 CI 必須）と中規模・受入テスト（手動・別枠）の 2 層体制へ刷新：2026-12-08 更新
+> - マニフェスト登録状況（全 89 件）：最小スモーク 1 件（Push 時 CI 必須）＋従来グループ 72 件（手動・別枠）＋補助対象外 16 件
 
 本ドキュメントは、October2026 プロジェクト（`lt068028/october2026`）における回帰テストの運用方針およびテスト一覧をまとめたものです。
 
@@ -12,14 +12,20 @@
 
 ## 1. テスト運用の基本方針
 
-### 1.1 通常テスト・受入テストの区分と対象選択
+### 1.1 最小テスト（普段）と中規模・受入テスト（折々）の区分
 
-- **通常テスト**：通常の小修正・制作では、変更箇所と直接影響する範囲に対応する関連テストを選択し、Push前に実行します。ページ固有の変更では対象ページ固有テストと関連ロジックのテスト、共通機能・共通CSSの変更では変更した共通部品と実際の影響範囲に対応するテストを選びます。変更と無関係なテストを追加せず、CI登録済み全72件を一律には実行しません。
-- **受入テスト**：ユーザーが明示的に受入テストを指定した場合、Push前に `tests/ci-groups.json` に登録された全CIテストを実行します。現行構成ではGroup 1、2、3A、3B、4A、4B、5の全72件です。CI対象外の16件は全72件に含めず、別途指定または関連性がある場合にのみ追加します。CI Workflowはこの定義から実行Matrixを生成します。
-- **全72件の実行継続**：受入テストでは、先行テストがFAILしても後続テストを省略せず、全対象の結果を取得します。修正後の再検証では、該当テストだけでなく全72件を再実行します。既知の既存失敗・環境差は今回の変更による失敗と分けて報告します。
-- **エージェントに依存しない基準**：Codex、Google Antigravity等の担当エージェントや、GitHub Codespaces／Antigravity Remote Agents等のクラウド作業環境によって、テスト対象・期待値・合格条件を変えません。環境差がある場合は、バージョン等の実行条件を明記します。
-- **ページ最終確認との区別**：ページの教材・表示・操作・実機確認等を対象にしたページ最終確認は、通常テスト／受入テストの自動テスト実行とは別に扱います。ページ最終確認を行っただけで全72件の受入テストを実施したことにはなりません。
-- **ページ限定実行**：環境変数（例: PRACTICE_PAGES=practice8.1 等）で対象を絞り込めるテストは、通常テストで変更・影響範囲に応じてページ限定で実行します。受入テストではページ限定にせず、CI登録済み全72件を実行します。
+本プロジェクトでは、個人運営・実機確認中心の開発リズムを保ちつつ回帰を早期検知するため、自動テストを次の 2 層に分けて運用します。
+
+- **普段の最小テスト（通常ライン／Push 時 CI 必須）**：
+  - 確定版テンプレート（P0.0・D0.0）の中核動作・レイアウトを数十秒以内で安定検証する最小スモークテスト **`npm run test:smoke`**（`node tests/smoke-p00-d00.cjs`）および構文・マニフェスト確認（`node --check practice0.0.js uebung0.0.js`、`npm run test:ci:check`）を日常の必須ラインとします。
+  - 通常作業では、上記最小テストに加えて、変更箇所と直接影響する範囲の軽量確認（必要な場合の対象ページ個別テストや直接ブラウザ確認）を選択して Push 前に実行します。変更と無関係な従来 72 件を一律に実行しません。
+- **折々の中規模・受入テスト（手動・別枠）**：
+  - 従来の 7 グループ 72 件（`tests/ci-groups.json` の `groups`: Group 1, 2, 3A, 3B, 4A, 4B, 5）および補助 16 件（`excluded`）は、Push 時 CI からは切り離し、共通基盤の大規模改修時やユーザーが明示的に受入確認を指示した場合に手動で実行する別枠として保持します。
+  - GitHub Actions からは `workflow_dispatch` で `suite=legacy-all`（全 7 グループ）または `suite=group`（単一グループ指定）を選択して実行できます。クラウド作業環境では `node scripts/run-ci-tests.cjs --group <ID>`、`npm run test:ci`、または個別の `node tests/<file>.cjs` で実行します。
+- **FAIL 時の 2 分岐ルール**：詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。今回の変更に起因する FAIL、または関連性を切り分けできない FAIL のみ停止し、今回の変更と無関係な既存不具合・環境要因の FAIL のみと根拠をもって切り分けできた場合は停止せず Commit・Push し、結果と根拠を事後報告します（PASS とは偽りません）。
+- **エージェントに依存しない基準**：Codex、Google Antigravity 等の担当エージェントや、GitHub Codespaces／Antigravity Remote Agents 等のクラウド作業環境によって、テスト対象・期待値・合格条件を変えません。環境差がある場合はバージョン等の実行条件を明記します。
+- **ページ最終確認との区別**：ページの教材・表示・操作・実機確認等を対象にしたページ最終確認は、自動テストの実行とは別に扱います。
+- **ページ限定実行**：環境変数（例: `PRACTICE_PAGES=practice8.1` 等）で対象を絞り込める既存テストは、必要時に変更・影響範囲に応じてページ限定で実行できます。
 
 ### 1.2 正式サポート端末と画面幅に関する方針
 - **正式な対応対象はPCおよびタブレット**: 本プロジェクトにおける正式なレスポンシブ・レイアウト検証対象はPCおよびタブレット画面のうち、幅600px以上です。600px・900px・1440px等は代表的な確認幅であり、1440pxを上限とはしません。
@@ -32,34 +38,33 @@
 3. **テストを実行したこと / テストが成功したこと**: Playwrightやモック環境での機械的自動検証に成功した状態です。
 4. **ユーザーの実機確認が完了したこと**: 公開URLまたは実機ブラウザ環境で、実際の音声合成品質、マイク録音、音声認識精度、表示・操作感をユーザー自身が確認した状態です。自動テストの成功をもって実機確認済みとみなすことはできません。
 
-### 1.4 実行環境と自動検証の基本方針
+### 1.4 実行環境とコマンド一覧
 - **ユーザーPCローカル環境**：ユーザーPCのローカル環境にはNode.jsを導入しません。作業環境の区分は [`AGENTS.md` §1「ローカル環境の利用」](../AGENTS.md) を参照してください。
-- **クラウド作業環境とPush前実行**：通常テスト・受入テストは、Node.js／Playwright／Chromiumを実行できるクラウド作業環境でPush前に実行します。GitHub CodespacesとGoogle Antigravity Remote Agentsはいずれも利用候補です。ユーザーPCのローカル環境にはNode.jsを導入しません。
-- **エージェント非依存**：利用するエージェントがCodexかAntigravityかによって、テスト範囲・期待値・PASS条件を変えません。両環境で同じテスト資産と共通手順を使えるようにします。環境のNode.js、Playwright、Chromiumのバージョンを確認し、GitHub Actionsと一致しない場合はその差を報告します。
-- **通常テスト・受入テストの正本**：区分・開始条件・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
-- **共通CIランナー**：受入テスト全72件の一括実行は `npm run test:ci`、マニフェストと `tests/*.cjs` の登録状態の照合だけは `npm run test:ci:check` で実行します。GitHub Actionsは `scripts/run-ci-tests.cjs --group <ID>` を各Jobで呼び出し、同じグループ定義・実行ループを使用します。`npm test` は従来どおり `tests/e2e-all-practice-pages.cjs` のみを実行し、全72件を意味しません。通常テストでは対象ファイルを直接 `node tests/...` で実行できます。
-- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub Actionsのテスト実行用Node.jsはWorkflowで24を指定します。`actions/checkout@v5` と `actions/setup-node@v5` もNode.js 24ランタイム対応版です。Artifact保存の `actions/upload-artifact@v4` は今回変更していないため、このアクションに関するNode.jsランタイム警告は残る可能性があります。テスト本体のNode.jsバージョンと、JavaScript Action内部のランタイムは区別して扱います。Chromiumの実行ファイルが `/usr/bin/chromium` に存在しなければ、環境変数 `CHROMIUM_PATH` に実行ファイルパスを指定します。共通ランナーはNode.js組み込みAPIのみを使用します。受入テストの `npm run test:ci` はリソース競合を避けるため、7グループを順番に実行し、各グループ内も登録順に実行します。GitHub Actionsは同じグループ定義を使い、7グループを並列Jobで実行します。実行順・並列度は異なりますが、テスト対象と各テストの実行内容は同じです。
+- **クラウド作業環境とPush前実行**：自動テストは、Node.js／Playwright／Chromiumを実行できるクラウド作業環境（GitHub Codespaces、Google Antigravity Remote Agents等）でPush前に実行します。
+- **エージェント非依存の共通コマンド**：
+  - **普段の最小スモークテスト（Antigravity / Codespaces / GitHub Actions 共通）**: `npm run test:smoke`（＝ `node tests/smoke-p00-d00.cjs`。環境変数なしで `./node_modules` と `/tmp/pw/node_modules`・システム/Playwright Chromium を自動解決します）
+  - **マニフェスト整合チェック**: `npm run test:ci:check`（＝ `node scripts/run-ci-tests.cjs --check`）
+  - **折々の従来グループ単体実行**: `node scripts/run-ci-tests.cjs --group <ID>`（`1`, `2`, `3A`, `3B`, `4A`, `4B`, `5`）
+  - **折々の従来 72 件一括実行**: `npm run test:ci`（＝ `node scripts/run-ci-tests.cjs --all`）
+  - **個別テストの直接実行**: `node tests/<file>.cjs`（`npm test` は従来どおり `tests/e2e-all-practice-pages.cjs` のみを実行）
+- **通常テスト・受入テストの正本**：区分・開始条件・FAIL 時 2 分岐・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
+- **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub Actionsのテスト実行用Node.jsはWorkflowで24を指定します（`actions/checkout@v5`・`actions/setup-node@v5` はNode.js 24ランタイム対応版）。
 
 ### 1.5 GitHub Actions CIの起動・重複実行制御
 
-- GitHub ActionsのTest Suiteは、mainへのコード／テスト／ワークフロー等の変更、およびmainを対象とするPRで実行する。Markdownファイルのみ、または `docs/` 内だけの変更では、アプリ全体のCIを起動しない。文書とコード等が同じCommitに含まれる場合はCIを実行する。
-- `workflow_dispatch` による手動実行は、文書のみの変更であっても利用できる。現行Workflowでは登録済みのテストグループ全体を実行し、個別のテストファイルを選択して実行する機能ではない。
-- 同一ワークフロー・同一Git refでは、新しい実行が古い実行を置き換える。新しい関連Commit／PR更新が来た場合、古い実行はキャンセルし、最新の変更を対象とする実行を優先する。
-- キャンセルされた実行は合格ではなく「最新変更によって不要になった旧実行」と扱う。完了判定は、最新の関連Commitに対する実行結果で行う。
-- 文書のみの変更でCIが起動しないことは、テスト合格を意味しない。アプリコード・テスト対象が変わっていないため、全体テストを省略した状態として扱う。
-- 起動条件と重複実行制御の実装正本は `.github/workflows/test.yml` とする。本節はその運用意図を定める。
-
+- **Push / PR 時（必須・最小ライン）**：`main` へのコード／テスト／ワークフロー等の変更（`*.md`・`**/*.md`・`docs/**` のみの変更は除外）で `.github/workflows/test.yml` の **`smoke` Job** のみを実行します（`node --check practice0.0.js uebung0.0.js`、`node scripts/run-ci-tests.cjs --check`、`npm run test:smoke`）。従来の 7 グループ 72 件は Push / PR では起動しません。
+- **手動実行（`workflow_dispatch`・別枠）**：文書のみの変更であっても利用できます。`inputs.suite` で `smoke`（既定）／`legacy-all`（従来 7 グループ 72 件）／`group`（`inputs.group` で単一グループ選択）を切り替えて実行できます。
+- 同一ワークフロー・同一Git refでは、新しい実行が古い実行を置き換えます（`cancel-in-progress: true`）。キャンセルされた実行は合格ではなく「最新変更によって不要になった旧実行」として扱います。
+- 文書のみの変更でCIが起動しないことは、テスト合格を意味しません。アプリコード・テスト対象が変わっていないため、CI実行を省略した状態として扱います。
+- 起動条件と実行構成の実装正本は `.github/workflows/test.yml` とします。
 
 ### 1.6 検証方法の選択とCI対象との照合
 
-- **通常テストの対象選択**：変更範囲・直接影響する範囲・リスクに基づき、関連するテストを選択します。通常テストでCI登録済み全72件を一律に実行せず、無関係なテストを追加しません。
-- **受入テストの対象**：ユーザーが明示した受入テストでは、`tests/ci-groups.json` に登録された全72件を実行します。作業内容に関連するテストだけに縮小しません。
-- **CI対象の確認**：選択した自動テストについて、テストファイルが存在することだけでCI実行対象と判断せず、`tests/ci-groups.json` のCI登録一覧と、それを使用する `.github/workflows/test.yml` の実行設定と起動条件を確認します。本書のテスト一覧・説明はテストの用途を示し、CIへの登録を保証しません。
-- **CI対象に含まれる場合**：必要な自動検証はGitHub Actions CIを基本経路とします。対象テストがPush等で実行される条件を満たすかを確認し、実際の実行結果で判定します。
-- **CI対象に含まれない場合**：必要性に応じてCIへの追加を提案するか、ユーザーが今回の作業で利用を許可した環境、またはユーザー自身によるブラウザ・実機確認等の適切な方法を選びます。CIワークフローの変更は、具体的な変更内容を提示し、ユーザーの承認を得てから実施します。
-- **未検証の扱い**：どの方法でも必要な検証を実施できない場合は、未検証の項目と理由を報告し、検証済みと扱いません。CIが起動しなかった場合や、必要なテストが実行対象に含まれていなかった場合も、その事実と未検証範囲を明示します。
-- **結果の意味**：GitHub Actionsの成功は、そのRunで実際に実行されたテストの成功を意味します。Codespaces／Antigravity Remote AgentsでのPush前PASSは事前検証結果であり、GitHub Actionsの正式なCI PASSを代替しません。CI対象外の16テストやユーザーの実機確認まで成功したことも意味しません。
-- **不一致への対応**：本書のテスト一覧・説明とWorkflowの実行対象に不一致がある場合は、不一致として報告します。どちらかを独断で正しいと決めたり、CI対象を独断で変更したりしません。実際のCI実行対象・起動条件は `tests/ci-groups.json` をテスト登録の正本、`.github/workflows/test.yml` を起動・実行方法の正本として確認します。
+- **普段の作業**：`npm run test:smoke`（最小スモーク）と構文チェックを基準とし、変更箇所・直接影響する範囲に応じて必要な個別確認を追加します。
+- **折々の受入・中規模確認**：ユーザーが明示した場合に、`workflow_dispatch`（`legacy-all` / `group`）または `scripts/run-ci-tests.cjs` を用いて必要な範囲を実行します。
+- **CI対象の確認**：テストファイルが存在することだけで Push 時 CI 実行対象と判断せず、`tests/ci-groups.json`（登録正本）と `.github/workflows/test.yml`（起動正本）を確認します。
+- **未検証の扱い**：実施できなかった検証は未実施と理由を明示し、PASS と扱いません。
+- **結果の意味**：Push 時 `smoke` Job の成功は、最小スモークテストの成功を意味します。従来 72 件・補助 16 件やユーザーの実機確認まで成功したことを意味しません。
 
 ### 1.7 テスト作成・改訂時の検証対象および共通テスト整合規定（2026-11-18追記）
 
@@ -86,8 +91,18 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **CI 登録状況（全88テスト）**：`tests/ci-groups.json` のGroup 1、2、3A、3B、4A、4B、5に登録されている**72テスト**がCI実行対象です。残り16テスト（`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`）は**CI対象外（個別補助検証）**です。
+- **マニフェスト登録状況（全 89 テスト、`tests/ci-groups.json`）**：
+  - **Push 時 CI 必須（最小スモーク 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）
+  - **手動・別枠（従来 7 グループ 72 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
+  - **CI 対象外（個別補助検証 16 件）**：`copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
+
+### 3.0 最小スモークテスト（Push 時 CI 必須）
+
+- **`node tests/smoke-p00-d00.cjs`**（`npm run test:smoke`）
+  - **対象**: Practice 0.0（`practice0.0.html`）および Deutsche Übung 0.0（`uebung0.0.html`）
+  - **検証内容**: 初期表示・`pageerror: 0`・共通 SVG（Script Mode / Display / 翻訳 Dictionary / Lightbulb Regular `currentColor` / マイク 20px）、モード切替（P0.0: Script / Speech Style / English Cues、D0.0: DE / AT / CH・English Cues 時 `.uebung-cue-alt-line` 非表示・`.inactive-mode`）、中核判定・保護（P0.0: Casual 非縮約形許容・`dr2-1-a` `selectionHelp` 解消・Copy Mismatch 保存時基準・空 STT 保護、D0.0: 3 段階判定・Incomplete 末尾 `…` 重複抑止・空 STT 保護）、レイアウト（600px / 1440px、Light / Dark、横はみ出し 0、`… Not yet` 右寄せ、STT 折り返し 2 行目全幅右寄せ、`.result-notice` 18.2px、Autostop Tooltip `2s of silence.`）。375px は対象外。
+  - **実行場面**: 普段の通常作業・Push 前確認・GitHub Actions Push 時必須チェック。
 
 ### 3.1 音声操作・録音・リレー・ライフサイクル
 
@@ -135,7 +150,7 @@ node tests/relay-zero-gap.cjs
 文字列を実際のページ判定ロジックに入力して検証するテスト群です（マイクの音響認識精度の試験ではありません）。
 
 - **`node tests/p00-d00-template.cjs`**
-  - P0.0（日本語テンプレート）および D0.0（ドイツ語テンプレート）の全確定仕様を独立検証（CI Group 4B 登録済み）。
+  - P0.0（日本語テンプレート）および D0.0（ドイツ語テンプレート）の詳細検証（従来 Group 4B／手動・別枠。日常の最小スモークは `tests/smoke-p00-d00.cjs` を使用）。
 - **`node tests/answer-rules.cjs`**
   - **対象**: 共通回答判定を使用するページ群、およびPractice 0.0の回答表示
   - **検証内容**: 各文体での「よ／ね／よね」、Formal質問の「か」、数字の表記揺れ、主語と目的語の区別、時間条件、言い直し、Habit必須語の正誤判定に加え、Practice 0.0のSpeech StyleによるEx／Drモデル・TTS切替、疑問文形式、回答候補の分離、録音時点の判定スナップショット、録音URLの置換・破棄時の解放を確認する。共通Mismatch差分処理とPractice 0.0のDrill 1／2三段階判定、候補選択、フィラーの差分中立性、幅に応じた折り返し、Footprints寸法、Copyマーカー・raw STT保持・Mismatch欠落記号挿入・4ページのD1.1準拠赤字／通常太さも確認。

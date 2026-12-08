@@ -14,6 +14,27 @@ on:
       - '**/*.md'
       - 'docs/**'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Test suite to run (smoke = minimum P0.0/D0.0 line, legacy-all = all 7 legacy groups, group = single legacy group)'
+        type: choice
+        default: smoke
+        options:
+          - smoke
+          - legacy-all
+          - group
+      group:
+        description: 'Legacy group ID (used only when suite is "group")'
+        type: choice
+        default: '4B'
+        options:
+          - '1'
+          - '2'
+          - '3A'
+          - '3B'
+          - '4A'
+          - '4B'
+          - '5'
 
 # Keep only the newest relevant run for each branch / PR ref.
 # A newer code or test change supersedes older CI runs for the same ref.
@@ -22,8 +43,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  prepare:
-    name: Prepare CI test matrix
+  smoke:
+    name: Minimum Smoke (P0.0 & D0.0)
+    if: github.event_name != 'workflow_dispatch' || inputs.suite == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Syntax and manifest check
+        run: |
+          node --check practice0.0.js uebung0.0.js
+          node scripts/run-ci-tests.cjs --check
+
+      - name: Install Playwright test dependencies
+        run: |
+          npm ci
+          npx playwright --version
+          npx playwright install --with-deps chromium
+
+      - name: Run minimum smoke test (P0.0 & D0.0)
+        run: npm run test:smoke
+
+  prepare-legacy:
+    name: Prepare legacy CI test matrix
+    if: github.event_name == 'workflow_dispatch' && (inputs.suite == 'legacy-all' || inputs.suite == 'group')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.value }}
@@ -38,16 +88,24 @@ jobs:
 
       - name: Validate CI test manifest and generate matrix
         id: set-matrix
-        run: echo "value=$(node scripts/run-ci-tests.cjs --matrix)" >> "$GITHUB_OUTPUT"
+        env:
+          SUITE_MODE: ${{ inputs.suite }}
+          SELECTED_GROUP: ${{ inputs.group }}
+        run: |
+          if [ "$SUITE_MODE" = "group" ]; then
+            echo "value=$(node scripts/run-ci-tests.cjs --matrix --group "$SELECTED_GROUP")" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=$(node scripts/run-ci-tests.cjs --matrix)" >> "$GITHUB_OUTPUT"
+          fi
 
-  test:
-    needs: prepare
-    name: Group ${{ matrix.group }} - ${{ matrix.name }}
+  legacy-test:
+    needs: prepare-legacy
+    name: Legacy Group ${{ matrix.group }} - ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare-legacy.outputs.matrix) }}
 
     steps:
       - name: Checkout repository
@@ -67,7 +125,7 @@ jobs:
           npx playwright --version
           npx playwright install --with-deps chromium
 
-      - name: Run CI test group
+      - name: Run legacy CI test group
         env:
           GROUP_ID: ${{ matrix.group }}
         run: node scripts/run-ci-tests.cjs --group "$GROUP_ID"
