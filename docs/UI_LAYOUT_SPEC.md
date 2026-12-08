@@ -1,8 +1,8 @@
 # October2026 共通UI・レイアウト仕様（UI_LAYOUT_SPEC）
 
-> **文書バージョン：V5.10（2026-12-08 Global SettingsのScript Modeラベル「Hiragana」およびScript Mode／Displayアイコン3種を共通仕様として改訂）**
+> **文書バージョン：V5.11（2026-12-08 翻訳ボタンの Material Symbols `Dictionary` 共通仕様を追加し、SVG化済みページ共通適合・旧絵文字ページ据え置き方針を反映）**
 >
-> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、2026-11-30の録音結果折り返し時の再生ボタン上端揃え、および2026-12-08のGlobal SettingsにおけるScript Modeラベル（`Hiragana`）・Script Mode 2種（斜め縦長 `あ ア`／`あ 漢`）・Vocabulary Display `Display`（Material Symbols `Short Text`）への共通仕様改訂を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
+> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、2026-11-30の録音結果折り返し時の再生ボタン上端揃え、および2026-12-08のGlobal SettingsにおけるScript Modeラベル（`Hiragana`）・Script Mode 2種（斜め縦長 `あ ア`／`あ 漢`）・Vocabulary Display `Display`（Material Symbols `Short Text`）・翻訳ボタン（Material Symbols `Dictionary`）の共通仕様、ならびにSVG化済みページへの一括適合・旧絵文字ページの据え置き方針を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
 > - Q/A Filled：ユーザー承認済み（2026-11-16確認）。
 > - この文書への掲載・承認は、すべての既存ページの実装適合やProductionでの実機確認を意味しない。
 
@@ -272,9 +272,9 @@
 
 ## 13. 共通UIアイコン（Fluent SVG）・光学サイズ調整・音声再生UI・無効化カーソル規定（2026-11-19更新）
 
-### 13.1 共通UI 4領域および音声操作のアイコン仕様（2026-12-08 共通仕様改訂）
+### 13.1 共通UI 4領域・翻訳ボタンおよび音声操作のアイコン仕様（2026-12-08 共通仕様改訂）
 
-たたき台ページ（Practice 8.2）および基準テンプレート（Practice 0.0）をリファレンス実装とし、共通UIの4領域（①もどるボタン、②Drill説明文の電球、③左下Voiceラベル、④グローバル設定の全ボタン）および音声操作ボタンでは旧絵文字を廃止する。原則として公式 Microsoft Fluent UI System Icons（`@fluentui/svg-icons`、`fluent-icons.js`）のSVGを使用するが、**Script Mode（`Hiragana`／`With漢字`）は共通の斜め縦長カスタム文字SVG**、**Vocabulary Display — `Display` は Google Material Symbols `Short Text`** を共通仕様として採用する（いずれも `currentColor` 連動、`aria-hidden="true"`、`focusable="false"`）。また、Script Mode のひらがな側ボタンラベルは **`Hiragana`**（旧 `Hiragana Only`）とする。
+たたき台ページ（Practice 8.2）および基準テンプレート（Practice 0.0・Deutsche Übung 0.0）をリファレンス実装とし、SVG化済みページの共通UI 4領域（①もどるボタン、②Drill説明文の電球、③左下Voiceラベル、④グローバル設定の全ボタン）、⑤翻訳ボタン、および音声操作ボタンでは旧絵文字を廃止する。原則として公式 Microsoft Fluent UI System Icons（`@fluentui/svg-icons`、`fluent-icons.js`）のSVGを使用するが、**Script Mode（`Hiragana`／`With漢字`）は共通の斜め縦長カスタム文字SVG**、**Vocabulary Display — `Display` は Google Material Symbols `Short Text`**、**翻訳ボタン（`.translation-trigger`）は Google Material Symbols `Dictionary`（Outlined 24px, weight 400; Apache-2.0）** を共通仕様として採用する（いずれも `currentColor` 連動、`aria-hidden="true"`、`focusable="false"`）。また、Script Mode のひらがな側ボタンラベルは **`Hiragana`**（旧 `Hiragana Only`）とする。
 
 | 領域・項目 | アイコン仕様・名称 | キー／クラス（variant） | viewBox | 実描画高さ（in vb） | 表示サイズ / 光学補正（基準実装） |
 | --- | --- | --- | :---: | :---: | --- |
@@ -292,8 +292,9 @@
 | ④ Vocabulary Display — Display | Google Material Symbols `Short Text`（`M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z`） | `.display-short-text-icon` | `0 0 24 24` | 4.50 | `24×24px` |
 | ④ Autostop | `Mic 24 Filled` | `micFilled` (`filled`) | `0 0 24 24` | 20.00 | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 | ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
+| ⑤ 翻訳ボタン（`.translation-trigger`） | Google Material Symbols `Dictionary`（Outlined 24px, weight 400; `dictionary_24px.svg`, Apache-2.0） | `.translation-icon-dictionary`（`dataset.translationIcon="dictionary"`） | `0 -960 960 960` | 640 | `20×20px`（`30×30px` トリガー内中央配置、`var(--text-secondary)` / Hover時 `var(--accent-color)`） |
 
-- **2026-12-08 改訂の適用状況**：Script Mode ラベル `Hiragana` および上記3アイコン（`あ ア`／`あ 漢`／`Short Text`）は全採用ページの共通仕様とし、Practice 0.0・Practice 8.2・Practice 9.6（および Display について Deutsche Übung 0.0・Deutsche Übung 1.1）へ適用済み。旧絵文字世代の既存ページ群は個別適合として順次反映する。
+- **2026-12-08 改訂の適用対象・方針**：本節の共通SVG仕様・`Hiragana` ラベル・翻訳ボタン `Dictionary` は、**SVG化済みの全ページ（Practice 0.0・Deutsche Übung 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 1.1）および今後の新規SVG化ページ**を共通適用対象とし、対象5ページすべてへ適合済みとする。旧絵文字（Emoji）のまま維持している既存ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）は現行どおり据え置き、本仕様への一括移行対象としない。
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
 - **アンバーゴールド（`#fbbf24`）の適用範囲**：説明文の電球5箇所にLight/Dark問わず適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。Autostop・Auto-Compareには適用しない。

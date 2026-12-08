@@ -48,6 +48,9 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
         };
         const dispSvg = document.querySelector('#hintModeControl [data-value="paren"] svg');
         const dispRect = dispSvg?.getBoundingClientRect();
+        const transTriggers = Array.from(document.querySelectorAll('.translation-trigger'));
+        const exTransSvg = document.querySelector('.example-box .translation-icon');
+        const exTransRect = exTransSvg?.getBoundingClientRect();
         return {
             kana: inspectTextSvg('#scriptModeControl [data-value="hiragana"]'),
             kanji: inspectTextSvg('#scriptModeControl [data-value="kanji"]'),
@@ -57,9 +60,18 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
                 vb: dispSvg?.getAttribute('viewBox') || '',
                 w: dispRect ? Math.round(dispRect.width) : 0,
                 h: dispRect ? Math.round(dispRect.height) : 0
+            },
+            translation: {
+                count: transTriggers.length,
+                allDictionary: transTriggers.length > 0 && transTriggers.every(el => el.dataset.translationIcon === 'dictionary'),
+                vb: exTransSvg?.getAttribute('viewBox') || '',
+                d: exTransSvg?.querySelector('path')?.getAttribute('d') || '',
+                w: exTransRect ? Math.round(exTransRect.width) : 0,
+                h: exTransRect ? Math.round(exTransRect.height) : 0
             }
         };
     });
+    const DICTIONARY_PATH = 'M160-391h45l23-66h104l24 66h44l-97-258h-46l-97 258Zm81-103 38-107h2l38 107h-78Zm319-70v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-499Z';
     assert.equal(p96Settings.kana.label, 'Hiragana', 'Practice 9.6 Script Mode label is Hiragana');
     assert.equal(p96Settings.kana.text, 'あア', 'Practice 9.6 Hiragana icon combines あ and ア');
     assert.equal(p96Settings.kana.hidden, 'true', 'Practice 9.6 Hiragana SVG is aria-hidden');
@@ -72,6 +84,9 @@ const mimeTypes = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'tex
     assert.equal(p96Settings.kanji.texts[1].fs > p96Settings.kanji.texts[0].fs && p96Settings.kanji.texts[0].top < p96Settings.kanji.texts[1].top && p96Settings.kanji.texts[0].left < p96Settings.kanji.texts[1].left && p96Settings.kanji.texts[0].tf.includes('scale(0.62 1)'), true, 'Practice 9.6 Kanji SVG uses 4-A diagonal condensed layout');
     assert.equal(p96Settings.display.d, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'Practice 9.6 Display icon uses Material Short Text path');
     assert.deepEqual([p96Settings.display.hidden, p96Settings.display.vb, p96Settings.display.w, p96Settings.display.h], ['true', '0 0 24 24', 24, 24], 'Practice 9.6 Display SVG is aria-hidden 24x24');
+    assert.equal(p96Settings.translation.allDictionary, true, 'Practice 9.6 translation controls use Material Symbols Dictionary');
+    assert.deepEqual([p96Settings.translation.vb, p96Settings.translation.w, p96Settings.translation.h], ['0 -960 960 960', 20, 20], 'Practice 9.6 Example translation SVG is 20x20 with Material Symbols viewBox');
+    assert.equal(p96Settings.translation.d, DICTIONARY_PATH, 'Practice 9.6 translation SVG path matches official Material Symbols Dictionary');
     assert.equal((await page.locator('#drill1 .info-panel-title').textContent()).trim(), 'Drill 1: もう vs まだ — Already vs. Still Only', 'Drill 1 title uses the approved C wording');
     assert.equal((await page.locator('#drill1 .info-panel-desc').innerText()).trim(), 'Use もう for already at the time, and まだ for still only at that time.', 'Drill 1 description uses the approved C wording');
 
