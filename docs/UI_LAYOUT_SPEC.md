@@ -1,8 +1,8 @@
 # October2026 共通UI・レイアウト仕様（UI_LAYOUT_SPEC）
 
-> **文書バージョン：V5.12（2026-12-08 Example翻訳ボタンの行内右端配置と複数行表示契約を追加）**
+> **文書バージョン：V5.13（2026-12-08 説明文電球アイコンを Lightbulb 24 Regular / currentColor に整合）**
 >
-> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、2026-11-30の録音結果折り返し時の再生ボタン上端揃え、および2026-12-08のGlobal SettingsにおけるScript Modeラベル（`Hiragana`）・Script Mode 2種（斜め縦長 `あ ア`／`あ 漢`）・Vocabulary Display `Display`（Material Symbols `Short Text`）・翻訳ボタン（Material Symbols `Dictionary`）の共通仕様、SVG化済みページへの一括適合・旧絵文字ページの据え置き方針、Example翻訳ボタンの行内右端配置および意図的な複数行モデルの行別翻訳表示を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
+> - 文書状態：既存のユーザー承認済み共通UI契約を維持し、2026-11-19のGlobal Settings・音声再生UI、2026-11-27の説明型TooltipにおけるEscape閉鎖対象（Tab Focusのみ）、2026-11-29のTooltip英語表現選定の正本参照、2026-11-30の録音結果折り返し時の再生ボタン上端揃え、および2026-12-08のGlobal SettingsにおけるScript Modeラベル（`Hiragana`）・Script Mode 2種（斜め縦長 `あ ア`／`あ 漢`）・Vocabulary Display `Display`（Material Symbols `Short Text`）・翻訳ボタン（Material Symbols `Dictionary`）の共通仕様、説明文電球アイコンの `Lightbulb 24 Regular`（`currentColor`）整合、SVG化済みページへの一括適合・旧絵文字ページの据え置き方針、Example翻訳ボタンの行内右端配置および意図的な複数行モデルの行別翻訳表示を反映したもの。文書への掲載は、全ページの実装適合や実機確認を意味しない。
 > - Q/A Filled：ユーザー承認済み（2026-11-16確認）。
 > - この文書への掲載・承認は、すべての既存ページの実装適合やProductionでの実機確認を意味しない。
 
@@ -100,7 +100,7 @@
 
 ### 6.2 Drill説明文
 
-- Drill説明文（`.info-panel-desc`、English Cues説明文を含む）の先頭にはMicrosoft Fluent `Lightbulb 24` SVGアイコンを配置し、文章を短縮しても先頭の電球アイコンを残す。Practice 8.2では `Lightbulb 24 Filled` を使用する。他ページの既存・未移行アイコンvariantは今回変更せず、各ページの個別対応時に扱う。
+- Drill説明文（`.info-panel-desc`、English Cues説明文を含む）の先頭にはMicrosoft Fluent `Lightbulb 24 Regular` SVGアイコン（`lightbulb`、`regular`、`color: currentColor`）を配置し、文章を短縮しても先頭の電球アイコンを残す。SVG化済みの現行5ページ（Practice 0.0・Deutsche Übung 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 1.1）はいずれも `Lightbulb 24 Regular`（`currentColor`）を使用する。旧絵文字を維持している未移行ページは現行のまま据え置く。
 - 短い同目的の説明は一段落にまとめる。課題と補足、独立した操作手順は分け、句点ごとの一律改行はしない。
 - 課題を先に示し、タイトル・Exampleと重複する前置きを省く。学習者に必要な操作・文型が伝わることを優先し、画面幅に応じて自然に折り返す。
 
@@ -279,9 +279,7 @@
 | 領域・項目 | アイコン仕様・名称 | キー／クラス（variant） | viewBox | 実描画高さ（in vb） | 表示サイズ / 光学補正（基準実装） |
 | --- | --- | --- | :---: | :---: | --- |
 | ① もどるボタン（`.back-link`） | `Arrow Hook Down Left 24 Regular` | `arrowHookDownLeft` (`regular`) | `0 0 24 24` | 16.77 | `20×20px`、`translateY(-0.5px)`（Optical Height ≈ 14.0px） |
-
-- **もどるボタン（`.back-link`）の遷移先契約**：全教材ページの `.back-link` は `href="index.html"` 固定とし、`window.history.back()` 等の履歴戻り用インライン `onclick` を使用しない（外部リンクや直接 URL からの遷移でも確実に Index へ戻るため）。
-| ② Drill説明文先頭（`.info-panel-desc`、Practice 8.2の5箇所） | `Lightbulb 24 Filled` | `lightbulbFilled` (`filled`) | `0 0 24 24` | 20.00 | `20×20px`、`vertical-align: -3.5px`（Optical Height ≈ 16.7px） |
+| ② Drill説明文先頭（`.info-panel-desc`、English Cues説明文を含む） | `Lightbulb 24 Regular` | `lightbulb` (`regular`) | `0 0 24 24` | 20.00 | `20×20px`、`vertical-align: -3.5px`、`color: currentColor`（Optical Height ≈ 16.7px） |
 | ③ 左下Voiceラベル（`.voice-select-label`） | `Speaker 2 24 Regular` | `speaker` / `speaker2` (`regular`) | `0 0 24 24` | 17.99 | `20×20px`（モデル音声ボタンと同一パスを共有、Optical Height ≈ 15.0px） |
 | ④ Script Mode — Hiragana | 斜め縦長カスタム文字SVG（`あ`↘`ア`：`あ` `fs=20`/`scale(0.62 1)`、`ア` `fs=15.2`/`scale(0.7 1)`、`font-weight="600"`） | `.p00-script-kana-icon` | `0 0 24 24` | 約21 | `24×24px`（枠内最大） |
 | ④ Script Mode — With漢字 | 斜め縦長カスタム文字SVG（`あ`↘`漢`：`あ` `fs=16`/`scale(0.62 1)`、`漢` `fs=19.2`/`scale(0.72 1)`、`font-weight="600"`） | `.p00-script-kanji-icon` | `0 0 24 24` | 約21 | `24×24px`（枠内最大） |
@@ -294,6 +292,7 @@
 | ④ Auto-Compare（旧Autoplay） | `Play Circle 24 Regular` | `playCircle` (`regular`) | `0 0 24 24` | — | `24×24px`、Slate（Light `#475569` / Dark `#cbd5e1`） |
 | ⑤ 翻訳ボタン（`.translation-trigger`） | Google Material Symbols `Dictionary`（Outlined 24px, weight 400; `dictionary_24px.svg`, Apache-2.0） | `.translation-icon-dictionary`（`dataset.translationIcon="dictionary"`） | `0 -960 960 960` | 640 | `20×20px`（`30×30px` トリガー内中央配置、`var(--text-secondary)` / Hover時 `var(--accent-color)`） |
 
+- **もどるボタン（`.back-link`）の遷移先契約**：全教材ページの `.back-link` は `href="index.html"` 固定とし、`window.history.back()` 等の履歴戻り用インライン `onclick` を使用しない（外部リンクや直接 URL からの遷移でも確実に Index へ戻るため）。
 - **Example翻訳ボタンの配置**：`.translation-control` はモデル本文と同じ表示行ユニット内に置き、行ユニットの最右端に配置する。翻訳ボタン専用の別行は設けない。時制バッジ等の補助要素がある場合は、モデル本文 → 伸縮可能な余白 → 補助要素 → 翻訳ボタンの順に並べ、補助要素を翻訳ボタンの直前、両者を行末へ揃える。モデル本文は必要に応じて折り返し、補助要素とボタンは縮小・重なりを起こさない。
 - **意図的な複数行Exampleモデル**：モデル文を複数の意味上の行に分ける場合は、原則として各行に独立した翻訳ボタンを置き、その行の訳と1対1に対応させる。1行表示の連続文には、従来どおり1つの翻訳ボタンを置く。本文が幅不足で折り返す場合も、翻訳ボタンを単独の別行へ送らない。
 - **Drill録音結果側との配置整合**：Drillの録音結果に再生ボタンと翻訳ボタンを置く場合は§13.3に従い、同じ先頭行の右端へ再生 → 翻訳の順で配置する。録音結果テキストの右寄せと複数行の折り返しは§4.1および§13.3の規則を維持する。
@@ -301,7 +300,7 @@
 - **2026-12-08 改訂の適用対象・方針**：本節の共通SVG仕様・`Hiragana` ラベル・翻訳ボタン `Dictionary` は、**SVG化済みの全ページ（Practice 0.0・Deutsche Übung 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 1.1）および今後の新規SVG化ページ**を共通適用対象とし、対象5ページすべてへ適合済みとする。旧絵文字（Emoji）のまま維持している既存ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）は現行どおり据え置き、本仕様への一括移行対象としない。
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
-- **アンバーゴールド（`#fbbf24`）の適用範囲**：説明文の電球5箇所にLight/Dark問わず適用する。セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。Autostop・Auto-Compareには適用しない。
+- **アンバーゴールド（`#fbbf24`）の適用範囲**：セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。説明文の電球アイコン（`Lightbulb 24 Regular`、`currentColor` 連動）および Autostop・Auto-Compare には適用しない。
 - **Autostop / Auto-Compare のアイコン色**：両アイコンはSlate系を使用し、Light `#475569` / Dark `#cbd5e1` とする。Light/Darkのテーマに応じて切り替え、アンバーゴールドにはしない。
 - **Global Settingsのホバー説明（全採用ページ共通／2026-11-19）**：
   - 対象はGlobal Settingsパネル内の設定項目およびVoiceヘルプの説明領域とする。Practice 8.2の11領域は初期リファレンスであり、同じ設定項目を採用する既存・新規ページにも適用する。既存ページは改修機会に順次移行し、新規ページは制作時から適用する。設定項目のないページへ項目を追加する義務はない。

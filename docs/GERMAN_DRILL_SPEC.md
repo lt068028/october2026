@@ -1,8 +1,9 @@
 # German Drills（Deutsche Übung）暫定参照メモ
 
-**文書状態：暫定（2026-12-01更新）**<br>
+**文書状態：暫定（2026-12-08更新）**<br>
 **用途：共通仕様・現行コード・テストへ移行するまでの確認用。恒久的な独立正本として維持する前提ではない。**<br>
-**現行実装の参照先：`uebung1.1.html` / `uebung1.1.js` および対応テスト**
+**適用対象：Deutsche Übung 0.0（基準テンプレート）・Deutsche Übung 1.1**<br>
+**現行実装の参照先：`uebung0.0.html` / `uebung0.0.js`、`uebung1.1.html` / `uebung1.1.js` および対応テスト**
 
 ---
 
@@ -24,7 +25,7 @@
 
 ### 1.3 区分
 本書では、以下の3つの状態を明確に区別して記載します。
-- **【実装済み】**：Deutsche Übung 1.1 で動作確認・自動検証済みの仕様。
+- **【実装済み】**：Deutsche Übung 0.0 / 1.1 の現行コードに反映済みの仕様。
 - **【既存共通仕様】**：サイト全体（`drill-audio-session.js`, `style.css` 等）で共有されている共通契約。
 - **【今後の設計方針】**：将来のページ（Deutsche Übung 1.2+）で拡張可能な推奨設計。
 
@@ -32,53 +33,47 @@
 
 ## 2. 標準ページ構造（HTML骨格）
 
-HTML 骨格、グローバル設定バー（`.compact-settings`）、フッターおよびスクリプト読込順序は `UI_LAYOUT_SPEC.md` および `PROJECT_SPEC.md` を正本とする。ドイツ語ページ固有として、`<body>` に `.uebung-page`（D1.1 は `.uebung11-page` 併用）を付与し、ページ固有データを `uebungX.X.js` で読み込む。
+HTML 骨格、グローバル設定バー（`.compact-settings`）、フッターおよびスクリプト読込順序は `UI_LAYOUT_SPEC.md` および `PROJECT_SPEC.md` を正本とする。ドイツ語ページ固有として、`<body>` に `.site-scale` と `.uebung11-page`（D0.0 は `.uebung00-page` を併用）を付与し、ページ固有データを `uebungX.X.js` で読み込む。
 
 ## 3. Example / Drill の基本構成
 
-各ドリルは以下の3枚カード構造（Card 1 → Card 2 → Card 3）を踏襲します。
+各ドリルセクションは、案内パネル（`.info-panel`）、Example カード（`.example-box`）、Drill 設問群（`.drill-row`）で構成します。共通UIアイコン・配置・表示の詳細は `UI_LAYOUT_SPEC.md`（§3〜§4、§6.2、§9、§13）を正本とします。
 
-### 3.1 Card 1: 案内・指示バナー（`.instruction-banner`） 【実装済み】
-- ドリルのタイトル（`h2.drill-section-title`、例: `Drill 1: nach — Cities & Countries`）
-- 文法焦点・使い方の説明文（`.instruction-text`）
+### 3.1 案内パネル（`.info-panel.info-panel-task1`） 【実装済み】
+- ドリルのタイトル（`span.info-panel-title`、例: `Drill 1: nach — Cities & Countries`）
+- 文法焦点・使い方の説明文（`span.info-panel-desc.instruction-steps`）。先頭に Microsoft Fluent `Lightbulb 24 Regular` SVG（`.p82-lightbulb-icon.uebung-instruction-bulb`、`20×20px`、`currentColor`）を配置する（`UI_LAYOUT_SPEC.md` §6.2・§13.1 準拠）。
 - 必要に応じた補足注記（例文パターンや語彙ルール）
 
-### 3.2 Card 2: Example カード（`.example-box`） 【実装済み】
+### 3.2 Example カード（`.example-box.example-text-layout`） 【実装済み】
 - カード構造：
-  - テーブル（`table.drill-example-table`、`recording-table` とは分離して4列Gridでレイアウト）。
-  - **Col 1 (Cue)**: `span.cue-content`（`formatCue()` によるヒント展開。ユーザー未指定の「Ex: 」項目名は配置せず、ホバー時は `.tooltip-wrap` / `.target-word` / `.tooltip-tip` により日本語Practiceと同様の点線下線を表示）。
-  - **Col 2 (Arrow)**: `td.example-arrow-cell` ("👉️", 幅 28px, 中央寄せ)
-  - **Col 3 (Audio)**: `button("🔊 Anhören", ...)`（Example 1 のみホバー説明 `Listen to the example.` を配置。Example 2以降には配置しない）
-  - **Col 4 (Model)**: `span.model-text`（`highlightGrammar()` による文法強調。音声ボタンとの重なりを防止）
+  - テーブル（`table.drill-example-table`、`recording-table` とは分離して 4 列でレイアウト）。
+  - **Col 1 (Cue)**: `td.prompt-label.drill-cue-cell` > `span.cue-content`（`formatCue()` によるヒント展開。疑問文作成課題では `.uebung00-question-marker` を左側に独立配置。ユーザー未指定の「Ex: 」項目名は配置せず、ホバー時は `.tooltip-wrap` / `.target-word` / `.tooltip-tip` により日本語 Practice と同様の点線下線を表示）。
+  - **Col 2 (Arrow)**: `td.example-arrow-cell`（幅 28px・中央寄せ、オレンジ `#F28C28` の SVG 矢印、`aria-hidden="true"`）
+  - **Col 3 (Audio)**: `button.ex-audio-btn`（Microsoft Fluent `Speaker 2 24 Regular` SVG、`20×20px`、`aria-label="Beispiel anhören"`。Drill 1 の Example のみホバー説明 `Listen to the example.` を配置し、Drill 2 以降の Example には配置しない。再生中は `UI_LAYOUT_SPEC.md` §13.3 に従い `Stop 24 Regular` へ切替）
+  - **Col 4 (Model)**: `td.example-model-cell` > `span.model-text`（`highlightGrammar()` による文法強調。音声ボタンとの重なりを防止。D0.0 では翻訳ボタン `.translation-control` をモデル行の右端へ同一行配置）
 - **レスポンシブ契約**:
-  - 広幅時: [キュー] [👉️] [🔊 Anhören] [モデル文] を同一行・8px列間隔で整列。
-  - 正式サポート範囲内で実際の内容幅が不足する場合は、キューを必要に応じて別段へ移し、[👉️] [🔊 Anhören] [モデル文] の対応関係を保つ。矢印と音声ボタンを分断せず、モデル文の表示領域を確保する。固定のスマートフォン幅を必須の切替条件にしない。
-- **責務分離原則**: Example は独立した変更対象であり、Exampleの修正がDrill設問に波及したり、Drillの修正がExampleに波及してはならない。
+  - 広幅時: [キュー] [矢印SVG] [音声ボタン] [モデル文] を同一行・8px 列間隔で整列。
+  - 正式サポート範囲内で実際の内容幅が不足する場合は、キューを必要に応じて別段へ移し、[矢印SVG] [音声ボタン] [モデル文] の対応関係を保つ。矢印と音声ボタンを分断せず、モデル文の表示領域を確保する。固定のスマートフォン幅を必須の切替条件にしない。
+- **責務分離原則**: Example は独立した変更対象であり、Example の修正が Drill 設問に波及したり、Drill の修正が Example に波及してはならない。
 
-### 3.3 Card 3: Drill 設問群（`.drill-row`） 【実装済み】
-- 各設問（通常1ドリルあたり3問）を行形式カードとして配置。
-  - テーブル（`table.recording-table`）を番号・キュー・操作／結果の3領域で配置し、番号とキューの幅は共通レイアウト処理が内容に応じて計測する。
+### 3.3 Drill 設問群（`.drill-row`） 【実装済み】
+- 各設問（通常 1 ドリルあたり 3 問）を行形式カードとして配置。
+  - テーブル（`table.recording-table`）を番号・キュー・操作／結果の 3 領域で配置し、番号とキューの幅は共通レイアウト処理が内容に応じて計測する。
   - **Col 1 (Number)**: `td.drill-number-cell`（例: `1.`）
-  - **Col 2 (Cue)**: `td.drill-cue-cell` ＋ `span.cue-content`（ホバー時は `.tooltip-wrap` / `.target-word` により点線下線を表示。共有 `content-layout.js` がCue表示単位を計測し、`--content-number-width`／`--content-cue-width`へ幅を渡す）
+  - **Col 2 (Cue)**: `td.prompt-label.drill-cue-cell` ＋ `span.cue-content`（疑問文作成課題では `.uebung00-question-marker` を左側に独立配置。ホバー時は `.tooltip-wrap` / `.target-word` により点線下線を表示。共有 `content-layout.js` が Cue 表示単位を計測し、`--content-number-width`／`--content-cue-width` へ幅を渡す）
   - **Col 3 (Controls & Result)**:
     - 操作ボタン群（`.recording-actions`）:
-      - 基本操作ホバー（初学者案内）：**Example 1 と Drill 1 の設問 1 だけに限定設置**（Drill 1 設問2以降および Drill 2〜4 には基本操作ホバーを配置しない）。
-        - モデル聴取ボタン：`🔊 Anhören`（Drill 1 設問1のみホバー `Listen to the model answer.`）
-        - 録音ボタン：`⏺️ Aufnehmen`（Drill 1 設問1のみホバー `Record your answer.`）
-        - 停止ボタン：`⏹️`（Drill 1 設問1のみ現在のAutostop設定に応じて動的切替）
-          - Autostop ON: `No need to press. Autostop is ON.`
-          - Autostop OFF (Manual Stop): `Stop recording.`
-    - 結果表示（`.recording-result`）:
-      - 未録音時：`span.result-text.not-recorded-yet` ("… Not yet")
-      - 録音後はAccepted／Incomplete／Mismatchの3状態で扱う。
-        - Accepted：raw認識テキスト ＋ ✅（選択外地域の許容文発話時は補足バッジを付与）。
-        - Incomplete：PROJECT_SPEC.md §6.4.1の共通三段判定に従い、正規化後の回答文字列が登録済み正解候補の先頭部分と一致する場合に限る。単語境界は条件とせず、単語途中までの一致もIncompleteとする。視覚表示はUI_LAYOUT_SPEC.md §9の共通契約に従い、Mismatch差分・Keep going!は表示しない。
-        - **現行コードとの差**：現行のuebung1.1.jsは認識テキスト末尾へ常に「…」を付加しており、末尾に既存の「…」または「...」がある場合の重複抑止が未反映である。後続の最小コード修正でUI_LAYOUT_SPEC.md §9の共通条件へ合わせる。今回の文書改訂ではアプリコードを変更しない。
-        - Mismatch：生テキストのうち不一致箇所のみを赤字（result-incorrect）で表示し、❌マークは付与しない。訂正ガイダンスは🔥 Keep going!とする。
-      - 録音再生ボタン `▶️`：音声データが存在する場合に結果行へ表示
-    - 訂正ガイダンス（`.correction-box`、`mismatch` 時のみ表示）:
-      - 文言：`🔥 Keep going!` のみを表示する（重複する `🔊 Anhören` ボタン、`Try once more!`、モデル文の自動開示 `→ [モデル文]` は表示しない。モデル音声の確認は操作ボタン群の `🔊 Anhören` を使用する）。
-  - **レスポンシブ契約**: 通常幅では番号・キュー・操作を1行で整列し、正式サポート範囲内で実際の内容幅が不足する場合は操作群を次段へ折り返す。固定のスマートフォン幅を必須の切替条件にしない。
+      - 基本操作ホバー（初学者案内）：**Drill 1 の Example と Drill 1 の設問 1 だけに限定設置**（Drill 1 設問 2 以降および Drill 2 以降には基本操作ホバーを配置しない）。
+        - モデル聴取ボタン（`.drill-listen-btn`）：Microsoft Fluent `Speaker 2 24 Regular` SVG（`20×20px`、`aria-label="Modellantwort anhören"`、Drill 1 設問 1 のみホバー `Listen to the model answer.`）。再生中は `UI_LAYOUT_SPEC.md` §13.3 に従い `Stop 24 Regular` へ切替。
+        - 録音ボタン（`.drill-record-btn`、`.p82-autostop-tip-host` 内）：Microsoft Fluent `Mic 24 Regular` SVG（`20×20px`、`aria-label="Antwort aufnehmen"`、Drill 1 設問 1 のみホバー `Record your answer.`）。独立した停止ボタンは設けず、Autostop ON 録音中は状態 Tooltip（`Autostop: ON`）を表示し、Autostop OFF（Manual）録音中は同ボタンが赤色強調の停止操作へ切り替わる。
+    - 結果表示（`.recording-result` > `.result-main-row` / `.result-sub-row`）:
+      - 未録音時：`span.result-text.not-recorded-yet`（`… Not yet`）
+      - 録音後は `Accepted`／`Incomplete`／`Mismatch` の 3 状態で扱い、状態アイコン・色・Tooltip の視覚契約は `UI_LAYOUT_SPEC.md` §9 を正本とする。
+        - `Accepted`：`Checkmark 24 Filled` SVG ＋ raw 認識テキスト（選択外地域の許容文発話時は `.result-sub-row` に地域推奨モデルの補足 `.uebung-regional-note` を付与）。
+        - `Incomplete`：`PROJECT_SPEC.md` §6.4.1 の共通三段判定に従い、正規化後の回答文字列が登録済み正解候補の先頭部分と一致する場合に限る。単語境界は条件とせず、単語途中までの一致も `Incomplete` とする。視覚表示は `UI_LAYOUT_SPEC.md` §9 に従い Lucide `Footprints` SVG（ホバー／フォーカス Tooltip 付き）＋認識テキスト末尾 `…`（末尾に既存の `…` または `...` がある場合は重複抑止済み）とし、Mismatch 差分・Fire アイコン（`Keep going!`）は表示しない。
+        - `Mismatch`：`UI_LAYOUT_SPEC.md` §9 に従い、Microsoft Fluent `Fire 24 Regular` SVG（Tooltip: `Keep going!`）→ 差分表示付き生テキスト（不一致箇所は `.result-incorrect`、欠落箇所は `.result-missing`）を `.result-text` 内に表示する。`❌` マークの付与、常時テキスト `Keep going!` の独立行表示（`.correction-box` 展開）、重複するモデル聴取ボタンやモデル文の自動開示は行わない。
+      - 録音再生ボタン（`.play-recording-btn`）：音声データが存在する場合に Microsoft Fluent `Play Circle 24 Regular` SVG（`20×20px`、Drill 1 設問 1 のみホバー `Play your recorded voice.`）を結果行先頭右端へ表示（D0.0 では `.stt-result-actions` 内に再生 → 翻訳ボタン `.translation-control` の順で右端配置、再生中は `Stop 24 Regular` へ切替）。
+  - **レスポンシブ契約**: 幅配分・折り返しおよび結果欄の右寄せ・2 行目以降全幅の配置は §3.4 および `UI_LAYOUT_SPEC.md` §3・§4.1・§13.3 を正本とする。固定のスマートフォン幅を必須の切替条件にしない。
 
 ### 3.4 キュー幅配分・折り返し
 
@@ -144,7 +139,7 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
 
 ### 4.2〜4.3 再生中排他表示・共通音声セッション連携
 
-再生中ボタンの排他表示（`markPlaying` / `stopPlayback`）および `drill-audio-session.js` との共通連携契約は `UI_LAYOUT_SPEC.md`（§11）および `PROJECT_SPEC.md` を正本とする。
+再生中ボタンの排他表示（`markPlaying` / `stopPlayback`）および `drill-audio-session.js` との共通連携契約は `UI_LAYOUT_SPEC.md`（§13.2・§13.3）および `PROJECT_SPEC.md` を正本とする。
 
 ### 4.4 ドイツ語TTS診断・再生失敗通知・専用バナー 【実装済み】
 - **専用通知バナー（`#germanTtsNotice`）**:
@@ -201,9 +196,9 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
     - 録音エラー：Recording error. / Could not start recording.
     - 認識エラー：Recognition error.（空STTとなるため録音音声保存・再生ボタンなし）
 
-### 5.3 回答候補生成・正規化と共通三段判定の適用 【共通分類関数へ移行済み／検証待ち】
+### 5.3 回答候補生成・正規化と共通三段判定の適用 【実装済み】
 
-回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。実際の分類は drill-answer-rules.js の DrillAnswer.classifyThreeStage() が担い、本ページのJavaScriptでは独自の三段分類を行わない。本節では、Deutsche Übung 1.1に固有の正規化・正解候補生成およびMismatch時の表示差分だけを定める。
+回答をAccepted／Incomplete／Mismatchへ分類する処理順・境界は、言語を問わず PROJECT_SPEC.md §6.4.1の「共通三段判定の処理契約」に従う。実際の分類は drill-answer-rules.js の DrillAnswer.classifyThreeStage() が担い、本ページのJavaScriptでは独自の三段分類を行わない。本節では、Deutsche Übung 0.0 / 1.1に固有の正規化・正解候補生成およびMismatch時の表示差分だけを定める。
 
 - **比較用正規化**：現行の `normalizeGerman(text)` は、小文字化、句読点等の除去、連続空白の単一空白化、前後空白の除去を行う。この比較用正規化はraw STT・表示用STT・保存済み回答を書き換えない。学習者回答と各正解候補に同じ正規化を適用して比較する。
 
@@ -219,7 +214,7 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
   - 完全一致を先に確認し、その後にprefixを確認する。Incompleteの判定に単語数の下限・単語単位prefix・任意の短文保留等を追加しない。
   - 空入力・未録音・有効なSTTがない状態は、学習者向け三段判定を出す対象ではない。これをPendingやUndetermined等の第四の判定状態として扱わない。
 
-- **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は `UI_LAYOUT_SPEC.md` §9に従い、🔥（Tooltip: `Keep going!`）→ 生認識テキストの不一致箇所赤字（`result-incorrect`）で示す。
+- **Mismatch差分の表示**：不一致箇所の特定には、既存の単語単位差分（computeTokenDiff／selectBestMismatchDiff）を利用できる。これはMismatch表示の赤字・欠落位置を求める処理であり、三状態の分類には使用しない。UI表示は `UI_LAYOUT_SPEC.md` §9に従い、Microsoft Fluent `Fire 24 Regular` SVG（Tooltip: `Keep going!`）→ 生認識テキストの不一致箇所赤字（`result-incorrect`）・欠落箇所（`result-missing`）で示す。
 ---
 
 ## 6. ドイツ語地域設定（German Variety: DE / AT / CH）【D0.0 のページ固有実装・データ例】
@@ -237,13 +232,13 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
 
 - **パターンA：国によって語彙（名詞そのもの）が変わる場合**（例：`Krankenhaus` / `Spital`、`Handy` / `Natel`、`Kartoffeln` / `Erdäpfel`、`Aprikose` / `Marille`）
   - Cue は選択中の国の語彙へ切り替える。
-  - ドイツ語 Cue・English Cue ともに、Cue の下に選択外の国の語彙を国旗付き（`.uebung-cue-alt-line`）で併記する。
+  - **ドイツ語 Cue 時のみ**、Cue の下に選択外の国の語彙を国旗 SVG 付き（`.uebung-cue-alt-line`）で併記し、**English Cues 時は非表示**とする（D0.0 実装済み。D1.1 の English Cue 側は未移行）。
   - モデル文・モデル音声（TTS）は選択中の国の語彙で再生する。
-  - 回答判定は全地域の語彙を Accepted とし、選択外の国の語で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-supplement-badge`）する。
+  - 回答判定は全地域の語彙を Accepted とし、選択外の国の語で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-regional-note`）する。
 - **パターンB：国によって表現（前置詞等）が変わる場合（名詞自体は共通）**（例：`zur Schule` / `in die Schule`、`zur Arbeit` / `in die Arbeit` / `auf die Arbeit`）
   - Cue は共通の名詞（冠詞マーカー付き、例：`d+ Schule`、`d+ Arbeit`）とし、前置詞は表示せず、Cue 下の他地域併記（`.uebung-cue-alt-line`）も行わない。
   - モデル文・モデル音声（TTS）は選択中の国の表現で再生する。
-  - 回答判定は全地域の表現を Accepted とし、選択外の国の表現で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-supplement-badge`）する。
+  - 回答判定は全地域の表現を Accepted とし、選択外の国の表現で正答した場合は選択中の国の推奨モデルを補足表示（`.uebung-regional-note`）する。
 
 特定の表現において地域変種が存在する場合（例：学校へ行く＝DE/CH: `zur Schule`, AT: `in die Schule`）：
 - **データ構造**:
@@ -259,9 +254,9 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
   ]
   ```
 - **フィードバック契約**:
-  1. 選択中地域の推奨文と一致：正解 `accepted`（`✅`、補足バッジなし）。
-  2. 選択外の他地域許容文を発話：正解 `accepted`（`✅`）を付与しつつ、選択中地域の推奨文を補足バッジ（`.uebung-supplement-badge`、例: `🇦🇹 Ich gehe in die Schule.`）として提示。
-  3. 不一致文を発話：`mismatch` とし、不一致箇所を赤字表示 ＋ `🔥 Keep going!`。
+  1. 選択中地域の推奨文と一致：正解 `accepted`（`Checkmark 24 Filled` SVG、補足表示なし）。
+  2. 選択外の他地域許容文を発話：正解 `accepted`（`Checkmark 24 Filled` SVG）を付与しつつ、選択中地域の推奨文を補足表示（`.uebung-regional-note`、国旗 SVG＋推奨文、例: AT `Ich gehe in die Schule.`）として `.result-sub-row` に提示。
+  3. 不一致文を発話：`mismatch` とし、`UI_LAYOUT_SPEC.md` §9 に従い `Fire 24 Regular` SVG（Tooltip: `Keep going!`）＋不一致箇所の赤字（`.result-incorrect`）・欠落箇所（`.result-missing`）表示とする。
 
 ---
 
@@ -298,7 +293,7 @@ Deutsche Übungを含むCue・操作・結果領域の幅配分と実測方法�
 
 - `cueParts`と`hints`は同じインデックスで対応させ、独立した英語ヒントが重複・不要な箇所には`null`を使用する。
 - `hints`に設定する英語表現の選定は、`PROJECT_SPEC.md` §7.1のTooltip／English Cues共通原則に従う。ユーザー指定表現は同節の共通参照表を優先する。
-- 個々のキュー・ヒントのデータ正本は各ページの実装コードとする。D1.1は`uebung1.1.js`を正本とし、本書に全件一覧やコード例を再掲しない。
+- 個々のキュー・ヒントのデータ正本は各ページの実装コードとする。D0.0は`uebung0.0.js`、D1.1は`uebung1.1.js`を正本とし、本書に全件一覧やコード例を再掲しない。
 
 ### 8.3 性・数情報のVocabulary Display
 
