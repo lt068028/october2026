@@ -430,10 +430,16 @@ function classifyAnswer(raw,r){
  const candidates=r.question
   ?[...new Set(rawAccepted.flatMap(c=>{const base=String(c).replace(/[?？。]+$/u,'');return [c,base,base+'？'];}))]
   :rawAccepted;
+ const normalizeForAnswer=text=>{
+  const value=normalizeAnswerToken(text,r);
+  if(r.style!=='casual')return value;
+  const match=value.match(/^(.*?)([?？]+)$/u);
+  return match?DrillAnswer.canonicalizeCasualProgressive(match[1])+match[2]:DrillAnswer.canonicalizeCasualProgressive(value);
+ };
  return DrillAnswer.classifyThreeStage(
   raw,
   candidates,
-  text=>normalizeAnswerToken(text,r)
+  normalizeForAnswer
  );
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
@@ -549,8 +555,6 @@ function stopPlayback(isNaturalFinish = false, skipSync = false) {
             playingAudio.currentTime = 0;
             playingAudio.src = "";
         } catch (e) {
-            s.stop("Recording error.", true);
-            return;
         }
         playingAudio = null;
     }
@@ -714,8 +718,6 @@ function setupPreferredVoice82() {
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY82);
         } catch (e) {
-            s.stop("Recording error.", true);
-            return;
         }
 
         let selected = savedName
@@ -809,9 +811,7 @@ function setupPreferredVoice82() {
                             selectEl.value
                         );
                     } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                    }
                     setupPreferredVoice82();
                 });
             }
@@ -832,8 +832,9 @@ function setupPreferredVoice82() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    selectEl.disabled = false;
-                    if (btn) btn.disabled = false;
+                    const locked = Boolean(session || preparing || activeExButton || playButton || relayKey);
+                    selectEl.disabled = locked;
+                    if (btn) btn.disabled = locked;
                     japanese.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.name;
@@ -854,9 +855,7 @@ function setupPreferredVoice82() {
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY82, v.name);
                                 } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                                }
                                 menu.hidden = true;
                                 if (btn) btn.setAttribute('aria-expanded', 'false');
                                 setupPreferredVoice82();
@@ -1106,12 +1105,12 @@ function showResult(key,notice='') {
   }
  }
  else if(value?.url||notice==='No transcription available.'){
-  v.result.textContent='No transcription available.';
+  v.result.append(node('span','result-notice p81-notice','No transcription available.'));
   if(notice==='No transcription available.')noticeHandledInMain=true;
  }
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
- if(notice&&!noticeHandledInMain){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.subRow.append(note);v.subRow.hidden=false;}
+ if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
  v.translationControl?.setVisible(false);
 }
@@ -1387,7 +1386,15 @@ function sync() {
     const exPlaying = Boolean(activeExButton);
     const drPlaying = Boolean(playButton || relayKey);
     const settingsLocked = recBusy || exPlaying || drPlaying;
-    document.querySelectorAll('.compact-settings button,.compact-settings input,#voiceSelect').forEach(e => e.disabled = settingsLocked);
+    document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e => e.disabled = settingsLocked);
+    const voiceLocked = settingsLocked || !preferredVoice81;
+    document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e => e.disabled = voiceLocked);
+    if (settingsLocked) {
+        const voiceMenu = $('voiceDropdownMenu');
+        if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
+        const voiceBtn = $('voiceDropdownBtn');
+        if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
+    }
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {
@@ -1691,8 +1698,9 @@ function entriesFor82(si) {
             if (typeof raw !== 'string' || !raw.trim()) return;
             const status=entry.judgment||entry.status;
             const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
+            const candidates=Array.isArray(entry.answerCandidates)?entry.answerCandidates:(r.answerRule?.accepted||[]);
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, r.answerRule?.accepted || []))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates))
                 : raw;
             entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + copyRaw);
         });
