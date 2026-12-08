@@ -65,14 +65,54 @@ const mimeTypes = {
         '{rowsFor,evaluateAnswer,saved,render,showResult,views,speechText,translationControls,translationEligible,TRANSLATION_STORAGE_KEY,TRANSLATION_LANGUAGES,selectedTranslationLanguage,refreshTranslationControls}'
     );
     eq(p00Errors, [], 'P0.0 loads without page errors');
-    const p00ScriptLabels = await p00.evaluate(() => ({
-        hiragana: Array.from(document.querySelectorAll('#scriptModeControl [data-value="hiragana"]')[0]?.childNodes || []).filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent.trim()).join(''),
-        kanjiSvgText: Array.from(document.querySelectorAll('#scriptModeControl [data-value="kanji"] svg text'), text => text.textContent).join(''),
-        kanjiSvgHidden: document.querySelector('#scriptModeControl [data-value="kanji"] svg')?.getAttribute('aria-hidden') || ''
-    }));
+    const p00ScriptLabels = await p00.evaluate(() => {
+        const inspectIcon = (selector) => {
+            const svg = document.querySelector(selector);
+            const texts = Array.from(svg?.querySelectorAll('text') || []).map(text => {
+                const rect = text.getBoundingClientRect();
+                return {
+                    ch: text.textContent,
+                    fontSize: parseFloat(text.getAttribute('font-size') || '0'),
+                    transform: text.getAttribute('transform') || '',
+                    left: rect.left,
+                    top: rect.top,
+                    width: rect.width,
+                    height: rect.height
+                };
+            });
+            const svgRect = svg?.getBoundingClientRect();
+            return {
+                text: texts.map(item => item.ch).join(''),
+                hidden: svg?.getAttribute('aria-hidden') || '',
+                viewBox: svg?.getAttribute('viewBox') || '',
+                width: svgRect ? Math.round(svgRect.width) : 0,
+                height: svgRect ? Math.round(svgRect.height) : 0,
+                texts
+            };
+        };
+        return {
+            hiragana: Array.from(document.querySelectorAll('#scriptModeControl [data-value="hiragana"]')[0]?.childNodes || []).filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent.trim()).join(''),
+            kanaIcon: inspectIcon('#scriptModeControl [data-value="hiragana"] svg'),
+            kanjiIcon: inspectIcon('#scriptModeControl [data-value="kanji"] svg')
+        };
+    });
     eq(p00ScriptLabels.hiragana, 'Hiragana', 'P0.0 Script Mode label is Hiragana');
-    eq(p00ScriptLabels.kanjiSvgText, 'あ漢', 'P0.0 Kanji Script Mode icon combines あ and 漢');
-    eq(p00ScriptLabels.kanjiSvgHidden, 'true', 'P0.0 Kanji Script Mode SVG is decorative to assistive technology');
+    eq(p00ScriptLabels.kanaIcon.text, 'あア', 'P0.0 Hiragana Script Mode icon combines あ and ア');
+    eq(p00ScriptLabels.kanaIcon.hidden, 'true', 'P0.0 Hiragana Script Mode SVG is decorative to assistive technology');
+    eq(p00ScriptLabels.kanaIcon.viewBox, '0 0 24 24', 'P0.0 Hiragana Script Mode SVG uses 24x24 viewBox');
+    eq(p00ScriptLabels.kanaIcon.width, 24, 'P0.0 Hiragana Script Mode SVG renders at 24px width');
+    eq(p00ScriptLabels.kanaIcon.height, 24, 'P0.0 Hiragana Script Mode SVG renders at 24px height');
+    eq(p00ScriptLabels.kanaIcon.texts[0].fontSize > p00ScriptLabels.kanaIcon.texts[1].fontSize, true, 'P0.0 Hiragana icon makes あ larger than ア');
+    eq(p00ScriptLabels.kanaIcon.texts[0].top < p00ScriptLabels.kanaIcon.texts[1].top && p00ScriptLabels.kanaIcon.texts[0].left < p00ScriptLabels.kanaIcon.texts[1].left, true, 'P0.0 Hiragana icon arranges あ and ア diagonally');
+    eq(p00ScriptLabels.kanaIcon.texts[0].transform.includes('scale(0.62 1)'), true, 'P0.0 Hiragana icon condenses あ horizontally');
+    eq(p00ScriptLabels.kanjiIcon.text, 'あ漢', 'P0.0 Kanji Script Mode icon combines あ and 漢');
+    eq(p00ScriptLabels.kanjiIcon.hidden, 'true', 'P0.0 Kanji Script Mode SVG is decorative to assistive technology');
+    eq(p00ScriptLabels.kanjiIcon.viewBox, '0 0 24 24', 'P0.0 Kanji Script Mode SVG uses 24x24 viewBox');
+    eq(p00ScriptLabels.kanjiIcon.width, 24, 'P0.0 Kanji Script Mode SVG renders at 24px width');
+    eq(p00ScriptLabels.kanjiIcon.height, 24, 'P0.0 Kanji Script Mode SVG renders at 24px height');
+    eq(p00ScriptLabels.kanjiIcon.texts[1].fontSize > p00ScriptLabels.kanjiIcon.texts[0].fontSize, true, 'P0.0 Kanji icon makes 漢 larger than あ');
+    eq(p00ScriptLabels.kanjiIcon.texts[0].top < p00ScriptLabels.kanjiIcon.texts[1].top && p00ScriptLabels.kanjiIcon.texts[0].left < p00ScriptLabels.kanjiIcon.texts[1].left, true, 'P0.0 Kanji icon arranges あ and 漢 diagonally');
+    eq(p00ScriptLabels.kanjiIcon.texts[0].transform.includes('scale(0.62 1)'), true, 'P0.0 Kanji icon condenses あ horizontally');
 
     const p00DisplayIcon = await p00.locator('#hintModeControl [data-value="paren"] svg path').getAttribute('d');
     eq(p00DisplayIcon, 'M4 14.25v-1.5h9.725v1.5H4Zm0-3v-1.5h16v1.5H4Z', 'P0.0 Display control uses the requested Material Short Text path');
