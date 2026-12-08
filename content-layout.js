@@ -42,6 +42,21 @@
         measures.set(element, {key, width});
         return width;
     }
+    function renderedIntrinsic(element) {
+        const copy=element.cloneNode(true);
+        copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t=>t.remove());
+        Object.assign(copy.style,{position:'fixed',left:'-10000px',top:'0',width:'max-content',minWidth:'0',maxWidth:'none',whiteSpace:'nowrap',display:'inline-block',flexWrap:'nowrap'});
+        copy.style.setProperty('max-width','none','important');
+        copy.style.setProperty('white-space','nowrap','important');
+        copy.querySelectorAll('*').forEach(child=>{
+            child.style.setProperty('max-width','none','important');
+            child.style.setProperty('white-space','nowrap','important');
+        });
+        element.parentElement.append(copy);
+        const width=copy.getBoundingClientRect().width;
+        copy.remove();
+        return width;
+    }
     function recordings() {
         const infos = [];
         const groups = new Map();
@@ -51,22 +66,56 @@
             const cues = [...table.querySelectorAll('td.prompt-label,td.drill-cue-cell')];
             const controls = [...table.querySelectorAll('.recording-controls')].map(e => e.closest('td')).filter(e => e?.querySelector('.recording-actions'));
             if (!cues.length || !controls.length) return;
+            const targetPage = table.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page');
             const numbers = [...table.querySelectorAll('td.drill-number-cell,td.p73-number')];
             const number = Math.max(0, ...numbers.map(intrinsic));
-            const cue = Math.max(...cues.map(intrinsic));
+            const cue = Math.max(...cues.map(targetPage ? renderedIntrinsic : intrinsic));
             const actions = Math.max(...controls.map(cell => {
                 const s = getComputedStyle(cell);
                 return intrinsic(cell.querySelector('.recording-actions')) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
             }));
-            const group = table.closest('.practice-qa-section,.p81-section,[id^="drill"][id$="Container"],[id^="task"][id$="Container"],.practice-section') || table.parentElement;
-            const info = {table, cues, controls, numbers, number, cue, actions};
+            const group = targetPage
+                ? (table.closest('body.practice00-page[data-practice="0.0"] .p81-section,body.uebung00-page .drill-section') || table.parentElement)
+                : (table.closest('.practice-qa-section,.p81-section,[id^="drill"][id$="Container"],[id^="task"][id$="Container"],.practice-section') || table.parentElement);
+            const info = {
+                table, cues, controls, numbers, number, cue, actions,
+                shareCueTrack: Boolean(targetPage),
+                cueMinimum: Math.max(...cues.map(cueMinimumWidth)),
+                resultMinimum: Math.max(0, ...controls.map(resultMinimumWidth))
+            };
             infos.push(info);
             if (!groups.has(group)) groups.set(group, []);
             groups.get(group).push(info);
             info.group = groups.get(group);
         });
-        // Pass 1: Evaluate each table's own room with 25px hysteresis.
-        for (const info of infos) {
+        // P0.0 / D0.0 use the longest cue in each actual Drill and reserve the
+        // measured minimum needed by its controls and current STT before wrapping.
+        for (const group of groups.values()) {
+            if (!group.some(info => info.shareCueTrack)) continue;
+            const number = Math.max(...group.map(info => info.number));
+            const available = Math.min(...group.map(info => info.table.clientWidth));
+            const gap = Math.max(...group.map(info => {
+                const measured = parseFloat(getComputedStyle(info.table).columnGap);
+                return Number.isFinite(measured) ? measured : 4;
+            }));
+            const actions = Math.max(...group.map(info => info.actions));
+            const controlsGap = Math.max(...group.map(info => Math.max(0,parseFloat(getComputedStyle(info.controls[0].querySelector('.recording-controls')).columnGap)||0)));
+            const cue = Math.max(...group.map(info => info.cue));
+            const cueMinimum = Math.max(...group.map(info => info.cueMinimum));
+            const resultMinimum = Math.max(...group.map(info => info.resultMinimum));
+            const fixed = number + actions + (resultMinimum > 0 ? controlsGap : 0) + (number > 0 ? 2 : 1) * gap + resultMinimum;
+            const cueRoom = Math.max(0, available - fixed);
+            const inline = cueMinimum <= cueRoom + .25;
+            const track = inline ? Math.min(cue, Math.max(cueMinimum, cueRoom)) : cue;
+            group.forEach(info => {
+                info.groupNumber = number;
+                info.available = info.table.clientWidth;
+                info.inline = inline;
+                info.sharedCueTrack = track;
+            });
+        }
+        // Other page families retain their existing per-table fit decision.
+        for (const info of infos.filter(info => !info.shareCueTrack)) {
             const number = Math.max(...info.group.map(i => i.number));
             const available = info.table.clientWidth;
             const measuredGap = parseFloat(getComputedStyle(info.table).columnGap);
@@ -83,7 +132,7 @@
         // Pass 2: Share the longest cue track only among inline tables in the group.
         for (const info of infos) {
             const {table, cues, controls, numbers, cue, group, groupNumber, available, inline} = info;
-            const track = inline ? Math.max(cue, ...group.filter(i => i.inline).map(i => i.cue)) : cue;
+            const track = info.sharedCueTrack ?? (inline ? Math.max(cue, ...group.filter(i => i.inline).map(i => i.cue)) : cue);
             table.classList.add('content-record-grid');
             table.dataset.contentLayout = inline ? 'inline' : 'stacked';
             table.dataset.contentNumber = groupNumber > 0 ? 'true' : 'false';
@@ -119,6 +168,26 @@
         if(prefix&&tail)width=Math.max(width,Math.min(intrinsic(prefix),modelMinimum(prefix))+modelMinimum(tail));
         width=Math.min(intrinsic(element),width);
         minimums.set(element,{key,width});return width;
+    }
+    function cueMinimumWidth(element) {
+        const selectors='.tooltip-wrap,.target-word,.display-cue-unit,.p81-kind,.p81-cue-button-group,.answer-choice,button,select,input,.uebung00-question-marker,.question-indicator';
+        const measure=element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page')?renderedIntrinsic:intrinsic;
+        const units=[...element.querySelectorAll(selectors)].filter(unit=>
+            !(unit.matches('.target-word')&&unit.closest('.tooltip-wrap'))&&
+            !(unit.matches('button,.answer-choice')&&unit.closest('.p81-cue-button-group'))
+        );
+        return Math.max(modelMinimum(element),0,...units.map(measure));
+    }
+    function resultMinimumWidth(cell) {
+        const result=cell.querySelector('.recording-result');
+        if(!result||!result.getClientRects().length)return 0;
+        const row=result.querySelector('.result-main-row');
+        const text=row?.querySelector('.result-text');
+        const actions=row?.querySelector('.stt-result-actions');
+        const actionsWidth=actions&&getComputedStyle(actions).display!=='none'?intrinsic(actions):0;
+        const actionsStyle=actions?getComputedStyle(actions):null;
+        const actionSpace=actionsWidth+(actionsStyle?Math.max(0,parseFloat(actionsStyle.marginLeft)||0)+Math.max(0,parseFloat(actionsStyle.marginRight)||0):0);
+        return Math.max(modelMinimum(text||result),actionSpace);
     }
     function balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,room){
         if(room<=0)return 0;
@@ -169,7 +238,8 @@
             const width=table.clientWidth,gap=4;
             const hasLabel=valid.some(r=>r.label);
             const label=Math.max(0,...valid.map(r=>r.label?intrinsic(r.label):0));
-            const cue=Math.max(0,...valid.map(r=>r.cue?intrinsic(r.cue):0));
+            const naturalCue=Boolean(table.closest('.uebung00-page'));
+            const cue=Math.max(0,...valid.map(r=>r.cue?(naturalCue?renderedIntrinsic(r.cue):intrinsic(r.cue)):0));
             const arrow=Math.max(0,...valid.map(r=>r.arrow?intrinsic(r.arrow):0));
             const audio=Math.max(...valid.map(r=>intrinsic(r.audio)));
             const cueMinimum=Math.max(0,...valid.map(r=>r.cue?modelMinimum(r.cue):0));
@@ -179,7 +249,6 @@
             const compact=hasLabel&&essential>width+.25;
             const keepLabel=hasLabel&&!compact;
             const cueRoom=Math.max(0,width-audio-arrow-gap*(hasLabel?4:3)-(keepLabel?label:0));
-            const naturalCue=Boolean(table.closest('.uebung00-page'));
             const cueTrack=naturalCue?reserveMeasuredCue(cue,cueMinimum,modelMin,cueRoom):balanceCueTrack(cue,cueMinimum,modelMax,modelMin,cueRoom);
             const cueCol=hasLabel?2:1,arrowCol=cueCol+1,audioCol=arrowCol+1,modelCol=audioCol+1;
             const tracks=[...(hasLabel?[compact?'0px':label+'px']:[]),cueTrack+'px',arrow+'px',audio+'px','minmax(0,1fr)'];
@@ -213,7 +282,9 @@
         rows.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentAdaptiveCell=k;}));
         const style=getComputedStyle(root),width=root.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),gap=parseFloat(style.columnGap)||4;
         const maximum=(key,fn=intrinsic)=>Math.max(0,...rows.map(r=>r[key]?fn(r[key]):0));
-        const labelWidth=maximum('label'),cueWidth=maximum('cue'),cueMin=maximum('cue',modelMinimum),arrowWidth=maximum('arrow');
+        const labelWidth=maximum('label'),naturalCue=Boolean(root.closest('.practice00-page'));
+        const templatePage=Boolean(root.closest('body.practice00-page[data-practice="0.0"]'));
+        const cueWidth=maximum('cue',templatePage?renderedIntrinsic:intrinsic),cueMin=maximum('cue',templatePage?cueMinimumWidth:modelMinimum),arrowWidth=maximum('arrow');
         const isPractice82=Boolean(root.closest('.practice82-page')||document.body.classList.contains('practice82-page'));
         const audioWidth=isPractice82?Math.max(maximum('audio'),46.8):maximum('audio');
         const modelWidth=maximum('model'),modelMin=maximum('model',modelMinimum);
@@ -224,7 +295,6 @@
         if(required()>width+.25)hasLabel=false;
         const cueAbove=required()>width+.25;
         const fixed=(hasCategory?categoryWidth+gap:0)+(hasLabel?labelWidth+gap:0)+(hasArrow?arrowWidth+gap:0)+audioWidth+gap;
-        const naturalCue=Boolean(root.closest('.practice00-page'));
         const cueTrack=cueAbove?0:(naturalCue?reserveMeasuredCue(cueWidth,cueMin,modelMin,Math.max(0,width-fixed)):balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,Math.max(0,width-fixed)));
         const modelRoom=width-fixed-cueTrack-gap;
         const hasModelTrack=!cueAbove&&rows.some(r=>modelMinimum(r.model)<=modelRoom+.25);
@@ -389,7 +459,12 @@
     }
     function schedule() { if (!queued) { queued = true; requestAnimationFrame(refresh); } }
     const observer = new MutationObserver(records => {
-        if (records.some(r => (r.target.nodeType === Node.ELEMENT_NODE ? r.target : r.target.parentElement)?.closest('.prompt-label,.drill-cue-cell,.recording-actions,.example-box') || [...r.addedNodes].some(n => n.nodeType === Node.ELEMENT_NODE && (n.matches('table.recording-table,.example-box') || n.querySelector('table.recording-table,.example-box'))))) schedule();
+        if (records.some(r => {
+            const target=r.target.nodeType===Node.ELEMENT_NODE?r.target:r.target.parentElement;
+            const sharedContent=target?.closest('.prompt-label,.drill-cue-cell,.recording-actions,.example-box');
+            const targetResult=document.body.matches('body.practice00-page[data-practice="0.0"],body.uebung00-page')&&target?.closest('.recording-result,.result-text');
+            return sharedContent||targetResult||[...r.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&(n.matches('table.recording-table,.example-box')||n.querySelector('table.recording-table,.example-box')));
+        })) schedule();
     });
     const resize = new ResizeObserver(entries => {
         if (entries.some(e => Math.abs(e.target.clientWidth - (widths.get(e.target) ?? -1)) > .25 || fonts.get(e.target)!==getComputedStyle(e.target).font)) schedule();

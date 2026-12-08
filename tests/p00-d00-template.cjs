@@ -21,6 +21,7 @@ const mimeTypes = {
     });
     let count = 0;
     const eq = (a, b, label) => { assert.deepEqual(a, b, label); count++; };
+    const settle = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
     async function openWithHook(htmlName, jsName, hookName, hookExpr, context = null) {
         const page = context
@@ -444,6 +445,13 @@ const mimeTypes = {
     eq(p00SttFlow.secondLineBelowActions, true, 'P0.0 STT second line starts below the full action group height');
     eq(p00SttFlow.secondLineUsesFullWidth, true, 'P0.0 STT second line uses the full result width');
     eq(p00SttFlow.hiddenActionsReleaseSpace, true, 'P0.0 hidden STT actions reserve no width');
+    await settle(p00);
+    const p00DrillCueTracks = await p00.locator('#drill1 table.recording-table').evaluateAll(tables => {
+        const tracks = tables.map(table => parseFloat(table.style.getPropertyValue('--content-cue-width'))).filter(Number.isFinite);
+        return { count: tracks.length, spread: tracks.length ? Math.max(...tracks) - Math.min(...tracks) : Infinity };
+    });
+    eq(p00DrillCueTracks.count > 1, true, 'P0.0 Drill 1 exposes multiple measured question rows');
+    eq(p00DrillCueTracks.spread <= .25, true, 'P0.0 questions in one Drill share the longest measured cue track');
     const p00StorageState = await p00.context().storageState();
     await p00.close();
 
@@ -495,6 +503,27 @@ const mimeTypes = {
         sharedLanguageContext
     );
     eq(d00Errors, [], 'D0.0 loads without page errors');
+    await d00Page.setViewportSize({ width: 900, height: 900 });
+    await settle(d00Page);
+    const d00UserGeometry = await d00Page.evaluate(() => {
+        const tables = [...document.querySelectorAll('#drill1 .drill-row table.recording-table')];
+        const tracks = tables.map(table => parseFloat(table.style.getPropertyValue('--content-cue-width'))).filter(Number.isFinite);
+        const controls = tables.map(table => table.querySelector('.recording-controls')?.getBoundingClientRect()).filter(Boolean);
+        const cue = document.querySelector('#drill2 .example-box .drill-example-table .cue-content');
+        const cueLines = cue ? [...cue.querySelectorAll('.tooltip-wrap > .target-word, .target-word')]
+            .map(element => element.getBoundingClientRect()).filter(rect => rect.width && rect.height)
+            .map(rect => Math.round(rect.top)) : [];
+        return {
+            drillTrackSpread: tracks.length ? Math.max(...tracks) - Math.min(...tracks) : Infinity,
+            controlsStartSpread: controls.length ? Math.max(...controls.map(rect => rect.left)) - Math.min(...controls.map(rect => rect.left)) : Infinity,
+            exampleCueLineCount: new Set(cueLines).size
+        };
+    });
+    eq(d00UserGeometry.drillTrackSpread <= .25, true, 'D0.0 Drill 1 questions share the longest measured cue track');
+    eq(d00UserGeometry.controlsStartSpread <= .25, true, 'D0.0 Drill 1 controls align after the shared cue track');
+    eq(d00UserGeometry.exampleCueLineCount, 1, 'D0.0 Ex2 cue stays on one line at 900px');
+    await d00Page.setViewportSize({ width: 1440, height: 1000 });
+    await settle(d00Page);
     const d00TranslationState = await d00Page.evaluate(() => ({
         examples: Array.from(document.querySelectorAll('.example-box .translation-control')).map(control => ({
             hidden: control.hidden,
