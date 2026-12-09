@@ -160,7 +160,7 @@
         let width=0;
         const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
         while(walker.nextNode()) {
-            const n=walker.currentNode;if(n.parentElement.closest('.tooltip-tip,.custom-tip-box'))continue;
+            const n=walker.currentNode;if(n.parentElement.closest('.tooltip-tip,.custom-tip-box,.translation-language-menu'))continue;
             const style=getComputedStyle(n.parentElement);context.font=style.font;
             for(const part of n.textContent.split(/[\s、。？！?!／/]+/).filter(Boolean))
                 width=Math.max(width,context.measureText(part).width+Math.max(0,part.length-1)*(parseFloat(style.letterSpacing)||0));

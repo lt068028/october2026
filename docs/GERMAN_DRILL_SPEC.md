@@ -50,7 +50,7 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
   - **Col 1 (Cue)**: `td.prompt-label.drill-cue-cell` > `span.cue-content`（`formatCue()` によるヒント展開。疑問文作成課題では `.uebung00-question-marker` を左側に独立配置。ユーザー未指定の「Ex: 」項目名は配置せず、ホバー時は `.tooltip-wrap` / `.target-word` / `.tooltip-tip` により日本語 Practice と同様の点線下線を表示）。
   - **Col 2 (Arrow)**: `td.example-arrow-cell`（幅 28px・中央寄せ、オレンジ `#F28C28` の SVG 矢印、`aria-hidden="true"`）
   - **Col 3 (Audio)**: `button.ex-audio-btn`（Microsoft Fluent `Speaker 2 24 Regular` SVG、`20×20px`、`aria-label="Beispiel anhören"`。Drill 1 の Example のみホバー説明 `Listen to the example.` を配置し、Drill 2 以降の Example には配置しない。再生中は `UI_LAYOUT_SPEC.md` §13.3 に従い `Stop 24 Regular` へ切替）
-  - **Col 4 (Model)**: `td.example-model-cell` > `span.model-text`（`highlightGrammar()` による文法強調。音声ボタンとの重なりを防止。D0.0 では翻訳ボタン `.translation-control` をモデル行の右端へ同一行配置）
+  - **Col 4 (Model)**: `td.example-model-cell` > `span.model-text`（`highlightGrammar()` による文法強調。音声ボタンとの重なりを防止。D0.0・D1.1 では翻訳ボタン `.translation-control` をモデル行の右端へ同一行配置）
 - **レスポンシブ契約**:
   - 広幅時: [キュー] [矢印SVG] [音声ボタン] [モデル文] を同一行・8px 列間隔で整列。
   - 正式サポート範囲内で実際の内容幅が不足する場合は、キューを必要に応じて別段へ移し、[矢印SVG] [音声ボタン] [モデル文] の対応関係を保つ。矢印と音声ボタンを分断せず、モデル文の表示領域を確保する。固定のスマートフォン幅を必須の切替条件にしない。
@@ -72,7 +72,7 @@ HTML 骨格、グローバル設定バー（`.compact-settings`）、フッタ�
         - `Accepted`：`Checkmark 24 Filled` SVG ＋ raw 認識テキスト（選択外地域の許容文発話時は `.result-sub-row` に地域推奨モデルの補足 `.uebung-regional-note` を付与）。
         - `Incomplete`：`PROJECT_SPEC.md` §6.4.1 の共通三段判定に従い、正規化後の回答文字列が登録済み正解候補の先頭部分と一致する場合に限る。単語境界は条件とせず、単語途中までの一致も `Incomplete` とする。視覚表示は `UI_LAYOUT_SPEC.md` §9 に従い Lucide `Footprints` SVG（ホバー／フォーカス Tooltip 付き）＋認識テキスト末尾 `…`（末尾に既存の `…` または `...` がある場合は重複抑止済み）とし、Mismatch 差分・Fire アイコン（`Keep going!`）は表示しない。
         - `Mismatch`：`UI_LAYOUT_SPEC.md` §9 に従い、Microsoft Fluent `Fire 24 Regular` SVG（Tooltip: `Keep going!`）→ 差分表示付き生テキスト（不一致箇所は `.result-incorrect`、欠落箇所は `.result-missing`）を `.result-text` 内に表示する。`❌` マークの付与、常時テキスト `Keep going!` の独立行表示（`.correction-box` 展開）、重複するモデル聴取ボタンやモデル文の自動開示は行わない。
-      - 録音再生ボタン（`.play-recording-btn`）：音声データが存在する場合に Microsoft Fluent `Play Circle 24 Regular` SVG（`20×20px`、Drill 1 設問 1 のみホバー `Play your recorded voice.`）を結果行先頭右端へ表示（D0.0 では `.stt-result-actions` 内に再生 → 翻訳ボタン `.translation-control` の順で右端配置、再生中は `Stop 24 Regular` へ切替）。
+      - 録音再生ボタン（`.play-recording-btn`）：音声データが存在する場合に Microsoft Fluent `Play Circle 24 Regular` SVG（`20×20px`、Drill 1 設問 1 のみホバー `Play your recorded voice.`）を結果行先頭右端へ表示（D0.0・D1.1 では `.stt-result-actions` 内に再生 → 翻訳ボタン `.translation-control` の順で右端配置、再生中は `Stop 24 Regular` へ切替）。
   - **レスポンシブ契約**: 幅配分・折り返しおよび結果欄の右寄せ・2 行目以降全幅の配置は §3.4 および `UI_LAYOUT_SPEC.md` §3・§4.1・§13.3 を正本とする。固定のスマートフォン幅を必須の切替条件にしない。
 
 ### 3.4 キュー幅配分・折り返し

@@ -4,6 +4,38 @@
 // -------------------------------------------------------------
 // 1. Data Model
 // -------------------------------------------------------------
+const D11_TRANSLATIONS = {
+    ex_drill1: { DE: { en: "I am driving to Salzburg.", ja: "私はザルツブルクへ車で行きます。", it: "Vado a Salisburgo in auto.", fr: "Je vais à Salzbourg en voiture.", es: "Voy a Salzburgo en coche." } },
+    d1_1: { DE: { en: "I am flying to Berlin.", ja: "私はベルリンへ飛行機で行きます。", it: "Volo a Berlino.", fr: "Je vais à Berlin en avion.", es: "Vuelo a Berlín." } },
+    d1_2: { DE: { en: "I am traveling to Italy.", ja: "私はイタリアへ旅行します。", it: "Viaggio in Italia.", fr: "Je voyage en Italie.", es: "Viajo a Italia." } },
+    d1_3: { DE: { en: "I am moving to Vienna.", ja: "私はウィーンへ引っ越します。", it: "Mi trasferisco a Vienna.", fr: "Je déménage à Vienne.", es: "Me mudo a Viena." } },
+    ex_drill2: { DE: { en: "You are driving to Switzerland.", ja: "あなたはスイスへ車で行きます。", it: "Vai in Svizzera in auto.", fr: "Tu vas en Suisse en voiture.", es: "Vas a Suiza en coche." } },
+    d2_1: { DE: { en: "You are flying to Turkey.", ja: "あなたはトルコへ飛行機で行きます。", it: "Voli in Turchia.", fr: "Tu vas en Turquie en avion.", es: "Vuelas a Turquía." } },
+    d2_2: { DE: { en: "You are traveling to the USA.", ja: "あなたはアメリカへ旅行します。", it: "Viaggi negli Stati Uniti.", fr: "Tu voyages aux États-Unis.", es: "Viajas a Estados Unidos." } },
+    d2_3: { DE: { en: "You are coming to Iraq.", ja: "あなたはイラクへ来ます。", it: "Vieni in Iraq.", fr: "Tu viens en Irak.", es: "Vienes a Irak." } },
+    ex_drill3: { DE: { en: "He is going to the supermarket.", ja: "彼はスーパーへ行きます。", it: "Lui va al supermercato.", fr: "Il va au supermarché.", es: "Él va al supermercado." } },
+    d3_1: {
+        DE: { en: "He is driving to the hospital.", ja: "彼は病院へ車で行きます。", it: "Lui va in ospedale in auto.", fr: "Il va à l’hôpital en voiture.", es: "Él va al hospital en coche." },
+        AT: { en: "He is driving to the hospital.", ja: "彼は病院へ車で行きます。", it: "Lui va in ospedale in auto.", fr: "Il va à l’hôpital en voiture.", es: "Él va al hospital en coche." },
+        CH: { en: "He is driving to the hospital.", ja: "彼は病院へ車で行きます。", it: "Lui va in ospedale in auto.", fr: "Il va à l’hôpital en voiture.", es: "Él va al hospital en coche." }
+    },
+    d3_2: { DE: { en: "He is running to the train station.", ja: "彼は駅へ走って行きます。", it: "Lui corre alla stazione.", fr: "Il court à la gare.", es: "Él corre a la estación de tren." } },
+    d3_3: { DE: { en: "He is taking a walk to the park.", ja: "彼は公園へ散歩に行きます。", it: "Lui passeggia fino al parco.", fr: "Il se promène jusqu’au parc.", es: "Él pasea hasta el parque." } },
+    ex_drill4: { DE: { en: "You all are going to the post office.", ja: "あなたたちは郵便局へ行きます。", it: "Andate alla posta.", fr: "Vous allez à la poste.", es: "Vais a la oficina de correos." } },
+    d4_1: { DE: { en: "You all are running to the bank.", ja: "あなたたちは銀行へ走って行きます。", it: "Correte in banca.", fr: "Vous courez à la banque.", es: "Corréis al banco." } },
+    d4_2: { DE: { en: "You all are cycling to the pharmacy.", ja: "あなたたちは薬局へ自転車で行きます。", it: "Andate in farmacia in bici.", fr: "Vous allez à la pharmacie à vélo.", es: "Vais en bici a la farmacia." } },
+    d4_3: {
+        DE: { en: "You all are driving to school.", ja: "あなたたちは学校へ車で行きます。", it: "Andate a scuola in auto.", fr: "Vous allez à l’école en voiture.", es: "Vais a la escuela en coche." },
+        AT: { en: "You all are driving to school.", ja: "あなたたちは学校へ車で行きます。", it: "Andate a scuola in auto.", fr: "Vous allez à l’école en voiture.", es: "Vais a la escuela en coche." },
+        CH: { en: "You all are driving to school.", ja: "あなたたちは学校へ車で行きます。", it: "Andate a scuola in auto.", fr: "Vous allez à l’école en voiture.", es: "Vais a la escuela en coche." }
+    }
+};
+
+function getTranslationText(key, language, variety = "DE") {
+    const entry = D11_TRANSLATIONS[key];
+    return (entry?.[variety] || entry?.DE)?.[language] || "";
+}
+
 const drillsData = [
     {
         id: "drill1",
@@ -764,6 +796,10 @@ function initGermanDrill() {
 
     const saved = new Map(); // key -> { url, raw, correct, modelText, supplement, variety }
     const views = new Map(); // key -> { item, rec, listen, result, correction }
+    const translation = window.DrillTranslation
+        ? window.DrillTranslation.createManager({ preset: "german", idPrefix: "d11-translation-tip" })
+        : null;
+    const translationTextFor = (key, language) => getTranslationText(key, language, currentVariety);
 
     const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName.v2";
     let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
@@ -967,6 +1003,7 @@ function initGermanDrill() {
         const busy = Boolean(session || preparing);
         const playing = Boolean(playingButton || activeExButton || relayKey);
         const locked = busy || playing;
+        if (locked) translation?.closeMenus();
         const cueToggle = document.querySelector("#drill5Container .drill-cue-button");
         if (cueToggle) cueToggle.disabled = busy;
         const relayView = relayKey ? views.get(relayKey) : null;
@@ -1443,7 +1480,7 @@ function initGermanDrill() {
                 isStartup: false
             });
             if (!isRelay) stopPlayback(true);
-            onDone?.();
+            onDone?.(false);
             return;
         }
 
@@ -1582,7 +1619,7 @@ function initGermanDrill() {
                 handlePlaybackError(errorEvent);
             }
 
-            onDone?.();
+            onDone?.(!errorEvent);
         };
 
         // Attach callbacks BEFORE DrillAudio.speak so guardUtterance can wrap them
@@ -1643,7 +1680,8 @@ function initGermanDrill() {
         sync();
         const v = views.get(key);
         if (v) {
-            v.mainRow.replaceChildren(v.result);
+            v.sttActions.querySelectorAll(".play-recording-btn").forEach(btn => btn.remove());
+            v.mainRow.replaceChildren(v.sttActions, v.result);
             v.subRow.replaceChildren();
             v.subRow.hidden = true;
             v.result.classList.remove("not-recorded-yet");
@@ -1760,7 +1798,8 @@ function initGermanDrill() {
         v.result.classList.remove("recording-status");
         v.result.classList.remove("not-recorded-yet");
         v.result.replaceChildren();
-        v.mainRow.replaceChildren(v.result);
+        v.sttActions.querySelectorAll(".play-recording-btn").forEach(btn => btn.remove());
+        v.mainRow.replaceChildren(v.sttActions, v.result);
         v.subRow.replaceChildren();
         v.subRow.hidden = true;
         v.correction.replaceChildren();
@@ -1861,7 +1900,7 @@ function initGermanDrill() {
             });
             play.classList.add("play-recording-btn");
             play.dataset.audioRole = "play";
-            v.mainRow.append(play);
+            v.sttActions.insertBefore(play, v.translationControl || null);
         }
 
         if (val?.raw && val.judgment === "accepted" && val.supplement) {
@@ -1877,6 +1916,10 @@ function initGermanDrill() {
         }
 
         v.subRow.hidden = v.subRow.childElementCount === 0;
+        if (val?.raw?.trim() || val?.url) {
+            translation?.markEligible(v.item.id);
+        }
+        v.translationControl?.setVisible(false);
     }
 
     // -------------------------------------------------------------
@@ -1971,6 +2014,7 @@ function initGermanDrill() {
         if (!container) return;
         container.replaceChildren();
         views.clear();
+        translation?.clearControls();
 
         drillsData.forEach(drill => {
             const isDrill1 = drill.number === 1;
@@ -2049,6 +2093,16 @@ function initGermanDrill() {
             const exModelSpan = node("span", "model-text");
             exModelSpan.innerHTML = highlightGrammar(exModelSentence);
             exModelTd.append(exModelSpan);
+            if (translation) {
+                const exTranslationKey = `ex_${drill.id}`;
+                exModelTd.append(
+                    translation.createControl(
+                        exTranslationKey,
+                        language => translationTextFor(exTranslationKey, language),
+                        true
+                    )
+                );
+            }
 
             exRow.append(exCueTd, exArrowTd, exAudioTd, exModelTd);
             exBody.append(exRow);
@@ -2094,7 +2148,11 @@ function initGermanDrill() {
                         stopAllPlayback();
                         return;
                     }
-                    speakModel(getModel(item, currentVariety), listenBtn);
+                    speakModel(getModel(item, currentVariety), listenBtn, completed => {
+                        if (!completed) return;
+                        translation?.markEligible(item.id);
+                        views.get(item.id)?.translationControl?.refresh();
+                    });
                 });
                 listenBtn.classList.add("drill-listen-btn");
                 listenBtn.dataset.audioRole = "listen";
@@ -2129,8 +2187,17 @@ function initGermanDrill() {
 
                 const wrap = node("span", "recording-result");
                 const mainRow = node("div", "result-main-row");
+                const sttActions = node("span", "stt-result-actions");
+                const translationControl = translation
+                    ? translation.createControl(
+                        item.id,
+                        language => translationTextFor(item.id, language),
+                        false
+                    )
+                    : null;
+                if (translationControl) sttActions.append(translationControl);
                 const result = node("span", "result-text");
-                mainRow.append(result);
+                mainRow.append(sttActions, result);
                 const subRow = node("div", "result-sub-row");
                 subRow.hidden = true;
                 const correction = node("div", "correction-box");
@@ -2150,6 +2217,8 @@ function initGermanDrill() {
                     cueSpan,
                     rec: recBtn,
                     listen: listenBtn,
+                    translationControl,
+                    sttActions,
                     result,
                     mainRow,
                     subRow,
@@ -2230,6 +2299,7 @@ function initGermanDrill() {
 
             updateVoiceSelector();
             renderAll();
+            translation?.refreshAll();
         });
     });
 
@@ -2331,6 +2401,8 @@ if (typeof document !== "undefined") {
 
 if (typeof module !== "undefined" && module.exports) {
     module.exports = {
+        D11_TRANSLATIONS,
+        getTranslationText,
         drillsData,
         evaluateGermanAnswer,
         normalizeGerman,
