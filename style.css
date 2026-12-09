@@ -8113,9 +8113,18 @@ body.site-scale .recording-controls > .recording-result:has(> .result-main-row >
 body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row,
 body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) {
     display: block;
-    width: 100%;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
     min-width: 0;
     line-height: 30px;
+    text-align: left;
+}
+body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row::after,
+body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions)::after {
+    content: '';
+    display: block;
+    clear: both;
 }
 body.site-scale .stt-result-actions {
     display: none;
@@ -8155,30 +8164,18 @@ body.site-scale .recording-controls > .recording-result > .result-main-row:has(>
     line-height: 34px;
     white-space: normal;
     overflow-wrap: anywhere;
-    text-align: right;
+    text-align: left;
 }
-body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row > .result-text,
-body.site-scale:not(.practice00-page):not(.uebung00-page) .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text {
+body.site-scale:is(.practice00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text:not(.not-recorded-yet),
+body.site-scale:where(:not(.uebung00-page):not(.uebung11-page)) .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text:not(.not-recorded-yet) {
     white-space: pre-wrap;
 }
-body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row > .result-text.not-recorded-yet {
+body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text.not-recorded-yet,
+body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text.not-recorded-yet {
     white-space: nowrap;
 }
-body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row {
-    width: fit-content;
-    max-width: 100%;
-    margin-left: auto;
-    text-align: left;
-}
-body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row::after {
-    content: '';
-    display: block;
-    clear: both;
-}
-body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row > .result-text {
-    text-align: left;
-}
-body.site-scale.practice96-page .recording-controls > .recording-result .p00-mismatch-start .feedback-retry-label {
+body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text .feedback-retry-label,
+body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text .feedback-retry-label {
     margin-left: 0;
 }
 .practice96-page .p96-kind-spacer {

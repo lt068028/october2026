@@ -408,7 +408,9 @@
         const actionsWidth=actions&&getComputedStyle(actions).display!=='none'?intrinsic(actions):0;
         const actionsStyle=actions?getComputedStyle(actions):null;
         const actionSpace=actionsWidth+(actionsStyle?Math.max(0,parseFloat(actionsStyle.marginLeft)||0)+Math.max(0,parseFloat(actionsStyle.marginRight)||0):0);
-        return Math.max(modelMinimum(text||result),actionSpace);
+        const target = text || result;
+        const textMin = getComputedStyle(target).whiteSpace === 'nowrap' ? intrinsic(target) : modelMinimum(target);
+        return Math.max(textMin, actionSpace);
     }
     function balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,room){
         if(room<=0)return 0;

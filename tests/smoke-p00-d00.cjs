@@ -132,8 +132,10 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
     const docOverflow = document.documentElement.scrollWidth - window.innerWidth;
     const firstRow = document.querySelector(rowSelector);
     const resultWrap = firstRow.querySelector('.recording-result');
+    const mainRow = firstRow.querySelector('.result-main-row');
     const resultText = firstRow.querySelector('.result-text');
     const wrapRect = resultWrap.getBoundingClientRect();
+    const mainRect = mainRow ? mainRow.getBoundingClientRect() : wrapRect;
     const textRect = resultText.getBoundingClientRect();
 
     // Measure text rects inside resultText excluding hidden tooltip boxes & SVGs
@@ -155,6 +157,8 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
         }
       }
     }
+    const leadIcon = resultText.querySelector('.feedback-retry-label, .feedback-status, .p82-incomplete-mark, .uebung-incomplete-mark, svg');
+    const leadIconLeft = leadIcon ? leadIcon.getBoundingClientRect().left : null;
     const actionsEl = firstRow.querySelector('.stt-result-actions');
     const actionsRect = actionsEl ? actionsEl.getBoundingClientRect() : null;
     const exModel = document.querySelector(exampleModelSelector);
@@ -169,7 +173,9 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
     return {
       docOverflow,
       wrapRect: { left: wrapRect.left, right: wrapRect.right, width: wrapRect.width },
+      mainRect: { left: mainRect.left, right: mainRect.right, width: mainRect.width },
       textRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
+      leadIconLeft,
       actionsRect: actionsRect ? { left: actionsRect.left, right: actionsRect.right, top: actionsRect.top, bottom: actionsRect.bottom, width: actionsRect.width } : null,
       lineRects,
       exFlexDir,
@@ -184,10 +190,10 @@ function assertWrappingGeometry(geom, label) {
   assert(geom.docOverflow <= 0, `${label}: horizontal overflow ${geom.docOverflow}`);
   assert(geom.lineRects.length >= 2, `${label}: expected wrapped STT lines >= 2, got ${geom.lineRects.length}`);
 
-  // Group client rects by visual line (tolerance 4px on top)
+  // Group client rects by visual line (tolerance 6px on top)
   const lines = [];
   for (const r of geom.lineRects) {
-    let line = lines.find(l => Math.abs(l.top - r.top) < 4);
+    let line = lines.find(l => Math.abs(l.top - r.top) < 6);
     if (!line) {
       line = { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
       lines.push(line);
@@ -209,10 +215,16 @@ function assertWrappingGeometry(geom, label) {
     }
   }
 
-  // Line 2+ uses full result-wrap width and aligns to right edge (within 3px)
-  const lastLine = lines[lines.length - 1];
-  const rightGap = Math.abs(geom.wrapRect.right - lastLine.right);
-  assert(rightGap <= 3, `${label}: wrapped line right-aligned gap ${rightGap.toFixed(1)}px > 3px`);
+  // Wrapped .result-main-row expands to full .recording-result width, and line 2+ left edge aligns to line 1 start (including leading status icon)
+  const mainWidthGap = Math.abs(geom.wrapRect.width - geom.mainRect.width);
+  assert(mainWidthGap <= 2, `${label}: wrapped .result-main-row width gap ${mainWidthGap.toFixed(1)}px > 2px`);
+  const line1StartLeft = geom.leadIconLeft !== null ? Math.min(lines[0].left, geom.leadIconLeft) : lines[0].left;
+  assert(Math.abs(line1StartLeft - geom.mainRect.left) <= 2.5,
+    `${label}: line 1 start (${line1StartLeft.toFixed(1)}) deviates from mainRow.left (${geom.mainRect.left.toFixed(1)})`);
+  for (let i = 1; i < lines.length; i++) {
+    const leftDiff = Math.abs(lines[i].left - line1StartLeft);
+    assert(leftDiff <= 2.5, `${label}: wrapped line ${i + 1} left edge diff ${leftDiff.toFixed(1)}px > 2.5px`);
+  }
 }
 
 async function runP00Smoke(browser, port) {

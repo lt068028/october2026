@@ -773,5 +773,47 @@ for (const style of ['formal', 'informal', 'casual']) {
   check(!redChars.includes('始'), `P0.0 diffTokens must not flag valid 始 in 始めました: red=${redChars}`);
 }
 
+// Verify P0.0 dr2-1-a response-word polarity & omission across all 3 styles
+{
+  const getP00Dr21a = (style, ynChoice) => {
+    p00.setStyle(style);
+    p00State.choices.set('dr2-1-a', ynChoice);
+    return p00.rowsFor(1).flat().find(r => r.id === 'dr2-1-a');
+  };
+  for (const [style, ynChoice, sample, expected] of [
+    // Affirmative (yes): omitted, はい, うん accepted; いいえ/ううん/いや mismatch
+    ['formal', 'yes', 'もう飲みました', 'accepted'],
+    ['formal', 'yes', 'はい もう飲みました', 'accepted'],
+    ['formal', 'yes', 'うん もう飲みました', 'accepted'],
+    ['casual', 'yes', 'はい もう飲んだよ', 'accepted'],
+    ['casual', 'yes', 'うん もう飲んだよ', 'accepted'],
+    ['casual', 'yes', 'もう飲んだよ', 'accepted'],
+    ['formal', 'yes', 'はい', 'incomplete'],
+    ['casual', 'yes', 'うん', 'incomplete'],
+    ['formal', 'yes', 'いいえ もう飲みました', 'mismatch'],
+    ['casual', 'yes', 'ううん もう飲んだよ', 'mismatch'],
+    ['casual', 'yes', 'いや もう飲んだよ', 'mismatch'],
+    ['formal', 'yes', 'いいえ', 'mismatch'],
+    // Negative (no): omitted, いいえ, いえ, ううん, いや accepted; はい/うん mismatch
+    ['formal', 'no', 'まだ飲んでいません', 'accepted'],
+    ['formal', 'no', 'いいえ まだ飲んでいません', 'accepted'],
+    ['formal', 'no', 'ううん まだ飲んでいません', 'accepted'],
+    ['casual', 'no', 'いいえ まだ飲んでないよ', 'accepted'],
+    ['casual', 'no', 'いや まだ飲んでないよ', 'accepted'],
+    ['casual', 'no', 'まだ飲んでないよ', 'accepted'],
+    ['formal', 'no', 'いいえ', 'incomplete'],
+    ['casual', 'no', 'ううん', 'incomplete'],
+    ['casual', 'no', 'いや', 'incomplete'],
+    ['formal', 'no', 'はい まだ飲んでいません', 'mismatch'],
+    ['casual', 'no', 'うん まだ飲んでないよ', 'mismatch'],
+    ['casual', 'no', 'はい まだ飲んでないよ', 'mismatch'],
+    ['casual', 'no', 'うん', 'mismatch'],
+  ]) {
+    const r = getP00Dr21a(style, ynChoice);
+    const got = p00.classifyAnswer(sample, r)?.judgment;
+    check(got === expected, `P0.0 dr2-1-a(${ynChoice})/${style} "${sample}" expected ${expected}, got ${got}`);
+  }
+}
+
 const elapsedMs = Date.now() - startedAt;
 console.log(`PASS: unit-japanese-stt (${checks} checks, ${elapsedMs}ms)`);
