@@ -3,7 +3,7 @@
 > **版：2026-12-09.2**
 >
 > - 既存のテスト運用方針：ユーザー承認済み（2026-11-14）
-> - 最小スモーク（Push 時 CI 必須）と中規模・受入テスト（手動・別枠）の 2 層体制へ刷新：2026-12-08 更新
+> - 現行のテスト体系は §1.1 の4分類に従う。
 > - テスト運用規定整備（Smoke 制約・軽量直接検証の型・凍結 `legacy-test` 廃止手順）：2026-12-09 更新
 > - P9.6 実機前チェック新設（`unit-japanese-stt.cjs` + `check-p96.cjs`）および旧 `tests/practice96.cjs` 廃止：2026-12-09 更新
 > - マニフェスト登録状況（全 90 件）：最小スモーク 1 件＋ブラウザ不要 Node 単体 1 件（Push 時 CI 必須）＋従来グループ 71 件（凍結・手動別枠）＋補助・ページ別チェック 17 件
@@ -14,21 +14,12 @@
 
 ## 1. テスト運用の基本方針
 
-### 1.1 最小テスト（普段）と中規模・受入テスト（折々）の区分
+### 1.1 テスト体系の4分類
 
-本プロジェクトでは、個人運営・実機確認中心の開発リズムを保ちつつ回帰を早期検知するため、自動テストを次の 2 層に分けて運用します。
-
-- **普段の最小テスト（通常ライン／Push 時 CI 必須）**：
-  - 確定版テンプレート（P0.0・D0.0）の中核動作・レイアウトを検証する最小スモークテスト **`npm run test:smoke`**（`node tests/smoke-p00-d00.cjs`）、ブラウザ不要の日本語 STT・差分・モデル単体テスト **`npm run test:unit`**（`node tests/unit-japanese-stt.cjs`、所要 1〜2 秒）、および構文・マニフェスト確認（`node --check practice0.0.js uebung0.0.js drill-answer-rules.js practice9.6.js`、`npm run test:ci:check`）を日常の必須ラインとします。
-  - **Smoke の対象と限界**：`npm run test:smoke`（`tests/smoke-p00-d00.cjs`）は **P0.0・D0.0 のみ** を検証します。他ページや、他ページ上で動作する共通部品の回帰は Smoke では検出を保証しません。
-  - **実行時間目安と環境変数維持原則**：Smoke の実行時間目安は **15〜30 秒** とし、標準実行（`npm run test:smoke` / `npm run test:unit`）に **環境変数を要求しない** ことを維持原則とします（ページ限定テスト用の `PRACTICE_PAGES` 等とは区別します）。
-  - **テンプレート仕様変更時の同時更新**：P0.0・D0.0 の仕様変更が Smoke の検証内容に及ぶ場合は、`tests/smoke-p00-d00.cjs` の期待値・検証項目も同じ変更で更新します。
-  - 通常作業では、上記最小テストに加えて、変更箇所と直接影響する範囲の軽量確認（下記の個別ページ軽量直接検証や対象ページ専用チェック例：`npm run test:p96`）を選択して Push 前に実行します。変更と無関係な従来 71 件を一律に実行しません。
-- **個別ページの軽量直接検証の型**：
-  - P0.0・D0.0 以外のページや共通部品の変更箇所をブラウザで直接確認する標準手順は、**対象ページのみ・幅 600px / 1440px・Light / Dark・`pageerror: 0`・変更点のみ** とします（スマートフォン幅 375px は必須条件外）。
-- **折々の中規模・受入テスト（凍結 `legacy-test`／手動・別枠）**：
-  - 従来の 7 グループ 71 件（`tests/ci-groups.json` の `groups`: Group 1, 2, 3A, 3B, 4A, 4B, 5）は **凍結**（手動専用・通常保守の対象外・現行仕様との一致は保証しない）とし、補助・ページ別チェック 17 件（`excluded`）とあわせて Push 時 CI からは切り離し、共通基盤の大規模改修時やユーザーが明示的に受入確認を指示した場合に手動で実行する別枠として保持します。凍結テストの廃止・置換手順は [§1.8](#18-凍結-legacy-test-の扱いと廃止手順) を正本とします。
-  - GitHub Actions からは `workflow_dispatch` で `suite=legacy-all`（全 7 グループ）または `suite=group`（単一グループ指定）を選択して実行できます。クラウド作業環境では `node scripts/run-ci-tests.cjs --group <ID>`、`npm run test:ci`、または個別の `node tests/<file>.cjs` で実行します。
+- **CIテスト**：対象のPushごとに自動実行する。標準は `npm run test:unit`、`npm run test:smoke`、`npm run test:ci:check` と構文確認。依存導入・ジョブ待ちを除くテスト本体は10秒以内とし、標準実行に環境変数を要求しない。個別ページの画面テストを追加しない。Smokeの画面対象はP0.0・D0.0に限り、検証範囲に及ぶテンプレート仕様変更ではSmokeも同時に更新する。文書のみの変更の自動起動除外は§1.5に従う。
+- **実機受入前テスト**：新規ページ完成時・大改訂時に対象ページを指定して手動実行する。全ページ共通のテスト1本を標準とし、必要な場合だけ変更点の最小限の確認を加える。マニフェストでは `excluded` に置き、無断でPush CIへ組み込まない。共通テストの整備中は、現行のP9.6用 `npm run test:p96` を対象ページの確認に用いる。軽量直接確認は対象ページのみ・600px／1440px・Light／Dark・`pageerror: 0`・変更点のみを標準とする。
+- **実機受入テスト**：ユーザーが本番URLで実機操作を行う。実マイク・STT・TTS・表示・操作感を確認し、ユーザーの合格確認をもって受入完了とする。手順と完了報告は [RELAY_WORKFLOW.md §2・§3](../docs/RELAY_WORKFLOW.md#2-作業保存検証) に従う。
+- **凍結レガシー**：`legacy-test` の7グループ71本。手動専用・Push CI対象外で、現行仕様との一致を保証しない。更新・追加・流用は行わない。必要な検証は現行仕様から別途作り、旧テストの廃止は [§1.8](#18-凍結-legacy-test-の扱いと廃止手順) に従う。
 - **FAIL 時の 2 分岐ルール**：詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。今回の変更に起因する FAIL、または関連性を切り分けできない FAIL のみ停止し、今回の変更と無関係な既存不具合・環境要因の FAIL のみと根拠をもって切り分けできた場合は停止せず Commit・Push し、結果と根拠を事後報告します（PASS とは偽りません）。
 - **エージェントに依存しない基準**：Codex、Google Antigravity 等の担当エージェントや、GitHub Codespaces／Antigravity Remote Agents 等のクラウド作業環境によって、テスト対象・期待値・合格条件を変えません。環境差がある場合はバージョン等の実行条件を明記します。
 - **ページ最終確認との区別**：ページの教材・表示・操作・実機確認等を対象にしたページ最終確認は、自動テストの実行とは別に扱います。
@@ -51,12 +42,12 @@
 - **エージェント非依存の共通コマンド**：
   - **普段の最小スモークテスト（Antigravity / Codespaces / GitHub Actions 共通）**: `npm run test:smoke`（＝ `node tests/smoke-p00-d00.cjs`。環境変数なしで `./node_modules` と `/tmp/pw/node_modules`・システム/Playwright Chromium を自動解決します）
   - **ブラウザ不要の日本語 STT 単体テスト（Push 時 CI 必須・1〜2秒）**: `npm run test:unit`（＝ `node tests/unit-japanese-stt.cjs`。環境変数・ブラウザ不要）
-  - **P9.6 実機前ブラウザチェック（個別ページ・手動実行）**: `npm run test:p96`（＝ `node tests/check-p96.cjs`。旧 `tests/practice96.cjs` の昇格置換先。環境変数なし）
+  - **P9.6 実機受入前テスト（手動実行）**: `npm run test:p96`（＝ `node tests/check-p96.cjs`。旧 `tests/practice96.cjs` の昇格置換先。環境変数なし）
   - **マニフェスト整合チェック**: `npm run test:ci:check`（＝ `node scripts/run-ci-tests.cjs --check`）
   - **折々の従来グループ単体実行**: `node scripts/run-ci-tests.cjs --group <ID>`（`1`, `2`, `3A`, `3B`, `4A`, `4B`, `5`）
   - **折々の従来 71 件一括実行**: `npm run test:ci`（＝ `node scripts/run-ci-tests.cjs --all`）
   - **個別テストの直接実行**: `node tests/<file>.cjs`（`npm test` は従来どおり `tests/e2e-all-practice-pages.cjs` のみを実行）
-- **通常テスト・受入テストの正本**：区分・開始条件・FAIL 時 2 分岐・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
+- **検証手順・完了判定の正本**：区分・開始条件・FAIL 時 2 分岐・Push前検証の詳細は [`docs/RELAY_WORKFLOW.md` §2](../docs/RELAY_WORKFLOW.md#2-作業保存検証) を正本とします。
 - **実行環境補足**：サイト本体にはビルド手順やnpm実行時依存はありません（静的HTML/CSS/JS構成）。自動テストはNode.js、Playwright、Chromiumを使用します。GitHub Actionsのテスト実行用Node.jsはWorkflowで24を指定します（`actions/checkout@v5`・`actions/setup-node@v5` はNode.js 24ランタイム対応版）。
 
 ### 1.5 GitHub Actions CIの起動・重複実行制御
@@ -70,7 +61,7 @@
 ### 1.6 検証方法の選択とCI対象との照合
 
 - **普段の作業**：`npm run test:unit`・`npm run test:smoke`（最小スモーク）と構文チェックを基準とし、変更箇所・直接影響する範囲に応じて必要な個別確認（`npm run test:p96` 等）を追加します。
-- **折々の受入・中規模確認**：ユーザーが明示した場合に、`workflow_dispatch`（`legacy-all` / `group`）または `scripts/run-ci-tests.cjs` を用いて必要な範囲を実行します。
+- **実機受入前テスト・凍結レガシー**：前者は§1.1の対象ページを手動で検証する。後者を実行する場合はユーザーが明示した範囲で、`workflow_dispatch`（`legacy-all` / `group`）または既存ランナーを用いる。
 - **CI対象の確認**：テストファイルが存在することだけで Push 時 CI 実行対象と判断せず、`tests/ci-groups.json`（登録正本）と `.github/workflows/test.yml`（起動正本）を確認します。
 - **未検証の扱い**：実施できなかった検証は未実施と理由を明示し、PASS と扱いません。
 - **結果の意味**：Push 時 `smoke` Job の成功は、最小スモーク＋Node 単体テストの成功を意味します。従来 71 件・補助 17 件やユーザーの実機確認まで成功したことを意味しません。
@@ -78,14 +69,15 @@
 ### 1.7 テスト作成・改訂時の検証対象および共通テスト整合規定（2026-11-18追記）
 
 - **画面上の最終描画結果・算出スタイル・要素間の幾何関係の直接検証**：機能・表示修正のテストでは、内部変数やクラス付与だけでなく、学習者の画面に最終的に描画される DOM 要素・テキスト・算出スタイル（`getComputedStyle`）を直接検証すること。幅計測に基づいて列・トラック幅や段組みを決める場合は、計測対象が同じ表示単位の全要素（兄弟要素のアイコン・マーカー・ラベル等を含む）を含むことに加え、計測値→CSS変数／レイアウトトラック→隣接要素の位置という伝達経路を確認する。実ブラウザ検証では、対象ページを実際に開き、対象要素と隣接要素の矩形・間隔・重なりを測定し、必要な幅・表示切替条件を確認する。静的ソースコード検査は補助として使用できるが、最終描画・要素間の位置関係を確認した代わりにはならない。
-- **仕様改訂時の個別テスト・共通テスト同時整合確認**：仕様書の動作ルールを改訂した際は、対象ページの個別テストだけでなく、そのページを対象に含む共通テスト（Group 2 等）の期待値との整合確認を同時に行うこと。
+- **仕様改訂時の個別テスト・共通テスト同時整合確認**：仕様書の動作ルールを改訂した際は、対象ページの検証と、適用対象を含む現行の共通テストの期待値を同時に照合する。凍結レガシーは更新しない。
+- **合意した別回答の入力**：モデル文の自己照合に加え、応答詞の省略・助詞両形など決定された別回答を直接入力する。元ログがある場合は文字列を整形せず通過例・拒否例を登録し、必要に応じて表示・保存raw・Copyを別々に確認する。
 
 ### 1.8 凍結 `legacy-test` の扱いと廃止手順
 
 従来の 7 グループ 71 テスト群（`legacy-test`）は **凍結**（手動専用・通常保守の対象外・現行仕様との一致は保証しない）とします。廃止・置換の進捗を管理する個別台帳は作成せず、次の 4 ステップで段階的に整理します。
 
 1. **発動条件**：対象ページを改訂するときに、そのページに紐づく凍結テストを見つけた、または選択した場合のみ（先回りの一括整理はしない）。
-2. **処置判断**：テスト 1 本ごとに「昇格（新軽量検証へ置換して旧テストを外す）／廃止」のどちらかを選ぶ（分類目安：共通ロジック、レイアウト、ページ固有）。
+2. **処置判断**：テスト 1 本ごとに「置換（現行仕様を検証する新軽量検証を用意し、旧テストを外す）／廃止」のどちらかを選ぶ（分類目安：共通ロジック、レイアウト、ページ固有）。
 3. **反映範囲**：同一コミットで「`tests/` ファイル削除」「`tests/ci-groups.json` からの除外」「`tests/README.md` 該当記載の更新」の 3 点を揃え、`npm run test:ci:check` が通ることを確認する。
 4. **報告**：完了報告とコミットメッセージに、廃止または置換したテスト名と理由（置換先）を記載する。
 
@@ -117,7 +109,7 @@ node tests/relay-zero-gap.cjs
   - **CI 対象外（個別補助・ページ実機前チェック 17 件）**：`check-p96.cjs`（`npm run test:p96`）, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
-### 3.0 最小スモーク・Node 単体・ページ実機前チェック
+### 3.0 CIテストと実機受入前テスト
 
 - **`node tests/smoke-p00-d00.cjs`**（`npm run test:smoke`／Push 時 CI 必須）
   - **対象**: Practice 0.0（`practice0.0.html`）および Deutsche Übung 0.0（`uebung0.0.html`）
@@ -128,7 +120,7 @@ node tests/relay-zero-gap.cjs
   - **検証内容**: 本番関数を直接 `vm` 読み込みし、`JAPANESE_READINGS` 活用・送り仮名単体、全問 × 3 文体の漢字/かな・送り仮名・時刻・`家/いえ/うち`・`ですよ`・Casual 縮約 4 組正逆・`Incomplete` の判定と `findDiff()` 誤爆 0（文中 `よ`/`ね` 保持含む）、誤受理防止対テスト（`8時30分`・時制/肯否/述語違い）、モデル・TTS 変換・翻訳 5 言語・Copy（`Practice 9.6 — ...` 見出し・文体切替不変・空 STT 除外）を検証。
   - **実行場面**: 普段の通常作業・Push 前確認・GitHub Actions Push 時必須チェック。
 - **`node tests/check-p96.cjs`**（`npm run test:p96`／個別ページ手動実行・Push CI 対象外）
-  - **対象**: Practice 9.6（`practice9.6.html`）。旧凍結テスト `tests/practice96.cjs` の昇格置換先（`unit-japanese-stt.cjs` との 2 層構成）。
+  - **対象**: Practice 9.6（`practice9.6.html`）。廃止済みの `tests/practice96.cjs` に代わる現行の実機受入前テスト（P9.6用）。
   - **検証内容**: 全グローバル設定ボタン総当たりと応答時間上限、モデル再生/停止/ロック即時性・`cloneNode === 0`・バウンス抑止・遅延コールバック無害化、`600px / 800px / 1440px` × `Light / Dark` レイアウト（Ex3-Q 2 文・右端固定・折り返し 1 行目揃え・時制バッジ枠線統一・`.not-recorded-yet` 右寄せ・`pre-wrap`・`.tip-line`・マイク SVG 20px）、録音代表経路（有効 STT 保存→空 STT 既存回答保持・リレー抑止・18.2px 通知→Mismatch 差分と Copy）。
   - **実行場面**: P9.6 改訂時・共通基盤変更時の実機前確認。
 
