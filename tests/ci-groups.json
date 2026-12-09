@@ -3,6 +3,9 @@
   "smoke": [
     "tests/smoke-p00-d00.cjs"
   ],
+  "unit": [
+    "tests/unit-japanese-stt.cjs"
+  ],
   "groups": [
     {
       "id": "1",
@@ -114,12 +117,12 @@
       "id": "5",
       "name": "End-to-End Suite (11 Pages)",
       "tests": [
-        "tests/practice96.cjs",
         "tests/e2e-all-practice-pages.cjs"
       ]
     }
   ],
   "excluded": [
+    "tests/check-p96.cjs",
     "tests/copy11.cjs",
     "tests/copy12.cjs",
     "tests/copy21.cjs",

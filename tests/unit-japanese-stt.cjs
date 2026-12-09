@@ -1,0 +1,530 @@
+#!/usr/bin/env node
+'use strict';
+
+// Browserless Node unit test for Japanese STT normalization, diffTokens/findDiff,
+// model/TTS/translation/Copy invariants on Practice 9.6 and Practice 0.0.
+// Loads production JS files directly in a vm sandbox (no duplicated normalization logic).
+// Runs in < 1-2s with zero environment variables required.
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const startedAt = Date.now();
+let checks = 0;
+
+function check(cond, msg) {
+  checks += 1;
+  assert.ok(cond, msg);
+}
+
+function loadPageInVm(pageJsFile, extraExposeExpr) {
+  const noop = () => {};
+  const makeEl = (tag = 'div') => ({
+    tagName: String(tag).toUpperCase(),
+    className: '',
+    dataset: {},
+    style: { setProperty: noop, removeProperty: noop, getPropertyValue: () => '' },
+    children: [],
+    childNodes: [],
+    hidden: false,
+    disabled: false,
+    textContent: '',
+    innerHTML: '',
+    classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+    setAttribute: noop,
+    removeAttribute: noop,
+    getAttribute: () => null,
+    append: noop,
+    replaceChildren: noop,
+    insertBefore: noop,
+    insertAdjacentHTML: noop,
+    replaceWith: noop,
+    remove: noop,
+    after: noop,
+    closest: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: noop,
+  });
+
+  const windowObj = {
+    addEventListener: noop,
+    localStorage: { getItem: () => null, setItem: noop },
+    sessionStorage: { getItem: () => null, setItem: noop },
+    speechSynthesis: { getVoices: () => [], cancel: noop, pause: noop, speak: noop, addEventListener: noop },
+    FluentIcons: { create: () => makeEl('svg') },
+    AnswerIcons: { create: () => makeEl('svg') },
+    FeedbackStatus: { appendAccepted: noop, createRetry: () => makeEl('span') },
+    ConversationDisplay: { format: noop },
+    DrillAudio: { configure: noop, play: noop, playRelay: noop, startRecordingSession: noop },
+    STTDisplay: { register: noop, format: s => s, projectDiff: d => d },
+    DrillTooltips: { enableEscapeDismiss: noop, position: noop, initGuideTooltips: noop },
+  };
+  const documentObj = {
+    readyState: 'loading',
+    documentElement: makeEl('html'),
+    body: makeEl('body'),
+    fonts: { ready: Promise.resolve() },
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: tag => makeEl(tag),
+    createElementNS: (_, tag) => makeEl(tag),
+    createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
+    createDocumentFragment: () => makeEl('#fragment'),
+    addEventListener: noop,
+  };
+
+  const ctx = {
+    window: windowObj,
+    document: documentObj,
+    localStorage: windowObj.localStorage,
+    sessionStorage: windowObj.sessionStorage,
+    speechSynthesis: windowObj.speechSynthesis,
+    navigator: { clipboard: { writeText: async () => {} } },
+    console,
+    setTimeout,
+    clearTimeout,
+    URL,
+    ...windowObj,
+  };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+
+  const rulesSrc = fs.readFileSync(path.join(ROOT, 'drill-answer-rules.js'), 'utf8');
+  vm.runInContext(rulesSrc, ctx, { filename: 'drill-answer-rules.js' });
+  ctx.DrillAnswer = ctx.window.DrillAnswer;
+
+  const pageSrc = fs.readFileSync(path.join(ROOT, pageJsFile), 'utf8');
+  const injected = pageSrc.replace(
+    'window.practice00State = {',
+    `window.__unitInternals = ${extraExposeExpr}; window.practice00State = {`
+  );
+  assert.notEqual(injected, pageSrc, `Failed to locate state hook in ${pageJsFile}`);
+  vm.runInContext(injected, ctx, { filename: pageJsFile });
+
+  return {
+    DrillAnswer: ctx.DrillAnswer,
+    state: ctx.window.practice00State,
+    internals: ctx.window.__unitInternals,
+  };
+}
+
+// ============================================================================
+// 1. DrillAnswer.JAPANESE_READINGS standalone conjugation & okurigana tests
+// ============================================================================
+const p96Env = loadPageInVm(
+  'practice9.6.js',
+  '{ sections, words, P96_TRANSLATIONS, COPY82_HEADERS, speechText, displayKana, comparisonKana, hira, normalizeToken, normalizeAnswerToken, diffTokens, findDiff, classifyAnswer, copyRawWithMissingMarkers, makeRow, rowsFor, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; }, getStyle: () => speechStyle }'
+);
+const { DrillAnswer } = p96Env;
+
+check(Array.isArray(DrillAnswer.JAPANESE_READINGS) && Object.isFrozen(DrillAnswer.JAPANESE_READINGS),
+  'DrillAnswer.JAPANESE_READINGS must be exported and frozen');
+
+const readingCases = [
+  // 持ってくる — verify longest-match fixes 持って来る -> もってきる bug
+  ['持って来る', 'もってくる'],
+  ['持って来ない', 'もってこない'],
+  ['持って来い', 'もってこい'],
+  ['持って来ました', 'もってきました'],
+  ['持って来ています', 'もってきています'],
+  ['持ってきました', 'もってきました'],
+  ['持ってく', 'もってく'],
+  ['持ってこない', 'もってこない'],
+  // 飲む / 住む (all 5 forms)
+  ['飲む', 'のむ'], ['飲み', 'のみ'], ['飲ん', 'のん'], ['飲ま', 'のま'], ['飲め', 'のめ'],
+  ['住む', 'すむ'], ['住み', 'すみ'], ['住ん', 'すん'], ['住ま', 'すま'], ['住め', 'すめ'],
+  // 返す / 帰る / 遊ぶ / 切る / 買う / 閉める / 締める / 借りる / 起きる / 寝る
+  ['返す', 'かえす'], ['返し', 'かえし'], ['返さ', 'かえさ'], ['返せ', 'かえせ'], ['帰しました', 'かえしました'],
+  ['帰る', 'かえる'], ['帰り', 'かえり'], ['帰っ', 'かえっ'], ['帰ら', 'かえら'], ['帰れ', 'かえれ'],
+  ['遊ぶ', 'あそぶ'], ['遊び', 'あそび'], ['遊ん', 'あそん'], ['遊ば', 'あそば'], ['遊べ', 'あそべ'],
+  ['切る', 'きる'], ['切り', 'きり'], ['切っ', 'きっ'], ['切ら', 'きら'], ['切れ', 'きれ'],
+  ['買う', 'かう'], ['買い', 'かい'], ['買っ', 'かっ'], ['買わ', 'かわ'], ['買え', 'かえ'],
+  ['閉める', 'しめる'], ['閉めました', 'しめました'], ['締める', 'しめる'], ['締めました', 'しめました'],
+  ['借りる', 'かりる'], ['借りました', 'かりました'], ['借りに', 'かりに'],
+  ['起きる', 'おきる'], ['起きて', 'おきて'], ['寝る', 'ねる'], ['寝ます', 'ねます'],
+  ['覚える', 'おぼえる'], ['始め', 'はじめ'], ['初め', 'はじめ'], ['忘れる', 'わすれる'], ['出掛ける', 'でかける'],
+  // Additional godan forms
+  ['作らない', 'つくらない'], ['作れば', 'つくれば'], ['読める', 'よめる'], ['話せる', 'はなせる'],
+  ['書ける', 'かける'], ['入らない', 'はいらない'], ['行かない', 'いかない'], ['行ける', 'いける'],
+  // Common STT kanji
+  ['下さい', 'ください'], ['居ます', 'います'], ['居ません', 'いません'], ['居ない', 'いない'], ['居る', 'いる'],
+  ['お風呂', 'おふろ'], ['御風呂', 'おふろ'], ['風呂', 'ふろ'],
+  ['昨日', 'きのう'], ['友達', 'ともだち'], ['図書館', 'としょかん'],
+  ['朝ご飯', 'あさごはん'], ['朝ごはん', 'あさごはん'], ['朝御飯', 'あさごはん'],
+  ['昼ご飯', 'ひるごはん'], ['昼ごはん', 'ひるごはん'], ['昼御飯', 'ひるごはん'],
+];
+for (const [src, expected] of readingCases) {
+  const got = DrillAnswer.normalizeJapaneseReadings(src);
+  check(got === expected, `JAPANESE_READINGS(${src}) => "${got}", expected "${expected}"`);
+}
+// Homonym guards: ambiguous words must NOT be rewritten by JAPANESE_READINGS
+check(DrillAnswer.normalizeJapaneseReadings('入れる') === '入れる', '入れる must not be rewritten to はいれる');
+check(DrillAnswer.normalizeJapaneseReadings('案内になる') === '案内になる', '案内になる must not be rewritten');
+
+// ============================================================================
+// 2. Practice 9.6 — All 40 rows x 3 styles, variants, diffTokens/findDiff, negatives, Copy/TTS/Translations
+// ============================================================================
+const p96 = p96Env.internals;
+const p96State = p96Env.state;
+
+function getP96Row(id, style) {
+  p96.setStyle(style);
+  for (let si = 0; si < p96.sections.length; si++) {
+    for (const card of p96.rowsFor(si)) {
+      for (const r of card) {
+        if (r.id === id) return { si, r };
+      }
+    }
+  }
+  throw new Error(`P9.6 row not found: ${id}`);
+}
+
+const P96_VARIANTS = [
+  ['出かけて', ['出掛けて']],
+  ['家にいます', ['いえにいます', 'うちにいます']],
+  ['家にいる', ['いえにいる', 'うちにいる']],
+  ['ひるごはん', ['昼ご飯', '昼ごはん', '昼御飯']],
+  ['あさごはん', ['朝ご飯', '朝ごはん', '朝御飯']],
+  ['あそびます', ['遊びます']],
+  ['あそぶ', ['遊ぶ']],
+  ['おふろ', ['お風呂', '御風呂']],
+  ['ください', ['下さい']],
+  ['友だち', ['友達', 'ともだち']],
+  ['まど', ['窓']],
+  ['しめました', ['閉めました', '締めました']],
+  ['しめます', ['閉めます', '締めます']],
+  ['しめた', ['閉めた', '締めた']],
+  ['しめる', ['閉める', '締める']],
+  ['としょかんの本', ['図書館の本']],
+  ['かえしました', ['返しました', '帰しました']],
+  ['かえした', ['返した']],
+  ['かえしに', ['返しに']],
+  ['クラスメートのノート', ['クラスメイトのノート']],
+  ['かりました', ['借りました']],
+  ['かりた', ['借りた']],
+  ['かりに', ['借りに']],
+  ['きのう', ['昨日']],
+  ['さんぽ', ['散歩']],
+  ['いぬのさんぽ', ['犬の散歩']],
+  ['うんどう', ['運動']],
+  ['かぞく', ['家族']],
+  ['へや', ['部屋']],
+  ['そうじ', ['掃除']],
+  ['Ｔシャツ', ['Tシャツ', 'ティーシャツ']],
+  ['せんたく', ['洗濯']],
+  ['カタカナ', ['片仮名']],
+  ['おぼえました', ['覚えました']],
+  ['おぼえた', ['覚えた']],
+  ['おぼえていません', ['覚えていません']],
+  ['おぼえていない', ['覚えていない']],
+  ['おぼえてない', ['覚えてない']],
+  ['しゅくだい', ['宿題']],
+  ['はじめました', ['始めました', '初めました']],
+  ['はじめた', ['始めた']],
+  ['はじめていません', ['始めていません']],
+  ['はじめていない', ['始めていない']],
+  ['はじめてない', ['始めてない']],
+  ['かみ', ['髪', '紙']],
+  ['きりました', ['切りました']],
+  ['きった', ['切った']],
+  ['きっていません', ['切っていません']],
+  ['きっていない', ['切っていない']],
+  ['きってない', ['切ってない']],
+  ['わすれました', ['忘れました']],
+  ['わすれた', ['忘れた']],
+  ['わすれていません', ['忘れていません']],
+  ['わすれていない', ['忘れていない']],
+  ['わすれてない', ['忘れてない']],
+  ['かいました', ['買いました']],
+  ['かった', ['買った']],
+  ['かっていません', ['買っていません']],
+  ['かっていない', ['買っていない']],
+  ['かってない', ['買ってない']],
+  ['きょうかしょ', ['教科書']],
+  ['もってきました', ['持ってきました', '持って来ました']],
+  ['もってきた', ['持ってきた', '持って来た']],
+  ['もってきていません', ['持ってきていません', '持って来ていません']],
+  ['もってきていない', ['持ってきていない', '持って来ていない']],
+  ['もってきてない', ['持ってきてない', '持って来てない']],
+  ['いません', ['居ません']],
+  ['います', ['居ます']],
+  ['八時半', ['8時半', '８時半']],
+  ['十二時', ['12時', '１２時']],
+  ['五時', ['5時', '17時', '５時']],
+  ['九時', ['9時', '21時', '９時']],
+];
+
+let p96RowCount = 0;
+for (const style of ['formal', 'informal', 'casual']) {
+  p96.setStyle(style);
+  let styleRows = 0;
+  for (let si = 0; si < p96.sections.length; si++) {
+    for (const card of p96.rowsFor(si)) {
+      for (const r of card) {
+        styleRows += 1;
+        const cands = r.answerRule.accepted;
+        const cleanKanji = r.text.replace(/[\[\]⊖]/g, '');
+        const cleanHira = r.hira.replace(/[\[\]⊖]/g, '');
+
+        // Both Kanji & Hiragana model sentences must be accepted AND diff-clean
+        for (const [kind, sample] of [['kanjiModel', cleanKanji], ['hiraModel', cleanHira]]) {
+          const cls = p96.classifyAnswer(sample, r);
+          check(cls?.judgment === 'accepted', `P9.6 ${r.id}/${style} ${kind} should be accepted, got ${cls?.judgment}: ${sample}`);
+          const d = p96.findDiff(sample, cands, style);
+          check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+            `P9.6 ${r.id}/${style} ${kind} findDiff false positive: cost=${d?.cost} red=${[...(d?.red || [])]} gaps=${[...(d?.gaps || [])]} input=${sample}`);
+        }
+
+        // Apply every matching Kanji / Okurigana / Numeral variant
+        for (const [src, dsts] of P96_VARIANTS) {
+          if (!cleanKanji.includes(src)) continue;
+          for (const dst of dsts) {
+            // Avoid accidentally matching 'かった' inside '読まなかった' etc.
+            if (src === 'かった' && /なかった/.test(cleanKanji)) continue;
+            const variant = cleanKanji.split(src).join(dst);
+            const cls = p96.classifyAnswer(variant, r);
+            check(cls?.judgment === 'accepted', `P9.6 ${r.id}/${style} variant (${src}->${dst}) should be accepted, got ${cls?.judgment}: ${variant}`);
+            const d = p96.findDiff(variant, cands, style);
+            check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+              `P9.6 ${r.id}/${style} variant (${src}->${dst}) findDiff false positive: cost=${d?.cost} input=${variant}`);
+          }
+        }
+
+        // Casual progressive non-contracted <-> contracted both ways
+        if (style === 'casual' && /([てで])(ない|る|た|なかった)(?=[よ。？]?$)/u.test(cleanKanji)) {
+          const expanded = cleanKanji.replace(/([てで])(なかった|ない|る|た)(?=[よ。？]?$)/u, '$1い$2');
+          const cls = p96.classifyAnswer(expanded, r);
+          check(cls?.judgment === 'accepted', `P9.6 ${r.id}/casual expanded progressive should be accepted: ${expanded}`);
+          const d = p96.findDiff(expanded, cands, 'casual');
+          check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+            `P9.6 ${r.id}/casual expanded progressive findDiff false positive: cost=${d?.cost} input=${expanded}`);
+        }
+      }
+    }
+  }
+  check(styleRows === 40, `Expected 40 P9.6 drill rows in ${style}, got ${styleRows}`);
+  p96RowCount += styleRows;
+}
+check(p96RowCount === 120, `Expected 120 P9.6 drill rows across 3 styles, got ${p96RowCount}`);
+
+// All 4 Casual progressive contraction pairs (bidirectional check on canonicalizeCasualProgressive)
+for (const [contracted, full] of [
+  ['食べてる', '食べている'], ['食べてた', '食べていた'], ['食べてない', '食べていない'], ['食べてなかった', '食べていなかった'],
+  ['飲んでる', '飲んでいる'], ['飲んでた', '飲んでいた'], ['飲んでない', '飲んでいない'], ['飲んでなかった', '飲んでいなかった'],
+]) {
+  check(DrillAnswer.canonicalizeCasualProgressive(contracted) === full, `canonicalize(${contracted}) === ${full}`);
+  check(DrillAnswer.canonicalizeCasualProgressive(full) === full, `canonicalize(${full}) === ${full}`);
+}
+
+// Punctuation-less ですよ in Dr1 Formal
+{
+  const { r } = getP96Row('dr1-2-q', 'formal');
+  const inp = 'もう12時ですよ昼ご飯を食べてください';
+  check(p96.classifyAnswer(inp, r)?.judgment === 'accepted', 'dr1-2-q punctuation-less ですよ should be accepted');
+  const d = p96.findDiff(inp, r.answerRule.accepted, 'formal');
+  check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0, 'dr1-2-q punctuation-less ですよ findDiff should be 0');
+}
+
+// Dr2 short response -> Incomplete (prefix of full answer)
+{
+  const { r } = getP96Row('dr2-3-a', 'formal');
+  check(p96.classifyAnswer('いいえ、まだです。', r)?.judgment === 'incomplete', 'dr2-3-a short answer いいえ、まだです。 should be incomplete');
+}
+
+// Mid-sentence よ / ね must NOT be dropped by diffTokens()
+{
+  const yomi = p96.diffTokens('よみましたか', 'formal').tokens.map(t => t.value).join('');
+  check(yomi === 'よみましたか', `diffTokens('よみましたか') => "${yomi}" (must preserve よ)`);
+  const nemasu = p96.diffTokens('ねます', 'formal').tokens.map(t => t.value).join('');
+  check(nemasu === 'ねます', `diffTokens('ねます') => "${nemasu}" (must preserve ね)`);
+}
+
+// Real-device Copy log regressions (Dr2-3 A & Dr3-1 Q)
+{
+  const { r: dr23a } = getP96Row('dr2-3-a', 'formal');
+  check(p96.classifyAnswer('いいえ まだです 今返しに行きます', dr23a)?.judgment === 'accepted', 'Dr2-3 A Kanji accepted');
+  const mis23 = 'いい山田です 今返しに行きます';
+  check(p96.classifyAnswer(mis23, dr23a)?.judgment === 'mismatch', 'Dr2-3 A misheard 山田 mismatch');
+  const d23 = p96.findDiff(mis23, dr23a.answerRule.accepted, 'formal');
+  const m23 = p96.copyRawWithMissingMarkers(mis23, d23);
+  check(!m23.includes('＿返し') && ![...d23.red].map(i => d23.chars[i]).includes('返'),
+    `Dr2-3 A must NOT flag 返し as red/missing, got: ${m23}`);
+  check(m23 === 'いい＿山田です 今返しに行きます', `Dr2-3 A marked copy expected "いい＿山田です 今返しに行きます", got "${m23}"`);
+
+  const { r: dr31q } = getP96Row('dr3-1-q', 'formal');
+  const mis31 = '昨日新聞は読みませんでしたね 今日もう読みましたか';
+  check(p96.classifyAnswer(mis31, dr31q)?.judgment === 'mismatch', 'Dr3-1 Q particle mismatch');
+  const d31 = p96.findDiff(mis31, dr31q.answerRule.accepted, 'formal');
+  const m31 = p96.copyRawWithMissingMarkers(mis31, d31);
+  const red31 = [...d31.red].map(i => d31.chars[i]);
+  check(!m31.startsWith('＿昨日') && !red31.includes('昨') && !red31.includes('日'),
+    `Dr3-1 Q must NOT flag 昨日 as red/missing, got: ${m31} red=${red31}`);
+  check(m31 === '昨日新聞は読みませんでしたね 今日＿もう読みましたか',
+    `Dr3-1 Q marked copy expected "昨日新聞は読みませんでしたね 今日＿もう読みましたか", got "${m31}"`);
+  check(red31.includes('は'), 'Dr3-1 Q should mark wrong particle は as red');
+}
+
+// Negative / false-acceptance guards
+{
+  const { r: dr11q } = getP96Row('dr1-1-q', 'formal');
+  check(p96.classifyAnswer('もう、8時30分ですよ。出かけてください。', dr11q)?.judgment !== 'accepted', '8時30分 must NOT be accepted for 八時半');
+  check(p96.classifyAnswer('まだ、八時半ですよ。出かけてください。', dr11q)?.judgment !== 'accepted', 'まだ must NOT be accepted for もう');
+  const { r: dr31a } = getP96Row('dr3-1-a', 'formal');
+  check(p96.classifyAnswer('はい、もう、読みました。', dr31a)?.judgment !== 'accepted', 'Affirmative/past must NOT be accepted for negative present-state');
+  check(p96.classifyAnswer('いいえ、まだ、読んでない。', dr31a)?.judgment !== 'accepted', 'Contracted てない must NOT be accepted in Formal');
+  const { r: dr31aInf } = getP96Row('dr3-1-a', 'informal');
+  check(p96.classifyAnswer('まだ、読んでない。', dr31aInf)?.judgment !== 'accepted', 'Contracted てない must NOT be accepted in Informal');
+  const { r: dr22q } = getP96Row('dr2-2-q', 'formal');
+  check(p96.classifyAnswer('もう、まどを、あけましたか。', dr22q)?.judgment !== 'accepted', 'Wrong verb あけましたか must NOT be accepted');
+}
+
+// Model style expectations (Ex1/2, Dr1/2, Dr3-4-q)
+{
+  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話しませんでしたね'), 'dr3-4-q formal');
+  p96.setStyle('informal');
+  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話さなかった。'), 'dr3-4-q informal must be 話さなかった (not 話しなかった)');
+  check(p96.makeRow('dr1-1-q', p96.sections[0].cards[0][0]).text === 'もう、八時半だ。出かけて。', 'dr1-1-q informal');
+  check(p96.makeRow('dr2-ex-a', p96.sections[1].example[1]).text === '[まだだ]。今、作る。', 'dr2-ex-a informal');
+  p96.setStyle('casual');
+  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話さなかったね。'), 'dr3-4-q casual');
+  check(p96.makeRow('dr1-ex-q', p96.sections[0].example[0]).text === '[もう]、八時だよ。おきて。', 'dr1-ex-q casual');
+  check(p96.makeRow('dr2-3-a', p96.sections[1].cards[2][1]).text === 'ううん、まだだよ。今、かえしに行くね。', 'dr2-3-a casual');
+  p96.setStyle('formal');
+}
+
+// TTS speechText() checks (bracket/⊖ stripping, kanji conversion, ううん pause, scriptMode invariance)
+{
+  const ttsFormal = p96.speechText('[もう]、八時ですよ。おきてください。');
+  check(!/[\[\]⊖]/.test(ttsFormal) && ttsFormal.includes('起きてください'), `TTS formal: ${ttsFormal}`);
+  const ttsCasual = p96.speechText('ううん、まだ、飲ん[でいません]。');
+  check(ttsCasual.startsWith('ううんん、') && !/[\[\]⊖]/.test(ttsCasual), `TTS casual ううんん: ${ttsCasual}`);
+  const exSpec = p96.sections[2].example[0];
+  p96.setScript('kanji');
+  const ttsK = p96.speechText(p96.makeRow(exSpec.id, exSpec).text);
+  p96.setScript('hiragana');
+  const ttsH = p96.speechText(p96.makeRow(exSpec.id, exSpec).text);
+  check(ttsK === ttsH && !/[\[\]⊖]/.test(ttsK), 'TTS text must be invariant across scriptMode');
+  p96.setScript('kanji');
+}
+
+// Translations: Ex3-Q 2 sentences + all 40 drill rows x 5 languages
+{
+  const langs = ['en', 'de', 'it', 'fr', 'es'];
+  for (const key of ['dr3-ex-q-1', 'dr3-ex-q-2']) {
+    for (const lang of langs) {
+      check(Boolean(p96.P96_TRANSLATIONS[key]?.[lang]?.trim()), `Missing P96 translation ${key}.${lang}`);
+    }
+  }
+  for (const sec of p96.sections) {
+    for (const card of sec.cards) {
+      for (const item of card) {
+        for (const lang of langs) {
+          check(Boolean(p96.P96_TRANSLATIONS[item.id]?.[lang]?.trim()), `Missing P96 translation ${item.id}.${lang}`);
+        }
+      }
+    }
+  }
+}
+
+// Copy headers, saved-style ＿ stability across style switch, empty STT exclusion
+{
+  for (let i = 0; i < p96.COPY82_HEADERS.length; i++) {
+    const h = p96.COPY82_HEADERS[i];
+    check(h.startsWith('Practice 9.6 — '), `COPY82_HEADERS[${i}] must start with "Practice 9.6 — ", got "${h}"`);
+    check(!h.includes('Practice 0.0') && !h.includes('undefined'), `COPY82_HEADERS[${i}] must not contain Practice 0.0 or undefined: "${h}"`);
+  }
+  p96State.saved.clear();
+  const { si, r } = getP96Row('dr3-1-q', 'formal');
+  const mis = '昨日新聞は読みませんでしたね 今日もう読みましたか';
+  p96State.saved.set(p96State.keyFor(r), {
+    raw: mis,
+    judgment: 'mismatch',
+    status: 'mismatch',
+    style: 'formal',
+    answerCandidates: [...r.answerRule.accepted],
+  });
+  // Add an empty STT entry that must be excluded
+  const { r: rEmpty } = getP96Row('dr3-1-a', 'formal');
+  p96State.saved.set(p96State.keyFor(rEmpty), { raw: '   ', judgment: null, status: null });
+
+  const copyFormal = p96State.buildCumulativeCopyText82(si);
+  p96.setStyle('casual');
+  const copyAfterSwitch = p96State.buildCumulativeCopyText82(si);
+  check(copyFormal === copyAfterSwitch, 'Copy output must stay invariant after speech style switch');
+  check(copyFormal.includes('Practice 9.6 — Drill 3:'), 'Copy header must say Practice 9.6');
+  check(copyFormal.includes('1. Q: 🔥 昨日新聞は読みませんでしたね 今日＿もう読みましたか'), `Unexpected Copy line:\n${copyFormal}`);
+  check(!copyFormal.includes('2. A:'), 'Empty STT entry must be excluded from Copy');
+  p96.setStyle('formal');
+}
+
+// ============================================================================
+// 3. Practice 0.0 — All rows x 3 styles + Casual non-contracted + diffTokens/findDiff
+// ============================================================================
+const p00Env = loadPageInVm(
+  'practice0.0.js',
+  '{ sections, displayKana, comparisonKana, hira, normalizeToken, diffTokens, findDiff, classifyAnswer, copyRawWithMissingMarkers, makeRow, rowsFor, setStyle: s => { speechStyle = s; } }'
+);
+const p00 = p00Env.internals;
+const p00State = p00Env.state;
+
+const P00_VARIANTS = [
+  ['はじめます', ['始めます']],
+  ['はじめる', ['始める']],
+  ['飲みました', ['のみました']],
+  ['飲んでいません', ['のんでいません', '飲んで居ません']],
+  ['飲んでいない', ['のんでいない', '飲んで居ない']],
+  ['飲んでない', ['のんでない', '飲んでいない', 'のんでいない']],
+  ['住んでいます', ['すんでいます', '住んで居ます']],
+  ['住んでいる', ['すんでいる', '住んで居る']],
+  ['住んでる', ['すんでる', '住んでいる', 'すんでいる']],
+];
+
+for (const style of ['formal', 'informal', 'casual']) {
+  p00.setStyle(style);
+  for (const ynChoice of ['yes', 'no']) {
+    p00State.choices.set('dr2-1-a', ynChoice);
+    for (let si = 0; si < p00.sections.length; si++) {
+      for (const card of p00.rowsFor(si)) {
+        for (const r of card) {
+          const cands = r.answerRule.accepted;
+          const cleanKanji = r.text;
+          const cleanHira = r.hira;
+          for (const [kind, sample] of [['kanjiModel', cleanKanji], ['hiraModel', cleanHira]]) {
+            const cls = p00.classifyAnswer(sample, r);
+            check(cls?.judgment === 'accepted', `P0.0 ${r.id}(${ynChoice})/${style} ${kind} should be accepted, got ${cls?.judgment}: ${sample}`);
+            const d = p00.findDiff(sample, cands, style);
+            check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+              `P0.0 ${r.id}(${ynChoice})/${style} ${kind} findDiff false positive: cost=${d?.cost} input=${sample}`);
+          }
+          for (const [src, dsts] of P00_VARIANTS) {
+            if (!cleanKanji.includes(src)) continue;
+            for (const dst of dsts) {
+              const variant = cleanKanji.split(src).join(dst);
+              const cls = p00.classifyAnswer(variant, r);
+              check(cls?.judgment === 'accepted', `P0.0 ${r.id}(${ynChoice})/${style} variant (${src}->${dst}) should be accepted: ${variant}`);
+              const d = p00.findDiff(variant, cands, style);
+              check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+                `P0.0 ${r.id}(${ynChoice})/${style} variant (${src}->${dst}) findDiff false positive: cost=${d?.cost} input=${variant}`);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Verify P0.0 diffTokens does not flag valid 始めます / 住んでいる on partial mismatch
+{
+  p00.setStyle('formal');
+  const d = p00.findDiff('テストを、始めました', ['テストをはじめます'], 'formal');
+  const redChars = [...d.red].map(i => d.chars[i]);
+  check(!redChars.includes('始'), `P0.0 diffTokens must not flag valid 始 in 始めました: red=${redChars}`);
+}
+
+const elapsedMs = Date.now() - startedAt;
+console.log(`PASS: unit-japanese-stt (${checks} checks, ${elapsedMs}ms)`);

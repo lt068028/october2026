@@ -719,25 +719,46 @@ function playRecording(key, b) {
     });
 }
 
-function diffTokens(text) {
+const DIFF_TOKEN_UNITS=[...new Set([
+ ...dictionary.map(x=>x[0]),
+ ...comparisonReadings.map(x=>x[0]),
+ ...(DrillAnswer.JAPANESE_READINGS||[]).map(x=>x[0])
+])].filter(Boolean).sort((a,b)=>b.length-a.length);
+function normalizeDiffChunk(unit){
+ return hira(unit).replace(/[\p{P}\p{Z}\s]/gu,'');
+}
+function diffTokens(text,style=speechStyle) {
  const chars=Array.from(String(text).normalize('NFKC'));
  const tokens=[];
- const units=dictionary.map(x=>x[0]).sort((a,b)=>b.length-a.length);
  const skip=leadingFillerLength(chars.join(''));
  for(let i=skip;i<chars.length;){
   const rest=chars.slice(i).join('');
-  const unit=units.find(w=>rest.startsWith(w))||chars[i];
+  const unit=DIFF_TOKEN_UNITS.find(w=>rest.startsWith(w))||chars[i];
   const end=i+Array.from(unit).length;
-  for(const c of normalizeToken(unit))tokens.push({value:c,start:i,end});
+  for(const c of normalizeDiffChunk(unit))tokens.push({value:c,start:i,end});
   i=end;
+ }
+ const tail=tokens.length;
+ if(tail>=2&&tokens[tail-2].value==='よ'&&tokens[tail-1].value==='ね'&&(tail<3||tokens[tail-3].value!=='か')){
+  tokens.splice(tail-2,2);
+ }else if(tail>=1&&(tokens[tail-1].value==='よ'||tokens[tail-1].value==='ね')&&(tail<2||tokens[tail-2].value!=='か')){
+  tokens.splice(tail-1,1);
+ }
+ if(style==='casual'){
+  const joined=tokens.map(t=>t.value).join('');
+  const m=joined.match(/([てで])い(なかった|ない|る|た)(か?)$/u);
+  if(m){
+   const removeAt=tokens.length-Array.from(m[0]).length+1;
+   if(tokens[removeAt]?.value==='い')tokens.splice(removeAt,1);
+  }
  }
  return {chars,tokens};
 }
-function findDiff(actual,references) {
- const a=diffTokens(actual);
+function findDiff(actual,references,style=speechStyle) {
+ const a=diffTokens(actual,style);
  const candidateTokens=(Array.isArray(references)?references:[])
   .filter(ref=>typeof ref==='string'&&ref.trim())
-  .map(ref=>diffTokens(ref).tokens)
+  .map(ref=>diffTokens(ref,style).tokens)
   .filter(tokens=>tokens.length);
  const best=DrillAnswer.computeMismatchDiff(a.tokens,candidateTokens);
  if(!best)return null;
@@ -800,7 +821,7 @@ function showResult(key,notice='') {
    start.append(startText);
    const rest=node('span','p00-mismatch-rest');
    const candidates=(value.answerCandidates||v.r.answerRule?.accepted||[]).filter(Boolean);
-   let best=findDiff(displayed,candidates);
+   let best=findDiff(displayed,candidates,value.style||v.r.style);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
    let leadingCount=0;
@@ -1362,7 +1383,7 @@ function entriesFor82(si) {
             const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
             const candidates=Array.isArray(entry.answerCandidates)?entry.answerCandidates:(r.answerRule?.accepted||[]);
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style))
                 : raw;
             entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + copyRaw);
         });

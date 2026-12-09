@@ -57,10 +57,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Syntax and manifest check
+      - name: Syntax, manifest, and unit check
         run: |
-          node --check practice0.0.js uebung0.0.js
+          node --check practice0.0.js uebung0.0.js drill-answer-rules.js practice9.6.js
           node scripts/run-ci-tests.cjs --check
+          npm run test:unit
 
       - name: Install Playwright test dependencies
         run: |

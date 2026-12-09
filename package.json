@@ -9,6 +9,8 @@
     "test:p71": "node tests/practice71-answer-selection.cjs",
     "test:english-cues": "node tests/english-cues-expansion.cjs",
     "test:smoke": "node tests/smoke-p00-d00.cjs",
+    "test:unit": "node tests/unit-japanese-stt.cjs",
+    "test:p96": "node tests/check-p96.cjs",
     "test:ci": "node scripts/run-ci-tests.cjs --all",
     "test:ci:check": "node scripts/run-ci-tests.cjs --check"
   },

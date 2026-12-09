@@ -58,7 +58,8 @@ function loadAndValidateManifest() {
   }
 
   if (!config || config.schemaVersion !== 1 || !Array.isArray(config.groups) || !Array.isArray(config.excluded) ||
-      (config.smoke !== undefined && !Array.isArray(config.smoke))) {
+      (config.smoke !== undefined && !Array.isArray(config.smoke)) ||
+      (config.unit !== undefined && !Array.isArray(config.unit))) {
     throw new Error('Unsupported or invalid CI test manifest structure.');
   }
 
@@ -66,6 +67,12 @@ function loadAndValidateManifest() {
   for (const file of (config.smoke || [])) {
     assertSafeTestPath(file);
     smoke.push(file);
+  }
+
+  const unit = [];
+  for (const file of (config.unit || [])) {
+    assertSafeTestPath(file);
+    unit.push(file);
   }
 
   const groupIds = new Set();
@@ -92,10 +99,10 @@ function loadAndValidateManifest() {
     excluded.push(file);
   }
 
-  const allDeclared = smoke.concat(registered, excluded);
+  const allDeclared = smoke.concat(unit, registered, excluded);
   const declaredSet = new Set(allDeclared);
   if (declaredSet.size !== allDeclared.length) {
-    throw new Error('A test file is assigned more than once across smoke, groups, or excluded.');
+    throw new Error('A test file is assigned more than once across smoke, unit, groups, or excluded.');
   }
 
   const actual = fs.readdirSync(TESTS_DIR, { withFileTypes: true })
@@ -116,6 +123,7 @@ function loadAndValidateManifest() {
   return {
     config,
     smokeCount: smoke.length,
+    unitCount: unit.length,
     registeredCount: registered.length,
     excludedCount: excluded.length,
     totalCount: actual.length
@@ -124,13 +132,17 @@ function loadAndValidateManifest() {
 
 function printList(config) {
   const smoke = config.smoke || [];
+  const unit = config.unit || [];
   console.log('Smoke (Push CI minimum) (' + smoke.length + ' tests)');
   for (const file of smoke) console.log('  ' + file);
+  console.log('Unit (Push CI browserless) (' + unit.length + ' tests)');
+  for (const file of unit) console.log('  ' + file);
   for (const group of config.groups) {
     console.log('Legacy Group ' + group.id + ': ' + group.name + ' (' + group.tests.length + ' tests)');
     for (const file of group.tests) console.log('  ' + file);
   }
   console.log('Smoke tests (Push CI): ' + smoke.length);
+  console.log('Unit tests (Push CI): ' + unit.length);
   console.log('Legacy group tests (manual/acceptance): ' + config.groups.reduce((sum, group) => sum + group.tests.length, 0));
   console.log('CI excluded: ' + config.excluded.length);
 }
@@ -285,11 +297,12 @@ async function main() {
     return;
   }
 
-  const { config, smokeCount, registeredCount, excludedCount, totalCount } = loadAndValidateManifest();
+  const { config, smokeCount, unitCount, registeredCount, excludedCount, totalCount } = loadAndValidateManifest();
 
   if (args.length === 1 && args[0] === '--check') {
     console.log('CI test manifest is valid.');
     console.log('Smoke tests (Push CI): ' + smokeCount);
+    console.log('Unit tests (Push CI): ' + unitCount);
     console.log('Legacy groups: ' + config.groups.length);
     console.log('Legacy group tests: ' + registeredCount);
     console.log('CI-excluded tests: ' + excludedCount);
