@@ -172,6 +172,19 @@
         }
         const prefix=element.querySelector(':scope > .p81-degree-cue-prefix'),tail=element.querySelector(':scope > .p81-degree-cue-tail');
         if(prefix&&tail)width=Math.max(width,Math.min(intrinsic(prefix),modelMinimum(prefix))+modelMinimum(tail));
+        const exLines=element.querySelectorAll('.p96-ex3-model-line');
+        if(exLines.length){
+            exLines.forEach(line=>{
+                const textNode=line.children[0];
+                const badge=line.querySelector('.tense-badge');
+                const trans=line.querySelector(':scope > .translation-control');
+                const textMin=textNode?Math.max(modelMinimum(textNode),80):0;
+                const badgeW=badge?intrinsic(badge):0;
+                const transW=trans&&!trans.hidden?intrinsic(trans):0;
+                const gapCount=(badgeW>0?1:0)+(transW>0?1:0);
+                width=Math.max(width,textMin+badgeW+transW+gapCount*6);
+            });
+        }
         width=Math.min(intrinsic(element),width);
         minimums.set(element,{key,width});return width;
     }

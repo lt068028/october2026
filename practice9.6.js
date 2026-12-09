@@ -183,14 +183,15 @@ const comparisonReadings=[
  ['書か','かか'],['書き','かき'],['書い','かい'],['書く','かく'],
  ['食べ','たべ'],['食べる','たべる'],
  ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','うちに'],['行っ','いっ'],['行き','いき'],['行く','いく'],
- ['の本','のほん'],['の日','のひ'],['今日','きょう'],['今','いま'],['学校','がっこう'],['新聞','しんぶん'],['友だち','ともだち']
+ ['の本','のほん'],['の日','のひ'],['今日','きょう'],['今','いま'],['学校','がっこう'],['新聞','しんぶん'],['友だち','ともだち'],
+ ['クラスメイト','くらすめーと'],['紙','かみ'],['片仮名','かたかな']
 ];
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
 function normalizeAnswerToken(text,r){
  let value=String(text??'');
- if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/(です|ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
+ if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/ですよ/gu,'です').replace(/(ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
  return normalizeToken(value);
 }
 function normalize(text){return normalizeToken(text);}
@@ -329,7 +330,7 @@ const sections=[
 ];
 
 const P96_PLAIN_REPLACEMENTS = [
- ['飲みませんでしたね。','飲まなかった。'],['飲み[ませんでした]ね。','飲まなかった。'],['読みませんでしたね。','読まなかった。'],['しませんでしたね。','しなかった。'],['話しませんでしたね。','話さなかった。'],
+ ['飲みませんでしたね。','飲まなかった。'],['飲み[ませんでした]ね。','飲まなかった。'],['読みませんでしたね。','読まなかった。'],['話しませんでしたね。','話さなかった。'],['しませんでしたね。','しなかった。'],
  ['飲みましたか。','飲んだ？'],['読みましたか。','読んだ？'],['しましたか。','した？'],['話しましたか。','話した？'],
  ['作りましたか。','作った？'],['電話しましたか。','電話した？'],['しめましたか。','しめた？'],['かえしましたか。','かえした？'],['かりましたか。','かりた？'],
  ['そうじしましたか。','そうじした？'],['書きましたか。','書いた？'],['せんたくしましたか。','せんたくした？'],['おぼえましたか。','おぼえた？'],['はじめましたか。','はじめた？'],

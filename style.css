@@ -7575,11 +7575,12 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
     width: 100%;
     min-width: 0;
 }
+body.site-scale.practice96-page .p81-example-row .p81-model:has(> .translation-control),
 .practice96-page .p81-model:has(> .translation-control) {
     display: flex;
     width: 100%;
     min-width: 0;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
 }
 .practice96-page .p81-model:has(> .translation-control) > .p00-model-text {
@@ -7595,17 +7596,16 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
 }
 
 .practice96-page .p96-ex3-model-line {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
     width: 100%;
-    align-items: baseline;
-    gap: 4px 6px;
+    align-items: center;
+    column-gap: 6px;
     min-width: 0;
     line-height: 1.4;
 }
 .practice96-page .p96-ex3-model-line > span:first-child {
     min-width: 0;
-    flex: 1 1 auto;
     overflow-wrap: anywhere;
 }
 
@@ -7613,11 +7613,13 @@ body.site-scale.uebung00-page.uebung11-page :is(#drill1, #drill2, #drill3, #dril
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    flex-shrink: 0;
-    margin-left: 0;
+    margin: 0;
+    justify-self: end;
+    align-self: center;
 }
 .practice96-page .p96-ex3-model-line > .translation-control {
-    flex: 0 0 auto;
+    justify-self: end;
+    align-self: center;
 }
 
 .practice96-page .tense-badge--present {
