@@ -34,13 +34,17 @@ const P96_TRANSLATIONS={
  'dr3-ex-q-1':{en:'You didn’t drink coffee yesterday, did you?',de:'Du hast gestern keinen Kaffee getrunken, oder?',it:'Ieri non hai bevuto il caffè, vero?',fr:'Tu n’as pas bu de café hier, n’est-ce pas ?',es:'Ayer no tomaste café, ¿verdad?'},
  'dr3-ex-q-2':{en:'Have you already drunk it today?',de:'Hast du ihn heute schon getrunken?',it:'L’hai già bevuto oggi?',fr:'En as-tu déjà bu aujourd’hui ?',es:'¿Ya lo has tomado hoy?'},
  'dr3-ex-a':{en:'No, I haven’t drunk it yet.',de:'Nein, ich habe noch keinen getrunken.',it:'No, non l’ho ancora bevuto.',fr:'Non, je n’en ai pas encore bu.',es:'No, todavía no lo he tomado.'},
- 'dr3-1-q':{en:'You didn’t read the newspaper yesterday, did you? Have you already read it today?',de:'Du hast gestern keine Zeitung gelesen, oder? Hast du sie heute schon gelesen?',it:'Ieri non hai letto il giornale, vero? L’hai già letto oggi?',fr:'Tu n’as pas lu le journal hier, n’est-ce pas ? L’as-tu déjà lu aujourd’hui ?',es:'Ayer no leíste el periódico, ¿verdad? ¿Ya lo has leído hoy?'},
+ 'dr3-1-q1':{en:'You didn’t read the newspaper yesterday, did you?',de:'Du hast gestern keine Zeitung gelesen, oder?',it:'Ieri non hai letto il giornale, vero?',fr:'Tu n’as pas lu le journal hier, n’est-ce pas ?',es:'Ayer no leíste el periódico, ¿verdad?'},
+ 'dr3-1-q2':{en:'Have you already read it today?',de:'Hast du sie heute schon gelesen?',it:'L’hai già letto oggi?',fr:'L’as-tu déjà lu aujourd’hui ?',es:'¿Ya lo has leído hoy?'},
  'dr3-1-a':{en:'No, I haven’t read it yet.',de:'Nein, ich habe sie noch nicht gelesen.',it:'No, non l’ho ancora letto.',fr:'Non, je ne l’ai pas encore lu.',es:'No, todavía no lo he leído.'},
- 'dr3-2-q':{en:'You didn’t walk the dog yesterday, did you? Have you already done it today?',de:'Du bist gestern nicht mit dem Hund spazieren gegangen, oder? Hast du es heute schon gemacht?',it:'Ieri non hai portato a spasso il cane, vero? L’hai già fatto oggi?',fr:'Tu n’as pas promené le chien hier, n’est-ce pas ? L’as-tu déjà fait aujourd’hui ?',es:'Ayer no paseaste al perro, ¿verdad? ¿Ya lo has hecho hoy?'},
+ 'dr3-2-q1':{en:'You didn’t walk the dog yesterday, did you?',de:'Du bist gestern nicht mit dem Hund spazieren gegangen, oder?',it:'Ieri non hai portato a spasso il cane, vero?',fr:'Tu n’as pas promené le chien hier, n’est-ce pas ?',es:'Ayer no paseaste al perro, ¿verdad?'},
+ 'dr3-2-q2':{en:'Have you already done it today?',de:'Hast du es heute schon gemacht?',it:'L’hai già fatto oggi?',fr:'L’as-tu déjà fait aujourd’hui ?',es:'¿Ya lo has hecho hoy?'},
  'dr3-2-a':{en:'No, I haven’t walked it yet.',de:'Nein, ich bin noch nicht spazieren gegangen.',it:'No, non l’ho ancora portato a spasso.',fr:'Non, je ne l’ai pas encore promené.',es:'No, todavía no lo he paseado.'},
- 'dr3-3-q':{en:'You didn’t exercise at the gym yesterday, did you? Have you already done it today?',de:'Du hast gestern im Fitnessstudio keinen Sport gemacht, oder? Hast du es heute schon gemacht?',it:'Ieri non ti sei allenato in palestra, vero? L’hai già fatto oggi?',fr:'Tu n’as pas fait de sport à la salle hier, n’est-ce pas ? En as-tu déjà fait aujourd’hui ?',es:'Ayer no hiciste ejercicio en el gimnasio, ¿verdad? ¿Ya lo has hecho hoy?'},
+ 'dr3-3-q1':{en:'You didn’t exercise at the gym yesterday, did you?',de:'Du hast gestern im Fitnessstudio keinen Sport gemacht, oder?',it:'Ieri non ti sei allenato in palestra, vero?',fr:'Tu n’as pas fait de sport à la salle hier, n’est-ce pas ?',es:'Ayer no hiciste ejercicio en el gimnasio, ¿verdad?'},
+ 'dr3-3-q2':{en:'Have you already done it today?',de:'Hast du es heute schon gemacht?',it:'L’hai già fatto oggi?',fr:'En as-tu déjà fait aujourd’hui ?',es:'¿Ya lo has hecho hoy?'},
  'dr3-3-a':{en:'No, I haven’t exercised yet.',de:'Nein, ich habe noch keinen Sport gemacht.',it:'No, non mi sono ancora allenato.',fr:'Non, je n’en ai pas encore fait.',es:'No, todavía no he hecho ejercicio.'},
- 'dr3-4-q':{en:'You didn’t talk with your family yesterday, did you? Have you already talked today?',de:'Du hast gestern nicht mit deiner Familie gesprochen, oder? Hast du heute schon gesprochen?',it:'Ieri non hai parlato con la tua famiglia, vero? Hai già parlato oggi?',fr:'Tu n’as pas parlé avec ta famille hier, n’est-ce pas ? As-tu déjà parlé aujourd’hui ?',es:'Ayer no hablaste con tu familia, ¿verdad? ¿Ya has hablado hoy?'},
+ 'dr3-4-q1':{en:'You didn’t talk with your family yesterday, did you?',de:'Du hast gestern nicht mit deiner Familie gesprochen, oder?',it:'Ieri non hai parlato con la tua famiglia, vero?',fr:'Tu n’as pas parlé avec ta famille hier, n’est-ce pas ?',es:'Ayer no hablaste con tu familia, ¿verdad?'},
+ 'dr3-4-q2':{en:'Have you already talked today?',de:'Hast du heute schon gesprochen?',it:'Hai già parlato oggi?',fr:'As-tu déjà parlé aujourd’hui ?',es:'¿Ya has hablado hoy?'},
  'dr3-4-a':{en:'No, I haven’t talked yet.',de:'Nein, ich habe noch nicht gesprochen.',it:'No, non ho ancora parlato.',fr:'Non, je n’ai pas encore parlé.',es:'No, todavía no he hablado.'},
  'dr4-ex-q':{en:'Have you already cleaned your room?',de:'Hast du dein Zimmer schon aufgeräumt?',it:'Hai già pulito la tua stanza?',fr:'As-tu déjà rangé ta chambre ?',es:'¿Ya has limpiado tu habitación?'},
  'dr4-ex-a':{en:'No, I haven’t cleaned it yet.',de:'Nein, ich habe es noch nicht aufgeräumt.',it:'No, non l’ho ancora pulita.',fr:'Non, je ne l’ai pas encore rangée.',es:'No, todavía no la he limpiado.'},
@@ -182,9 +186,9 @@ const comparisonReadings=[
  ['話さ','はなさ'],['話し','はなし'],['話す','はなす'],
  ['書か','かか'],['書き','かき'],['書い','かい'],['書く','かく'],
  ['食べ','たべ'],['食べる','たべる'],
- ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','うちに'],['行っ','いっ'],['行き','いき'],['行く','いく'],
+ ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','うちに'],['家へ','うちへ'],['行っ','いっ'],['行き','いき'],['行く','いく'],
  ['の本','のほん'],['の日','のひ'],['今日','きょう'],['今','いま'],['学校','がっこう'],['新聞','しんぶん'],['友だち','ともだち'],
- ['クラスメイト','くらすめーと'],['ティーシャツ','Tシャツ'],['紙','かみ'],['片仮名','かたかな']
+ ['クラスメイト','くらすめーと'],['ティーシャツ','Tシャツ'],['紙','かみ'],['片仮名','かたかな'],['開始に','かえしに']
 ];
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
@@ -214,7 +218,7 @@ const sections=[
     {id:'dr1-2-a',kind:'A',qa:'answer',cueIds:['mada_still','juuniji','mouchotto','shigoto_suru'],model:'まだ、十二時です。もうちょっと、仕事します。',answerRule:{type:'exact',accepted:['まだ、十二時です。もうちょっと、仕事します。']}}
    ],
    [
-    {id:'dr1-3-q',kind:'Q',qa:'question',cueIds:['mou','juushichiji','uchi','kaeru'],model:'もう、五時ですよ。うちに、帰ってください。',answerRule:{type:'exact',accepted:['もう、五時ですよ。うちに、帰ってください。','もう、五時です。うちに、帰ってください。']}},
+    {id:'dr1-3-q',kind:'Q',qa:'question',cueIds:['mou','juushichiji','uchi','kaeru'],destinationParticles:['うちに'],model:'もう、五時ですよ。うちに、帰ってください。',answerRule:{type:'exact',accepted:['もう、五時ですよ。うちに、帰ってください。','もう、五時です。うちに、帰ってください。']}},
     {id:'dr1-3-a',kind:'A',qa:'answer',cueIds:['mada_still','juushichiji','mouchotto','asobu'],model:'まだ、五時です。もうちょっと、あそびます。',answerRule:{type:'exact',accepted:['まだ、五時です。もうちょっと、あそびます。']}}
    ],
    [
@@ -253,25 +257,29 @@ const sections=[
   title:'Drill 3: Vませんでした (Past) vs Vていません (ているPresent)',
   instruction:'Use Vませんでした for yesterday and まだVていません for something not done today.',
   example:[
-    {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
-    {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
+    {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。','いいえ、まだです。','まだです。']}}
    ],
   cards:[
    [
-    {id:'dr3-1-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','shinbun','yomu','kyou','mou','yomu'],cueMarkup:'きのう/新聞/読む⊖/今日/もう/読む',model:'きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。今日は、もう、読みましたか。']}},
-    {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-1-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','shinbun','yomu'],cueMarkup:'きのう/新聞/読む⊖',model:'きのう、新聞を、読みませんでしたね。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。']}},
+    {id:'dr3-1-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','yomu'],cueMarkup:'今日/もう/読む',model:'今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['今日は、もう、読みましたか。']}},
+    {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-2-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','inu_sanpo','suru','kyou','mou','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖/今日/もう/する',model:'きのう、いぬのさんぽを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。今日は、もう、しましたか。']}},
-    {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-2-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','inu_sanpo','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖',model:'きのう、いぬのさんぽを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。']}},
+    {id:'dr3-2-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
+    {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-3-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','gym','undou_suru','kyou','mou','suru'],cueMarkup:'きのう/ジム/うんどう/する⊖/今日/もう/する',model:'きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。今日は、もう、しましたか。']}},
-    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-3-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','gym','undou_suru'],cueMarkup:'きのう/ジム/うんどう/する⊖',model:'きのう、ジムで、うんどうを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。']}},
+    {id:'dr3-3-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
+    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-4-q',kind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kinou','kazoku','hanasu','kyou','mou','hanasu'],cueMarkup:'きのう/かぞく/話す⊖/今日/もう/話す',model:'きのう、かぞくと、話しませんでしたね。今日は、もう、話しましたか。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。今日は、もう、話しましたか。']}},
-    {id:'dr3-4-a',kind:'A',qa:'answer',compactSep:true,cueIds:['iie','mada_notyet','hanasu'],cueMarkup:'いいえ/まだ/話す⊖',model:'いいえ、まだ、話していません。',answerRule:{type:'exact',accepted:['いいえ、まだ、話していません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-4-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','kazoku','hanasu'],cueMarkup:'きのう/かぞく/話す⊖',model:'きのう、かぞくと、話しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。']}},
+    {id:'dr3-4-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','hanasu'],cueMarkup:'今日/もう/話す',model:'今日は、もう、話しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、話しましたか。']}},
+    {id:'dr3-4-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','hanasu'],cueMarkup:'いいえ/まだ/話す⊖',model:'いいえ、まだ、話していません。',answerRule:{type:'exact',accepted:['いいえ、まだ、話していません。','いいえ、まだです。','まだです。']}}
    ]
   ]
  },
@@ -322,7 +330,7 @@ const sections=[
     {id:'dr5-3-a',kind:'A',qa:'answer',cueIds:['iie','kau'],model:'いいえ、かっていません。',answerRule:{type:'exact',accepted:['いいえ、かっていません。','かっていません。','買っていません。','まだ買っていません。','まだかっていません。','いいえ、まだ買っていません。']}}
    ],
    [
-    {id:'dr5-4-q',kind:'Q',qa:'question',question:true,cueIds:['kyou','gakkou','kyoukasho','mottekuru'],model:'今日、学校に、きょうかしょを、もってきましたか。',answerRule:{type:'exact',accepted:['今日、学校に、きょうかしょを、もってきましたか。']}},
+    {id:'dr5-4-q',kind:'Q',qa:'question',question:true,cueIds:['kyou','gakkou','kyoukasho','mottekuru'],destinationParticles:['学校に'],model:'今日、学校に、きょうかしょを、もってきましたか。',answerRule:{type:'exact',accepted:['今日、学校に、きょうかしょを、もってきましたか。']}},
     {id:'dr5-4-a',kind:'A',qa:'answer',cueIds:['iie','mottekuru'],model:'いいえ、もってきていません。',answerRule:{type:'exact',accepted:['いいえ、もってきていません。','もってきていません。','持ってきていません。']}}
    ]
   ]
@@ -397,7 +405,10 @@ function styledCandidate(candidate,style,spec){
  return value;
 }
 function styleAnswerCandidates(spec,style){
- const source=spec.answerRule?.accepted||[];
+ const baseSource=spec.answerRule?.accepted||[];
+ const source=spec.destinationParticles?.length
+  ? DrillAnswer.expandDestinationParticles(baseSource,spec.destinationParticles)
+  : baseSource;
  let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
  if(spec.question&&style==='informal'){
   candidates.push(...candidates.map(v=>v.replace(/？$/u,'か？')));
@@ -454,7 +465,7 @@ function cues(r,isDrill=false){
  const isDr5=String(r.id||'').startsWith('dr5-');
  if(isInfNeg&&!isDr5)ids=ids.slice(1);
  const sep=r.compactSep?'/':(hintMode==='paren'?'':' / ');
- const negIdx=r.compactSep?(r.kind==='Q'?2:ids.length-1):((isInfNeg&&!isDr2)?ids.length-1:-1);
+ const negIdx=Number.isInteger(r.negCueIndex)?r.negCueIndex:(r.negCueLast?ids.length-1:((isInfNeg&&!isDr2)?ids.length-1:-1));
  const addNeg=(html,idx)=>idx===negIdx?'<span class="p96-cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
  const joinCues=(arr,j)=>r.id==='dr3-ex-q'?'<span class="p96-ex3-cue-line">'+arr.slice(0,3).join(j)+'</span><span class="p96-ex3-cue-line">'+arr.slice(3).join(j)+'</span>':arr.join(j);
  if(isDrill&&englishCues)return joinCues(ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)),r.compactSep?'/':' / ');
@@ -1346,7 +1357,7 @@ function render(){
  const frag=document.createDocumentFragment();
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
- rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const spacer=node('span','example-label-title p81-kind conversation-role-blank p96-kind-spacer',r.kindSpacer);spacer.setAttribute('aria-hidden','true');cue.append(spacer);}else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P96_TRANSLATIONS[viewRef.r.id]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
@@ -1740,7 +1751,8 @@ function entriesFor82(si) {
             const copyRaw = status === 'mismatch'
                 ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style))
                 : raw;
-            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + copyRaw);
+            const label = r.copyKind || r.kind;
+            entries.push(rowNum + '. ' + (label ? label + ': ' : '') + mark + copyRaw);
         });
     });
     return entries;

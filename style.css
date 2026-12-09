@@ -6169,6 +6169,37 @@ body.site-scale.practice81-page.practice82-page .p81-card table.recording-table.
     grid-column: 1 / -1;
     grid-row: 4;
 }
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table > tbody > tr:first-of-type > .drill-number-cell[rowspan="3"] {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+}
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(3) > :is(.prompt-label, .drill-cue-cell) {
+    grid-column: 2;
+    grid-row: 3;
+    width: auto !important;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    padding-top: 5px;
+    line-height: 1.35;
+}
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(3) > :is(.p81-controls, td:has(> .recording-controls)) {
+    grid-column: 3;
+    grid-row: 3;
+}
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout="stacked"] > tbody > tr:first-of-type > .drill-number-cell[rowspan="3"] {
+    grid-column: 1;
+    grid-row: 1;
+}
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout="stacked"] > tbody > tr:nth-of-type(3) > :is(.prompt-label, .drill-cue-cell) {
+    grid-column: 2;
+    grid-row: 5;
+}
+body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout="stacked"] > tbody > tr:nth-of-type(3) > :is(.p81-controls, td:has(> .recording-controls)) {
+    grid-column: 1 / -1;
+    grid-row: 6;
+}
 body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) {
     display: flex;
     align-items: center;
@@ -8133,12 +8164,34 @@ body.site-scale:not(.practice00-page):not(.uebung00-page) .recording-controls > 
 body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row > .result-text.not-recorded-yet {
     white-space: nowrap;
 }
+body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row {
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    text-align: left;
+}
+body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row::after {
+    content: '';
+    display: block;
+    clear: both;
+}
+body.site-scale.practice96-page .recording-controls > .recording-result > .result-main-row > .result-text {
+    text-align: left;
+}
+body.site-scale.practice96-page .recording-controls > .recording-result .p00-mismatch-start .feedback-retry-label {
+    margin-left: 0;
+}
+.practice96-page .p96-kind-spacer {
+    visibility: hidden;
+    pointer-events: none;
+}
 @media (max-width: 600px) {
     body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] {
         grid-template-columns: var(--content-number-width, 34px) minmax(0, 1fr);
     }
     body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:first-of-type > .drill-number-cell,
-    body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:first-of-type > .drill-number-cell[rowspan="2"] {
+    body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:first-of-type > .drill-number-cell[rowspan="2"],
+    body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:first-of-type > .drill-number-cell[rowspan="3"] {
         grid-column: 1;
         grid-row: 1;
     }
@@ -8157,5 +8210,13 @@ body.site-scale.practice96-page .recording-controls > .recording-result > .resul
     body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(2) > :is(.p81-controls, td:has(> .recording-controls)) {
         grid-column: 1 / -1;
         grid-row: 4;
+    }
+    body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(3) > :is(.prompt-label, .drill-cue-cell) {
+        grid-column: 2;
+        grid-row: 5;
+    }
+    body.site-scale.practice81-page.practice82-page.practice96-page .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(3) > :is(.p81-controls, td:has(> .recording-controls)) {
+        grid-column: 1 / -1;
+        grid-row: 6;
     }
 }

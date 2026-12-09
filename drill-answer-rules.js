@@ -101,6 +101,30 @@ window.DrillAnswer = (() => {
         }
         return [...results];
     }
+    // Opt-in destination/direction particle (に⇄へ) candidate expansion.
+    // Call only for explicit destination phrases (e.g., ['うちに'], ['学校に']) so
+    // static location (家にいる), recipient (友だちに電話), and purpose (かえしに行く) are unaffected.
+    function expandDestinationParticles(candidates, targets = []) {
+        const list = Array.isArray(candidates) ? candidates : [];
+        const phraseList = (Array.isArray(targets) ? targets : [targets])
+            .map(target => String(target ?? ''))
+            .filter(target => target.endsWith('に') || target.endsWith('へ'));
+        if (!phraseList.length) return [...list];
+        const results = new Set(list);
+        for (const target of phraseList) {
+            const stem = target.slice(0, -1);
+            const pair = [stem + 'に', stem + 'へ'];
+            for (const current of [...results]) {
+                for (const src of pair) {
+                    if (!current.includes(src)) continue;
+                    for (const dst of pair) {
+                        if (src !== dst) results.add(current.split(src).join(dst));
+                    }
+                }
+            }
+        }
+        return [...results];
+    }
     // Shared mismatch diff: pages supply normalized display-aligned tokens, while
     // this function owns edit-distance alignment, best-candidate selection, and the
     // distinction between incorrect input tokens and missing candidate tokens.
@@ -203,6 +227,7 @@ window.DrillAnswer = (() => {
         isResponseWordOnly,
         COMMON_YN_ALTERNATIVES,
         expandYnAlternatives,
+        expandDestinationParticles,
         JAPANESE_READINGS,
         normalizeJapaneseReadings,
         computeMismatchDiff,

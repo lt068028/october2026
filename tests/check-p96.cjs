@@ -338,8 +338,8 @@ function addBrowserMocks(page) {
     });
     check(staticChecks.tipLines >= 2 && staticChecks.tipInlineStyles === 0 && staticChecks.tipText.includes('2s of silence.'),
       `Autostop tooltip check failed: ${JSON.stringify(staticChecks)}`);
-    check(staticChecks.micWidths.length === 40 && staticChecks.micWidths.every(w => w === '20'),
-      `All 40 mic SVGs must have width="20", got sample=${staticChecks.micWidths.slice(0, 5)}`);
+    check(staticChecks.micWidths.length === 44 && staticChecks.micWidths.every(w => w === '20'),
+      `All 44 mic SVGs must have width="20", got len=${staticChecks.micWidths.length} sample=${staticChecks.micWidths.slice(0, 5)}`);
 
     // =========================================================================
     // 2. Playback / Stop / Lock immediacy, cloneNode===0, bounce guard, stale callback
@@ -449,13 +449,15 @@ function addBrowserMocks(page) {
       };
 
       try {
+        const dr13q = document.querySelector('tr[data-row="dr1-3-q"]');
         const dr23a = document.querySelector('tr[data-row="dr2-3-a"]');
-        const dr31q = document.querySelector('tr[data-row="dr3-1-q"]');
+        const dr31q1 = document.querySelector('tr[data-row="dr3-1-q1"]');
+        const dr31q2 = document.querySelector('tr[data-row="dr3-1-q2"]');
+        const dr12q = document.querySelector('tr[data-row="dr1-2-q"]');
 
-        // (A) Valid STT on Dr2-3 A
-        nextScenario = { hasValidStt: true, raw: 'いいえ まだです 今返しに行きます', hasAudio: true, url: 'blob:p96-valid-1' };
+        // (A) Valid STT on Dr2-3 A (including browser STT misrecognition 開始に -> accepted)
+        nextScenario = { hasValidStt: true, raw: 'いいえ まだです 今開始に行きます', hasAudio: true, url: 'blob:p96-valid-1' };
         dr23a.querySelector('.drill-record-btn').click();
-        // Close relay state if markRelayPlaying activated it
         const listen23 = dr23a.querySelector('.drill-listen-btn');
         if (listen23?.classList.contains('is-playing')) listen23.click();
 
@@ -463,6 +465,7 @@ function addBrowserMocks(page) {
           voiceLockedDuringRec,
           allowEmptyBlob: nextScenario._allowEmptyBlob,
           text: dr23a.querySelector('.result-text')?.textContent || '',
+          isAccepted: Boolean(dr23a.querySelector('.feedback-accepted-result')),
           hasPlayBtn: Boolean(dr23a.querySelector('.play-recording-btn')),
           transVisible: !dr23a.querySelector('.translation-control')?.hidden,
           relayCalls
@@ -473,6 +476,13 @@ function addBrowserMocks(page) {
         trTrigger?.click();
         const transMenuOpened = !dr23a.querySelector('.translation-language-menu')?.hidden;
         trTrigger?.click(); // close
+
+        // (A2) Valid destination へ STT on Dr1-3 Q -> accepted
+        nextScenario = { hasValidStt: true, raw: 'もう5時ですよ うちへ帰ってください', hasAudio: true, url: 'blob:p96-valid-2' };
+        dr13q.querySelector('.drill-record-btn').click();
+        const listen13 = dr13q.querySelector('.drill-listen-btn');
+        if (listen13?.classList.contains('is-playing')) listen13.click();
+        const dr13Accepted = Boolean(dr13q.querySelector('.feedback-accepted-result'));
 
         // (B) Empty STT re-recording on SAME Dr2-3 A -> preserves answer/play/translation & suppresses relay
         const relayBeforeEmpty = relayCalls;
@@ -489,21 +499,34 @@ function addBrowserMocks(page) {
           relayDelta: relayCalls - relayBeforeEmpty
         };
 
-        // (C) Mismatch recording on Dr3-1 Q (real-device regression: no ＿昨日, preserve consecutive spaces & pre-wrap)
-        nextScenario = { hasValidStt: true, raw: '昨日新聞は読みませんでしたね  今日もう読みましたか', hasAudio: true, url: 'blob:p96-mis-1' };
-        dr31q.querySelector('.drill-record-btn').click();
-        const listen31 = dr31q.querySelector('.drill-listen-btn');
-        if (listen31?.classList.contains('is-playing')) listen31.click();
+        // (C) Mismatch recordings on Dr3-1 q1 & q2 (real-device regression: no ＿昨日, preserve consecutive spaces & pre-wrap, Copy Q labels)
+        nextScenario = { hasValidStt: true, raw: '昨日新聞は読みませんでしたね  ', hasAudio: true, url: 'blob:p96-mis-1' };
+        dr31q1.querySelector('.drill-record-btn').click();
+        const listen31q1 = dr31q1.querySelector('.drill-listen-btn');
+        if (listen31q1?.classList.contains('is-playing')) listen31q1.click();
 
-        const res31 = dr31q.querySelector('.result-text');
+        nextScenario = { hasValidStt: true, raw: '今日もう読みましたか', hasAudio: true, url: 'blob:p96-mis-2' };
+        dr31q2.querySelector('.drill-record-btn').click();
+        const listen31q2 = dr31q2.querySelector('.drill-listen-btn');
+        if (listen31q2?.classList.contains('is-playing')) listen31q2.click();
+
+        // (D) Long STT on Dr1-2 Q to force multi-line wrap (2-3 lines) for Item 4 layout measurement
+        nextScenario = { hasValidStt: true, raw: 'もう十二時ですよ。ひるごはんを、食べてください。  もう十二時ですよ。ひるごはんを、食べてください。もう十二時ですよ。ひるごはんを食べてください。', hasAudio: true, url: 'blob:p96-long-1' };
+        dr12q.querySelector('.drill-record-btn').click();
+        const listen12 = dr12q.querySelector('.drill-listen-btn');
+        if (listen12?.classList.contains('is-playing')) listen12.click();
+
+        const res31q1 = dr31q1.querySelector('.result-text');
+        const res31q2 = dr31q2.querySelector('.result-text');
         const mismatchDom = {
-          whiteSpace: getComputedStyle(res31).whiteSpace,
-          renderedText: res31.textContent,
-          reds: [...dr31q.querySelectorAll('.p00-mismatch-error')].map(e => e.textContent),
+          whiteSpace: getComputedStyle(res31q1).whiteSpace,
+          renderedTextQ1: res31q1.textContent,
+          renderedTextQ2: res31q2.textContent,
+          redsQ1: [...dr31q1.querySelectorAll('.p00-mismatch-error')].map(e => e.textContent),
           copyText: window.practice00State.buildCumulativeCopyText82(2)
         };
 
-        return { validState, transMenuOpened, emptyState, mismatchDom };
+        return { validState, dr13Accepted, transMenuOpened, emptyState, mismatchDom };
       } finally {
         window.DrillAudio.startRecordingSession = origStart;
         window.DrillAudio.playRelay = origRelay;
@@ -512,25 +535,26 @@ function addBrowserMocks(page) {
 
     check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
     check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
-    check(recResult.validState.text.includes('返しに行きます') && recResult.validState.hasPlayBtn && recResult.validState.transVisible,
+    check(recResult.validState.isAccepted && recResult.validState.text.includes('開始に行きます') && recResult.validState.hasPlayBtn && recResult.validState.transVisible,
       `Valid STT state failed: ${JSON.stringify(recResult.validState)}`);
     check(recResult.validState.relayCalls === 1, `Expected 1 Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
+    check(recResult.dr13Accepted, 'Dr1-3 Q destination へ must render as accepted');
     check(recResult.transMenuOpened, 'Translation menu on recorded drill row must open on click');
 
-    check(recResult.emptyState.text.includes('返しに行きます') && recResult.emptyState.hasPlayBtn && recResult.emptyState.transVisible,
+    check(recResult.emptyState.text.includes('開始に行きます') && recResult.emptyState.hasPlayBtn && recResult.emptyState.transVisible,
       `Empty STT must preserve existing answer/buttons: ${JSON.stringify(recResult.emptyState)}`);
     check(recResult.emptyState.noticeText.includes('No transcription available.') && recResult.emptyState.noticeFontSize === '18.2px' && recResult.emptyState.noticeInlineFontSize === '',
       `Notice must be CSS 18.2px with no inline fontSize: ${JSON.stringify(recResult.emptyState)}`);
     check(recResult.emptyState.relayDelta === 0, `Empty STT must suppress Auto-Compare relay: ${JSON.stringify(recResult.emptyState)}`);
 
     check(recResult.mismatchDom.whiteSpace === 'pre-wrap', `Expected white-space: pre-wrap, got ${recResult.mismatchDom.whiteSpace}`);
-    check(recResult.mismatchDom.renderedText.includes('  '), 'Consecutive spaces must be preserved in renderedText');
-    check(!recResult.mismatchDom.reds.includes('昨') && !recResult.mismatchDom.reds.includes('日') && recResult.mismatchDom.reds.includes('は'),
-      `Mismatch reds wrong: ${JSON.stringify(recResult.mismatchDom.reds)}`);
-    check(!recResult.mismatchDom.renderedText.includes('＿昨日') && recResult.mismatchDom.renderedText.includes('今日＿もう'),
-      `Mismatch renderedText wrong: ${recResult.mismatchDom.renderedText}`);
-    check(recResult.mismatchDom.copyText.includes('Practice 9.6 — Drill 3:') && !recResult.mismatchDom.copyText.includes('Practice 0.0') && !recResult.mismatchDom.copyText.includes('undefined'),
-      `Copy text header wrong:\n${recResult.mismatchDom.copyText}`);
+    check(recResult.mismatchDom.renderedTextQ1.includes('  '), 'Consecutive spaces must be preserved in renderedTextQ1');
+    check(!recResult.mismatchDom.redsQ1.includes('昨') && !recResult.mismatchDom.redsQ1.includes('日') && recResult.mismatchDom.redsQ1.includes('は'),
+      `Mismatch reds wrong: ${JSON.stringify(recResult.mismatchDom.redsQ1)}`);
+    check(!recResult.mismatchDom.renderedTextQ1.includes('＿昨日') && recResult.mismatchDom.renderedTextQ2.includes('今日＿もう'),
+      `Mismatch renderedText wrong: q1=${recResult.mismatchDom.renderedTextQ1} q2=${recResult.mismatchDom.renderedTextQ2}`);
+    check(recResult.mismatchDom.copyText.includes('Practice 9.6 — Drill 3:') && recResult.mismatchDom.copyText.includes('1. Q:') && recResult.mismatchDom.copyText.includes('2. Q:') && !recResult.mismatchDom.copyText.includes('Practice 0.0') && !recResult.mismatchDom.copyText.includes('undefined'),
+      `Copy text header/rows wrong:\n${recResult.mismatchDom.copyText}`);
 
     // =========================================================================
     // 4. Layout checks across 600px / 800px / 1440px x Light / Dark
@@ -591,12 +615,116 @@ function addBrowserMocks(page) {
           const nyWrap = ny?.closest('.recording-result');
           const nyRightGap = ny && nyWrap ? +Math.abs(nyWrap.getBoundingClientRect().right - ny.getBoundingClientRect().right).toFixed(1) : -1;
 
-          return { overflow, ex3Count: ex3Lines.length, allExLines, badges, nyRightGap };
+          // Item 3: Drill 3 3-row cards verification (4 cards x 3 rows, rowspan=3, invisible spacer, no ⊖ on row 2, aligned cue X, no row overlap)
+          const dr3Cards = [...document.querySelectorAll('#drill3 .p81-card')].map(card => {
+            const rows = [...card.querySelectorAll('tbody > tr')];
+            const numCell = card.querySelector('.drill-number-cell');
+            const r1 = rows[0], r2 = rows[1], r3 = rows[2];
+            const spacer = r2?.querySelector('.p96-kind-spacer');
+            const c1 = r1?.querySelector('.p81-cue-words')?.getBoundingClientRect();
+            const c2 = r2?.querySelector('.p81-cue-words')?.getBoundingClientRect();
+            const c3 = r3?.querySelector('.p81-cue-words')?.getBoundingClientRect();
+            const ctrl1 = r1?.querySelector('.p81-controls')?.getBoundingClientRect();
+            const ctrl2 = r2?.querySelector('.p81-controls')?.getBoundingClientRect();
+            const ctrl3 = r3?.querySelector('.p81-controls')?.getBoundingClientRect();
+            return {
+              rowCount: rows.length,
+              rowSpan: numCell ? numCell.rowSpan : 0,
+              ids: rows.map(r => r.dataset.row),
+              r1HasNeg: Boolean(r1?.querySelector('.p96-neg-symbol')),
+              r2HasNeg: Boolean(r2?.querySelector('.p96-neg-symbol')),
+              r3HasNeg: Boolean(r3?.querySelector('.p96-neg-symbol')),
+              r2SpacerHidden: spacer ? getComputedStyle(spacer).visibility === 'hidden' : false,
+              cueAlignDiff12: c1 && c2 ? +Math.abs(c1.left - c2.left).toFixed(1) : -1,
+              cueAlignDiff13: c1 && c3 ? +Math.abs(c1.left - c3.left).toFixed(1) : -1,
+              overlap12: c2 && ctrl1 ? Math.min(c2.top, ctrl2.top) < Math.max(c1.bottom, ctrl1.bottom) - 1.5 : true,
+              overlap23: c3 && ctrl2 ? Math.min(c3.top, ctrl3.top) < Math.max(c2.bottom, ctrl2.bottom) - 1.5 : true
+            };
+          });
+
+          // Item 4: STT result alignment — 1-line right-aligned & multi-line 1st-line left-edge aligned
+          const shortRow = document.querySelector('tr[data-row="dr3-1-q2"]');
+          const shortWrap = shortRow?.querySelector('.recording-result');
+          const shortMain = shortRow?.querySelector('.result-main-row');
+          const shortRightGap = shortWrap && shortMain
+            ? +Math.abs(shortWrap.getBoundingClientRect().right - shortMain.getBoundingClientRect().right).toFixed(1)
+            : -1;
+
+          // Sub-row notice non-overlap check on Dr2-3 A
+          const subRow = document.querySelector('tr[data-row="dr2-3-a"] .result-sub-row');
+          const act23 = document.querySelector('tr[data-row="dr2-3-a"] .stt-result-actions');
+          const subRowClearsActions = subRow && act23
+            ? subRow.getBoundingClientRect().top >= act23.getBoundingClientRect().bottom - 1
+            : false;
+
+          // Long wrapped row (dr1-2-q): group character client rects into visual lines
+          const longRow = document.querySelector('tr[data-row="dr1-2-q"]');
+          const longWrap = longRow?.querySelector('.recording-result');
+          const longMain = longRow?.querySelector('.result-main-row');
+          const longText = longRow?.querySelector('.result-text');
+          const longActions = longRow?.querySelector('.stt-result-actions');
+          const lines = [];
+          if (longText) {
+            const walker = document.createTreeWalker(longText, NodeFilter.SHOW_TEXT);
+            let tn;
+            while ((tn = walker.nextNode())) {
+              if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+              if (tn.parentElement?.closest('.custom-tip-box, .tooltip-tip')) continue;
+              const range = document.createRange();
+              range.selectNodeContents(tn);
+              for (const rect of range.getClientRects()) {
+                if (rect.width < 1 || rect.height < 1) continue;
+                const existing = lines.find(l => Math.abs(l.top - rect.top) <= 6);
+                if (existing) {
+                  existing.left = Math.min(existing.left, rect.left);
+                  existing.right = Math.max(existing.right, rect.right);
+                } else {
+                  lines.push({ top: rect.top, left: rect.left, right: rect.right });
+                }
+              }
+            }
+            lines.sort((a, b) => a.top - b.top);
+          }
+          // Include leading icon in line 1 left edge if present
+          const retryIcon = longText?.querySelector('.feedback-status-icon, svg');
+          const line1StartLeft = retryIcon ? Math.min(lines[0]?.left ?? Infinity, retryIcon.getBoundingClientRect().left) : (lines[0]?.left ?? -1);
+          const wrappedInfo = {
+            lineCount: lines.length,
+            line1Left: +line1StartLeft.toFixed(1),
+            otherLeftDiffs: lines.slice(1).map(l => +Math.abs(l.left - line1StartLeft).toFixed(1)),
+            mainLeft: longMain ? +longMain.getBoundingClientRect().left.toFixed(1) : -1,
+            line2UsesUnderFloat: lines.length >= 2 && longActions ? lines[1].right > longActions.getBoundingClientRect().left : null,
+            mainFullWidth: longWrap && longMain ? +Math.abs(longWrap.getBoundingClientRect().width - longMain.getBoundingClientRect().width).toFixed(1) : -1
+          };
+
+          return { overflow, ex3Count: ex3Lines.length, allExLines, badges, nyRightGap, dr3Cards, shortRightGap, subRowClearsActions, wrappedInfo };
         });
 
         check(meas.overflow <= 0, `${scheme}/${width}px overflow=${meas.overflow}`);
         check(meas.ex3Count === 3, `${scheme}/${width}px expected 3 .p96-ex3-model-line in #drill3 (2 Q + 1 A), got ${meas.ex3Count}`);
         check(meas.nyRightGap >= 0 && meas.nyRightGap <= 2, `${scheme}/${width}px .not-recorded-yet rightGap=${meas.nyRightGap}`);
+        check(meas.shortRightGap >= 0 && meas.shortRightGap <= 2, `${scheme}/${width}px 1-line STT rightGap=${meas.shortRightGap}`);
+        check(meas.subRowClearsActions, `${scheme}/${width}px empty STT sub-row overlapped .stt-result-actions`);
+
+        check(meas.dr3Cards.length === 4, `${scheme}/${width}px expected 4 Dr3 cards`);
+        for (const [ci, c] of meas.dr3Cards.entries()) {
+          check(c.rowCount === 3 && c.rowSpan === 3, `${scheme}/${width}px Dr3 card[${ci}] rowCount/rowSpan mismatch: ${JSON.stringify(c)}`);
+          check(c.r1HasNeg && !c.r2HasNeg && c.r3HasNeg && c.r2SpacerHidden,
+            `${scheme}/${width}px Dr3 card[${ci}] neg/spacer mismatch: ${JSON.stringify(c)}`);
+          check(c.cueAlignDiff12 >= 0 && c.cueAlignDiff12 <= 1.5 && c.cueAlignDiff13 >= 0 && c.cueAlignDiff13 <= 1.5,
+            `${scheme}/${width}px Dr3 card[${ci}] cue vertical align mismatch: ${JSON.stringify(c)}`);
+          check(!c.overlap12 && !c.overlap23, `${scheme}/${width}px Dr3 card[${ci}] row overlap detected: ${JSON.stringify(c)}`);
+        }
+
+        // Wrapped multi-line STT left-edge alignment check (dr1-2-q wraps to >= 2 lines at all 3 widths)
+        check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px expected dr1-2-q long STT to wrap >=2 lines, got ${JSON.stringify(meas.wrappedInfo)}`);
+        for (const [li, diff] of meas.wrappedInfo.otherLeftDiffs.entries()) {
+          check(diff <= 2.5, `${scheme}/${width}px wrapped line[${li + 2}] left edge diff=${diff}px (info=${JSON.stringify(meas.wrappedInfo)})`);
+        }
+        check(meas.wrappedInfo.mainFullWidth <= 2, `${scheme}/${width}px wrapped .result-main-row must expand to full width: ${JSON.stringify(meas.wrappedInfo)}`);
+        if (meas.wrappedInfo.line2UsesUnderFloat !== null) {
+          check(meas.wrappedInfo.line2UsesUnderFloat === true, `${scheme}/${width}px line 2 must flow under .stt-result-actions: ${JSON.stringify(meas.wrappedInfo)}`);
+        }
 
         for (const [idx, line] of meas.allExLines.entries()) {
           check(!line.textOverlapBadge, `${scheme}/${width}px line[${idx}] text overlapped badge`);
@@ -614,7 +742,9 @@ function addBrowserMocks(page) {
         metrics.layout[scheme][width] = {
           overflow: meas.overflow,
           wrappedLines: meas.allExLines.filter(l => l.wrapped).length,
-          nyRightGap: meas.nyRightGap
+          nyRightGap: meas.nyRightGap,
+          shortRightGap: meas.shortRightGap,
+          sttWrap: meas.wrappedInfo
         };
       }
     }

@@ -307,10 +307,10 @@ for (const style of ['formal', 'informal', 'casual']) {
       }
     }
   }
-  check(styleRows === 40, `Expected 40 P9.6 drill rows in ${style}, got ${styleRows}`);
+  check(styleRows === 44, `Expected 44 P9.6 drill rows in ${style}, got ${styleRows}`);
   p96RowCount += styleRows;
 }
-check(p96RowCount === 120, `Expected 120 P9.6 drill rows across 3 styles, got ${p96RowCount}`);
+check(p96RowCount === 132, `Expected 132 P9.6 drill rows across 3 styles, got ${p96RowCount}`);
 
 // All 4 Casual progressive contraction pairs (bidirectional check on canonicalizeCasualProgressive)
 for (const [contracted, full] of [
@@ -319,6 +319,61 @@ for (const [contracted, full] of [
 ]) {
   check(DrillAnswer.canonicalizeCasualProgressive(contracted) === full, `canonicalize(${contracted}) === ${full}`);
   check(DrillAnswer.canonicalizeCasualProgressive(full) === full, `canonicalize(${full}) === ${full}`);
+}
+
+// Destination particle helper unit checks (DrillAnswer.expandDestinationParticles)
+{
+  const exp1 = DrillAnswer.expandDestinationParticles(['もう、五時ですよ。うちに、帰ってください。'], ['うちに']);
+  check(exp1.includes('もう、五時ですよ。うちに、帰ってください。') && exp1.includes('もう、五時ですよ。うちへ、帰ってください。'),
+    `expandDestinationParticles(うちに) failed: ${JSON.stringify(exp1)}`);
+  const exp2 = DrillAnswer.expandDestinationParticles(['今日、学校へ、もってきましたか。'], ['学校へ']);
+  check(exp2.includes('今日、学校に、もってきましたか。') && exp2.includes('今日、学校へ、もってきましたか。'),
+    `expandDestinationParticles(学校へ) reverse failed: ${JSON.stringify(exp2)}`);
+  const expNone = DrillAnswer.expandDestinationParticles(['家にいます。'], []);
+  check(expNone.length === 1 && expNone[0] === '家にいます。', 'expandDestinationParticles with empty targets must be a no-op');
+}
+
+// Item 1: Destination/direction に⇄へ on dr1-3-q & dr5-4-q (all 3 styles) + negative guards
+{
+  const dr13Cases = [
+    ['formal', 'もう5時ですよ うちへ帰ってください'],
+    ['formal', 'もう五時です。家へ帰ってください。'],
+    ['informal', 'もう5時だ うちへ帰って'],
+    ['informal', 'もう五時だ。家へ帰って。'],
+    ['casual', 'もう5時だよ うちへ帰って'],
+    ['casual', 'もう五時だよ。家へ帰って。'],
+  ];
+  for (const [style, inp] of dr13Cases) {
+    const { r } = getP96Row('dr1-3-q', style);
+    check(p96.classifyAnswer(inp, r)?.judgment === 'accepted', `dr1-3-q/${style} "${inp}" should be accepted`);
+    const d = p96.findDiff(inp, r.answerRule.accepted, style);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0, `dr1-3-q/${style} "${inp}" findDiff should be 0`);
+  }
+
+  const dr54Cases = [
+    ['formal', '今日、学校へ、きょうかしょを、もってきましたか。'],
+    ['formal', '今日学校へ教科書を持ってきましたか'],
+    ['informal', '今日学校へ教科書を持ってきた？'],
+    ['casual', '今日学校へ教科書持ってきた？'],
+  ];
+  for (const [style, inp] of dr54Cases) {
+    const { r } = getP96Row('dr5-4-q', style);
+    check(p96.classifyAnswer(inp, r)?.judgment === 'accepted', `dr5-4-q/${style} "${inp}" should be accepted`);
+    const d = p96.findDiff(inp, r.answerRule.accepted, style);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0, `dr5-4-q/${style} "${inp}" findDiff should be 0`);
+  }
+
+  // Negative guards: static location / enter / recipient / purpose must NOT accept へ
+  for (const [rowId, badInput] of [
+    ['dr1-1-a', 'まだ、八時半です。もうちょっと、家へいます。'],
+    ['dr1-4-q', 'もう、九時ですよ。おふろへ、入ってください。'],
+    ['dr2-1-q', 'もう、友だちへ、電話しましたか。'],
+    ['dr2-3-a', 'いいえ、まだです。今、かえしへ行きます。'],
+    ['dr2-4-a', 'いいえ、まだです。今、かりへ行きます。'],
+  ]) {
+    const { r } = getP96Row(rowId, 'formal');
+    check(p96.classifyAnswer(badInput, r)?.judgment !== 'accepted', `${rowId} must NOT accept non-destination へ: ${badInput}`);
+  }
 }
 
 // Punctuation-less ですよ in Dr1 Formal
@@ -344,29 +399,74 @@ for (const [contracted, full] of [
   check(nemasu === 'ねます', `diffTokens('ねます') => "${nemasu}" (must preserve ね)`);
 }
 
-// Real-device Copy log regressions (Dr2-3 A & Dr3-1 Q)
+// Item 2 & Real-device Copy log regressions (Dr2-3 A 返しに/帰しに/開始に & Dr3-1 q1/q2)
 {
-  const { r: dr23a } = getP96Row('dr2-3-a', 'formal');
-  check(p96.classifyAnswer('いいえ まだです 今返しに行きます', dr23a)?.judgment === 'accepted', 'Dr2-3 A Kanji accepted');
-  const mis23 = 'いい山田です 今返しに行きます';
-  check(p96.classifyAnswer(mis23, dr23a)?.judgment === 'mismatch', 'Dr2-3 A misheard 山田 mismatch');
-  const d23 = p96.findDiff(mis23, dr23a.answerRule.accepted, 'formal');
-  const m23 = p96.copyRawWithMissingMarkers(mis23, d23);
-  check(!m23.includes('＿返し') && ![...d23.red].map(i => d23.chars[i]).includes('返'),
-    `Dr2-3 A must NOT flag 返し as red/missing, got: ${m23}`);
-  check(m23 === 'いい＿山田です 今返しに行きます', `Dr2-3 A marked copy expected "いい＿山田です 今返しに行きます", got "${m23}"`);
+  for (const [style, inp] of [
+    ['formal', 'いいえ まだです 今返しに行きます'],
+    ['formal', 'いいえ まだです 今帰しに行きます'],
+    ['formal', 'いいえ まだです 今開始に行きます'],
+    ['formal', 'いいえ まだです 今開始に 行きます'],
+    ['informal', 'まだだ 今開始に行く'],
+    ['casual', 'ううん まだだよ 今開始に行くね'],
+  ]) {
+    const { r: dr23a } = getP96Row('dr2-3-a', style);
+    check(p96.classifyAnswer(inp, dr23a)?.judgment === 'accepted', `Dr2-3 A/${style} "${inp}" should be accepted`);
+    const d = p96.findDiff(inp, dr23a.answerRule.accepted, style);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0, `Dr2-3 A/${style} "${inp}" findDiff should be 0`);
+  }
 
-  const { r: dr31q } = getP96Row('dr3-1-q', 'formal');
-  const mis31 = '昨日新聞は読みませんでしたね 今日もう読みましたか';
-  check(p96.classifyAnswer(mis31, dr31q)?.judgment === 'mismatch', 'Dr3-1 Q particle mismatch');
-  const d31 = p96.findDiff(mis31, dr31q.answerRule.accepted, 'formal');
-  const m31 = p96.copyRawWithMissingMarkers(mis31, d31);
-  const red31 = [...d31.red].map(i => d31.chars[i]);
-  check(!m31.startsWith('＿昨日') && !red31.includes('昨') && !red31.includes('日'),
-    `Dr3-1 Q must NOT flag 昨日 as red/missing, got: ${m31} red=${red31}`);
-  check(m31 === '昨日新聞は読みませんでしたね 今日＿もう読みましたか',
-    `Dr3-1 Q marked copy expected "昨日新聞は読みませんでしたね 今日＿もう読みましたか", got "${m31}"`);
-  check(red31.includes('は'), 'Dr3-1 Q should mark wrong particle は as red');
+  const { r: dr23a } = getP96Row('dr2-3-a', 'formal');
+  for (const [mis23, expectedCopy, forbiddenChar] of [
+    ['いい山田です 今返しに行きます', 'いい＿山田です 今返しに行きます', '返'],
+    ['いい山田です 今開始に行きます', 'いい＿山田です 今開始に行きます', '開'],
+  ]) {
+    check(p96.classifyAnswer(mis23, dr23a)?.judgment === 'mismatch', `Dr2-3 A "${mis23}" should be mismatch`);
+    const d23 = p96.findDiff(mis23, dr23a.answerRule.accepted, 'formal');
+    const m23 = p96.copyRawWithMissingMarkers(mis23, d23);
+    check(!m23.includes('＿' + forbiddenChar) && ![...d23.red].map(i => d23.chars[i]).includes(forbiddenChar),
+      `Dr2-3 A must NOT flag ${forbiddenChar} as red/missing, got: ${m23}`);
+    check(m23 === expectedCopy, `Dr2-3 A marked copy expected "${expectedCopy}", got "${m23}"`);
+  }
+
+  // Negative guard: 開始しました on Dr4-4 must NOT be accepted
+  const { r: dr44q } = getP96Row('dr4-4-q', 'formal');
+  check(p96.classifyAnswer('もう、しゅくだいを、開始しましたか。', dr44q)?.judgment !== 'accepted',
+    'Dr4-4 Q must NOT accept 開始しましたか');
+
+  // Dr3-1 q1 & q2 split regression checks
+  const { r: dr31q1 } = getP96Row('dr3-1-q1', 'formal');
+  check(p96.classifyAnswer('きのう、新聞を、読みませんでしたね。', dr31q1)?.judgment === 'accepted', 'Dr3-1 q1 exact accepted');
+  check(p96.classifyAnswer('きのう、新聞を、読みませんでしたね？', dr31q1)?.judgment === 'accepted', 'Dr3-1 q1 with ？ accepted');
+  const mis31q1 = '昨日新聞は読みませんでしたね';
+  check(p96.classifyAnswer(mis31q1, dr31q1)?.judgment === 'mismatch', 'Dr3-1 q1 particle mismatch');
+  const d31q1 = p96.findDiff(mis31q1, dr31q1.answerRule.accepted, 'formal');
+  const m31q1 = p96.copyRawWithMissingMarkers(mis31q1, d31q1);
+  const red31q1 = [...d31q1.red].map(i => d31q1.chars[i]);
+  check(!m31q1.startsWith('＿昨日') && !red31q1.includes('昨') && !red31q1.includes('日') && red31q1.includes('は'),
+    `Dr3-1 q1 diff wrong: marked="${m31q1}" red=${red31q1}`);
+
+  const { r: dr31q2 } = getP96Row('dr3-1-q2', 'formal');
+  check(p96.classifyAnswer('今日は、もう、読みましたか。', dr31q2)?.judgment === 'accepted', 'Dr3-1 q2 exact accepted');
+  const mis31q2 = '今日もう読みましたか';
+  check(p96.classifyAnswer(mis31q2, dr31q2)?.judgment === 'mismatch', 'Dr3-1 q2 missing は mismatch');
+  const d31q2 = p96.findDiff(mis31q2, dr31q2.answerRule.accepted, 'formal');
+  const m31q2 = p96.copyRawWithMissingMarkers(mis31q2, d31q2);
+  check(m31q2 === '今日＿もう読みましたか', `Dr3-1 q2 marked copy expected "今日＿もう読みましたか", got "${m31q2}"`);
+}
+
+// Item 3: Drill 3 3-row structure invariant checks (4 cards x 3 rows, 今日は、もう〜, ⊖ placement)
+{
+  const dr3Cards = p96.sections[2].cards;
+  check(dr3Cards.length === 4, `Expected 4 Drill 3 cards, got ${dr3Cards.length}`);
+  dr3Cards.forEach((card, idx) => {
+    const n = idx + 1;
+    check(card.length === 3, `Drill 3 card ${n} must have 3 rows, got ${card.length}`);
+    check(card[0].id === `dr3-${n}-q1` && card[1].id === `dr3-${n}-q2` && card[2].id === `dr3-${n}-a`,
+      `Drill 3 card ${n} IDs mismatch: ${card.map(x => x.id)}`);
+    check(card[1].model.startsWith('今日は、もう、'), `dr3-${n}-q2 model must start with 今日は、もう、: ${card[1].model}`);
+    check(card[1].kind === '' && card[1].kindSpacer === 'Q' && card[1].copyKind === 'Q',
+      `dr3-${n}-q2 spacer/copyKind metadata mismatch`);
+  });
 }
 
 // Negative / false-acceptance guards
@@ -383,15 +483,18 @@ for (const [contracted, full] of [
   check(p96.classifyAnswer('もう、まどを、あけましたか。', dr22q)?.judgment !== 'accepted', 'Wrong verb あけましたか must NOT be accepted');
 }
 
-// Model style expectations (Ex1/2, Dr1/2, Dr3-4-q)
+// Model style expectations (Ex1/2, Dr1/2, Dr3-4-q1/q2)
 {
-  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話しませんでしたね'), 'dr3-4-q formal');
+  check(p96.makeRow('dr3-4-q1', p96.sections[2].cards[3][0]).text.includes('話しませんでしたね'), 'dr3-4-q1 formal');
+  check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話しましたか。', 'dr3-4-q2 formal');
   p96.setStyle('informal');
-  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話さなかった。'), 'dr3-4-q informal must be 話さなかった (not 話しなかった)');
+  check(p96.makeRow('dr3-4-q1', p96.sections[2].cards[3][0]).text.includes('話さなかった。'), 'dr3-4-q1 informal must be 話さなかった (not 話しなかった)');
+  check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話した？', 'dr3-4-q2 informal');
   check(p96.makeRow('dr1-1-q', p96.sections[0].cards[0][0]).text === 'もう、八時半だ。出かけて。', 'dr1-1-q informal');
   check(p96.makeRow('dr2-ex-a', p96.sections[1].example[1]).text === '[まだだ]。今、作る。', 'dr2-ex-a informal');
   p96.setStyle('casual');
-  check(p96.makeRow('dr3-4-q', p96.sections[2].cards[3][0]).text.includes('話さなかったね。'), 'dr3-4-q casual');
+  check(p96.makeRow('dr3-4-q1', p96.sections[2].cards[3][0]).text.includes('話さなかったね。'), 'dr3-4-q1 casual');
+  check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話した？', 'dr3-4-q2 casual');
   check(p96.makeRow('dr1-ex-q', p96.sections[0].example[0]).text === '[もう]、八時だよ。おきて。', 'dr1-ex-q casual');
   check(p96.makeRow('dr2-3-a', p96.sections[1].cards[2][1]).text === 'ううん、まだだよ。今、かえしに行くね。', 'dr2-3-a casual');
   p96.setStyle('formal');
@@ -412,7 +515,7 @@ for (const [contracted, full] of [
   p96.setScript('kanji');
 }
 
-// Translations: Ex3-Q 2 sentences + all 40 drill rows x 5 languages
+// Translations: Ex3-Q 2 sentences + all 44 drill rows x 5 languages
 {
   const langs = ['en', 'de', 'it', 'fr', 'es'];
   for (const key of ['dr3-ex-q-1', 'dr3-ex-q-2']) {
@@ -431,7 +534,7 @@ for (const [contracted, full] of [
   }
 }
 
-// Copy headers, saved-style ＿ stability across style switch, empty STT exclusion
+// Copy headers, saved-style ＿ stability across style switch, empty STT exclusion, Dr3 3-row Copy labels
 {
   for (let i = 0; i < p96.COPY82_HEADERS.length; i++) {
     const h = p96.COPY82_HEADERS[i];
@@ -439,14 +542,21 @@ for (const [contracted, full] of [
     check(!h.includes('Practice 0.0') && !h.includes('undefined'), `COPY82_HEADERS[${i}] must not contain Practice 0.0 or undefined: "${h}"`);
   }
   p96State.saved.clear();
-  const { si, r } = getP96Row('dr3-1-q', 'formal');
-  const mis = '昨日新聞は読みませんでしたね 今日もう読みましたか';
-  p96State.saved.set(p96State.keyFor(r), {
-    raw: mis,
+  const { si, r: r1 } = getP96Row('dr3-1-q1', 'formal');
+  p96State.saved.set(p96State.keyFor(r1), {
+    raw: '昨日新聞は読みませんでしたね',
     judgment: 'mismatch',
     status: 'mismatch',
     style: 'formal',
-    answerCandidates: [...r.answerRule.accepted],
+    answerCandidates: [...r1.answerRule.accepted],
+  });
+  const { r: r2 } = getP96Row('dr3-1-q2', 'formal');
+  p96State.saved.set(p96State.keyFor(r2), {
+    raw: '今日もう読みましたか',
+    judgment: 'mismatch',
+    status: 'mismatch',
+    style: 'formal',
+    answerCandidates: [...r2.answerRule.accepted],
   });
   // Add an empty STT entry that must be excluded
   const { r: rEmpty } = getP96Row('dr3-1-a', 'formal');
@@ -457,8 +567,9 @@ for (const [contracted, full] of [
   const copyAfterSwitch = p96State.buildCumulativeCopyText82(si);
   check(copyFormal === copyAfterSwitch, 'Copy output must stay invariant after speech style switch');
   check(copyFormal.includes('Practice 9.6 — Drill 3:'), 'Copy header must say Practice 9.6');
-  check(copyFormal.includes('1. Q: 🔥 昨日新聞は読みませんでしたね 今日＿もう読みましたか'), `Unexpected Copy line:\n${copyFormal}`);
-  check(!copyFormal.includes('2. A:'), 'Empty STT entry must be excluded from Copy');
+  check(copyFormal.includes('1. Q: 🔥 昨日新聞は読みませんでしたね'), `Unexpected Copy line 1:\n${copyFormal}`);
+  check(copyFormal.includes('2. Q: 🔥 今日＿もう読みましたか'), `Unexpected Copy line 2:\n${copyFormal}`);
+  check(!copyFormal.includes('3. A:'), 'Empty STT entry must be excluded from Copy');
   p96.setStyle('formal');
 }
 
