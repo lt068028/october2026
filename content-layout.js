@@ -12,6 +12,7 @@
     Object.assign(measureHost.style, {position: 'fixed', left: '0', top: '0', visibility: 'hidden', pointerEvents: 'none', width: 'max-content', minWidth: 'max-content', maxWidth: 'none', contain: 'layout style'});
     const measureRoot = measureHost.attachShadow({mode: 'closed'});
     let measures = new WeakMap();
+    let renderedMeasures = new WeakMap();
     const properties = ['display','box-sizing','font-family','font-size','font-weight','font-style','font-variant','line-height','letter-spacing','word-spacing','text-transform','white-space','word-break','overflow-wrap','padding-top','padding-right','padding-bottom','padding-left','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','margin-top','margin-right','margin-bottom','margin-left','gap','column-gap','row-gap','align-items','justify-content','flex-direction','flex-wrap','flex-shrink','flex-grow','flex-basis','vertical-align','grid-auto-flow','grid-column','grid-row'];
     function intrinsic(element, presentation) {
         if (!measureHost.isConnected) document.body.append(measureHost);
@@ -43,6 +44,9 @@
         return width;
     }
     function renderedIntrinsic(element) {
+        const style = getComputedStyle(element);
+        const key = element.innerHTML + style.font + style.letterSpacing + style.padding + style.borderWidth + '|' + fontRevision;
+        if (renderedMeasures.get(element)?.key === key) return renderedMeasures.get(element).width;
         const copy=element.cloneNode(true);
         copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t=>t.remove());
         Object.assign(copy.style,{position:'fixed',left:'-10000px',top:'0',width:'max-content',minWidth:'0',maxWidth:'none',whiteSpace:'nowrap',display:'inline-block',flexWrap:'nowrap'});
@@ -56,6 +60,7 @@
         const bounds=copy.getBoundingClientRect();
         const width=Math.max(bounds.width,...[...copy.querySelectorAll('.uebung-cue-alt-line')].map(line=>line.getBoundingClientRect().right-bounds.left));
         copy.remove();
+        renderedMeasures.set(element, {key, width});
         return width;
     }
     function recordings() {
@@ -462,6 +467,7 @@
     const observer = new MutationObserver(records => {
         if (records.some(r => {
             const target=r.target.nodeType===Node.ELEMENT_NODE?r.target:r.target.parentElement;
+            if (target?.closest('.ex-audio-btn,.drill-listen-btn,.drill-record-btn,.play-recording-btn')) return false;
             const sharedContent=target?.closest('.prompt-label,.drill-cue-cell,.recording-actions,.example-box');
             const targetResult=document.body.matches('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page')&&target?.closest('.recording-result,.result-text');
             return sharedContent||targetResult||[...r.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&(n.matches('table.recording-table,.example-box')||n.querySelector('table.recording-table,.example-box')));
@@ -476,6 +482,6 @@
     window.addEventListener('resize', schedule);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
     else schedule();
-    document.fonts.ready.then(() => { measures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
-    document.fonts.addEventListener('loadingdone', () => { measures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
+    document.fonts.ready.then(() => { measures = new WeakMap(); renderedMeasures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
+    document.fonts.addEventListener('loadingdone', () => { measures = new WeakMap(); renderedMeasures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
 })();
