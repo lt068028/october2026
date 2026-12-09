@@ -5,6 +5,56 @@ const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let scriptMode='kanji',hintMode='hover',speechStyle='formal';
 let englishCues=false;
+const translationManager = window.DrillTranslation
+    ? window.DrillTranslation.createManager({ preset: 'japanese', idPrefix: 'p82-translation-tip' })
+    : null;
+const P82_TRANSLATIONS = {
+    'ex1-0': { en: 'I drink something.', de: 'Ich trinke etwas.', it: 'Bevo qualcosa.', fr: 'Je bois quelque chose.', es: 'Bebo algo.' },
+    'ex1-1': { en: 'I drink nothing.', de: 'Ich trinke nichts.', it: 'Non bevo niente.', fr: 'Je ne bois rien.', es: 'No bebo nada.' },
+    'ex1-2': { en: 'I drink anything.', de: 'Ich trinke alles.', it: 'Bevo qualsiasi cosa.', fr: 'Je bois n’importe quoi.', es: 'Bebo cualquier cosa.' },
+    'something-0': { en: 'I talk about something in class.', de: 'Ich spreche im Unterricht über etwas.', it: 'Parlo di qualcosa a lezione.', fr: 'Je parle de quelque chose en cours.', es: 'Hablo de algo en clase.' },
+    'something-1': { en: 'I learn something at school.', de: 'Ich lerne etwas in der Schule.', it: 'Imparo qualcosa a scuola.', fr: 'J’apprends quelque chose à l’école.', es: 'Aprendo algo en la escuela.' },
+    'something-2': { en: 'I teach something at college.', de: 'Ich unterrichte etwas an der Universität.', it: 'Insegno qualcosa all’università.', fr: 'J’enseigne quelque chose à l’université.', es: 'Enseño algo en la universidad.' },
+    'something-3': { en: 'I ask the teacher something.', de: 'Ich frage den Lehrer etwas.', it: 'Chiedo qualcosa all’insegnante.', fr: 'Je demande quelque chose au professeur.', es: 'Le pregunto algo al profesor.' },
+    'ex2-something': { en: 'Do you watch anything?', de: 'Schaust du etwas?', it: 'Guardi qualcosa?', fr: 'Regardes-tu quelque chose ?', es: '¿Ves algo?' },
+    'ex2-what': { en: 'What do you watch?', de: 'Was schaust du?', it: 'Cosa guardi?', fr: 'Que regardes-tu ?', es: '¿Qué ves?' },
+    'contrast-0-something': { en: 'Do you read anything?', de: 'Liest du etwas?', it: 'Leggi qualcosa?', fr: 'Lis-tu quelque chose ?', es: '¿Lees algo?' },
+    'contrast-0-what': { en: 'What do you read?', de: 'Was liest du?', it: 'Cosa leggi?', fr: 'Que lis-tu ?', es: '¿Qué lees?' },
+    'contrast-1-something': { en: 'Do you write anything?', de: 'Schreibst du etwas?', it: 'Scrivi qualcosa?', fr: 'Écris-tu quelque chose ?', es: '¿Escribes algo?' },
+    'contrast-1-what': { en: 'What do you write?', de: 'Was schreibst du?', it: 'Cosa scrivi?', fr: 'Qu’écris-tu ?', es: '¿Qué escribes?' },
+    'contrast-2-something': { en: 'Do you take photos of anything?', de: 'Fotografierst du etwas?', it: 'Fotografi qualcosa?', fr: 'Prends-tu quelque chose en photo ?', es: '¿Fotografías algo?' },
+    'contrast-2-what': { en: 'What do you take photos of?', de: 'Was fotografierst du?', it: 'Cosa fotografi?', fr: 'Que prends-tu en photo ?', es: '¿Qué fotografías?' },
+    'contrast-3-something': { en: 'Do you cut anything?', de: 'Schneidest du etwas?', it: 'Tagli qualcosa?', fr: 'Coupes-tu quelque chose ?', es: '¿Cortas algo?' },
+    'contrast-3-what': { en: 'What do you cut?', de: 'Was schneidest du?', it: 'Cosa tagli?', fr: 'Que coupes-tu ?', es: '¿Qué cortas?' },
+    'ex3-q': { en: 'Will you buy anything as a souvenir?', de: 'Kaufst du etwas als Souvenir?', it: 'Compri qualcosa come souvenir?', fr: 'Achètes-tu quelque chose comme souvenir ?', es: '¿Compras algo de recuerdo?' },
+    'ex3-yes': { en: 'Yes, I will buy something.', de: 'Ja, ich kaufe etwas.', it: 'Sì, compro qualcosa.', fr: 'Oui, j’achète quelque chose.', es: 'Sí, compro algo.' },
+    'ex3-no': { en: 'No, I won’t buy anything.', de: 'Nein, ich kaufe nichts.', it: 'No, non compro niente.', fr: 'Non, je n’achète rien.', es: 'No, no compro nada.' },
+    'yn-0-q': { en: 'Will you do anything on your birthday?', de: 'Machst du etwas an deinem Geburtstag?', it: 'Fai qualcosa per il tuo compleanno?', fr: 'Fais-tu quelque chose pour ton anniversaire ?', es: '¿Haces algo en tu cumpleaños?' },
+    'yn-0-a:yes': { en: 'Yes, I will do something.', de: 'Ja, ich mache etwas.', it: 'Sì, faccio qualcosa.', fr: 'Oui, je fais quelque chose.', es: 'Sí, hago algo.' },
+    'yn-0-a:no': { en: 'No, I won’t do anything.', de: 'Nein, ich mache nichts.', it: 'No, non faccio niente.', fr: 'Non, je ne fais rien.', es: 'No, no hago nada.' },
+    'yn-1-q': { en: 'Will you take anything to the party?', de: 'Bringst du etwas zur Party mit?', it: 'Porti qualcosa alla festa?', fr: 'Apportes-tu quelque chose à la fête ?', es: '¿Llevas algo a la fiesta?' },
+    'yn-1-a:yes': { en: 'Yes, I will take something.', de: 'Ja, ich bringe etwas mit.', it: 'Sì, porto qualcosa.', fr: 'Oui, j’apporte quelque chose.', es: 'Sí, llevo algo.' },
+    'yn-1-a:no': { en: 'No, I won’t take anything.', de: 'Nein, ich bringe nichts mit.', it: 'No, non porto niente.', fr: 'Non, je n’apporte rien.', es: 'No, no llevo nada.' },
+    'yn-2-q': { en: 'Do you eat anything for a snack?', de: 'Isst du etwas als Snack?', it: 'Mangi qualcosa per merenda?', fr: 'Manges-tu quelque chose pour le goûter ?', es: '¿Comes algo de merienda?' },
+    'yn-2-a:yes': { en: 'Yes, I eat something.', de: 'Ja, ich esse etwas.', it: 'Sì, mangio qualcosa.', fr: 'Oui, je mange quelque chose.', es: 'Sí, como algo.' },
+    'yn-2-a:no': { en: 'No, I don’t eat anything.', de: 'Nein, ich esse nichts.', it: 'No, non mangio niente.', fr: 'Non, je ne mange rien.', es: 'No, no como nada.' },
+    'yn-3-q': { en: 'Will you borrow anything from a friend?', de: 'Leihst du dir etwas von einem Freund?', it: 'Prendi in prestito qualcosa da un amico?', fr: 'Empruntes-tu quelque chose à un ami ?', es: '¿Pides algo prestado a un amigo?' },
+    'yn-3-a:yes': { en: 'Yes, I will borrow something.', de: 'Ja, ich leihe mir etwas.', it: 'Sì, prendo qualcosa in prestito.', fr: 'Oui, j’emprunte quelque chose.', es: 'Sí, pido algo prestado.' },
+    'yn-3-a:no': { en: 'No, I won’t borrow anything.', de: 'Nein, ich leihe mir nichts.', it: 'No, non prendo niente in prestito.', fr: 'Non, je n’emprunte rien.', es: 'No, no pido nada prestado.' },
+    'yn-4-q': { en: 'Do you attach anything to your smartphone?', de: 'Befestigst du etwas an deinem Smartphone?', it: 'Attacchi qualcosa allo smartphone?', fr: 'Attaches-tu quelque chose à ton smartphone ?', es: '¿Le pones algo a tu smartphone?' },
+    'yn-4-a:yes': { en: 'Yes, I attach something.', de: 'Ja, ich befestige etwas.', it: 'Sì, attacco qualcosa.', fr: 'Oui, j’attache quelque chose.', es: 'Sí, le pongo algo.' },
+    'yn-4-a:no': { en: 'No, I don’t attach anything.', de: 'Nein, ich befestige nichts.', it: 'No, non attacco niente.', fr: 'Non, je n’attache rien.', es: 'No, no le pongo nada.' },
+    'ex4-q': { en: 'What kind of shoes do you wear?', de: 'Was für Schuhe trägst du?', it: 'Che tipo di scarpe indossi?', fr: 'Quel genre de chaussures portes-tu ?', es: '¿Qué tipo de zapatos llevas?' },
+    'ex4-a': { en: 'I wear anything.', de: 'Ich trage alles.', it: 'Indosso qualsiasi cosa.', fr: 'Je porte n’importe quoi.', es: 'Llevo cualquier cosa.' },
+    'any-0-q': { en: 'What kind of food do you make?', de: 'Was für Gerichte kochst du?', it: 'Che tipo di piatti prepari?', fr: 'Quel genre de plats cuisines-tu ?', es: '¿Qué tipo de comida preparas?' },
+    'any-0-a': { en: 'I make anything.', de: 'Ich koche alles.', it: 'Preparo qualsiasi cosa.', fr: 'Je cuisine n’importe quoi.', es: 'Preparo cualquier cosa.' },
+    'any-1-q': { en: 'What kind of songs do you sing?', de: 'Was für Lieder singst du?', it: 'Che tipo di canzoni canti?', fr: 'Quel genre de chansons chantes-tu ?', es: '¿Qué tipo de canciones cantas?' },
+    'any-1-a': { en: 'I sing anything.', de: 'Ich singe alles.', it: 'Canto qualsiasi cosa.', fr: 'Je chante n’importe quoi.', es: 'Canto cualquier cosa.' },
+    'any-2-q': { en: 'What kind of hats do you wear?', de: 'Was für Hüte trägst du?', it: 'Che tipo di cappelli porti?', fr: 'Quel genre de chapeaux portes-tu ?', es: '¿Qué tipo de sombreros llevas?' },
+    'any-2-a': { en: 'I wear anything.', de: 'Ich trage alles.', it: 'Porto qualsiasi cosa.', fr: 'Je porte n’importe quoi.', es: 'Llevo cualquier cosa.' }
+};
+const translationKeyFor = r => (r.mode === 'reply' && !String(r.id).startsWith('ex')) ? `${r.id}:${r.answer}` : r.id;
+let isRendering = false;
 let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map();
@@ -352,8 +402,9 @@ function restoreDrillButton(b) {
 }
 
 function stopPlayback(isNaturalFinish = false, skipSync = false) {
+    const hadActive = Boolean(utterance || playingAudio || activeExButton || relayKey || playButton);
     playbackGen++;
-    DrillAudio.invalidatePlayback();
+    if (hadActive) DrillAudio.invalidatePlayback();
     // Detach callbacks before cancel: browsers may deliver an error synchronously.
     if (utterance) {
         utterance.onend = null;
@@ -363,20 +414,19 @@ function stopPlayback(isNaturalFinish = false, skipSync = false) {
         playingAudio.onended = null;
         playingAudio.onerror = null;
     }
-    try {
-        window.speechSynthesis?.pause();
-        window.speechSynthesis?.cancel();
-    } catch (e) {}
+    if (hadActive) {
+        try {
+            window.speechSynthesis?.pause();
+            window.speechSynthesis?.cancel();
+        } catch (e) {}
+    }
 
     if (playingAudio) {
         try {
             playingAudio.pause();
             playingAudio.currentTime = 0;
             playingAudio.src = "";
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+        } catch (e) {}
         playingAudio = null;
     }
 
@@ -423,7 +473,7 @@ function stopPlayback(isNaturalFinish = false, skipSync = false) {
     }
 
     utterance = null;
-    sync();
+    if (!skipSync && hadActive) sync();
 }
 
 function markExPlaying(b) {
@@ -523,10 +573,7 @@ function setupPreferredVoice82() {
         let savedName = null;
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY82);
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+        } catch (e) {}
 
         let selected = savedName
             ? japanese.find(v => v.name === savedName)
@@ -618,10 +665,7 @@ function setupPreferredVoice82() {
                             VOICE_STORAGE_KEY82,
                             selectEl.value
                         );
-                    } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                    } catch (e) {}
                     setupPreferredVoice82();
                 });
             }
@@ -642,8 +686,9 @@ function setupPreferredVoice82() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    selectEl.disabled = false;
-                    if (btn) btn.disabled = false;
+                    const locked = Boolean(session || preparing || activeExButton || playButton || relayKey);
+                    selectEl.disabled = locked;
+                    if (btn) btn.disabled = locked;
                     japanese.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.name;
@@ -663,10 +708,7 @@ function setupPreferredVoice82() {
                                 event.stopPropagation();
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY82, v.name);
-                                } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                                } catch (e) {}
                                 menu.hidden = true;
                                 if (btn) btn.setAttribute('aria-expanded', 'false');
                                 setupPreferredVoice82();
@@ -709,6 +751,10 @@ if (window.speechSynthesis) {
 
 function speak(text, b, done, relay = false) {
     if (!relay) {
+        if (b && stoppedExButton === b && (performance.now() - stoppedExTime) < 150) {
+            stoppedExButton = null;
+            return;
+        }
         if (b && stoppedDrillButtons.has(b) && (performance.now() - stoppedDrillTime) < 150) {
             stoppedDrillButtons.clear();
             return;
@@ -717,7 +763,7 @@ function speak(text, b, done, relay = false) {
             stopPlayback();
             return;
         }
-        stopPlayback();
+        stopPlayback(false, true);
     }
 
     if (!window.speechSynthesis) {
@@ -793,7 +839,7 @@ function playRecording(key, b) {
         return;
     }
 
-    stopPlayback();
+    stopPlayback(false, true);
 
     const gen = playbackGen;
     playingAudio = new Audio(value.url);
@@ -869,16 +915,24 @@ function findDiff(actual, references) {
 function showResult(key,notice='') {
     const v=views.get(key);if(!v)return;
     const value=saved.get(key);
+    let noticeHandledInMain=false;
     v.result.classList.remove('not-recorded-yet');
     v.result.classList.remove('recording-status');
     v.result.replaceChildren();
-    v.mainRow.replaceChildren(v.result);
+    if(v.sttActions){
+        v.sttActions.replaceChildren();
+        if(v.translationControl)v.sttActions.append(v.translationControl);
+        v.mainRow.replaceChildren(v.sttActions,v.result);
+    }else{
+        v.mainRow.replaceChildren(v.result);
+    }
     v.subRow.replaceChildren();v.subRow.hidden=true;
     v.correction.replaceChildren();v.correction.hidden=true;
     v.feedback.replaceChildren();v.feedback.hidden=true;
     if(session?.key===key){
         v.result.classList.add('recording-status');
         v.result.textContent='Recording...';
+        v.translationControl?.setVisible(false);
         return;
     }
     if(value?.raw) {
@@ -928,7 +982,8 @@ function showResult(key,notice='') {
             v.feedback.textContent=value.feedback.label;v.feedback.dataset.tone=value.feedback.tone;v.feedback.hidden=false;
         }
     }else if(value?.url || notice === 'No transcription available.') {
-        v.result.textContent='No transcription available.';
+        v.result.append(node('span','result-notice p81-notice','No transcription available.'));
+        if(notice === 'No transcription available.')noticeHandledInMain=true;
     }else {
         v.result.textContent='… Not yet';
         v.result.classList.add('not-recorded-yet');
@@ -938,15 +993,19 @@ function showResult(key,notice='') {
         const play=button(playIcon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');
         play.classList.add('play-recording-btn');
         play.dataset.audioRole = 'play';
-        v.mainRow.append(play);
+        if(v.sttActions){
+            if(v.translationControl)v.sttActions.insertBefore(play,v.translationControl);
+            else v.sttActions.append(play);
+        }else{
+            v.mainRow.append(play);
+        }
     }
-    if(notice && (value?.raw || value?.url || notice !== 'No transcription available.')){
-        const note=document.createElement('span');
-        note.className='p81-notice';
-        note.textContent=notice;
-        v.subRow.append(note);
+    if(notice && !noticeHandledInMain){
+        v.subRow.append(node('span','result-notice p81-notice',notice));
         v.subRow.hidden=false;
     }
+    if(value?.raw?.trim() || value?.url || notice)translationManager?.markEligible(key);
+    v.translationControl?.setVisible(false);
 }
 function node(tag,className='',text=''){const e=document.createElement(tag);e.className=className;e.textContent=text;return e;}
 
@@ -1037,12 +1096,19 @@ function addExample(root,si){
    listen.setAttribute('aria-label','例を聞く');
   }
   const text=node('span','p81-model');
+  const translation=translationManager?.createControl(r.id,language=>P82_TRANSLATIONS[r.id]?.[language]||'',true);
   if(si<2){
    const japanese=node('span','p82-model-japanese');
    japanese.innerHTML=modelHTML(r,{withWordTooltips:false});
    text.append(japanese);
    if(r.translation)text.append(exampleTranslation(r.translation,'p82-model-translation'));
-  }else text.innerHTML=modelHTML(r,{withWordTooltips:false});
+   if(translation)text.append(translation);
+  }else{
+   const modelText=node('span','p00-model-text');
+   modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
+   text.append(modelText);
+   if(translation)text.append(translation);
+  }
   row.append(kind,cue,arrow,listen,text);
   ex.append(row);
  });
@@ -1110,20 +1176,28 @@ function updateYnChoice(rowId, value) {
  const nextRow=makeRow(rowId,{...spec,mode:'reply',answer:value},{kind:'A',qa:'response',yn:true,unselected:false});
  const newKey=keyFor(nextRow);
  v.r=nextRow;
+ v.translationControl?.setEligibilityKey(newKey);
  if(oldKey!==newKey){views.delete(oldKey);views.set(newKey,v);}
  v.cue?.querySelectorAll('.answer-choice').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.answer===value)));
  showResult(newKey);
  sync();
 }
 function render(){
- updateUnlearnedLexicon();
- const root=$('drill1Container');root.replaceChildren();views.clear();
- sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');if(si===3){const title=scriptMode==='kanji'?section.title:displayKana(section.title);const parts=title.split('[Sneak Peek]');heading.append(document.createTextNode(parts[0]),node('span','p82-sneak-peek','SNEAK PEEK'),document.createTextNode(parts[1]||''));}else heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon());if(si===2){desc.append(document.createTextNode('Ask with '+(scriptMode==='kanji'?'何か':'なにか')+' (unspecified item). For '),window.AnswerIcons.create('no',true),document.createTextNode(' (Negative), use '+(scriptMode==='kanji'?(speechStyle==='formal'?'何も〜ません':'何も〜ない'):(speechStyle==='formal'?'なにも〜ません':'なにも〜ない'))+' (none).'));}else desc.append(document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
- rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
- rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
- if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',23):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});root.append(group);});ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
+ isRendering=true;
+ try{
+  translationManager?.clearControls();
+  updateUnlearnedLexicon();
+  const root=$('drill1Container');views.clear();
+  const frag=document.createDocumentFragment();
+  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');if(si===3){const title=scriptMode==='kanji'?section.title:displayKana(section.title);const parts=title.split('[Sneak Peek]');heading.append(document.createTextNode(parts[0]),node('span','p82-sneak-peek','SNEAK PEEK'),document.createTextNode(parts[1]||''));}else heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon());if(si===2){desc.append(document.createTextNode('Ask with '+(scriptMode==='kanji'?'何か':'なにか')+' (unspecified item). For '),window.AnswerIcons.create('no',true),document.createTextNode(' (Negative), use '+(scriptMode==='kanji'?(speechStyle==='formal'?'何も〜ません':'何も〜ない'):(speechStyle==='formal'?'なにも〜ません':'なにも〜ない'))+' (none).'));}else desc.append(document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
+  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
+  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+  if(r.yn)for(const value of ['yes','no']){const ynLabel=(si===2&&index===0)?(value==='yes'?'Yes':'No'):(value==='yes'?'Affirmative response':'Negative response');const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},(si===2&&index===0)?ynLabel:'');choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
+  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=translationManager?.createControl(key,language=>P82_TRANSLATIONS[translationKeyFor(viewRef.r)]?.[language]||'',false)||null;const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');if(translation)sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
+ }finally{
+  isRendering=false;
+ }
 }
 function renderEnglishCuePanel(){
  const container=$('drill5Container');
@@ -1154,25 +1228,74 @@ function renderEnglishCuePanel(){
  container.append(panel);
 }
 function measureExampleColumns(){
- // Measure uncropped content, not the result of the previous layout pass.
- function intrinsic(element){const copy=element.cloneNode(true);copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t=>t.remove());const isButton=element.matches('button'),comp=getComputedStyle(element);Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:isButton&&comp.display.includes('flex')?'inline-flex':'inline-block',alignItems:comp.alignItems,justifyContent:comp.justifyContent,padding:comp.padding,border:comp.border,boxSizing:comp.boxSizing,width:'max-content',minWidth:isButton?(comp.minWidth!=='0px'&&comp.minWidth!=='auto'?comp.minWidth:'46.8px'):'0',maxWidth:'none',whiteSpace:'nowrap',transform:'none'});element.parentElement.append(copy);let width=copy.getBoundingClientRect().width;if(isButton)width=Math.max(width,46.8);copy.remove();return width;}
+ // Measure uncropped content in a single batched layout pass to avoid per-element forced reflows.
+ const panels=[];
+ const targets=new Set();
  for(const [drillId,widthVar,anchorIndex] of [['drill1','--p82-ex1-concept-width',1],['drill2','--p82-ex2-concept-width',0]]){
   const intro=document.querySelector('#'+drillId+' .example-box');if(!intro)continue;
   const labels=[...intro.querySelectorAll('.p82-concept-label')];
   // Ex1 uses row 2 (〜ません/〜ない + None) and Ex2 uses row 1 (何か + Unspecified) as the 6px anchor.
   const anchor=labels[anchorIndex];if(!anchor)continue;
+  const panel={
+   intro,widthVar,labels,anchor,
+   cues:[...intro.querySelectorAll('.p81-example-cue')],
+   arrows:[...intro.querySelectorAll('.p81-arrow')],
+   buttons:[...intro.querySelectorAll('.p81-example-row > button')],
+   models:[...intro.querySelectorAll('.p82-model-japanese')],
+   transBtns:[...intro.querySelectorAll('.p81-model > .translation-control')],
+   anchorJa:anchor.querySelector('.p82-concept-japanese'),
+   anchorEn:anchor.querySelector('.p82-concept-english'),
+   modelTrans:intro.querySelector('.p82-model-translation')
+  };
+  panels.push(panel);
+  for(const label of labels){const ja=label.querySelector('.p82-concept-japanese');if(ja)targets.add(ja);}
+  if(panel.anchorJa)targets.add(panel.anchorJa);
+  if(panel.anchorEn)targets.add(panel.anchorEn);
+  for(const el of [...panel.cues,...panel.arrows,...panel.buttons,...panel.models,...panel.transBtns])targets.add(el);
+ }
+ if(!panels.length)return;
+ // Phase 1 (READ): snapshot computed styles and container metrics before mutating DOM.
+ const panelMetrics=panels.map(panel=>{
+  const style=getComputedStyle(panel.intro);
+  const available=panel.intro.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  const gap=parseFloat(style.columnGap);
+  const englishStyle=getComputedStyle(panel.anchorEn);
+  const englishMinimum=parseFloat(englishStyle.fontSize)*1.5+['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+parseFloat(englishStyle[key]),0);
+  const transFontSize=parseFloat(getComputedStyle(panel.modelTrans).fontSize);
+  return {panel,available,gap,englishMinimum,transFontSize};
+ });
+ const clones=[];
+ for(const element of targets){
+  const isButton=element.matches('button'),comp=getComputedStyle(element);
+  const copy=element.cloneNode(true);
+  copy.querySelectorAll('.tooltip-tip,.custom-tip-box,.translation-language-menu').forEach(t=>t.remove());
+  Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:isButton&&comp.display.includes('flex')?'inline-flex':'inline-block',alignItems:comp.alignItems,justifyContent:comp.justifyContent,padding:comp.padding,border:comp.border,boxSizing:comp.boxSizing,width:'max-content',minWidth:isButton?(comp.minWidth!=='0px'&&comp.minWidth!=='auto'?comp.minWidth:'46.8px'):'0',maxWidth:'none',whiteSpace:'nowrap',transform:'none'});
+  clones.push({element,copy,isButton,parent:element.parentElement});
+ }
+ // Phase 2 (WRITE): append all clones together.
+ for(const item of clones)item.parent.append(item.copy);
+ // Phase 3 (READ): measure all widths in one layout pass.
+ const widths=new Map();
+ for(const item of clones){
+  let width=item.copy.getBoundingClientRect().width;
+  if(item.isButton)width=Math.max(width,46.8);
+  widths.set(item.element,width);
+ }
+ // Phase 4 (WRITE): remove clones and write CSS custom properties & layout attributes.
+ for(const item of clones)item.copy.remove();
+ const intrinsic=el=>widths.get(el)||0;
+ for(const {panel,available,gap,englishMinimum,transFontSize} of panelMetrics){
+  const {intro,widthVar,labels,anchorJa,anchorEn}=panel;
   let japaneseWidth=0;
   for(const label of labels){const width=intrinsic(label.querySelector('.p82-concept-japanese'));label.style.setProperty('--p82-japanese-width',width+'px');japaneseWidth=Math.max(japaneseWidth,width);}
-  const natural=intrinsic(anchor.querySelector('.p82-concept-japanese'))+intrinsic(anchor.querySelector('.p82-concept-english'))+6;
+  const natural=intrinsic(anchorJa)+intrinsic(anchorEn)+6;
   intro.style.setProperty(widthVar,natural+'px');intro.style.setProperty('--p82-concept-natural',natural+'px');
-  const style=getComputedStyle(intro),available=intro.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),gap=parseFloat(style.columnGap);
-  const max=selector=>Math.max(...[...intro.querySelectorAll(selector)].map(e=>intrinsic(e)));
-  const cue=max('.p81-example-cue'),arrow=max('.p81-arrow'),button=Math.max(max('.p81-example-row > button'),46.8),model=max('.p82-model-japanese');
+  const maxOf=els=>els.length?Math.max(...els.map(intrinsic)):0;
+  const cue=maxOf(panel.cues),arrow=maxOf(panel.arrows),button=Math.max(maxOf(panel.buttons),46.8),model=maxOf(panel.models);
+  const transBtn=maxOf(panel.transBtns);
   // Retain an ellipsis-sized, focusable English target before moving a model.
-  const englishStyle=getComputedStyle(anchor.querySelector('.p82-concept-english'));
-  const englishMinimum=parseFloat(englishStyle.fontSize)*1.5+['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].reduce((sum,key)=>sum+parseFloat(englishStyle[key]),0);
   const minimumLabel=japaneseWidth+6+englishMinimum;
-  const translationMinimum=parseFloat(getComputedStyle(intro.querySelector('.p82-model-translation')).fontSize)*1.5+4;
+  const translationMinimum=transFontSize*1.5+4+(transBtn>0?transBtn+12:0);
   const fixed=cue+arrow+button;
   const inline=available>=minimumLabel+fixed+4*gap+model+translationMinimum;
   const grouped=available>=minimumLabel+fixed+3*gap;
@@ -1191,7 +1314,15 @@ function sync() {
     const exPlaying = Boolean(activeExButton);
     const drPlaying = Boolean(playButton || relayKey);
     const settingsLocked = recBusy || exPlaying || drPlaying;
-    document.querySelectorAll('.compact-settings button,.compact-settings input,#voiceSelect').forEach(e => e.disabled = settingsLocked);
+    document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e => e.disabled = settingsLocked);
+    const voiceLocked = settingsLocked || !preferredVoice81;
+    document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e => e.disabled = voiceLocked);
+    if (settingsLocked) {
+        const voiceMenu = $('voiceDropdownMenu');
+        if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
+        const voiceBtn = $('voiceDropdownBtn');
+        if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
+    }
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {
@@ -1208,25 +1339,37 @@ function sync() {
                 b.disabled = true;
                 b.dataset.selectionHelp = v.r.qa === 'response' ? 'Choose Yes/No first.' : v.r.comparison ? 'Choose an adjective that matches the label.' : 'Choose an expression first.';
             }
+        } else {
+            for (const b of [v.listen, v.rec]) {
+                delete b.dataset.selectionHelp;
+            }
         }
         const isCurrentRecording = session?.key === key;
         const canStop = isCurrentRecording && session.manual && !session.stopping;
+        const nextRecVisual = canStop ? 'stop' : (v.rec.dataset.introTip && !isCurrentRecording ? 'mic-tip' : 'mic');
         if (canStop) {
             v.rec.disabled = false;
             v.rec.classList.add('stop-btn-active');
             v.rec.removeAttribute('title');
             v.rec.setAttribute('aria-label', '録音を停止');
-            if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('stop', 20, '', 'regular')); }
+            if (v.rec.dataset.recVisualState !== nextRecVisual) {
+                v.rec.dataset.recVisualState = nextRecVisual;
+                v.rec.classList.remove('custom-tip-wrap');
+                if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('stop', 20, '', 'regular')); }
+            }
         } else {
             v.rec.classList.remove('stop-btn-active');
             v.rec.removeAttribute('title');
             v.rec.setAttribute('aria-label', '音声を録音する');
-            if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('mic', 23)); }
-            if (v.rec.dataset.introTip && !isCurrentRecording) {
-                v.rec.classList.add('custom-tip-wrap');
-                v.rec.append(node('span', 'custom-tip-box', v.rec.dataset.introTip));
-            } else {
-                v.rec.classList.remove('custom-tip-wrap');
+            if (v.rec.dataset.recVisualState !== nextRecVisual) {
+                v.rec.dataset.recVisualState = nextRecVisual;
+                if (window.FluentIcons) { v.rec.replaceChildren(window.FluentIcons.create('mic', 20)); }
+                if (nextRecVisual === 'mic-tip') {
+                    v.rec.classList.add('custom-tip-wrap');
+                    v.rec.append(node('span', 'custom-tip-box', v.rec.dataset.introTip));
+                } else {
+                    v.rec.classList.remove('custom-tip-wrap');
+                }
             }
             v.rec.disabled = Boolean(recBusy || exPlaying || drPlaying || v.r.unselected);
         }
@@ -1279,7 +1422,7 @@ function record(key, r) {
         return;
     }
 
-    stopPlayback();
+    stopPlayback(false, true);
     preparing = true;
     sync();
 
@@ -1594,12 +1737,21 @@ function buildCumulativeCopyText82(targetSi) {
     return blocks.join('\n\n');
 }
 function updateCopyButtons82() {
+    if (isRendering) return;
+    const busy = Boolean(session || preparing);
+    const hasBySection = [false, false, false, false];
+    if (saved.size > 0) {
+        views.forEach((v, key) => {
+            if (v.r.unselected || hasBySection[v.si]) return;
+            const raw = saved.get(key)?.raw;
+            if (typeof raw === 'string' && raw.trim()) hasBySection[v.si] = true;
+        });
+    }
     for (let si = 0; si < 4; si += 1) {
-        const hasOwn = entriesFor82(si).length > 0;
         const area = document.querySelector('.p82-copy-area[data-drill-index="' + si + '"]');
         const button = area?.querySelector('.p82-copy-button');
         if (!button) continue;
-        button.disabled = Boolean(session || preparing) || !hasOwn;
+        button.disabled = busy || !hasBySection[si];
         button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     }
 }

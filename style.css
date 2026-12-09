@@ -4628,9 +4628,19 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
 .practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-model {
     grid-column: 5;
     display: flex;
+    flex-direction: row;
+    width: 100%;
     align-items: baseline;
     gap: 4px;
     min-width: 0;
+}
+.practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-model:has(> .translation-control) {
+    gap: 8px;
+}
+.practice82-page:not(.practice96-page) :is(#drill1,#drill2) .p81-model > .translation-control {
+    flex: none;
+    margin-left: auto;
+    align-self: center;
 }
 .practice82-page :is(#drill1,#drill2) .p82-model-japanese { flex: 0 1 auto; min-width: 0; }
 .practice82-page :is(#drill1,#drill2) .p82-model-japanese :is(.tooltip-wrap,.p82-indefinite) { white-space: nowrap; }
@@ -5910,8 +5920,10 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
     max-width: 100%;
     margin: 0 !important;
     text-align: right;
-    white-space: normal;
     overflow-wrap: anywhere;
+}
+.uebung11-page .recording-controls > .recording-result > .result-main-row > .result-text {
+    white-space: normal;
 }
 :is(.practice82-page, .uebung11-page) .recording-controls > .recording-result > .result-main-row > .play-recording-btn {
     flex-shrink: 0;
