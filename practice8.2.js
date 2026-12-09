@@ -1236,13 +1236,17 @@ function measureExampleColumns(){
   const labels=[...intro.querySelectorAll('.p82-concept-label')];
   // Ex1 uses row 2 (〜ません/〜ない + None) and Ex2 uses row 1 (何か + Unspecified) as the 6px anchor.
   const anchor=labels[anchorIndex];if(!anchor)continue;
+  const modelRows=[...intro.querySelectorAll('.p81-model')].map(row=>({
+   ja:row.querySelector('.p82-model-japanese'),
+   trans:row.querySelector('.p82-model-translation'),
+   btn:row.querySelector(':scope > .translation-control')
+  }));
   const panel={
    intro,widthVar,labels,anchor,
    cues:[...intro.querySelectorAll('.p81-example-cue')],
    arrows:[...intro.querySelectorAll('.p81-arrow')],
    buttons:[...intro.querySelectorAll('.p81-example-row > button')],
-   models:[...intro.querySelectorAll('.p82-model-japanese')],
-   transBtns:[...intro.querySelectorAll('.p81-model > .translation-control')],
+   modelRows,
    anchorJa:anchor.querySelector('.p82-concept-japanese'),
    anchorEn:anchor.querySelector('.p82-concept-english'),
    modelTrans:intro.querySelector('.p82-model-translation')
@@ -1251,7 +1255,12 @@ function measureExampleColumns(){
   for(const label of labels){const ja=label.querySelector('.p82-concept-japanese');if(ja)targets.add(ja);}
   if(panel.anchorJa)targets.add(panel.anchorJa);
   if(panel.anchorEn)targets.add(panel.anchorEn);
-  for(const el of [...panel.cues,...panel.arrows,...panel.buttons,...panel.models,...panel.transBtns])targets.add(el);
+  for(const el of [...panel.cues,...panel.arrows,...panel.buttons])targets.add(el);
+  for(const r of modelRows){
+   if(r.ja)targets.add(r.ja);
+   if(r.trans)targets.add(r.trans);
+   if(r.btn)targets.add(r.btn);
+  }
  }
  if(!panels.length)return;
  // Phase 1 (READ): snapshot computed styles and container metrics before mutating DOM.
@@ -1291,16 +1300,21 @@ function measureExampleColumns(){
   const natural=intrinsic(anchorJa)+intrinsic(anchorEn)+6;
   intro.style.setProperty(widthVar,natural+'px');intro.style.setProperty('--p82-concept-natural',natural+'px');
   const maxOf=els=>els.length?Math.max(...els.map(intrinsic)):0;
-  const cue=maxOf(panel.cues),arrow=maxOf(panel.arrows),button=Math.max(maxOf(panel.buttons),46.8),model=maxOf(panel.models);
-  const transBtn=maxOf(panel.transBtns);
-  // Retain an ellipsis-sized, focusable English target before moving a model.
+  const cue=maxOf(panel.cues),arrow=maxOf(panel.arrows),button=Math.max(maxOf(panel.buttons),46.8);
+  // Require full uncropped Japanese + inline English + Dictionary button width before staying inline.
   const minimumLabel=japaneseWidth+6+englishMinimum;
-  const translationMinimum=transFontSize*1.5+4+(transBtn>0?transBtn+12:0);
+  const requiredModelWidth=panel.modelRows.reduce((maxW,r)=>{
+   const rowJa=r.ja?intrinsic(r.ja):0;
+   const rowTrans=r.trans?Math.max(transFontSize*1.5,intrinsic(r.trans)):0;
+   const rowBtn=r.btn?intrinsic(r.btn):0;
+   const rowFull=rowJa+rowTrans+(rowBtn>0?rowBtn+16:4)+2;
+   return Math.max(maxW,rowFull);
+  },0);
   const fixed=cue+arrow+button;
-  const inline=available>=minimumLabel+fixed+4*gap+model+translationMinimum;
+  const inline=available>=minimumLabel+fixed+4*gap+requiredModelWidth;
   const grouped=available>=minimumLabel+fixed+3*gap;
   intro.dataset.layout=inline?'inline':grouped?'model-below':'compact';
-  const room=available-fixed-(inline?4*gap+model+translationMinimum:3*gap);
+  const room=available-fixed-(inline?4*gap+requiredModelWidth:3*gap);
   intro.style.setProperty('--p82-concept-track',Math.min(natural,Math.max(minimumLabel,room))+'px');
   intro.style.setProperty('--p82-example-cue-width',cue+'px');
   intro.style.setProperty('--p82-example-arrow-width',arrow+'px');intro.style.setProperty('--p82-example-button-width',button+'px');

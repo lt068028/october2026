@@ -685,10 +685,41 @@ async function runPageCheck(browser, port, pageFile) {
           mainFullWidthGap: longWrap && longMain ? +Math.abs(longWrap.getBoundingClientRect().width - longMain.getBoundingClientRect().width).toFixed(1) : -1
         };
 
-        return { overflow, nyRightGap, shortRightGap, subRowClearsActions, wrappedInfo };
+        // Example model text vs .translation-control intersection check (Range.getClientRects)
+        const exIntersections = [];
+        for (const trCtrl of document.querySelectorAll('.example-box .translation-control')) {
+          if (trCtrl.hidden) continue;
+          const trRect = trCtrl.getBoundingClientRect();
+          if (trRect.width < 1 || trRect.height < 1) continue;
+          const modelHost = trCtrl.parentElement;
+          if (!modelHost) continue;
+          const walker = document.createTreeWalker(modelHost, NodeFilter.SHOW_TEXT);
+          let tn;
+          while ((tn = walker.nextNode())) {
+            if (!tn.nodeValue || !tn.nodeValue.trim()) continue;
+            if (tn.parentElement?.closest('.translation-control, .custom-tip-box, .tooltip-tip, .translation-language-menu, svg')) continue;
+            const range = document.createRange();
+            range.selectNodeContents(tn);
+            for (const rect of range.getClientRects()) {
+              if (rect.width < 0.5 || rect.height < 0.5) continue;
+              const vOv = rect.top < trRect.bottom - 1 && rect.bottom > trRect.top + 1;
+              const hOv = rect.right > trRect.left + 1 && rect.left < trRect.right - 1;
+              if (vOv && hOv) {
+                exIntersections.push({
+                  text: tn.nodeValue.trim().slice(0, 40),
+                  textRight: +rect.right.toFixed(1),
+                  trLeft: +trRect.left.toFixed(1)
+                });
+              }
+            }
+          }
+        }
+
+        return { overflow, nyRightGap, shortRightGap, subRowClearsActions, wrappedInfo, exIntersections };
       });
 
       check(meas.overflow <= 0, `${scheme}/${width}px overflow=${meas.overflow}`);
+      check(meas.exIntersections.length === 0, `${scheme}/${width}px Example text intersected .translation-control: ${JSON.stringify(meas.exIntersections)}`);
       if (meas.nyRightGap !== null) {
         check(meas.nyRightGap >= 0 && meas.nyRightGap <= 2, `${scheme}/${width}px .not-recorded-yet rightGap=${meas.nyRightGap}`);
       }
@@ -708,6 +739,7 @@ async function runPageCheck(browser, port, pageFile) {
 
       metrics.layout[scheme][width] = {
         overflow: meas.overflow,
+        exIntersections: meas.exIntersections.length,
         nyRightGap: meas.nyRightGap,
         shortRightGap: meas.shortRightGap,
         sttWrap: meas.wrappedInfo

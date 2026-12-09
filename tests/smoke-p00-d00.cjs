@@ -186,6 +186,15 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
   }, { rowSelector, exampleModelSelector });
 }
 
+async function setViewportAndSettle(page, width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.waitForFunction(w => window.innerWidth === w, width, { timeout: 5000 });
+  await page.evaluate(async () => {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
 function assertWrappingGeometry(geom, label) {
   assert(geom.docOverflow <= 0, `${label}: horizontal overflow ${geom.docOverflow}`);
   assert(geom.lineRects.length >= 2, `${label}: expected wrapped STT lines >= 2, got ${geom.lineRects.length}`);
@@ -272,8 +281,7 @@ async function runP00Smoke(browser, port) {
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     for (const width of [1440, 600]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.waitForFunction(w => window.innerWidth === w, width, { timeout: 5000 });
+      await setViewportAndSettle(page, width);
       const geom = await measureLayoutGeometry(
         page,
         '#drill1Container .drill-row',
@@ -462,8 +470,7 @@ async function runP00Smoke(browser, port) {
 
   // Wrapping STT geometry at 1440px and 600px
   for (const width of [1440, 600]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.waitForFunction(w => window.innerWidth === w, width, { timeout: 5000 });
+    await setViewportAndSettle(page, width);
     const wrapGeom = await measureLayoutGeometry(
       page,
       '#drill1Container .drill-row',
@@ -538,8 +545,7 @@ async function runD00Smoke(browser, port) {
   for (const scheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme: scheme });
     for (const width of [1440, 600]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.waitForFunction(w => window.innerWidth === w, width, { timeout: 5000 });
+      await setViewportAndSettle(page, width);
       const geom = await measureLayoutGeometry(
         page,
         '#drillsContainer .drill-row',
@@ -718,8 +724,7 @@ async function runD00Smoke(browser, port) {
 
   // Wrapping STT geometry at 1440px and 600px
   for (const width of [1440, 600]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.waitForFunction(w => window.innerWidth === w, width, { timeout: 5000 });
+    await setViewportAndSettle(page, width);
     const wrapGeom = await measureLayoutGeometry(
       page,
       '#drillsContainer .drill-row',
