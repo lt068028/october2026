@@ -441,14 +441,20 @@ for (const [contracted, full] of [
   check(dNon23 && dNon23.cost > 0 && dNon23.red.size > 0,
     'findDiff must NOT treat 開始に as かえしに outside dr2-3-a');
 
-  // Dr2-5 response-word flexibility (omitted / はい / いいえ / うん / ううん / いや) + standalone Incomplete guards
+  // Dr2-5 response-word polarity: omitted or negative words (いいえ/いえ/ううん/いや) accepted; Dr2 A まだ/まだだ/まだだよ + optional ね
   for (const [rowId, style, sample] of [
     ['dr2-1-a', 'formal', 'まだです 今電話します'],
     ['dr2-1-a', 'casual', 'まだだよ 今電話するね'],
-    ['dr2-1-a', 'casual', 'うん まだだよ 今電話するね'],
-    ['dr2-2-a', 'casual', 'うん まだだよ 今閉めるね'],
+    ['dr2-1-a', 'casual', 'まだだ 今電話するね'],
+    ['dr2-1-a', 'casual', 'まだだ 今電話する'],
+    ['dr2-1-a', 'informal', 'まだ 今電話する'],
+    ['dr2-1-a', 'informal', 'まだだよ 今電話するね'],
+    ['dr2-2-a', 'casual', 'まだ 今閉める'],
+    ['dr2-2-a', 'casual', 'ううん まだ 今閉める'],
+    ['dr2-2-a', 'casual', 'いや まだだ 今閉めるね'],
     ['dr2-3-a', 'casual', 'まだだよ 今開始に行くね'],
-    ['dr2-4-a', 'casual', 'はい まだだよ 今借りに行くね'],
+    ['dr2-3-a', 'casual', 'まだ 今返しに行く'],
+    ['dr2-4-a', 'casual', 'いえ まだだよ 今借りに行くね'],
     ['dr3-4-a', 'formal', 'まだ話していません'],
     ['dr4-4-a', 'formal', 'まだ始めていません'],
     ['dr5-4-a', 'casual', 'いいえ 持ってきてない'],
@@ -457,23 +463,54 @@ for (const [contracted, full] of [
   ]) {
     const { r } = getP96Row(rowId, style);
     check(p96.classifyAnswer(sample, r)?.judgment === 'accepted',
-      `Response-word flexibility ${rowId}/${style} "${sample}" should be accepted, got ${p96.classifyAnswer(sample, r)?.judgment}`);
+      `Response-word / Dr2 flexibility ${rowId}/${style} "${sample}" should be accepted, got ${p96.classifyAnswer(sample, r)?.judgment}`);
     const d = p96.findDiff(sample, r.answerRule.accepted, style, r.id);
     check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
-      `Response-word flexibility ${rowId}/${style} "${sample}" findDiff should be 0`);
+      `Response-word / Dr2 flexibility ${rowId}/${style} "${sample}" findDiff should be 0`);
   }
+
+  // Polarity contradiction guard: affirmative response words (はい / うん) on negative answers must be Mismatch
+  for (const [rowId, style, badSample] of [
+    ['dr2-4-a', 'casual', 'はい まだだよ 今借りに行くね'],
+    ['dr2-4-a', 'casual', 'うん まだだよ 今借りに行くね'],
+    ['dr2-2-a', 'casual', 'うん まだだよ 今閉めるね'],
+    ['dr2-2-a', 'casual', 'うんまだ 今閉める'],
+    ['dr2-1-a', 'formal', 'はい まだです 今電話します'],
+    ['dr3-4-a', 'formal', 'はい まだ話していません'],
+    ['dr5-4-a', 'casual', 'はい 持ってきてない'],
+    ['dr5-4-a', 'casual', 'うん 持ってきてない'],
+    ['dr5-4-a', 'formal', 'はい'],
+    ['dr5-4-a', 'casual', 'うん'],
+  ]) {
+    const { r } = getP96Row(rowId, style);
+    check(p96.classifyAnswer(badSample, r)?.judgment === 'mismatch',
+      `Polarity contradiction ${rowId}/${style} "${badSample}" must be mismatch, got ${p96.classifyAnswer(badSample, r)?.judgment}`);
+  }
+
+  // Standalone negative response words remain Incomplete
   for (const [rowId, style, solo] of [
     ['dr2-1-a', 'casual', 'ううん'],
     ['dr2-1-a', 'formal', 'いいえ'],
+    ['dr2-2-a', 'casual', 'いえ'],
     ['dr3-4-a', 'formal', 'いいえ'],
     ['dr4-4-a', 'casual', 'ううん'],
     ['dr5-4-a', 'informal', 'いや'],
-    ['dr5-4-a', 'casual', 'うん'],
-    ['dr5-4-a', 'formal', 'はい'],
   ]) {
     const { r } = getP96Row(rowId, style);
     check(p96.classifyAnswer(solo, r)?.judgment === 'incomplete',
-      `Standalone response word ${rowId}/${style} "${solo}" must be incomplete, got ${p96.classifyAnswer(solo, r)?.judgment}`);
+      `Standalone negative response word ${rowId}/${style} "${solo}" must be incomplete, got ${p96.classifyAnswer(solo, r)?.judgment}`);
+  }
+
+  // Affirmative polarity branch guard (accepts はい/うん/omitted, rejects いいえ/いえ/ううん/いや)
+  {
+    const posCands = p96State.styleAnswerCandidates(
+      { id: 'synthetic-pos-a', qa: 'answer', cueIds: ['hai'], answerRule: { type: 'exact', accepted: ['はい、もう、食べました。'] } },
+      'formal'
+    );
+    check(posCands.includes('もう、食べました。') && posCands.includes('はい、もう、食べました。') && posCands.includes('うん、もう、食べました。'),
+      `Affirmative polarity must include omitted/はい/うん: ${JSON.stringify(posCands)}`);
+    check(!posCands.some(c => /^(?:いいえ|いえ|ううん|いや)/.test(c)),
+      `Affirmative polarity must NOT include negative response words: ${JSON.stringify(posCands)}`);
   }
 
   // Dr3-3 Q1 / A: 運動する / 運動をする both accepted across all 3 styles & Q1 model unified without を

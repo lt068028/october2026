@@ -409,8 +409,10 @@ function styledCandidate(candidate,style,spec){
  value=value.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
  return value;
 }
-const NEG_RESPONSE_WORDS=['いいえ','ううん','いや','はい','うん','いえ'];
-const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|ううん|いや|はい|うん|いえ)[、,\s]*/u;
+const NEG_RESPONSE_WORDS=['いいえ','いえ','ううん','いや'];
+const POS_RESPONSE_WORDS=['はい','うん'];
+const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|いえ|ううん|いや)[、,\s]*/u;
+const LEADING_POS_RESPONSE_RE=/^(?:はい|うん)[、,\s]*/u;
 function styleAnswerCandidates(spec,style){
  const baseSource=spec.answerRule?.accepted||[];
  const source=spec.destinationParticles?.length
@@ -432,6 +434,18 @@ function styleAnswerCandidates(spec,style){
   }
   candidates=expanded;
  }
+ if(String(spec.id||'').startsWith('dr2-')&&spec.qa==='answer'&&style!=='formal'){
+  const expanded=[];
+  for(const v of candidates){
+   expanded.push(v);
+   if(/まだ(?:だよ|だ)?。/u.test(v)){
+    for(const first of ['まだ。','まだだ。','まだだよ。']){
+     expanded.push(v.replace(/まだ(?:だよ|だ)?。/u,first));
+    }
+   }
+  }
+  candidates=expanded;
+ }
  if(style==='casual'){
   candidates.push(...candidates.map(v=>v.replace(/(?<!何)を[、,]?(?=食べ|作|しめ|かえし|かり|飲|読|し|そうじ|書|せんたく|おぼえ|はじめ|見|きっ|わすれ|かっ|もって)/gu,'')));
  }
@@ -442,6 +456,15 @@ function styleAnswerCandidates(spec,style){
    if(!body)continue;
    expanded.push(body);
    for(const rw of NEG_RESPONSE_WORDS)expanded.push(rw+'、'+body);
+  }
+  candidates=expanded;
+ }else if(spec.qa==='answer'&&spec.cueIds?.[0]==='hai'){
+  const expanded=[...candidates];
+  for(const v of candidates){
+   const body=v.replace(LEADING_POS_RESPONSE_RE,'');
+   if(!body)continue;
+   expanded.push(body);
+   for(const rw of POS_RESPONSE_WORDS)expanded.push(rw+'、'+body);
   }
   candidates=expanded;
  }
