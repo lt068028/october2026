@@ -13,42 +13,145 @@
     const measureRoot = measureHost.attachShadow({mode: 'closed'});
     let measures = new WeakMap();
     let renderedMeasures = new WeakMap();
+    let intrinsicCache = new Map();
+    let renderedCache = new Map();
+    let minimumCache = new Map();
+    const CACHE_LIMIT = 4000;
+    const textMeasureCanvas = document.createElement('canvas');
+    const textMeasureContext = textMeasureCanvas.getContext('2d');
+    const IGNORED_INTRINSIC_SELECTOR = '.tooltip-tip,.custom-tip-box,.translation-language-menu';
+    const CUE_UNIT_SELECTOR = '.tooltip-wrap,.target-word,.display-cue-unit,.p81-kind,.p81-cue-button-group,.answer-choice,button,select,input,.uebung00-question-marker,.question-indicator';
     const properties = ['display','box-sizing','font-family','font-size','font-weight','font-style','font-variant','line-height','letter-spacing','word-spacing','text-transform','white-space','word-break','overflow-wrap','padding-top','padding-right','padding-bottom','padding-left','border-top-width','border-right-width','border-bottom-width','border-left-width','border-top-style','border-right-style','border-bottom-style','border-left-style','margin-top','margin-right','margin-bottom','margin-left','gap','column-gap','row-gap','align-items','justify-content','flex-direction','flex-wrap','flex-shrink','flex-grow','flex-basis','vertical-align','grid-auto-flow','grid-column','grid-row'];
-    function intrinsic(element, presentation) {
-        if (!measureHost.isConnected) document.body.append(measureHost);
-        const style = getComputedStyle(element);
-        const key = (presentation === 'category-inline' ? 'category-inline|' : '') + element.innerHTML + style.font + style.letterSpacing + style.padding + style.borderWidth + [...element.querySelectorAll('select,input')].map(e => e.value + (e.style.width || '')).join('|');
-        if (measures.get(element)?.key === key) return measures.get(element).width;
+    function setBoundedCache(cache, key, value) {
+        if (cache.size >= CACHE_LIMIT) cache.clear();
+        cache.set(key, value);
+    }
+    function stableScope(element) {
+        const host = element.closest('table.recording-table,.example-box');
+        if (!host) return '';
+        return host.className.replace(/\bcontent-(?:record-grid|example-grid|adaptive-example)\b/g, '').trim();
+    }
+    function intrinsicKey(element, presentation, style) {
+        const inputs = element.querySelectorAll('select,input');
+        let inputKey = '';
+        for (let i = 0; i < inputs.length; i++) {
+            inputKey += (i ? '|' : '') + inputs[i].value + (inputs[i].style.width || '');
+        }
+        const scope = stableScope(element);
+        return (presentation === 'category-inline' ? 'category-inline|' : '')
+            + element.tagName + '|' + element.className + '|' + scope + '|'
+            + element.innerHTML + '|' + style.font + '|' + style.letterSpacing + '|'
+            + style.padding + '|' + style.borderWidth + '|' + style.display + '|'
+            + style.minWidth + '|' + (element.style.width || '') + '|' + inputKey + '|' + fontRevision;
+    }
+    function copyIntrinsicStyles(original, target) {
+        const computed = getComputedStyle(original);
+        for (let i = 0; i < properties.length; i++) {
+            const property = properties[i];
+            target.style.setProperty(property, computed.getPropertyValue(property));
+        }
+        target.style.minWidth = original.matches('button,select,input') ? computed.minWidth : '0';
+        target.style.maxWidth = 'none';
+        target.style.width = original.style.width ? original.style.width : (original.matches('.p81-kind,.p81-repeat-spacer,.p81-drill-repeat-spacer,.p81-repeat-separator-spacer,.practice7-category,.conversation-role-circle,.p82-question-marker-icon')) ? computed.width : 'auto';
+        if (computed.display.includes('grid')) target.style.gridTemplateColumns = computed.gridTemplateColumns.split(/\s+/).map(() => 'max-content').join(' ');
+        if (original.matches('select,input')) target.value = original.value;
+    }
+    function copyIntrinsicSubtree(original, copy) {
+        copyIntrinsicStyles(original, copy);
+        if (original instanceof SVGElement) return;
+        const origChildren = original.children;
+        const copyChildren = copy.children;
+        for (let i = origChildren.length - 1; i >= 0; i--) {
+            const origChild = origChildren[i];
+            const copyChild = copyChildren[i];
+            if (!copyChild) continue;
+            if (origChild.matches(IGNORED_INTRINSIC_SELECTOR)) {
+                copyChild.remove();
+                continue;
+            }
+            copyIntrinsicSubtree(origChild, copyChild);
+        }
+    }
+    function buildIntrinsicCopy(element, presentation, style) {
         const copy = element.cloneNode(true);
-        const originals = [element, ...element.querySelectorAll('*')];
-        const copies = [copy, ...copy.querySelectorAll('*')];
-        originals.forEach((original, index) => {
-            const target = copies[index], computed = getComputedStyle(original);
-            properties.forEach(property => target.style.setProperty(property, computed.getPropertyValue(property)));
-            target.style.minWidth = original.matches('button,select,input') ? computed.minWidth : '0'; target.style.maxWidth = 'none';
-            target.style.width = original.style.width ? original.style.width : (original.matches('.p81-kind,.p81-repeat-spacer,.p81-drill-repeat-spacer,.p81-repeat-separator-spacer,.practice7-category,.conversation-role-circle,.p82-question-marker-icon')) ? computed.width : 'auto';
-            if (computed.display.includes('grid')) target.style.gridTemplateColumns = computed.gridTemplateColumns.split(/\s+/).map(() => 'max-content').join(' ');
-            if (original.matches('select,input')) target.value = original.value;
-        });
-        copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t => t.remove());
+        copyIntrinsicSubtree(element, copy);
         Object.assign(copy.style, {position: 'static', width: 'max-content', minWidth: '0', maxWidth: 'none', whiteSpace: 'nowrap', display: style.display.includes('flex') ? 'inline-flex' : style.display.includes('grid') ? 'inline-grid' : 'inline-block', flexWrap: 'nowrap'});
         copy.querySelectorAll('.display-cue-unit, .target-word, .tooltip-wrap').forEach(el => {
             el.style.maxWidth = 'none';
             el.style.whiteSpace = 'nowrap';
         });
         if (presentation === 'category-inline') copy.style.flexDirection = 'column';
+        return copy;
+    }
+    function batchIntrinsic(entries) {
+        if (!entries.length) return;
+        if (!measureHost.isConnected) document.body.append(measureHost);
+        const pending = [];
+        const seen = new Map();
+        for (let i = 0; i < entries.length; i++) {
+            const entry = entries[i];
+            const element = entry?.element || entry;
+            const presentation = entry?.presentation;
+            if (!element || !element.isConnected) continue;
+            const style = getComputedStyle(element);
+            const key = intrinsicKey(element, presentation, style);
+            if (measures.get(element)?.key === key) continue;
+            if (intrinsicCache.has(key)) {
+                measures.set(element, {key, width: intrinsicCache.get(key)});
+                continue;
+            }
+            const existing = seen.get(key);
+            if (existing) {
+                existing.elements.push(element);
+                continue;
+            }
+            const copy = buildIntrinsicCopy(element, presentation, style);
+            const item = {key, copy, elements: [element]};
+            seen.set(key, item);
+            pending.push(item);
+        }
+        if (!pending.length) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < pending.length; i++) frag.append(pending[i].copy);
+        measureRoot.append(frag);
+        for (let i = 0; i < pending.length; i++) {
+            const item = pending[i];
+            const width = item.copy.getBoundingClientRect().width;
+            setBoundedCache(intrinsicCache, item.key, width);
+            for (let j = 0; j < item.elements.length; j++) {
+                measures.set(item.elements[j], {key: item.key, width});
+            }
+        }
+        measureRoot.replaceChildren();
+    }
+    function intrinsic(element, presentation, bypassCache = false) {
+        if (!measureHost.isConnected) document.body.append(measureHost);
+        const style = getComputedStyle(element);
+        const key = intrinsicKey(element, presentation, style);
+        if (!bypassCache) {
+            if (measures.get(element)?.key === key) return measures.get(element).width;
+            if (intrinsicCache.has(key)) {
+                const width = intrinsicCache.get(key);
+                measures.set(element, {key, width});
+                return width;
+            }
+        }
+        const copy = buildIntrinsicCopy(element, presentation, style);
         measureRoot.append(copy);
         const width = copy.getBoundingClientRect().width;
         copy.remove();
         measures.set(element, {key, width});
+        if (!bypassCache) setBoundedCache(intrinsicCache, key, width);
         return width;
     }
-    function renderedIntrinsic(element) {
-        const style = getComputedStyle(element);
-        const key = element.innerHTML + style.font + style.letterSpacing + style.padding + style.borderWidth + '|' + fontRevision;
-        if (renderedMeasures.get(element)?.key === key) return renderedMeasures.get(element).width;
-        const copy=element.cloneNode(true);
-        copy.querySelectorAll('.tooltip-tip,.custom-tip-box').forEach(t=>t.remove());
+    function renderedKey(element, style) {
+        const parent = element.parentElement;
+        const scope = stableScope(element);
+        return element.tagName + '|' + element.className + '|' + (parent?.tagName || '') + '|' + (parent?.className || '') + '|' + scope + '|' + element.innerHTML + '|' + style.font + '|' + style.letterSpacing + '|' + style.padding + '|' + style.borderWidth + '|' + fontRevision;
+    }
+    function buildRenderedCopy(element) {
+        const copy = element.cloneNode(true);
+        copy.querySelectorAll(IGNORED_INTRINSIC_SELECTOR).forEach(t => t.remove());
         Object.assign(copy.style,{position:'fixed',left:'-10000px',top:'0',width:'max-content',minWidth:'0',maxWidth:'none',whiteSpace:'nowrap',display:'inline-block',flexWrap:'nowrap'});
         copy.style.setProperty('max-width','none','important');
         copy.style.setProperty('white-space','nowrap','important');
@@ -56,16 +159,78 @@
             child.style.setProperty('max-width','none','important');
             child.style.setProperty('white-space','nowrap','important');
         });
+        return copy;
+    }
+    function batchRenderedIntrinsic(elements) {
+        if (!elements.length) return;
+        const pending = [];
+        const seen = new Map();
+        for (let i = 0; i < elements.length; i++) {
+            const element = elements[i];
+            if (!element || !element.parentElement) continue;
+            const style = getComputedStyle(element);
+            const key = renderedKey(element, style);
+            if (renderedMeasures.get(element)?.key === key) continue;
+            if (renderedCache.has(key)) {
+                renderedMeasures.set(element, {key, width: renderedCache.get(key)});
+                continue;
+            }
+            const existing = seen.get(key);
+            if (existing) {
+                existing.elements.push(element);
+                continue;
+            }
+            const item = {element, key, copy: buildRenderedCopy(element), elements: [element]};
+            seen.set(key, item);
+            pending.push(item);
+        }
+        if (!pending.length) return;
+        for (let i = 0; i < pending.length; i++) pending[i].element.parentElement.append(pending[i].copy);
+        for (let i = 0; i < pending.length; i++) {
+            const item = pending[i];
+            const bounds = item.copy.getBoundingClientRect();
+            const altLines = item.copy.querySelectorAll('.uebung-cue-alt-line');
+            let width = bounds.width;
+            for (let j = 0; j < altLines.length; j++) {
+                width = Math.max(width, altLines[j].getBoundingClientRect().right - bounds.left);
+            }
+            setBoundedCache(renderedCache, item.key, width);
+            for (let j = 0; j < item.elements.length; j++) {
+                renderedMeasures.set(item.elements[j], {key: item.key, width});
+            }
+        }
+        for (let i = 0; i < pending.length; i++) pending[i].copy.remove();
+    }
+    function renderedIntrinsic(element) {
+        const style = getComputedStyle(element);
+        const key = renderedKey(element, style);
+        if (renderedMeasures.get(element)?.key === key) return renderedMeasures.get(element).width;
+        if (renderedCache.has(key)) {
+            const width = renderedCache.get(key);
+            renderedMeasures.set(element, {key, width});
+            return width;
+        }
+        const copy = buildRenderedCopy(element);
         element.parentElement.append(copy);
         const bounds=copy.getBoundingClientRect();
         const width=Math.max(bounds.width,...[...copy.querySelectorAll('.uebung-cue-alt-line')].map(line=>line.getBoundingClientRect().right-bounds.left));
         copy.remove();
         renderedMeasures.set(element, {key, width});
+        setBoundedCache(renderedCache, key, width);
         return width;
+    }
+    function cueUnits(element) {
+        return [...element.querySelectorAll(CUE_UNIT_SELECTOR)].filter(unit =>
+            !(unit.matches('.target-word') && unit.closest('.tooltip-wrap')) &&
+            !(unit.matches('button,.answer-choice') && unit.closest('.p81-cue-button-group'))
+        );
     }
     function recordings() {
         const infos = [];
         const groups = new Map();
+        const activeTables = [];
+        const renderedTargets = [];
+        const intrinsicTargets = [];
         document.querySelectorAll('table.recording-table').forEach(table => {
             if (!observed.has(table)) { resize.observe(table); observed.add(table); }
             if (!table.getClientRects().length || getComputedStyle(table).display === 'none') { widths.set(table, 0); return; }
@@ -74,6 +239,36 @@
             if (!cues.length || !controls.length) return;
             const targetPage = table.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page');
             const numbers = [...table.querySelectorAll('td.drill-number-cell,td.p73-number')];
+            activeTables.push({table, cues, controls, targetPage, numbers});
+            for (let i = 0; i < numbers.length; i++) intrinsicTargets.push(numbers[i]);
+            for (let i = 0; i < cues.length; i++) {
+                const cueEl = cues[i];
+                const units = cueUnits(cueEl);
+                if (targetPage) {
+                    renderedTargets.push(cueEl, ...units);
+                    intrinsicTargets.push(cueEl);
+                } else {
+                    intrinsicTargets.push(cueEl, ...units);
+                }
+            }
+            for (let i = 0; i < controls.length; i++) {
+                const cell = controls[i];
+                const act = cell.querySelector('.recording-actions');
+                if (act) intrinsicTargets.push(act);
+                const result = cell.querySelector('.recording-result');
+                if (result && result.getClientRects().length) {
+                    const row = result.querySelector('.result-main-row');
+                    const text = row?.querySelector('.result-text');
+                    const sttActions = row?.querySelector('.stt-result-actions');
+                    if (sttActions && getComputedStyle(sttActions).display !== 'none') intrinsicTargets.push(sttActions);
+                    intrinsicTargets.push(text || result);
+                }
+            }
+        });
+        batchIntrinsic(intrinsicTargets);
+        batchRenderedIntrinsic(renderedTargets);
+        for (let i = 0; i < activeTables.length; i++) {
+            const {table, cues, controls, targetPage, numbers} = activeTables[i];
             const number = Math.max(0, ...numbers.map(intrinsic));
             const cue = Math.max(...cues.map(targetPage ? renderedIntrinsic : intrinsic));
             const actions = Math.max(...controls.map(cell => {
@@ -93,7 +288,7 @@
             if (!groups.has(group)) groups.set(group, []);
             groups.get(group).push(info);
             info.group = groups.get(group);
-        });
+        }
         // The adopted five-page set shares each actual Drill's longest measured
         // cue track, preserving the minimum needed by controls and current STT.
         for (const group of groups.values()) {
@@ -159,43 +354,50 @@
         });
     }
     function modelMinimum(element) {
-        const key=element.innerHTML+getComputedStyle(element).font;
-        if(minimums.get(element)?.key===key)return minimums.get(element).width;
-        const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
-        let width=0;
-        const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
-        while(walker.nextNode()) {
-            const n=walker.currentNode;if(n.parentElement.closest('.tooltip-tip,.custom-tip-box,.translation-language-menu'))continue;
-            const style=getComputedStyle(n.parentElement);context.font=style.font;
-            for(const part of n.textContent.split(/[\s、。？！?!／/]+/).filter(Boolean))
-                width=Math.max(width,context.measureText(part).width+Math.max(0,part.length-1)*(parseFloat(style.letterSpacing)||0));
+        const elStyle = getComputedStyle(element);
+        const scope = stableScope(element);
+        const key = element.tagName + '|' + element.className + '|' + scope + '|' + element.innerHTML + '|' + elStyle.font + '|' + elStyle.letterSpacing + '|' + fontRevision;
+        if (minimums.get(element)?.key === key) return minimums.get(element).width;
+        if (minimumCache.has(key)) {
+            const width = minimumCache.get(key);
+            minimums.set(element, {key, width});
+            return width;
         }
-        const prefix=element.querySelector(':scope > .p81-degree-cue-prefix'),tail=element.querySelector(':scope > .p81-degree-cue-tail');
-        if(prefix&&tail)width=Math.max(width,Math.min(intrinsic(prefix),modelMinimum(prefix))+modelMinimum(tail));
-        const exLines=element.querySelectorAll('.p96-ex3-model-line');
-        if(exLines.length){
-            exLines.forEach(line=>{
-                const textNode=line.children[0];
-                const badge=line.querySelector('.tense-badge');
-                const trans=line.querySelector(':scope > .translation-control');
-                const textMin=textNode?Math.max(modelMinimum(textNode),80):0;
-                const badgeW=badge?intrinsic(badge):0;
-                const transW=trans&&!trans.hidden?intrinsic(trans):0;
-                const gapCount=(badgeW>0?1:0)+(transW>0?1:0);
-                width=Math.max(width,textMin+badgeW+transW+gapCount*6);
+        const context = textMeasureContext;
+        let width = 0;
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+            const n = walker.currentNode;
+            if (n.parentElement.closest(IGNORED_INTRINSIC_SELECTOR)) continue;
+            const style = getComputedStyle(n.parentElement);
+            context.font = style.font;
+            for (const part of n.textContent.split(/[\s、。？！?!／/]+/).filter(Boolean))
+                width = Math.max(width, context.measureText(part).width + Math.max(0, part.length - 1) * (parseFloat(style.letterSpacing) || 0));
+        }
+        const prefix = element.querySelector(':scope > .p81-degree-cue-prefix'), tail = element.querySelector(':scope > .p81-degree-cue-tail');
+        if (prefix && tail) width = Math.max(width, Math.min(intrinsic(prefix), modelMinimum(prefix)) + modelMinimum(tail));
+        const exLines = element.querySelectorAll('.p96-ex3-model-line');
+        if (exLines.length) {
+            exLines.forEach(line => {
+                const textNode = line.children[0];
+                const badge = line.querySelector('.tense-badge');
+                const trans = line.querySelector(':scope > .translation-control');
+                const textMin = textNode ? Math.max(modelMinimum(textNode), 80) : 0;
+                const badgeW = badge ? intrinsic(badge) : 0;
+                const transW = trans && !trans.hidden ? intrinsic(trans) : 0;
+                const gapCount = (badgeW > 0 ? 1 : 0) + (transW > 0 ? 1 : 0);
+                width = Math.max(width, textMin + badgeW + transW + gapCount * 6);
             });
         }
-        width=Math.min(intrinsic(element),width);
-        minimums.set(element,{key,width});return width;
+        if (width > 0) width = Math.min(intrinsic(element), width);
+        minimums.set(element, {key, width});
+        setBoundedCache(minimumCache, key, width);
+        return width;
     }
     function cueMinimumWidth(element) {
-        const selectors='.tooltip-wrap,.target-word,.display-cue-unit,.p81-kind,.p81-cue-button-group,.answer-choice,button,select,input,.uebung00-question-marker,.question-indicator';
-        const measure=element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page')?renderedIntrinsic:intrinsic;
-        const units=[...element.querySelectorAll(selectors)].filter(unit=>
-            !(unit.matches('.target-word')&&unit.closest('.tooltip-wrap'))&&
-            !(unit.matches('button,.answer-choice')&&unit.closest('.p81-cue-button-group'))
-        );
-        return Math.max(modelMinimum(element),0,...units.map(measure));
+        const measure = element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page') ? renderedIntrinsic : intrinsic;
+        const units = cueUnits(element);
+        return Math.max(modelMinimum(element), 0, ...units.map(measure));
     }
     function resultMinimumWidth(cell) {
         const result=cell.querySelector('.recording-result');
@@ -229,6 +431,9 @@
     // Five-cell Examples and their shared Yes/No presentation. Original nodes
     // remain in place so playback closures and accessibility order are retained.
     function examples() {
+        const prepared = [];
+        const intrinsicTargets = [];
+        const renderedTargets = [];
         document.querySelectorAll('.example-box table.drill-example-table,.example-box table.p73-example-table').forEach(table => {
             if (!table.getClientRects().length) return;
             if (!observed.has(table)) { resize.observe(table); observed.add(table); }
@@ -252,12 +457,27 @@
             });
             const valid=rows.filter(r=>r.audio&&r.model);
             if(!valid.length)return;
+            const naturalCue=Boolean(table.closest('.uebung00-page,.uebung11-page'));
+            prepared.push({table,valid,naturalCue});
+            for(const r of valid){
+                if(r.label)intrinsicTargets.push(r.label);
+                if(r.cue){
+                    if(naturalCue){renderedTargets.push(r.cue,...cueUnits(r.cue));intrinsicTargets.push(r.cue);}
+                    else intrinsicTargets.push(r.cue);
+                }
+                if(r.arrow)intrinsicTargets.push(r.arrow);
+                if(r.audio)intrinsicTargets.push(r.audio);
+                if(r.model)intrinsicTargets.push(r.model);
+            }
+        });
+        batchIntrinsic(intrinsicTargets);
+        batchRenderedIntrinsic(renderedTargets);
+        for(const {table,valid,naturalCue} of prepared){
             table.classList.add('content-example-grid');
             valid.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentExampleCell='true';}));
             const width=table.clientWidth,measuredGap=parseFloat(getComputedStyle(table).columnGap),gap=Number.isFinite(measuredGap)?measuredGap:4;
             const hasLabel=valid.some(r=>r.label);
             const label=Math.max(0,...valid.map(r=>r.label?intrinsic(r.label):0));
-            const naturalCue=Boolean(table.closest('.uebung00-page,.uebung11-page'));
             const cue=Math.max(0,...valid.map(r=>r.cue?(naturalCue?renderedIntrinsic(r.cue):intrinsic(r.cue)):0));
             const arrow=Math.max(0,...valid.map(r=>r.arrow?intrinsic(r.arrow):0));
             const audio=Math.max(...valid.map(r=>intrinsic(r.audio)));
@@ -290,7 +510,7 @@
                 line+=inline?1:2;
             }
             widths.set(table,width);
-        });
+        }
     }
     function adaptiveExample(root,entries) {
         // A decorative role image still represents a non-empty labelled role.
@@ -362,16 +582,50 @@
         finishCategory();widths.set(root,root.clientWidth);
     }
     function modernExamples(){
+        const prepared = [];
+        const intrinsicTargets = [];
+        const renderedTargets = [];
         document.querySelectorAll('.p81-example').forEach(root=>{
             // The approved p82 concept adapter owns its 6px translation anchor.
             if(root.querySelector('.p82-concept-label'))return;
             const entries=[];
+            const templatePage=Boolean(root.closest('body.practice00-page[data-practice="0.0"]'));
             for(const child of root.children){
                 if(child.matches('.p83-example-header-row')){child.dataset.contentAdaptiveFlatten='true';child.querySelectorAll('[class*="spacer-col"]').forEach(e=>e.dataset.contentAdaptiveEmpty='true');entries.push({header:child.querySelector('.p83-example-header-cue')});}
-                else if(child.matches('.p83-example-category'))entries.push({category:child});
+                else if(child.matches('.p83-example-category')){entries.push({category:child});intrinsicTargets.push({element:child,presentation:'category-inline'});}
                 else if(child.matches('.p83-example-divider'))entries.push({divider:child});
-                else if(child.matches('.p81-example-row')){child.dataset.contentAdaptiveOwner='true';entries.push({owner:child,label:child.querySelector(':scope > .example-label-title'),cue:child.querySelector(':scope > .p81-example-cue'),arrow:child.querySelector(':scope > .p81-arrow'),audio:child.querySelector(':scope > button'),model:child.querySelector(':scope > .p81-model')});}
+                else if(child.matches('.p81-example-row')){
+                    child.dataset.contentAdaptiveOwner='true';
+                    const entry={owner:child,label:child.querySelector(':scope > .example-label-title'),cue:child.querySelector(':scope > .p81-example-cue'),arrow:child.querySelector(':scope > .p81-arrow'),audio:child.querySelector(':scope > button'),model:child.querySelector(':scope > .p81-model')};
+                    entries.push(entry);
+                    if(entry.label)intrinsicTargets.push(entry.label);
+                    if(entry.cue){
+                        if(templatePage){renderedTargets.push(entry.cue,...cueUnits(entry.cue));intrinsicTargets.push(entry.cue);}
+                        else intrinsicTargets.push(entry.cue);
+                        const degPrefix=entry.cue.querySelector(':scope > .p81-degree-cue-prefix');
+                        const degTail=entry.cue.querySelector(':scope > .p81-degree-cue-tail');
+                        if(degPrefix)intrinsicTargets.push(degPrefix);
+                        if(degTail)intrinsicTargets.push(degTail);
+                    }
+                    if(entry.arrow)intrinsicTargets.push(entry.arrow);
+                    if(entry.audio)intrinsicTargets.push(entry.audio);
+                    if(entry.model){
+                        intrinsicTargets.push(entry.model);
+                        entry.model.querySelectorAll('.p96-ex3-model-line').forEach(line=>{
+                            if(line.children[0])intrinsicTargets.push(line.children[0]);
+                            const badge=line.querySelector('.tense-badge');
+                            if(badge)intrinsicTargets.push(badge);
+                            const trans=line.querySelector(':scope > .translation-control');
+                            if(trans&&!trans.hidden)intrinsicTargets.push(trans);
+                        });
+                    }
+                }
             }
+            prepared.push({root,entries});
+        });
+        batchIntrinsic(intrinsicTargets);
+        batchRenderedIntrinsic(renderedTargets);
+        for(const {root,entries} of prepared){
             adaptiveExample(root,entries);
             if(root.matches('.p81-degree-example')){
                 const cues=[...root.querySelectorAll('.p81-example-cue')];
@@ -384,7 +638,7 @@
             }
             const prefix=root.querySelector('.p83-header-prefix'),cue=root.querySelector('.p81-example-cue'),targets=cue?.querySelectorAll('.target-word');
             if(prefix&&targets?.length>1){const r=cue.getBoundingClientRect(),t=targets[1].getBoundingClientRect();prefix.style.width=(Math.abs(t.y-targets[0].getBoundingClientRect().y)<2?Math.max(0,t.x-r.x):0)+'px';}
-        });
+        }
     }
     function sceneExamples(){
         document.querySelectorAll('.p21-which-models,.p2x-price-example,.p2x-food-example,.p23-conversation-models').forEach(root=>{
@@ -430,7 +684,7 @@
             const available=root.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
             // These controls retain their existing media-dependent button size.
             // Re-measure it rather than caching an earlier media rule's font.
-            const natural=Math.max(...units.map(e=>{measures.delete(e);return intrinsic(e);}));
+            const natural=Math.max(...units.map(e=>{measures.delete(e);return intrinsic(e,undefined,true);}));
             const count=Math.max(1,Math.min(units.length,Math.floor((available+gap)/(natural+gap))));
             root.classList.add('content-photograph-controls');root.dataset.contentColumns=String(count);
             root.style.gridTemplateColumns=`repeat(${count},minmax(0,1fr))`;
@@ -495,6 +749,16 @@
     window.addEventListener('resize', schedule);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
     else schedule();
-    document.fonts.ready.then(() => { measures = new WeakMap(); renderedMeasures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
-    document.fonts.addEventListener('loadingdone', () => { measures = new WeakMap(); renderedMeasures = new WeakMap(); minimums = new WeakMap(); fontRevision++; schedule(); });
+    function invalidateFontCaches() {
+        measures = new WeakMap();
+        renderedMeasures = new WeakMap();
+        minimums = new WeakMap();
+        intrinsicCache.clear();
+        renderedCache.clear();
+        minimumCache.clear();
+        fontRevision++;
+        schedule();
+    }
+    document.fonts.ready.then(invalidateFontCaches);
+    document.fonts.addEventListener('loadingdone', invalidateFontCaches);
 })();

@@ -40,9 +40,11 @@
     }
     const observer = new MutationObserver(applyListenPolicy);
     applyListenPolicy();
+    const activeTipSelector = '.tooltip-tip[data-viewport-tip], .custom-tip-box[data-viewport-tip], .tap-tip-open > .tooltip-tip, .tap-tip-open > .custom-tip-box, .p82-autostop-open > .custom-tip-box, :hover > .tooltip-tip, :hover > .custom-tip-box, :focus-within > .tooltip-tip, :focus-within > .custom-tip-box';
     function position(anchor, explicitTip) {
+        if (!anchor || !anchor.isConnected) return;
         const tip = explicitTip || anchor.querySelector('.tooltip-tip, .custom-tip-box') || document.getElementById(anchor.dataset.portalTip || '');
-        if (!tip) return;
+        if (!tip || !tip.isConnected) return;
         tip.dataset.viewportTip = '';
         const target = anchor.matches('.p82-autostop-open')
             ? (anchor.querySelector('.drill-record-btn') || anchor)
@@ -61,7 +63,7 @@
                 top = rect.top - box.height - 8;
             }
             top = Math.max(margin, Math.min(top, window.innerHeight - box.height - margin));
-            const others = [...document.querySelectorAll('.tooltip-tip, .custom-tip-box')].filter(el => {
+            const others = [...document.querySelectorAll(activeTipSelector)].filter(el => {
                 if (el === tip) return false;
                 const cs = getComputedStyle(el);
                 if (cs.visibility !== 'visible' || cs.display === 'none') return false;
