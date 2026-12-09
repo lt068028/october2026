@@ -61,7 +61,7 @@ const P83_TRANSLATIONS={
   "d2-3-q2": {"en":"Which sport is fun?","de":"Welcher Sport macht Spaß?","it":"Quale sport è divertente?","fr":"Quel sport est amusant ?","es":"¿Qué deporte es divertido?"},
   "d2-3-a": {"en":"Tennis is fun.","de":"Tennis macht Spaß.","it":"Il tennis è divertente.","fr":"Le tennis est amusant.","es":"El tenis es divertido."},
   "d2-4-q1": {"en":"What do you like?","de":"Was magst du?","it":"Cosa ti piace?","fr":"Qu'aimes-tu ?","es":"¿Qué te gusta?"},
-  "d2-4-q2": {"en":"Which music do you like?","de":"Welche Musik magst du?","it":"Welche Musik magst du?","fr":"Quelle musique aimes-tu ?","es":"¿Qué música te gusta?"},
+  "d2-4-q2": {"en":"Which music do you like?","de":"Welche Musik magst du?","it":"Quale musica ti piace?","fr":"Quelle musique aimes-tu ?","es":"¿Qué música te gusta?"},
   "d2-4-a": {"en":"I like rock.","de":"Ich mag Rock.","it":"Mi piace il rock.","fr":"J'aime le rock.","es":"Me gusta el rock."},
   "d2-5-q1": {"en":"What is difficult?","de":"Was ist schwierig?","it":"Che cosa è difficile?","fr":"Qu'est-ce qui est difficile ?","es":"¿Qué es difícil?"},
   "d2-5-q2": {"en":"Which class is difficult?","de":"Welcher Kurs ist schwierig?","it":"Quale corso è difficile?","fr":"Quel cours est difficile ?","es":"¿Qué clase es difícil?"},
