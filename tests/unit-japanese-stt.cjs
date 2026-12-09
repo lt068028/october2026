@@ -20,7 +20,7 @@ function check(cond, msg) {
   assert.ok(cond, msg);
 }
 
-function loadPageInVm(pageJsFile, extraExposeExpr) {
+function loadPageInVm(pageJsFile, extraExposeExpr, stateHook = 'window.practice00State = {', stateProp = 'practice00State') {
   const noop = () => {};
   const makeEl = (tag = 'div') => ({
     tagName: String(tag).toUpperCase(),
@@ -55,11 +55,11 @@ function loadPageInVm(pageJsFile, extraExposeExpr) {
     localStorage: { getItem: () => null, setItem: noop },
     sessionStorage: { getItem: () => null, setItem: noop },
     speechSynthesis: { getVoices: () => [], cancel: noop, pause: noop, speak: noop, addEventListener: noop },
-    FluentIcons: { create: () => makeEl('svg') },
+    FluentIcons: { create: () => makeEl('svg'), markup: () => '<svg></svg>' },
     AnswerIcons: { create: () => makeEl('svg') },
-    FeedbackStatus: { appendAccepted: noop, createRetry: () => makeEl('span') },
+    FeedbackStatus: { appendAccepted: noop, createRetry: () => makeEl('span'), resolve: () => 'mismatch' },
     ConversationDisplay: { format: noop },
-    DrillAudio: { configure: noop, play: noop, playRelay: noop, startRecordingSession: noop },
+    DrillAudio: { configure: noop, play: noop, playRelay: noop, startRecordingSession: noop, isChromeJapanese3: () => false, invalidatePlayback: noop, speak: noop },
     STTDisplay: { register: noop, format: s => s, projectDiff: d => d },
     DrillTooltips: { enableEscapeDismiss: noop, position: noop, initGuideTooltips: noop },
   };
@@ -100,15 +100,15 @@ function loadPageInVm(pageJsFile, extraExposeExpr) {
 
   const pageSrc = fs.readFileSync(path.join(ROOT, pageJsFile), 'utf8');
   const injected = pageSrc.replace(
-    'window.practice00State = {',
-    `window.__unitInternals = ${extraExposeExpr}; window.practice00State = {`
+    stateHook,
+    `window.__unitInternals = ${extraExposeExpr}; ${stateHook}`
   );
   assert.notEqual(injected, pageSrc, `Failed to locate state hook in ${pageJsFile}`);
   vm.runInContext(injected, ctx, { filename: pageJsFile });
 
   return {
     DrillAnswer: ctx.DrillAnswer,
-    state: ctx.window.practice00State,
+    state: ctx.window[stateProp],
     internals: ctx.window.__unitInternals,
   };
 }
@@ -812,6 +812,450 @@ for (const style of ['formal', 'informal', 'casual']) {
     const r = getP00Dr21a(style, ynChoice);
     const got = p00.classifyAnswer(sample, r)?.judgment;
     check(got === expected, `P0.0 dr2-1-a(${ynChoice})/${style} "${sample}" expected ${expected}, got ${got}`);
+  }
+}
+
+// Verify P0.0 drill-1-1 (テストをする / テストする) across all 3 styles + negative guards
+{
+  const getP00Dr1 = (style, id) => {
+    p00.setStyle(style);
+    return p00.rowsFor(0).flat().find(r => r.id === id);
+  };
+  for (const [style, sample] of [
+    ['formal', 'テストをします'],
+    ['formal', 'テストします'],
+    ['informal', 'テストをする'],
+    ['informal', 'テストする'],
+    ['casual', 'テストをするよ'],
+    ['casual', 'テストするよ'],
+  ]) {
+    const r = getP00Dr1(style, 'drill-1-1');
+    const cls = p00.classifyAnswer(sample, r);
+    check(cls?.judgment === 'accepted', `P0.0 drill-1-1/${style} "${sample}" expected accepted, got ${cls?.judgment}`);
+    const d = p00.findDiff(sample, r.answerRule.accepted, style);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+      `P0.0 drill-1-1/${style} "${sample}" findDiff expected 0, got cost=${d?.cost}`);
+  }
+  for (const [style, id, bad] of [
+    ['formal', 'drill-1-1', 'テストをしません'],
+    ['formal', 'drill-1-1', 'テストしました'],
+    ['formal', 'drill-1-1', 'テストをはじめます'],
+    ['formal', 'drill-1-2', 'テストはじめます'],
+  ]) {
+    const r = getP00Dr1(style, id);
+    const cls = p00.classifyAnswer(bad, r);
+    check(cls?.judgment === 'mismatch', `P0.0 ${id}/${style} "${bad}" expected mismatch, got ${cls?.judgment}`);
+  }
+}
+
+// ============================================================================
+// 4. Practice 8.3 — d1-3-a question-leak guard & d1-1-q1/q2 料理(を)する
+// ============================================================================
+{
+  const p83Env = loadPageInVm(
+    'practice8.3.js',
+    '{ rowsFor, matchesAnswer, setStyle: s => { speechStyle = s; }, setD1Set: n => { currentD1Set = n; } }',
+    'window.practice83State = {',
+    'practice83State'
+  );
+  const p83 = p83Env.internals;
+  const getP83Row = (d1Set, style, id) => {
+    p83.setD1Set(d1Set);
+    p83.setStyle(style);
+    return p83.rowsFor(0).flat().find(r => r.id === id);
+  };
+
+  // d1-3-a (コイ): accept answer forms, reject leaked question sentences across all 3 styles
+  for (const [style, sample, expected] of [
+    ['formal', 'コイが泳いでいます', true],
+    ['formal', 'こいがおよいでいます', true],
+    ['formal', '恋が泳いでいます', true],
+    ['informal', 'コイが泳いでいる', true],
+    ['casual', 'コイが泳いでるよ', true],
+    ['formal', '何がこの池で泳いでいますか', false],
+    ['formal', 'なにがこのいけでおよいでいますか', false],
+    ['formal', '何がこの池に泳いでいますか', false],
+    ['informal', '何がこの池で泳いでいる', false],
+    ['casual', '何がこの池で泳いでる', false],
+  ]) {
+    const r = getP83Row(1, style, 'd1-3-a');
+    const got = p83.matchesAnswer(sample, r);
+    check(got === expected, `P8.3 d1-3-a/${style} "${sample}" expected ${expected}, got ${got}`);
+  }
+
+  // d1-1-q1 / d1-1-q2 (料理する / 料理をする): accept both forms across all 3 styles + negative guards
+  for (const [style, id, sample, expected] of [
+    ['formal', 'd1-1-q1', 'だれがりょうりしますか', true],
+    ['formal', 'd1-1-q1', 'だれがりょうりをしますか', true],
+    ['formal', 'd1-1-q1', 'だれが料理しますか', true],
+    ['formal', 'd1-1-q1', 'だれが料理をしますか', true],
+    ['formal', 'd1-1-q2', 'どの学生が料理しますか', true],
+    ['formal', 'd1-1-q2', 'どの学生が料理をしますか', true],
+    ['informal', 'd1-1-q1', 'だれが料理する', true],
+    ['informal', 'd1-1-q1', 'だれが料理をする', true],
+    ['informal', 'd1-1-q2', 'どの学生が料理する', true],
+    ['informal', 'd1-1-q2', 'どの学生が料理をする', true],
+    ['casual', 'd1-1-q1', 'だれが料理する', true],
+    ['casual', 'd1-1-q1', 'だれが料理をする', true],
+    ['casual', 'd1-1-q2', 'どの学生が料理する', true],
+    ['casual', 'd1-1-q2', 'どの学生が料理をする', true],
+    ['casual', 'd1-1-q1', 'だれが料理しますか', false],
+    ['formal', 'd1-1-q1', 'だれがてつだいますか', false],
+    ['formal', 'd1-1-q1', '何が料理しますか', false],
+    ['formal', 'd1-1-q2', 'どの学生がてつだいますか', false],
+  ]) {
+    const r = getP83Row(0, style, id);
+    const got = p83.matchesAnswer(sample, r);
+    check(got === expected, `P8.3 ${id}/${style} "${sample}" expected ${expected}, got ${got}`);
+  }
+}
+
+// ============================================================================
+// 5. Practice 2.1 / 2.2 / 2.3 — P2.2 Set 2 response omission & P2.1/P2.3 clause-1 particles
+// ============================================================================
+{
+  function createMiniDom() {
+    const noop = () => {};
+    function matchesSelector(el, sel) {
+      const s = sel.trim().replace(/^:scope\s*>\s*/, '');
+      const parts = s.split(/\s+/);
+      const last = parts[parts.length - 1];
+      if (!last) return false;
+      const attrs = [...last.matchAll(/\[([^\]=]+)(?:="([^"]*)")?\]/g)];
+      for (const [, k, v] of attrs) {
+        const val = k.startsWith('data-')
+          ? el.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())]
+          : el._attrs.get(k);
+        if (v !== undefined ? String(val ?? '') !== v : val === undefined) return false;
+      }
+      const core = last.replace(/\[[^\]]+\]/g, '');
+      const idMatch = core.match(/#([A-Za-z0-9_-]+)/);
+      if (idMatch && el.id !== idMatch[1]) return false;
+      const classes = [...core.matchAll(/\.([A-Za-z0-9_-]+)/g)].map(m => m[1]);
+      for (const c of classes) if (!el.classList.contains(c)) return false;
+      const tagMatch = core.match(/^([A-Za-z0-9_-]+)/);
+      if (tagMatch && el.tagName !== tagMatch[1].toUpperCase()) return false;
+      return true;
+    }
+    function makeEl(tag = 'div') {
+      const classes = new Set();
+      const el = {
+        nodeType: 1,
+        tagName: String(tag).toUpperCase(),
+        id: '',
+        _attrs: new Map(),
+        dataset: {},
+        style: { setProperty: noop, removeProperty: noop, getPropertyValue: () => '' },
+        children: [],
+        childNodes: [],
+        parentElement: null,
+        hidden: false,
+        disabled: false,
+        textContent: '',
+        innerHTML: '',
+        get className() { return [...classes].join(' '); },
+        set className(v) { classes.clear(); String(v || '').split(/\s+/).filter(Boolean).forEach(c => classes.add(c)); },
+        classList: {
+          add: (...cs) => cs.forEach(c => c && classes.add(c)),
+          remove: (...cs) => cs.forEach(c => classes.delete(c)),
+          toggle: (c, force) => { if (force === undefined) { if (classes.has(c)) classes.delete(c); else classes.add(c); } else if (force) classes.add(c); else classes.delete(c); },
+          contains: c => classes.has(c),
+        },
+        get firstElementChild() { return el.children[0] || null; },
+        get lastElementChild() { return el.children[el.children.length - 1] || null; },
+        setAttribute(k, v) {
+          el._attrs.set(k, String(v));
+          if (k === 'id') el.id = String(v);
+          if (k === 'class') el.className = String(v);
+          if (k.startsWith('data-')) el.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v);
+        },
+        removeAttribute(k) { el._attrs.delete(k); },
+        getAttribute(k) { return el._attrs.has(k) ? el._attrs.get(k) : null; },
+        append(...items) {
+          for (const item of items) {
+            if (item == null) continue;
+            if (typeof item === 'object' && item.nodeType === 1) {
+              item.parentElement = el;
+              el.children.push(item);
+              el.childNodes.push(item);
+            } else {
+              el.childNodes.push({ nodeType: 3, textContent: String(item) });
+            }
+          }
+        },
+        prepend(...items) {
+          for (const item of [...items].reverse()) {
+            if (item == null) continue;
+            if (typeof item === 'object' && item.nodeType === 1) {
+              item.parentElement = el;
+              el.children.unshift(item);
+              el.childNodes.unshift(item);
+            } else {
+              el.childNodes.unshift({ nodeType: 3, textContent: String(item) });
+            }
+          }
+        },
+        replaceChildren(...items) { el.children = []; el.childNodes = []; el.append(...items); },
+        insertBefore(node) { el.append(node); return node; },
+        insertAdjacentHTML: noop,
+        insertAdjacentElement: (_, node) => { el.append(node); return node; },
+        replaceWith: noop,
+        remove() {
+          if (el.parentElement) {
+            el.parentElement.children = el.parentElement.children.filter(c => c !== el);
+            el.parentElement.childNodes = el.parentElement.childNodes.filter(c => c !== el);
+            el.parentElement = null;
+          }
+        },
+        before: noop,
+        after: noop,
+        focus: noop,
+        click: noop,
+        addEventListener: noop,
+        getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }),
+        closest(sel) {
+          let cur = el;
+          while (cur) {
+            if (sel.split(',').some(s => matchesSelector(cur, s))) return cur;
+            cur = cur.parentElement;
+          }
+          return null;
+        },
+        querySelectorAll(sel) {
+          const out = [];
+          const directOnly = sel.trim().startsWith(':scope >');
+          const walk = node => {
+            for (const ch of node.children) {
+              if (sel.split(',').some(s => matchesSelector(ch, s))) out.push(ch);
+              if (!directOnly) walk(ch);
+            }
+          };
+          walk(el);
+          return out;
+        },
+        querySelector(sel) { return el.querySelectorAll(sel)[0] || null; },
+      };
+      return el;
+    }
+    return { makeEl };
+  }
+
+  function loadPractice2InVm(pageJsFile, pageId, hookPattern, exposeExpr) {
+    const noop = () => {};
+    const { makeEl } = createMiniDom();
+    const byId = new Map();
+    const body = makeEl('body');
+    body.dataset.practice = pageId;
+    const ensureId = id => {
+      if (!byId.has(id)) {
+        const el = makeEl('div');
+        el.id = id;
+        body.append(el);
+        byId.set(id, el);
+      }
+      return byId.get(id);
+    };
+    for (const id of ['drill1Container', 'drill2Container', 'drill3Container', 'drill4Container', 'drill5Container', 'practiceRoot', 'voiceSelect', 'toggleRecordMode', 'togglePlaybackMode', 'labelAutoRecord', 'labelAutoPlay']) {
+      ensureId(id);
+    }
+    const windowObj = {
+      addEventListener: noop,
+      localStorage: { getItem: () => null, setItem: noop },
+      sessionStorage: { getItem: () => null, setItem: noop },
+      speechSynthesis: { getVoices: () => [], cancel: noop, pause: noop, speak: noop, addEventListener: noop },
+      FluentIcons: { create: () => makeEl('svg'), markup: () => '<svg></svg>' },
+      AnswerIcons: { create: () => makeEl('svg') },
+      FeedbackStatus: { appendAccepted: noop, createRetry: () => makeEl('span'), resolve: s => (s.isCorrect ? 'accepted' : 'mismatch') },
+      ConversationDisplay: { format: noop },
+      DrillAudio: { configure: noop, play: noop, playRelay: noop, startRecordingSession: noop, isChromeJapanese3: () => false, invalidatePlayback: noop, speak: noop },
+      STTDisplay: { register: noop, format: s => s, projectDiff: d => d },
+      DrillTooltips: { enableEscapeDismiss: noop, position: noop, initGuideTooltips: noop },
+      QuestionIndicator: { markup: () => '' },
+      SemanticDisplay: { highlightHTML: s => s },
+      ResizeObserver: class { observe() {} unobserve() {} disconnect() {} },
+      NodeFilter: { SHOW_TEXT: 4 },
+      getComputedStyle: () => ({ columnGap: '0px', fontSize: '16px', lineHeight: '24px' }),
+      requestAnimationFrame: cb => cb(),
+    };
+    const documentObj = {
+      readyState: 'loading',
+      documentElement: makeEl('html'),
+      body,
+      fonts: { ready: Promise.resolve() },
+      getElementById: id => byId.get(id) || null,
+      querySelector: sel => body.querySelector(sel),
+      querySelectorAll: sel => body.querySelectorAll(sel),
+      createElement: tag => makeEl(tag),
+      createElementNS: (_, tag) => makeEl(tag),
+      createTextNode: t => ({ nodeType: 3, textContent: String(t) }),
+      createDocumentFragment: () => makeEl('#fragment'),
+      createTreeWalker: () => ({ nextNode: () => null }),
+      addEventListener: noop,
+    };
+    const ctx = {
+      window: windowObj,
+      document: documentObj,
+      localStorage: windowObj.localStorage,
+      sessionStorage: windowObj.sessionStorage,
+      speechSynthesis: windowObj.speechSynthesis,
+      navigator: { clipboard: { writeText: async () => {} } },
+      console,
+      setTimeout,
+      clearTimeout,
+      URL,
+      ...windowObj,
+    };
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    for (const dep of ['drill-answer-rules.js', 'practice2.1-scenes.js', 'speaker-guide.js']) {
+      vm.runInContext(fs.readFileSync(path.join(ROOT, dep), 'utf8'), ctx, { filename: dep });
+    }
+    ctx.DrillAnswer = ctx.window.DrillAnswer;
+    ctx.SpeakerGuide = ctx.window.SpeakerGuide;
+    const src = fs.readFileSync(path.join(ROOT, pageJsFile), 'utf8');
+    const injected = src.replace(hookPattern, `window.__p2Unit = ${exposeExpr};\n${hookPattern}`);
+    assert.notEqual(injected, src, `Failed to inject hook into ${pageJsFile}`);
+    vm.runInContext(injected, ctx, { filename: pageJsFile });
+    return { unit: ctx.window.__p2Unit, makeEl, byId };
+  }
+
+  // (a) P2.1 Dr1 Set 2 — clause-1 final particles よ/ね/よね
+  {
+    const { unit, makeEl } = loadPractice2InVm(
+      'practice2.1.js',
+      '2.1',
+      'renderAll = function() {',
+      '{ practice2State, matches, renderDrill1, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+    );
+    let lastStyle21 = null;
+    const evalP21 = (style, key, raw) => {
+      if (lastStyle21 !== style) {
+        lastStyle21 = style;
+        unit.setStyle(style);
+        unit.setScript('kanji');
+        unit.practice2State.activeSet = 1;
+        unit.practice2State.views = {};
+        unit.practice2State.replyReferences = {};
+        unit.renderDrill1(makeEl('div'));
+      }
+      const refs = unit.practice2State.replyReferences[key]();
+      return refs.some(ref => unit.matches(raw, ref, style));
+    };
+    // Item 0 (p21_d1_s1_r_0): object=ノート (zone A), wrong=鉛筆 (えんぴつ)
+    for (const [style, raw, expected] of [
+      ['formal', 'いいえ、鉛筆じゃないですよ。ノートです。', true],
+      ['formal', 'いいえ、鉛筆じゃないですね。ノートです。', true],
+      ['formal', 'いいえ、鉛筆じゃありませんよね。ノートです。', true],
+      ['formal', '鉛筆じゃないですね。ノートです。', true],
+      ['informal', '鉛筆じゃないね。ノートだ。', true],
+      ['informal', 'いいえ、鉛筆じゃないよね。ノートだ。', true],
+      ['casual', 'ううん、鉛筆じゃないよね。ノートだよ。', true],
+      ['casual', '鉛筆じゃないね。ノートだよ。', true],
+      // Negative guards
+      ['formal', 'いいえ、鉛筆ですよ。ノートです。', false],
+      ['formal', 'いいえ、鉛筆じゃないですか。ノートです。', false],
+      ['formal', 'いいえ、鉛筆じゃないですよ。鉛筆です。', false],
+      ['formal', 'はい、鉛筆じゃないですよ。ノートです。', false],
+      ['formal', 'いいえ、鉛筆じゃないよ。ノートです。', false],
+      ['casual', 'ううん、鉛筆じゃないよ。ノートです。', false],
+    ]) {
+      const got = evalP21(style, 'p21_d1_s1_r_0', raw);
+      check(got === expected, `P2.1 Dr1 Set 2 (${style}) "${raw}" expected ${expected}, got ${got}`);
+    }
+  }
+
+  // (b) P2.2 人物関係 Set 2 (items 1-2) — response-word omission + polarity guard
+  {
+    const { unit, makeEl } = loadPractice2InVm(
+      'practice2-next.js',
+      '2.2',
+      'renderAll = function() {',
+      '{ practice2State, matches, renderPeopleChoosing, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+    );
+    let lastStyle22 = null;
+    const evalP22 = (style, key, raw) => {
+      if (lastStyle22 !== style) {
+        lastStyle22 = style;
+        unit.setStyle(style);
+        unit.setScript('kanji');
+        unit.practice2State.peopleConversationSet = 1;
+        unit.practice2State.views = {};
+        unit.practice2State.replyReferences = {};
+        unit.renderPeopleChoosing(makeEl('div'));
+      }
+      const refs = unit.practice2State.replyReferences[key]();
+      return refs.some(ref => unit.matches(raw, ref, style));
+    };
+    for (const [style, key, raw, expected] of [
+      // Item 0 (弟 / younger brother, answerer=B, zone=B -> この人) — omitted & with negative response word
+      ['formal', 'p22_people_relations_r_0', 'この人は私の弟です', true],
+      ['formal', 'p22_people_relations_r_0', '私の弟です', true],
+      ['formal', 'p22_people_relations_r_0', '弟です', true],
+      ['formal', 'p22_people_relations_r_0', 'いいえ、この人は私の弟です', true],
+      ['formal', 'p22_people_relations_r_0', '私のクラスメートじゃないです。この人は私の弟です。', true],
+      ['informal', 'p22_people_relations_r_0', 'この人は私の弟だ', true],
+      ['casual', 'p22_people_relations_r_0', 'この人は私の弟だよ', true],
+      ['casual', 'p22_people_relations_r_0', 'ううん、この人は私の弟だよ', true],
+      // Item 1 (友達 / friend, answerer=A, zone=A -> この人)
+      ['formal', 'p22_people_relations_r_1', 'この人は私の友達です', true],
+      ['casual', 'p22_people_relations_r_1', 'この人は私の友達だよ', true],
+      ['casual', 'p22_people_relations_r_1', '友達だよ', true],
+      // Negative guards: polarity contradiction, standalone response word, wrong relation
+      ['formal', 'p22_people_relations_r_0', 'はい、この人は私の弟です', false],
+      ['casual', 'p22_people_relations_r_0', 'うん、この人は私の弟だよ', false],
+      ['formal', 'p22_people_relations_r_0', 'いいえ', false],
+      ['casual', 'p22_people_relations_r_0', 'ううん', false],
+      ['formal', 'p22_people_relations_r_0', 'この人は私の友達です', false],
+      ['formal', 'p22_people_relations_r_1', 'はい、この人は私の友達です', false],
+    ]) {
+      const got = evalP22(style, key, raw);
+      check(got === expected, `P2.2 Set 2 ${key}/${style} "${raw}" expected ${expected}, got ${got}`);
+    }
+  }
+
+  // (c) P2.3 Dr1 Set 3 — clause-1 final particles よ/ね/よね (incl. item 2 も-construction)
+  {
+    const { unit } = loadPractice2InVm(
+      'practice2-next.js',
+      '2.3',
+      'renderAll = function() {',
+      '{ practice2State, matches, renderCitySections, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+    );
+    let lastStyle23 = null;
+    const evalP23 = (style, key, raw) => {
+      if (lastStyle23 !== style) {
+        lastStyle23 = style;
+        unit.setStyle(style);
+        unit.setScript('kanji');
+        unit.practice2State.whereDrillSet = 2;
+        unit.practice2State.views = {};
+        unit.practice2State.replyReferences = {};
+        unit.renderCitySections();
+      }
+      const refs = unit.practice2State.replyReferences[key]();
+      return refs.some(ref => unit.matches(raw, ref, style));
+    };
+    // Item 0: reply=A, object=カバン (zone A -> ここ), wrongPlace=far (あそこ)
+    // Item 2: reply=A, object=ノート (zone far -> あそこ), wrongPlace=A (ここ), supports も-construction
+    for (const [style, key, raw, expected] of [
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですよ。ここです。', true],
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですね。かばんはここです。', true],
+      ['formal', 'p23_where_d1_s2_0_r', 'あそこじゃありませんよね。ここです。', true],
+      ['informal', 'p23_where_d1_s2_0_r', 'あそこじゃないね。ここだ。', true],
+      ['casual', 'p23_where_d1_s2_0_r', 'ううん、あそこじゃないよね。ここだよ。', true],
+      ['formal', 'p23_where_d1_s2_2_r', 'いいえ、ここじゃないですね。ノートもあそこです。', true],
+      ['casual', 'p23_where_d1_s2_2_r', 'ここじゃないよね。ノートもあそこだよ。', true],
+      // Negative guards
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこですよ。ここです。', false],
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですか。ここです。', false],
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですよ。あそこです。', false],
+      ['formal', 'p23_where_d1_s2_0_r', 'はい、あそこじゃないですよ。ここです。', false],
+      ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないよ。ここです。', false],
+      ['casual', 'p23_where_d1_s2_0_r', 'ううん、あそこじゃないよ。ここです。', false],
+    ]) {
+      const got = evalP23(style, key, raw);
+      check(got === expected, `P2.3 Dr1 Set 3 ${key}/${style} "${raw}" expected ${expected}, got ${got}`);
+    }
   }
 }
 

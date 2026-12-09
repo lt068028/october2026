@@ -78,7 +78,7 @@ const d1Sets=[
   label:'だれ (Who)',
   items:[
    {q1:'だれが、てつだいますか。',q2:'どの学生が、てつだいますか。',a:'山田さんが、手伝います。',c1:['だれ','てつだう'],c2:['どの','学生','てつだう'],ca:['山田さん']},
-   {q1:'だれが、りょうりしますか。',q2:'どの学生が、りょうりしますか。',a:'田中さんが、りょうりします。',accept:['田中さんが、りょうりをします。'],c1:['だれ','りょうりする'],c2:['どの','学生','りょうりする'],ca:['田中さん']}
+   {q1:'だれが、りょうりしますか。',q2:'どの学生が、りょうりしますか。',a:'田中さんが、りょうりします。',acceptQ1:['だれが、りょうりをしますか。'],acceptQ2:['どの学生が、りょうりをしますか。'],accept:['田中さんが、りょうりをします。'],c1:['だれ','りょうりする'],c2:['どの','学生','りょうりする'],ca:['田中さん']}
   ]
  },
  {
@@ -86,7 +86,7 @@ const d1Sets=[
   label:'何 (What)',
   items:[
    {q1:'何が、こうえんにいますか。',q2:'どのペットが、いますか。',a:'いぬが、います。',accept:['いぬが、こうえんにいます。'],c1:['何','こうえん','いる'],c2:['どの','ペット','いる'],ca:['いぬ']},
-   {q1:'何が、この池で泳いでいますか。',q2:'どの魚が、泳いでいますか。',a:'コイが、泳いでいます。',accept:['こいが、およいでいます。','コイが泳いでいます。','何が、この池に泳いでいますか。','なにが、このいけでおよいでいますか。','なにが、この池で泳いでいますか。'],c1:['何','このいけ','およいでいる'],c2:['どのさかな','およいでいる'],ca:['コイ']}
+   {q1:'何が、この池で泳いでいますか。',q2:'どの魚が、泳いでいますか。',a:'コイが、泳いでいます。',accept:['こいが、およいでいます。','コイが泳いでいます。'],c1:['何','このいけ','およいでいる'],c2:['どのさかな','およいでいる'],ca:['コイ']}
   ]
  }
 ];
@@ -239,8 +239,8 @@ function rowsFor(si){
   return setDef.items.map((s,i)=>{
    const globalIndex=offset+i;
    return [
-    makeRow('d1-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),
-    makeRow('d1-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),
+    makeRow('d1-'+globalIndex+'-q1',{text:s.q1,accept:s.acceptQ1||[],cueIds:s.c1},{kind:'Q'}),
+    makeRow('d1-'+globalIndex+'-q2',{text:s.q2,accept:s.acceptQ2||[],cueIds:s.c2},{kind:''}),
     makeRow('d1-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})
    ];
   });
@@ -351,10 +351,7 @@ function stopPlayback() {
             playingAudio.pause();
             playingAudio.currentTime = 0;
             playingAudio.src = "";
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+        } catch (e) {}
         playingAudio = null;
     }
 
@@ -365,6 +362,7 @@ function stopPlayback() {
     }
 
     utterance = null;
+    sync();
 }
 
 function markPlaying(b) {
@@ -374,6 +372,7 @@ function markPlaying(b) {
     b._contents = Array.from(b.childNodes);
     b.disabled = true;
     b.textContent = 'Playing...';
+    sync();
 }
 
 function speechText(text) { return text.replace(/^ううん、/,'ううんん、'); }
@@ -523,8 +522,13 @@ function setupPreferredVoice82() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    selectEl.disabled = false;
-                    if (btn) btn.disabled = false;
+                    const locked = Boolean(session || preparing || playButton || utterance || playingAudio);
+                    selectEl.disabled = locked;
+                    if (btn) btn.disabled = locked;
+                    if (locked && menu) {
+                        menu.hidden = true;
+                        if (btn) btn.setAttribute('aria-expanded', 'false');
+                    }
                     japanese.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.name;
@@ -544,10 +548,7 @@ function setupPreferredVoice82() {
                                 event.stopPropagation();
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY82, v.name);
-                                } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                                } catch (e) {}
                                 menu.hidden = true;
                                 if (btn) btn.setAttribute('aria-expanded', 'false');
                                 setupPreferredVoice82();
@@ -609,13 +610,16 @@ function speak(text, b, done, relay = false) {
         u.voice = preferredVoice81;
     }
 
-    markPlaying(b);
     utterance = u;
+    markPlaying(b);
+    if (!b) sync();
 
     const finish = () => {
         if (utterance !== u) return;
-        if (relay) utterance = null;
-        else stopPlayback();
+        if (relay) {
+            utterance = null;
+            sync();
+        } else stopPlayback();
         if (done) done();
     };
 
@@ -759,7 +763,7 @@ function showResult(key,notice='') {
     v.feedback.replaceChildren();v.feedback.hidden=true;
     if(session?.key===key){v.result.textContent='Recording...';return;}
     if(value?.raw) {
-        const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.2'});
+        const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.3'});
         if(value.correct)FeedbackStatus.appendAccepted(v.result,displayed);
         else {
             let best=value.refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0];
@@ -963,10 +967,22 @@ function renderEnglishCuePanel(){
 }
 function measureCues(){const intro=document.querySelector('#drill1 .example-box');if(intro){intro.style.removeProperty('--p82-concept-factor');const labels=[...intro.querySelectorAll('.p81-kind')],natural=Math.max(...labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}));if(natural)intro.style.setProperty('--p82-concept-factor',parseFloat(getComputedStyle(labels[0]).fontSize)/natural);}document.querySelectorAll('.p81-section').forEach(group=>{let width=0;for(const cell of group.querySelectorAll('.p81-card .prompt-label')){const copy=cell.cloneNode(true);copy.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none',whiteSpace:'nowrap'});group.append(copy);width=Math.max(width,Math.ceil(copy.getBoundingClientRect().width));copy.remove();}for(const card of group.querySelectorAll('.p81-card'))card.style.setProperty('--p81-cue-width',(width+8)+'px');});}
 function sync() {
-    const busy=Boolean(session||preparing);
-    document.querySelectorAll('#drill1Container button,#drill1Container select,.compact-settings button,.compact-settings input,#drill5Container button').forEach(e=>e.disabled=busy);
+    const recBusy=Boolean(session||preparing);
+    const playing=Boolean(playButton||utterance||playingAudio);
+    const settingsLocked=recBusy||playing;
+    document.querySelectorAll('#drill1Container button,#drill1Container select,#drill5Container button').forEach(e=>e.disabled=recBusy);
+    document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e=>e.disabled=settingsLocked);
+    const voiceLocked=settingsLocked||!preferredVoice81;
+    document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e=>e.disabled=voiceLocked);
+    if(settingsLocked){
+        const voiceMenu=$('voiceDropdownMenu');
+        if(voiceMenu&&!voiceMenu.hidden)voiceMenu.hidden=true;
+        const voiceBtn=$('voiceDropdownBtn');
+        if(voiceBtn)voiceBtn.setAttribute('aria-expanded','false');
+    }
     views.forEach(v=>{if(v.r.pending){for(const b of [v.listen,v.rec]){b.disabled=true;b.dataset.selectionHelp=v.r.qa==='response'?'Choose Yes/No first.':v.r.comparison?'Choose an adjective that matches the label.':'Choose an expression first.';}}
         const canStop=session?.key===keyFor(v.r)&&session.manual&&!session.stopping;v.stop.disabled=!canStop;v.stop.classList.toggle('stop-btn-active',Boolean(canStop));});
+    if(playButton)playButton.disabled=true;
 }
 async function record(key, r) {
     if (session || preparing || r.pending) return;

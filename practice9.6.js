@@ -1153,7 +1153,7 @@ function showResult(key,notice='') {
  if(session?.key===key){v.result.classList.add('recording-status');v.result.textContent='Recording...';return;}
  let noticeHandledInMain=false;
  if(value?.raw?.trim()){
-  const rawDisplayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
+  const rawDisplayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'9.6'});
   const displayed=normalizeDr23aKaishi(rawDisplayed,v.r.id);
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
   if(!value.style){value.judgment=judgment;value.status=judgment;}

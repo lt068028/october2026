@@ -1428,7 +1428,7 @@ function practice2ShowNotice(resultSpan, message) {
                 const answer=()=>`${prefix}、${noun(o)}${ending}。`;
                 practice2State.replyReferences[key]=()=>{
                     const topic=pro('B',o)+'は、',yes=noun(o)+ending+'。';
-                    const negatives=[...negativeForms.slice(0,speechStyle==='formal'?4:6),...(speechStyle==='casual'?['じゃないよ','ではないよ']:[])];
+                    const negatives=negativeForms.slice(0,speechStyle==='formal'?4:6).flatMap(form=>['','よ','ね','よね'].map(p=>form+p));
                     return [answer(),`${prefix}、${topic}${yes}`,...negatives.flatMap(negative=>{
                         const no=noun(wrong[i])+negative+'。';
                         return [`${prefix}、${topic}${no}${yes}`,`${prefix}、${no}${topic}${yes}`,`${prefix}、${no}${yes}`,`${prefix}、${topic}${no}${topic}${yes}`];

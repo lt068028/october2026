@@ -412,10 +412,7 @@ function stopPlayback() {
             playingAudio.pause();
             playingAudio.currentTime = 0;
             playingAudio.src = "";
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+        } catch (e) {}
         playingAudio = null;
     }
 
@@ -426,6 +423,7 @@ function stopPlayback() {
     }
 
     utterance = null;
+    sync();
 }
 
 function markPlaying(b) {
@@ -435,6 +433,7 @@ function markPlaying(b) {
     b._contents = Array.from(b.childNodes);
     b.disabled = true;
     b.textContent = 'Playing...';
+    sync();
 }
 
 function speechText(text) { return text.replace(/^ううん、/,'ううんん、'); }
@@ -584,8 +583,13 @@ function setupPreferredVoice81() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    selectEl.disabled = false;
-                    if (btn) btn.disabled = false;
+                    const locked = Boolean(session || preparing || playButton || utterance || playingAudio);
+                    selectEl.disabled = locked;
+                    if (btn) btn.disabled = locked;
+                    if (locked && menu) {
+                        menu.hidden = true;
+                        if (btn) btn.setAttribute('aria-expanded', 'false');
+                    }
                     japanese.forEach(v => {
                         const opt = document.createElement('option');
                         opt.value = v.name;
@@ -605,10 +609,7 @@ function setupPreferredVoice81() {
                                 event.stopPropagation();
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY81, v.name);
-                                } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                                } catch (e) {}
                                 menu.hidden = true;
                                 if (btn) btn.setAttribute('aria-expanded', 'false');
                                 setupPreferredVoice81();
@@ -670,13 +671,16 @@ function speak(text, b, done, relay = false) {
         u.voice = preferredVoice81;
     }
 
-    markPlaying(b);
     utterance = u;
+    markPlaying(b);
+    if (!b) sync();
 
     const finish = () => {
         if (utterance !== u) return;
-        if (relay) utterance = null;
-        else stopPlayback();
+        if (relay) {
+            utterance = null;
+            sync();
+        } else stopPlayback();
         if (done) done();
     };
 
@@ -1299,14 +1303,25 @@ function measureCues() {
     document.querySelectorAll('.p81-section').forEach(measureSectionCues);
 }
 function sync() {
-    const busy=Boolean(session||preparing);
-    document.querySelectorAll('#drill1Container button:not(.stop-record-btn),#drill1Container select,.compact-settings button,.compact-settings input,#drill6Container button').forEach(e=>e.disabled=busy);
+    const recBusy=Boolean(session||preparing);
+    const playing=Boolean(playButton||utterance||playingAudio);
+    const settingsLocked=recBusy||playing;
+    document.querySelectorAll('#drill1Container button:not(.stop-record-btn),#drill1Container select,#drill6Container button').forEach(e=>e.disabled=recBusy);
+    document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e=>e.disabled=settingsLocked);
+    const voiceLocked=settingsLocked||!preferredVoice81;
+    document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e=>e.disabled=voiceLocked);
+    if(settingsLocked){
+        const voiceMenu=$('voiceDropdownMenu');
+        if(voiceMenu&&!voiceMenu.hidden)voiceMenu.hidden=true;
+        const voiceBtn=$('voiceDropdownBtn');
+        if(voiceBtn)voiceBtn.setAttribute('aria-expanded','false');
+    }
     document.querySelectorAll('#drill1Container .stop-record-btn').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true');b.classList.remove('stop-btn-active');});
     views.forEach(v=>{
         const activitySelect=v.r.selectKind==='activity'?document.querySelector('[data-choice="'+v.r.id+'"]'):null;
         const activitySelected=Boolean(activitySelect?.value||choices.get(v.r.id));
         const pending=v.r.selectKind==='activity'?!activitySelected:Boolean(v.r.pending);
-        const locked=busy||pending;
+        const locked=recBusy||pending;
         for(const b of [v.listen,v.rec]){
             b.disabled=locked;
             b.setAttribute('aria-disabled',String(locked));
@@ -1319,6 +1334,7 @@ function sync() {
         v.stop.setAttribute('aria-disabled',String(!canStop));
         v.stop.classList.toggle('stop-btn-active',canStop);
     });
+    if(playButton)playButton.disabled=true;
 }
 async function record(key, r) {
     if (session || preparing || r.pending || (r.selectKind==='activity'&&!choices.get(r.id))) return;

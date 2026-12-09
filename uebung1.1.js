@@ -2327,6 +2327,7 @@ function initGermanDrill() {
         autoRecInput.addEventListener("change", () => {
             manual = !autoRecInput.checked;
             autoRecLabel?.classList.toggle("active-mode", autoRecInput.checked);
+            autoRecLabel?.classList.toggle("inactive-mode", !autoRecInput.checked);
             sync();
         });
     }
@@ -2338,6 +2339,7 @@ function initGermanDrill() {
         autoPlayInput.addEventListener("change", () => {
             autoplay = autoPlayInput.checked;
             autoPlayLabel?.classList.toggle("active-mode", autoPlayInput.checked);
+            autoPlayLabel?.classList.toggle("inactive-mode", !autoPlayInput.checked);
         });
     }
 

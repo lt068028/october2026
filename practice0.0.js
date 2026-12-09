@@ -78,7 +78,7 @@ const sections=[
   instruction:'Use the cues to say each model sentence.',
   copyFocus:'Cue-based model sentence production',
   cards:[
-   [{id:'drill-1-1',cueIds:['test','do'],model:'テストを、します。',answerRule:{type:'exact',accepted:['テストを、します。']}}],
+   [{id:'drill-1-1',cueIds:['test','do'],model:'テストを、します。',answerRule:{type:'exact',accepted:['テストを、します。','テストします。']}}],
    [{id:'drill-1-2',cueIds:['test','begin'],model:'テストをはじめます',answerRule:{type:'exact',accepted:['テストをはじめます']}}]
   ]
  },

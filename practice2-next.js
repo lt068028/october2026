@@ -1640,7 +1640,22 @@ function practice2ShowNotice(resultSpan, message) {
             const wrongPlace={zone:['far','B','A','far'][i]},wrongQuestion=demonstrative(ask,wrongPlace),wrongReply=demonstrative(reply,wrongPlace);
             const correct=()=>statement(replySubject(),whereSet===0?noun(o):loc);
             const answer=()=>whereSet===2?response(wrongReply,false)+short(loc):whereSet===1&&i===2?correct().replace(replySubject()+'は、',replySubject()+'も、'):correct();
-            practice2State.replyReferences[prefix+'_r']=()=>whereSet===2?[correct(),short(loc),...(i===2?[correct().replace(replySubject()+'は、',replySubject()+'も、'),response(wrongReply,false)+correct().replace(replySubject()+'は、',replySubject()+'も、')]:[]),response(wrongReply,false)+short(loc),...[...(negativeForms.slice(0,speechStyle==='formal'?4:6)),...(speechStyle==='casual'?['じゃないよ','ではないよ']:[])].flatMap(negative=>[wrongReply+negative+'。'+correct(),wrongReply+negative+'。'+short(loc)]).flatMap(text=>[text,(speechStyle==='casual'?'ううん、':'いいえ、')+text]),(speechStyle==='casual'?'ううん、':'いいえ、')+correct(),(speechStyle==='casual'?'ううん、':'いいえ、')+short(loc)]:whereSet===0?[short(noun(o)),statement(loc,noun(o)),statement(subject()==='Zさん'?'Zさん':word('わたし','私'),noun(o)),...(o.hira==='きっさてん'?[short('カフェ'),statement(loc,'カフェ'),statement(word('わたし','私'),'カフェ')]:[])]:[short(loc),statement(noun(o),loc)];
+            practice2State.replyReferences[prefix+'_r']=()=>whereSet===2?(()=>{
+                const clause1Negatives=negativeForms.slice(0,speechStyle==='formal'?4:6).flatMap(form=>['','よ','ね','よね'].map(p=>form+p));
+                const moCorrect=i===2?correct().replace(replySubject()+'は、',replySubject()+'も、'):null;
+                const noPrefix=speechStyle==='casual'?'ううん、':'いいえ、';
+                return [
+                    correct(),short(loc),
+                    ...(moCorrect?[moCorrect,response(wrongReply,false)+moCorrect]:[]),
+                    response(wrongReply,false)+short(loc),
+                    ...clause1Negatives.flatMap(negative=>[
+                        wrongReply+negative+'。'+correct(),
+                        wrongReply+negative+'。'+short(loc),
+                        ...(moCorrect?[wrongReply+negative+'。'+moCorrect]:[])
+                    ]).flatMap(text=>[text,noPrefix+text]),
+                    noPrefix+correct(),noPrefix+short(loc)
+                ];
+            })():whereSet===0?[short(noun(o)),statement(loc,noun(o)),statement(subject()==='Zさん'?'Zさん':word('わたし','私'),noun(o)),...(o.hira==='きっさてん'?[short('カフェ'),statement(loc,'カフェ'),statement(word('わたし','私'),'カフェ')]:[])]:[short(loc),statement(noun(o),loc)];
             const cue=whereSet===0?subject():vocabulary(o);
             const q=recordingRow(c,'q',`<strong>${speakerName(ask)} · Q:</strong> ${cue}/${whereSet===2?wrongQuestion:'どこ'}`,prefix+'_q',()=>question(subject(),whereSet===2?wrongQuestion:'どこ'),true,true);
             const replyCue=whereSet===0?replySubject():vocabulary(o);
@@ -1869,7 +1884,7 @@ function practice2ShowNotice(resultSpan, message) {
                 const classmate=()=>speakerName(answerer)+'さんのクラスメート';
                 const q=recordingRow(c,'q',`<strong>${speakerName(asker)} · Q:</strong> ${personCue(asker)}/${formatWord(speakerName(answerer)+'さんのクラスメート',speakerName(answerer)+'さんのクラスメート',speakerName(answerer)+'-san no kurasumēto',speakerName(answerer)+"’s classmate")}`,`${prefix}_q_${i}`,()=>question(subject(asker),classmate()),true,true);
                 const key=`${prefix}_r_${i}`;
-                practice2State.replyReferences[key]=()=>[no()+correct(),no()+short(predicate()),no()+short(noun(relation)),response(word('わたし','私')+'のクラスメート',false)+correct(),response(word('わたし','私')+'のクラスメート',false)+short(predicate()),response(word('わたし','私')+'のクラスメート',false)+short(noun(relation))];
+                practice2State.replyReferences[key]=()=>[no()+correct(),no()+short(predicate()),no()+short(noun(relation)),response(word('わたし','私')+'のクラスメート',false)+correct(),response(word('わたし','私')+'のクラスメート',false)+short(predicate()),response(word('わたし','私')+'のクラスメート',false)+short(noun(relation))].flatMap(text=>[text,text.replace(/^(?:いいえ|ううん)、/,'')]);
                 const r=recordingRow(c,'a',`<strong>${speakerName(answerer)} · A:</strong> ${neutralPersonCue}/${formatWord('わたしの'+relation.hira,'私の'+relation.kanji,'watashi no '+relation.romaji,'my '+relation.meaning)}`,key,()=>no()+correct(),true,false);
                 r.actions.append(node('span','p21-response-lead',speechStyle==='casual'?'ううん…':'いいえ…'));
                 englishCue(q,[englishPersonCue(asker,o),speakerName(answerer)+"'s classmate"]);
