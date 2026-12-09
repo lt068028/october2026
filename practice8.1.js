@@ -8,6 +8,119 @@ let englishCues=false;
 let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map(),comparisonOptionOrder=new Map();
+const P81_TRANSLATIONS={
+  "ex1-noun": {"en":"I like travel.","de":"Ich mag Reisen.","it":"Mi piace viaggiare.","fr":"J'aime les voyages.","es":"Me gusta viajar."},
+  "ex1-action": {"en":"I like traveling.","de":"Ich reise gern.","it":"Mi piace fare viaggi.","fr":"J'aime voyager.","es":"Me gusta ir de viaje."},
+  "ex2-q": {"en":"Do you like taking walks?","de":"Gehst du gern spazieren?","it":"Ti piace fare passeggiate?","fr":"Aimes-tu te promener ?","es":"¿Te gusta dar paseos?"},
+  "ex2-a": {"en":"Yes, I do.","de":"Ja, sehr gern.","it":"Sì, mi piace.","fr":"Oui, j'aime ça.","es":"Sí, me gusta."},
+  "ex2-no": {"en":"No, I don't.","de":"Nein, nicht gern.","it":"No, non mi piace.","fr":"Non, je n'aime pas ça.","es":"No, no me gusta."},
+  "ex3-good": {"en":"My younger sister is good at taking photos.","de":"Meine jüngere Schwester kann gut fotografieren.","it":"Mia sorella minore è brava a fare foto.","fr":"Ma petite sœur sait bien prendre des photos.","es":"A mi hermana menor se le da bien hacer fotos."},
+  "ex3-difficult": {"en":"My younger sister is not good at taking photos.","de":"Meine jüngere Schwester tut sich schwer damit, Fotos zu machen.","it":"Mia sorella minore fa fatica a fare foto.","fr":"Ma petite sœur a du mal à prendre des photos.","es":"A mi hermana menor le cuesta hacer fotos."},
+  "ex4-0": {"en":"I don't like watching anime at all.","de":"Ich schaue überhaupt nicht gern Anime.","it":"Non mi piace affatto guardare anime.","fr":"Je n'aime pas du tout regarder des animés.","es":"No me gusta nada ver anime."},
+  "ex4-1": {"en":"I don't really like watching anime.","de":"Ich schaue nicht so gern Anime.","it":"Non mi piace molto guardare anime.","fr":"Je n'aime pas trop regarder des animés.","es":"No me gusta mucho ver anime."},
+  "ex4-2": {"en":"I kind of like watching anime.","de":"Ich schaue ein bisschen gern Anime.","it":"Mi piace un po' guardare anime.","fr":"J'aime un peu regarder des animés.","es":"Me gusta un poco ver anime."},
+  "ex4-3": {"en":"I somewhat like watching anime.","de":"Ich schaue einigermaßen gern Anime.","it":"Mi piace abbastanza guardare anime.","fr":"J'aime assez regarder des animés.","es":"Me gusta bastante ver anime."},
+  "ex4-4": {"en":"I like watching anime very much.","de":"Ich schaue sehr gern Anime.","it":"Mi piace molto guardare anime.","fr":"J'aime beaucoup regarder des animés.","es":"Me gusta mucho ver anime."},
+  "ex4-5": {"en":"I really love watching anime.","de":"Ich schaue wahnsinnig gern Anime.","it":"Mi piace tantissimo guardare anime.","fr":"J'adore vraiment regarder des animés.","es":"Me encanta muchísimo ver anime."},
+  "ex5-skill": {"en":"My older sister is good at playing the guitar.","de":"Meine ältere Schwester kann gut Gitarre spielen.","it":"Mia sorella maggiore è brava a suonare la chitarra.","fr":"Ma grande sœur sait bien jouer de la guitare.","es":"A mi hermana mayor se le da bien tocar la guitarra."},
+  "ex5-perception": {"en":"My older sister excels at playing the guitar.","de":"Meine ältere Schwester ist besonders stark im Gitarrespielen.","it":"Mia sorella maggiore eccelle nel suonare la chitarra.","fr":"Ma grande sœur excelle à la guitare.","es":"A mi hermana mayor se le da de maravilla tocar la guitarra."},
+  "compare-0-noun": {"en":"I like books.","de":"Ich mag Bücher.","it":"Mi piacciono i libri.","fr":"J'aime les livres.","es":"Me gustan los libros."},
+  "compare-0-action": {"en":"I like reading books.","de":"Ich lese gern Bücher.","it":"Mi piace leggere libri.","fr":"J'aime lire des livres.","es":"Me gusta leer libros."},
+  "compare-1-noun": {"en":"I like music.","de":"Ich mag Musik.","it":"Mi piace la musica.","fr":"J'aime la musique.","es":"Me gusta la música."},
+  "compare-1-action": {"en":"I like listening to music.","de":"Ich höre gern Musik.","it":"Mi piace ascoltare la musica.","fr":"J'aime écouter de la musique.","es":"Me gusta escuchar música."},
+  "compare-2-noun": {"en":"I like bicycles.","de":"Ich mag Fahrräder.","it":"Mi piacciono le biciclette.","fr":"J'aime les vélos.","es":"Me gustan las bicicletas."},
+  "compare-2-action": {"en":"I like riding a bicycle.","de":"Ich fahre gern Fahrrad.","it":"Mi piace andare in bicicletta.","fr":"J'aime faire du vélo.","es":"Me gusta montar en bicicleta."},
+  "self-0-question": {"en":"Do you like drinking coffee?","de":"Trinkst du gern Kaffee?","it":"Ti piace bere il caffè?","fr":"Aimes-tu boire du café ?","es":"¿Te gusta beber café?"},
+  "self-0-response:yes": {"en":"Yes, I like it.","de":"Ja, ich mag es.","it":"Sì, mi piace.","fr":"Oui, j'aime ça.","es":"Sí, me gusta."},
+  "self-0-response:no": {"en":"No, I don't like it.","de":"Nein, ich mag es nicht.","it":"No, non mi piace.","fr":"Non, je n'aime pas ça.","es":"No, no me gusta."},
+  "self-1-question": {"en":"Do you dislike doing laundry?","de":"Wäschst du ungern Wäsche?","it":"Ti dispiace fare il bucato?","fr":"Détestes-tu faire la lessive ?","es":"¿No te gusta hacer la colada?"},
+  "self-1-response:yes": {"en":"Yes, I dislike it.","de":"Ja, ich mag es nicht.","it":"Sì, non mi piace.","fr":"Oui, je déteste ça.","es":"Sí, no me gusta."},
+  "self-1-response:no": {"en":"No, I don't dislike it.","de":"Nein, ich habe nichts dagegen.","it":"No, non mi dispiace.","fr":"Non, je ne déteste pas ça.","es":"No, no me disgusta."},
+  "self-2-question": {"en":"Do you like eating breakfast?","de":"Isst du gern Frühstück?","it":"Ti piace fare colazione?","fr":"Aimes-tu prendre le petit-déjeuner ?","es":"¿Te gusta desayunar?"},
+  "self-2-response:yes": {"en":"Yes, I like it.","de":"Ja, ich mag es.","it":"Sì, mi piace.","fr":"Oui, j'aime ça.","es":"Sí, me gusta."},
+  "self-2-response:no": {"en":"No, I don't like it.","de":"Nein, ich mag es nicht.","it":"No, non mi piace.","fr":"Non, je n'aime pas ça.","es":"No, no me gusta."},
+  "self-3-question": {"en":"Do you dislike buying clothes?","de":"Kaufst du ungern Kleidung?","it":"Ti dispiace comprare vestiti?","fr":"Détestes-tu acheter des vêtements ?","es":"¿No te gusta comprar ropa?"},
+  "self-3-response:yes": {"en":"Yes, I dislike it.","de":"Ja, ich mag es nicht.","it":"Sì, non mi piace.","fr":"Oui, je déteste ça.","es":"Sí, no me gusta."},
+  "self-3-response:no": {"en":"No, I don't dislike it.","de":"Nein, ich habe nichts dagegen.","it":"No, non mi dispiace.","fr":"Non, je ne déteste pas ça.","es":"No, no me disgusta."},
+  "people-0:good": {"en":"My classmate is good at taking notes.","de":"Mein Mitschüler kann gut Mitschriften machen.","it":"Il mio compagno di classe è bravo a prendere appunti.","fr":"Mon camarade de classe sait bien prendre des notes.","es":"A mi compañero de clase se le da bien tomar apuntes."},
+  "people-0:difficult": {"en":"My classmate is not good at taking notes.","de":"Mein Mitschüler tut sich schwer beim Mitschreiben.","it":"Il mio compagno di classe fa fatica a prendere appunti.","fr":"Mon camarade de classe a du mal à prendre des notes.","es":"A mi compañero de clase le cuesta tomar apuntes."},
+  "people-1:good": {"en":"My grandmother is good at swimming in the sea.","de":"Meine Großmutter kann gut im Meer schwimmen.","it":"Mia nonna è brava a nuotare in mare.","fr":"Ma grand-mère sait bien nager dans la mer.","es":"A mi abuela se le da bien nadar en el mar."},
+  "people-1:difficult": {"en":"My grandmother is not good at swimming in the sea.","de":"Meine Großmutter tut sich schwer damit, im Meer zu schwimmen.","it":"Mia nonna fa fatica a nuotare in mare.","fr":"Ma grand-mère a du mal à nager dans la mer.","es":"A mi abuela le cuesta nadar en el mar."},
+  "people-2:good": {"en":"Children are good at memorizing katakana.","de":"Kinder können sich Katakana gut merken.","it":"I bambini sono bravi a memorizzare il katakana.","fr":"Les enfants savent bien mémoriser les katakanas.","es":"A los niños se les da bien memorizar el katakana."},
+  "people-2:difficult": {"en":"Children are not good at memorizing katakana.","de":"Kinder tun sich schwer damit, Katakana zu lernen.","it":"I bambini fanno fatica a memorizzare il katakana.","fr":"Les enfants ont du mal à mémoriser les katakanas.","es":"A los niños les cuesta memorizar el katakana."},
+  "people-3:good": {"en":"My siblings are good at riding a motorbike.","de":"Meine Geschwister können gut Motorrad fahren.","it":"I miei fratelli sono bravi a guidare la moto.","fr":"Mes frères et sœurs savent bien conduire une moto.","es":"A mis hermanos se les da bien conducir una moto."},
+  "people-3:difficult": {"en":"My siblings are not good at riding a motorbike.","de":"Meine Geschwister tun sich schwer beim Motorradfahren.","it":"I miei fratelli fanno fatica a guidare la moto.","fr":"Mes frères et sœurs ont du mal à conduire une moto.","es":"A mis hermanos les cuesta conducir una moto."},
+  "degree-0:washDish": {"en":"I like washing dishes.","de":"Ich spüle gern Geschirr.","it":"Mi piace lavare i piatti.","fr":"J'aime faire la vaisselle.","es":"Me gusta lavar los platos."},
+  "degree-1:washDish": {"en":"I don't dislike washing dishes at all.","de":"Ich spüle überhaupt nicht ungern Geschirr.","it":"Non mi dispiace affatto lavare i piatti.","fr":"Je ne déteste pas du tout faire la vaisselle.","es":"No me disgusta nada lavar los platos."},
+  "degree-2:washDish": {"en":"I don't really dislike washing dishes.","de":"Ich spüle nicht besonders ungern Geschirr.","it":"Non mi dispiace molto lavare i piatti.","fr":"Je ne déteste pas vraiment faire la vaisselle.","es":"No me disgusta mucho lavar los platos."},
+  "degree-3:washDish": {"en":"I dislike washing dishes a little.","de":"Ich spüle ein bisschen ungern Geschirr.","it":"Non mi piace molto lavare i piatti.","fr":"Je n'aime pas trop faire la vaisselle.","es":"Me disgusta un poco lavar los platos."},
+  "degree-4:washDish": {"en":"I somewhat dislike washing dishes.","de":"Ich spüle ziemlich ungern Geschirr.","it":"Mi dispiace abbastanza lavare i piatti.","fr":"Je n'aime vraiment pas beaucoup faire la vaisselle.","es":"Me disgusta bastante lavar los platos."},
+  "degree-5:washDish": {"en":"I really dislike washing dishes.","de":"Ich spüle wahnsinnig ungern Geschirr.","it":"Odio proprio lavare i piatti.","fr":"Je déteste vraiment faire la vaisselle.","es":"Me disgusta muchísimo lavar los platos."},
+  "degree-0:discardThing": {"en":"I like throwing things away.","de":"Ich werfe gern Dinge weg.","it":"Mi piace buttare via le cose.","fr":"J'aime jeter des choses.","es":"Me gusta tirar cosas."},
+  "degree-1:discardThing": {"en":"I don't dislike throwing things away at all.","de":"Ich werfe überhaupt nicht ungern Dinge weg.","it":"Non mi dispiace affatto buttare via le cose.","fr":"Je ne déteste pas du tout jeter des choses.","es":"No me disgusta nada tirar cosas."},
+  "degree-2:discardThing": {"en":"I don't really dislike throwing things away.","de":"Ich werfe nicht besonders ungern Dinge weg.","it":"Non mi dispiace molto buttare via le cose.","fr":"Je ne déteste pas vraiment jeter des choses.","es":"No me disgusta mucho tirar cosas."},
+  "degree-3:discardThing": {"en":"I dislike throwing things away a little.","de":"Ich werfe ein bisschen ungern Dinge weg.","it":"Non mi piace molto buttare via le cose.","fr":"Je n'aime pas trop jeter des choses.","es":"Me disgusta un poco tirar cosas."},
+  "degree-4:discardThing": {"en":"I somewhat dislike throwing things away.","de":"Ich werfe ziemlich ungern Dinge weg.","it":"Mi dispiace abbastanza buttare via le cose.","fr":"Je n'aime vraiment pas beaucoup jeter des choses.","es":"Me disgusta bastante tirar cosas."},
+  "degree-5:discardThing": {"en":"I really dislike throwing things away.","de":"Ich werfe wahnsinnig ungern Dinge weg.","it":"Odio proprio buttare via le cose.","fr":"Je déteste vraiment jeter des choses.","es":"Me disgusta muchísimo tirar cosas."},
+  "degree-0:useSmartphone": {"en":"I like using my smartphone.","de":"Ich benutze gern mein Smartphone.","it":"Mi piace usare lo smartphone.","fr":"J'aime utiliser mon smartphone.","es":"Me gusta usar el smartphone."},
+  "degree-1:useSmartphone": {"en":"I don't dislike using my smartphone at all.","de":"Ich benutze mein Smartphone überhaupt nicht ungern.","it":"Non mi dispiace affatto usare lo smartphone.","fr":"Je ne déteste pas du tout utiliser mon smartphone.","es":"No me disgusta nada usar el smartphone."},
+  "degree-2:useSmartphone": {"en":"I don't really dislike using my smartphone.","de":"Ich benutze mein Smartphone nicht besonders ungern.","it":"Non mi dispiace molto usare lo smartphone.","fr":"Je ne déteste pas vraiment utiliser mon smartphone.","es":"No me disgusta mucho usar el smartphone."},
+  "degree-3:useSmartphone": {"en":"I dislike using my smartphone a little.","de":"Ich benutze mein Smartphone ein bisschen ungern.","it":"Non mi piace molto usare lo smartphone.","fr":"Je n'aime pas trop utiliser mon smartphone.","es":"Me disgusta un poco usar el smartphone."},
+  "degree-4:useSmartphone": {"en":"I somewhat dislike using my smartphone.","de":"Ich benutze mein Smartphone ziemlich ungern.","it":"Mi dispiace abbastanza usare lo smartphone.","fr":"Je n'aime vraiment pas beaucoup utiliser mon smartphone.","es":"Me disgusta bastante usar el smartphone."},
+  "degree-5:useSmartphone": {"en":"I really dislike using my smartphone.","de":"Ich benutze mein Smartphone wahnsinnig ungern.","it":"Odio proprio usare lo smartphone.","fr":"Je déteste vraiment utiliser mon smartphone.","es":"Me disgusta muchísimo usar el smartphone."},
+  "degree-0:cutHair": {"en":"I like cutting hair.","de":"Ich schneide gern Haare.","it":"Mi piace tagliare i capelli.","fr":"J'aime couper les cheveux.","es":"Me gusta cortar el pelo."},
+  "degree-1:cutHair": {"en":"I don't dislike cutting hair at all.","de":"Ich schneide überhaupt nicht ungern Haare.","it":"Non mi dispiace affatto tagliare i capelli.","fr":"Je ne déteste pas du tout couper les cheveux.","es":"No me disgusta nada cortar el pelo."},
+  "degree-2:cutHair": {"en":"I don't really dislike cutting hair.","de":"Ich schneide nicht besonders ungern Haare.","it":"Non mi dispiace molto tagliare i capelli.","fr":"Je ne déteste pas vraiment couper les cheveux.","es":"No me disgusta mucho cortar el pelo."},
+  "degree-3:cutHair": {"en":"I dislike cutting hair a little.","de":"Ich schneide ein bisschen ungern Haare.","it":"Non mi piace molto tagliare i capelli.","fr":"Je n'aime pas trop couper les cheveux.","es":"Me disgusta un poco cortar el pelo."},
+  "degree-4:cutHair": {"en":"I somewhat dislike cutting hair.","de":"Ich schneide ziemlich ungern Haare.","it":"Mi dispiace abbastanza tagliare i capelli.","fr":"Je n'aime vraiment pas beaucoup couper les cheveux.","es":"Me disgusta bastante cortar el pelo."},
+  "degree-5:cutHair": {"en":"I really dislike cutting hair.","de":"Ich schneide wahnsinnig ungern Haare.","it":"Odio proprio tagliare i capelli.","fr":"Je déteste vraiment couper les cheveux.","es":"Me disgusta muchísimo cortar el pelo."},
+  "degree-0:carryBag": {"en":"I like carrying a bag.","de":"Ich trage gern eine Tasche.","it":"Mi piace portare la borsa.","fr":"J'aime porter un sac.","es":"Me gusta llevar bolso."},
+  "degree-1:carryBag": {"en":"I don't dislike carrying a bag at all.","de":"Ich trage überhaupt nicht ungern eine Tasche.","it":"Non mi dispiace affatto portare la borsa.","fr":"Je ne déteste pas du tout porter un sac.","es":"No me disgusta nada llevar bolso."},
+  "degree-2:carryBag": {"en":"I don't really dislike carrying a bag.","de":"Ich trage nicht besonders ungern eine Tasche.","it":"Non mi dispiace molto portare la borsa.","fr":"Je ne déteste pas vraiment porter un sac.","es":"No me disgusta mucho llevar bolso."},
+  "degree-3:carryBag": {"en":"I dislike carrying a bag a little.","de":"Ich trage ein bisschen ungern eine Tasche.","it":"Non mi piace molto portare la borsa.","fr":"Je n'aime pas trop porter un sac.","es":"Me disgusta un poco llevar bolso."},
+  "degree-4:carryBag": {"en":"I somewhat dislike carrying a bag.","de":"Ich trage ziemlich ungern eine Tasche.","it":"Mi dispiace abbastanza portare la borsa.","fr":"Je n'aime vraiment pas beaucoup porter un sac.","es":"Me disgusta bastante llevar bolso."},
+  "degree-5:carryBag": {"en":"I really dislike carrying a bag.","de":"Ich trage wahnsinnig ungern eine Tasche.","it":"Odio proprio portare la borsa.","fr":"Je déteste vraiment porter un sac.","es":"Me disgusta muchísimo llevar bolso."},
+  "degree-0:beginStudy": {"en":"I like starting to study.","de":"Ich fange gern an zu lernen.","it":"Mi piace iniziare a studiare.","fr":"J'aime commencer à étudier.","es":"Me gusta empezar a estudiar."},
+  "degree-1:beginStudy": {"en":"I don't dislike starting to study at all.","de":"Ich fange überhaupt nicht ungern an zu lernen.","it":"Non mi dispiace affatto iniziare a studiare.","fr":"Je ne déteste pas du tout commencer à étudier.","es":"No me disgusta nada empezar a estudiar."},
+  "degree-2:beginStudy": {"en":"I don't really dislike starting to study.","de":"Ich fange nicht besonders ungern an zu lernen.","it":"Non mi dispiace molto iniziare a studiare.","fr":"Je ne déteste pas vraiment commencer à étudier.","es":"No me disgusta mucho empezar a estudiar."},
+  "degree-3:beginStudy": {"en":"I dislike starting to study a little.","de":"Ich fange ein bisschen ungern an zu lernen.","it":"Non mi piace molto iniziare a studiare.","fr":"Je n'aime pas trop commencer à étudier.","es":"Me disgusta un poco empezar a estudiar."},
+  "degree-4:beginStudy": {"en":"I somewhat dislike starting to study.","de":"Ich fange ziemlich ungern an zu lernen.","it":"Mi dispiace abbastanza iniziare a studiare.","fr":"Je n'aime vraiment pas beaucoup commencer à étudier.","es":"Me disgusta bastante empezar a estudiar."},
+  "degree-5:beginStudy": {"en":"I really dislike starting to study.","de":"Ich fange wahnsinnig ungern an zu lernen.","it":"Odio proprio iniziare a studiare.","fr":"Je déteste vraiment commencer à étudier.","es":"Me disgusta muchísimo empezar a estudiar."},
+  "comparison-1-bad": {"en":"I am bad at speaking English.","de":"Ich spreche schlecht Englisch.","it":"Parlo male inglese.","fr":"Je parle mal anglais.","es":"Hablo mal inglés."},
+  "comparison-1-difficult": {"en":"I struggle with speaking English.","de":"Ich tue mich schwer damit, Englisch zu sprechen.","it":"Faccio fatica a parlare inglese.","fr":"J'ai du mal à parler anglais.","es":"Me cuesta hablar inglés."},
+  "comparison-2-difficult": {"en":"I struggle with waking up early.","de":"Ich tue mich schwer damit, früh aufzustehen.","it":"Faccio fatica a svegliarmi presto.","fr":"J'ai du mal à me lever tôt.","es":"Me cuesta despertarme temprano."},
+  "comparison-2-bad": {"en":"I am bad at waking up early.","de":"Ich bin schlecht darin, früh aufzustehen.","it":"Non ho proprio capacità di svegliarmi presto.","fr":"Je suis mauvais pour me lever tôt.","es":"Se me da mal despertarme temprano."},
+  "comparison-3-strong": {"en":"I excel at cleaning.","de":"Meine Stärke ist das Putzen.","it":"Eccello nel fare le pulizie.","fr":"J'excelle dans le ménage.","es":"Se me da de maravilla limpiar."},
+  "comparison-3-good": {"en":"I am good at cleaning.","de":"Ich kann gut putzen.","it":"Me la cavo bene a fare le pulizie.","fr":"Je sais bien faire le ménage.","es":"Se me da bien limpiar."},
+  "comparison-0-good": {"en":"My father is good at cooking.","de":"Mein Vater kann gut kochen.","it":"Mio padre è bravo a cucinare.","fr":"Mon père sait bien cuisiner.","es":"A mi padre se le da bien cocinar."},
+  "comparison-0-strong": {"en":"My father excels at cooking.","de":"Mein Vater ist besonders stark im Kochen.","it":"Mio padre eccelle in cucina.","fr":"Mon père excelle en cuisine.","es":"A mi padre se le da de maravilla cocinar."},
+  "comparison-4-good": {"en":"My exchange student friend is good at writing kanji.","de":"Mein Freund aus dem Austausch kann gut Kanji schreiben.","it":"Il mio amico studente straniero è bravo a scrivere i kanji.","fr":"Mon ami étudiant étranger sait bien écrire les kanjis.","es":"A mi amigo estudiante de intercambio se le da bien escribir kanji."},
+  "comparison-4-strong": {"en":"My exchange student friend excels at writing kanji.","de":"Mein Freund aus dem Austausch hat eine Stärke im Kanjischreiben.","it":"Il mio amico studente straniero eccelle nello scrivere i kanji.","fr":"Mon ami étudiant étranger excelle dans l'écriture des kanjis.","es":"A mi amigo estudiante de intercambio se le da de maravilla escribir kanji."},
+  "comparison-5-difficult": {"en":"My older brother struggles with singing at karaoke.","de":"Mein älterer Bruder tut sich schwer damit, beim Karaoke zu singen.","it":"Mio fratello maggiore fa fatica a cantare al karaoke.","fr":"Mon grand frère a du mal à chanter au karaoké.","es":"A mi hermano mayor le cuesta cantar en el karaoke."},
+  "comparison-5-bad": {"en":"My older brother is bad at singing at karaoke.","de":"Mein älterer Bruder singt schlecht beim Karaoke.","it":"Mio fratello maggiore canta male al karaoke.","fr":"Mon grand frère chante mal au karaoké.","es":"Mi hermano mayor canta mal en el karaoke."},
+  "comparison-6-good": {"en":"The Japanese teacher is good at speaking Japanese.","de":"Der Japanischlehrer kann gut Japanisch sprechen.","it":"L'insegnante di giapponese è bravo a parlare giapponese.","fr":"Le professeur de japonais sait bien parler japonais.","es":"El profesor de japonés habla bien japonés."},
+  "comparison-6-strong": {"en":"The Japanese teacher excels at speaking Japanese.","de":"Der Japanischlehrer ist besonders stark im Japanischsprechen.","it":"L'insegnante di giapponese eccelle nel parlare giapponese.","fr":"Le professeur de japonais excelle à l'oral en japonais.","es":"Al profesor de japonés se le da de maravilla hablar japonés."}
+};
+function translationKeyFor(r) {
+    if (!r) return '';
+    if (r.id.startsWith('ex')) return r.id;
+    if (r.qa === 'response') return r.pending || !r.answer ? '' : `${r.id}:${r.answer}`;
+    if (r.selectKind === 'ability') return r.pending || !r.adjective ? '' : `${r.id}:${r.adjective}`;
+    if (r.selectKind === 'activity') {
+        const act = choices.get(r.id) || r.activity || '';
+        return act ? `${r.id}:${act}` : '';
+    }
+    return r.id;
+}
+function translationText(tKey, lang) {
+    const entry = tKey ? P81_TRANSLATIONS[tKey] : null;
+    return entry ? (entry[lang] || entry.en || '') : '';
+}
+const translationManager = window.DrillTranslation?.createManager({
+    preset: 'japanese',
+    idPrefix: 'p81-translation-tip',
+    canToggleMenu: () => !(session || preparing)
+}) || null;
 const words={};
 function W(id,kanji,hira,romaji,meaning,english) {
     words[id]={kanji,hira,romaji,meaning,english:english||meaning.replace(/^to\s+/,'').split(';')[0].trim()};
@@ -821,9 +934,11 @@ function showResult(key,notice='') {
     const value=saved.get(key);
     if(v.notYet)v.notYet.hidden=Boolean(value?.raw||value?.url||session?.key===key);
     if(v.nuance){const pairHasRecording=[...views.entries()].some(([pairKey,pairView])=>pairView.r.comparisonBase===v.r.comparisonBase&&Boolean(saved.get(pairKey)?.url));views.forEach(pairView=>{if(pairView.r.comparisonBase===v.r.comparisonBase&&pairView.nuance)pairView.nuance.hidden=!pairHasRecording;});}
+    if(v.sttActions)v.sttActions.querySelectorAll('.play-recording-btn').forEach(b=>b.remove());
+    v.result.classList.remove('not-recorded-yet');
     v.result.replaceChildren();v.correction.replaceChildren();v.correction.hidden=true;
     v.feedback.replaceChildren();v.feedback.hidden=true;
-    if(session?.key===key){if(v.notYet)v.notYet.hidden=true;v.result.textContent='Recording...';return;}
+    if(session?.key===key){if(v.notYet)v.notYet.hidden=true;if(v.translation)v.translation.hidden=true;v.result.textContent='Recording...';return;}
     if(value?.raw) {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.1'});
         if(value.correct)FeedbackStatus.appendAccepted(v.result,displayed);
@@ -844,10 +959,16 @@ function showResult(key,notice='') {
         if(value.feedback&&!v.r.comparison) {
             v.feedback.textContent=value.feedback.label;v.feedback.dataset.tone=value.feedback.tone;v.feedback.hidden=false;
         }
-    }else if(!v.r.comparison){v.result.append(node('span','not-recorded-yet','… Not yet'));}
+    }else if(!v.r.comparison){v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
     if(value?.url) {
         const play=button('▶️',()=>playRecording(key,play),'Play your recorded voice');
-        play.classList.add('play-recording-btn');v.result.append(play);
+        play.classList.add('play-recording-btn');
+        if(v.sttActions)v.sttActions.prepend(play);
+        else v.result.append(play);
+    }
+    if(v.translation) {
+        if(value?.raw?.trim()||value?.url||notice)translationManager?.markEligible(key);
+        v.translation.refresh();
     }
     if(notice){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.result.append(note);}
 }
@@ -865,9 +986,13 @@ function fitActivityPickers() {
 }
 function enhanceActivitySelects() {
     if(!activityPickerSupported)return; // Conventional native select in older browsers.
-    document.querySelectorAll('#drill4 select.p81-activity-select').forEach(select=>{
+    const selects=[...document.querySelectorAll('#drill4 select.p81-activity-select')];
+    if(!selects.length)return;
+    const rects=selects.map(select=>select.getBoundingClientRect());
+    selects.forEach((select,i)=>{
         const value=select.value;
-        const nativeWidth=Math.ceil(select.getBoundingClientRect().width)+'px';
+        const rect=rects[i];
+        const nativeWidth=Math.ceil(rect.width)+'px';
         select.style.setProperty('--p81-select-width',nativeWidth);
         select.style.removeProperty('width');
         const button=node('button');button.type='button';
@@ -891,7 +1016,8 @@ function enhanceActivitySelects() {
         select.value=value;
         select.addEventListener('pointerdown',()=>fitActivityPicker(select));
         select.addEventListener('keydown',()=>fitActivityPicker(select));
-        fitActivityPicker(select);
+        const available=Math.max(rect.top-12,innerHeight-rect.bottom-12);
+        select.style.setProperty('--p81-picker-height',Math.max(0,Math.min(480,available))+'px');
     });
 }
 function addSelect(cue,r,key) {
@@ -984,8 +1110,17 @@ function addExample(root,si) {
             if(index===0)text.dataset.repeatModelAnchor=String(si);
             else text.dataset.repeatModelCue=String(si);
         }
+        const tKey=translationKeyFor(r);
+        const transCtrl=(translationManager&&tKey&&P81_TRANSLATIONS[tKey])
+            ? translationManager.createControl(r.id,lang=>translationText(tKey,lang),true)
+            : null;
+        let modelNode=text;
+        if(transCtrl){
+            modelNode=node('span','p81-model-cell');
+            modelNode.append(text,transCtrl);
+        }
         if(hasKinds)row.append(kind);else row.classList.add('p81-no-kind');
-        row.append(cue,arrow,listen,text);ex.append(row);
+        row.append(cue,arrow,listen,modelNode);ex.append(row);
     }
     root.append(ex);
 }
@@ -1087,12 +1222,23 @@ function buildCard(rows,index,si) {
         if(window.QuestionIndicator&&typeof window.QuestionIndicator.attach==='function'){
             window.QuestionIndicator.attach(stop,r.qa==='question');
         }
-        const wrap=node('span','recording-result');const result=node('span','result-text');wrap.append(result);if(!r.comparison)line.append(actions);
+        const wrap=node('span','recording-result');
+        const mainRow=node('div','result-main-row');
+        const sttActions=node('span','stt-result-actions');
+        const result=node('span','result-text');
+        const tKey=translationKeyFor(r);
+        const translation=(translationManager&&tKey&&P81_TRANSLATIONS[tKey])
+            ? translationManager.createControl(key,lang=>translationText(tKey,lang),false)
+            : null;
+        if(translation)sttActions.append(translation);
+        mainRow.append(sttActions,result);
+        wrap.append(mainRow);
+        if(!r.comparison)line.append(actions);
         line.append(wrap);
         const correction=node('div','correction-box');correction.hidden=true;
         const feeling=node('div','p81-feedback');feeling.setAttribute('role','status');feeling.hidden=true;
         cell.append(line,correction,feeling);tr.append(cue,cell);body.append(tr);
-        views.set(key,{r,rec,listen,stop,result,correction,feedback:feeling,notYet,nuance:pairNotice});showResult(key);
+        views.set(key,{r,rec,listen,stop,result,sttActions,translation,correction,feedback:feeling,notYet,nuance:pairNotice});showResult(key);
     });
     card.append(table);if(pairNotice)card.append(pairNotice);
     return card;
@@ -1103,7 +1249,11 @@ function renderDrill4(changedId) {
     for(let i=0;i<degreeLevels.length;i++){
         const id=`degree-${i}`;
         for(const k of Array.from(views.keys())){
-            if(k.startsWith(id+':'))views.delete(k);
+            if(k.startsWith(id+':')){
+                const oldView=views.get(k);
+                if(oldView?.translation)translationManager?.removeControl(oldView.translation);
+                views.delete(k);
+            }
         }
     }
     const oldCards=group.querySelectorAll(':scope > .p81-card');
@@ -1123,6 +1273,7 @@ function renderDrill4(changedId) {
 }
 function render() {
     updateUnlearnedLexicon();
+    translationManager?.clearControls();
     const root=$('drill1Container');root.replaceChildren();views.clear();
     sections.forEach((section,si)=>{
         const group=node('section','p81-section');group.id='drill'+(si+1);
@@ -1173,37 +1324,55 @@ function renderEnglishCuePanel(){
 }
 function measureExampleCues() {
     document.querySelectorAll('.p81-example :is(.p81-repeat-spacer,.p81-repeat-separator-spacer,.p81-model-repeat-spacer,.p81-model-repeat-after-spacer)').forEach(e=>{e.style.width='0px';});
-    const alignDitto=(anchor,mark,startId,endId,spacer)=>{
-        const display=id=>cueText(id);
-        const firstText=display(startId),lastText=display(endId);if(!anchor||!mark||!spacer||!firstText||!lastText)return;
-        const targets=[...anchor.querySelectorAll('.target-word')];
-        const first=targets.find(e=>e.textContent.includes(firstText)),last=[...targets].reverse().find(e=>e.textContent.includes(lastText));
-        if(!first||!last)return;
-        const firstRect=first.getBoundingClientRect(),lastRect=last.getBoundingClientRect(),cueRect=anchor.getBoundingClientRect(),markWidth=mark.getBoundingClientRect().width;
-        const left=firstRect.left,right=lastRect.right;
-        spacer.style.width=Math.max(0,left-cueRect.left+(right-left-markWidth)/2)+'px';
-    };
+    const degreeBatch=[];
     document.querySelectorAll('.p81-degree-example').forEach(ex=>{
-        const measure=e=>{const copy=e.cloneNode(true);copy.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none'});ex.append(copy);const width=copy.getBoundingClientRect().width;copy.remove();return width;};
-        const tailWidth=Math.max(...[...ex.querySelectorAll('.p81-degree-cue-tail')].map(measure));
-        ex.style.setProperty('--degree-tail-width',tailWidth+'px');
+        const copies=[...ex.querySelectorAll('.p81-degree-cue-tail')].map(e=>{
+            const copy=e.cloneNode(true);
+            copy.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());
+            Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none'});
+            ex.append(copy);
+            return copy;
+        });
+        degreeBatch.push({ex,copies});
     });
+    const degreeWidths=degreeBatch.map(({copies})=>Math.max(0,...copies.map(c=>c.getBoundingClientRect().width)));
+    degreeBatch.forEach(({ex,copies},i)=>{
+        copies.forEach(c=>c.remove());
+        ex.style.setProperty('--degree-tail-width',degreeWidths[i]+'px');
+    });
+
+    const repeatCues=[];
     document.querySelectorAll('.p81-example-cue[data-repeat-cue], .p81-degree-cue-prefix[data-repeat-cue]').forEach(cue=>{
         const anchor=cue.closest('.p81-example')?.querySelector('.p81-example-cue[data-repeat-anchor], .p81-degree-cue-prefix[data-repeat-anchor]');
         const mark=cue.querySelector('.p81-repeat-mark'),spacer=cue.querySelector('.p81-repeat-spacer');
-        alignDitto(anchor,mark,anchor?.dataset.repeatStart,anchor?.dataset.repeatEnd,spacer);
+        const firstText=cueText(anchor?.dataset.repeatStart),lastText=cueText(anchor?.dataset.repeatEnd);
+        let first=null,last=null;
+        if(anchor&&mark&&spacer&&firstText&&lastText){
+            const targets=[...anchor.querySelectorAll('.target-word')];
+            first=targets.find(e=>e.textContent.includes(firstText))||null;
+            last=[...targets].reverse().find(e=>e.textContent.includes(lastText))||null;
+        }
         const separator=cue.querySelector('.p81-repeat-separator-spacer');
-        if(!separator||!anchor)return;
-        const adjective=[...anchor.querySelectorAll('.target-word')].at(-1);
-        let adjectiveUnit=adjective;
-        while(adjectiveUnit&&adjectiveUnit.parentElement!==anchor)adjectiveUnit=adjectiveUnit.parentElement;
-        const slash=adjectiveUnit?.previousSibling;
-        if(slash?.nodeType!==Node.TEXT_NODE)return;
-        let slashIndex=slash.textContent.indexOf('/');if(slashIndex<0)slashIndex=slash.textContent.indexOf('／');if(slashIndex<0)return;
-        const slashRange=document.createRange();slashRange.setStart(slash,slashIndex);slashRange.setEnd(slash,slashIndex+1);
-        const slashX=slashRange.getBoundingClientRect().left,markRect=mark.getBoundingClientRect();
-        separator.style.width=Math.max(0,slashX-markRect.right)+'px';
+        let slashRange=null;
+        if(separator&&anchor&&mark){
+            const adjective=[...anchor.querySelectorAll('.target-word')].at(-1);
+            let adjectiveUnit=adjective;
+            while(adjectiveUnit&&adjectiveUnit.parentElement!==anchor)adjectiveUnit=adjectiveUnit.parentElement;
+            const slash=adjectiveUnit?.previousSibling;
+            if(slash?.nodeType===Node.TEXT_NODE){
+                let slashIndex=slash.textContent.indexOf('/');
+                if(slashIndex<0)slashIndex=slash.textContent.indexOf('／');
+                if(slashIndex>=0){
+                    slashRange=document.createRange();
+                    slashRange.setStart(slash,slashIndex);
+                    slashRange.setEnd(slash,slashIndex+1);
+                }
+            }
+        }
+        repeatCues.push({anchor,mark,spacer,first,last,separator,slashRange});
     });
+
+    const repeatModels=[];
     document.querySelectorAll('.p81-model[data-repeat-model-cue]').forEach(target=>{
         const ex=target.closest('.p81-example');
         const anchor=ex?.querySelector('.p81-model[data-repeat-model-anchor]');
@@ -1213,39 +1382,94 @@ function measureExampleCues() {
         const afterSpacer=target.querySelector('.p81-model-repeat-after-spacer');
         const mark=target.querySelector('.p81-ditto');
         if(!anchor||!anchorNoga||!targetNoga||!spacer||!afterSpacer||!mark)return;
-        const firstWord=anchor.querySelector('.target-word');
-        const startX=(firstWord||anchor).getBoundingClientRect().left;
-        const nogaX=anchorNoga.getBoundingClientRect().left;
-        const targetX=target.getBoundingClientRect().left;
-        const markWidth=mark.getBoundingClientRect().width;
+        repeatModels.push({anchor,firstWord:anchor.querySelector('.target-word'),anchorNoga,target,targetNoga,spacer,afterSpacer,mark});
+    });
+
+    // Single read pass for all ditto spacer, separator, and after-spacer widths (with spacers reset to 0px)
+    const cuePlans=repeatCues.map(item=>{
+        let spacerW=null;
+        let markRight0=null;
+        if(item.first&&item.last){
+            const firstRect=item.first.getBoundingClientRect(),lastRect=item.last.getBoundingClientRect();
+            const cueRect=item.anchor.getBoundingClientRect(),markRect=item.mark.getBoundingClientRect();
+            spacerW=Math.max(0,firstRect.left-cueRect.left+(lastRect.right-firstRect.left-markRect.width)/2);
+            markRight0=markRect.right;
+        }
+        let sepW=null;
+        if(item.slashRange){
+            const baseRight=markRight0!==null?markRight0:item.mark.getBoundingClientRect().right;
+            sepW=Math.max(0,item.slashRange.getBoundingClientRect().left-(baseRight+(spacerW||0)));
+        }
+        return {spacerW,sepW};
+    });
+    const modelPlans=repeatModels.map(item=>{
+        const startX=(item.firstWord||item.anchor).getBoundingClientRect().left;
+        const nogaX=item.anchorNoga.getBoundingClientRect().left;
+        const targetX=item.target.getBoundingClientRect().left;
+        const markWidth=item.mark.getBoundingClientRect().width;
+        const targetNogaX0=item.targetNoga.getBoundingClientRect().left;
         const emptyWidth=Math.max(0,nogaX-startX);
         const leftWidth=Math.max(0,startX-targetX+(emptyWidth-markWidth)/2);
-        spacer.style.width=leftWidth+'px';
-        const currentTargetNogaX=targetNoga.getBoundingClientRect().left;
-        afterSpacer.style.width=Math.max(0,nogaX-currentTargetNogaX)+'px';
+        const afterWidth=Math.max(0,nogaX-(targetNogaX0+leftWidth));
+        return {leftWidth,afterWidth};
+    });
+
+    // Single write pass for all Example spacers
+    repeatCues.forEach((item,i)=>{
+        if(cuePlans[i].spacerW!==null)item.spacer.style.width=cuePlans[i].spacerW+'px';
+        if(cuePlans[i].sepW!==null)item.separator.style.width=cuePlans[i].sepW+'px';
+    });
+    repeatModels.forEach((item,i)=>{
+        item.spacer.style.width=modelPlans[i].leftWidth+'px';
+        item.afterSpacer.style.width=modelPlans[i].afterWidth+'px';
     });
 }
 document.addEventListener('content-layout',measureExampleCues);
-function measureSectionCues(group) {
-    group.style.removeProperty('--p81-kind-width');
-    const cards=group.querySelectorAll('.p81-card'),cells=group.querySelectorAll('.p81-card .prompt-label');let width=0;
-    for(const cell of cells) {
-        const copy=cell.cloneNode(true);copy.querySelectorAll('.tooltip-tip').forEach(e=>e.remove());
-        Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none',whiteSpace:'nowrap'});
-        group.append(copy);width=Math.max(width,Math.ceil(copy.getBoundingClientRect().width));copy.remove();
-    }
-    for(const card of cards)card.style.setProperty('--p81-cue-width',(width+8)+'px');
-    group.querySelectorAll('.p81-comparison-card').forEach(card=>{
-        card.style.removeProperty('--p81-kind-width');
-        const promptCells=[...card.querySelectorAll('.prompt-label:has(> .p81-cue-body)')];
-        promptCells.forEach(c=>c.style.removeProperty('--p81-kind-width'));
-        const labels=promptCells.map(c=>c.querySelector(':scope > .p81-kind'));
-        if(labels.length!==2||!labels[0]||!labels[1])return;
-        const labelWidths=labels.map(label=>{
-            const copy=label.cloneNode(true);Object.assign(copy.style,{position:'absolute',visibility:'hidden',width:'max-content',maxWidth:'none'});
-            card.append(copy);const w=copy.getBoundingClientRect().width;copy.remove();return w;
+function measureSectionsBatch(groups) {
+    const groupList=[...groups];
+    if(!groupList.length)return;
+    const sectionProbes=[];
+    const compProbes=[];
+    for(const group of groupList){
+        group.style.removeProperty('--p81-kind-width');
+        const cards=[...group.querySelectorAll('.p81-card')];
+        const copies=[...group.querySelectorAll('.p81-card .prompt-label')].map(cell=>{
+            const copy=cell.cloneNode(true);
+            copy.querySelectorAll('.tooltip-tip').forEach(e=>e.remove());
+            Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none',whiteSpace:'nowrap'});
+            group.append(copy);
+            return copy;
         });
-        const anchor=card.querySelector('.p81-cue-words[data-repeat-anchor]'),target=card.querySelector('.p81-cue-words[data-repeat-cue]');
+        sectionProbes.push({group,cards,copies});
+        group.querySelectorAll('.p81-comparison-card').forEach(card=>{
+            card.style.removeProperty('--p81-kind-width');
+            const promptCells=[...card.querySelectorAll('.prompt-label:has(> .p81-cue-body)')];
+            promptCells.forEach(c=>c.style.removeProperty('--p81-kind-width'));
+            const labels=promptCells.map(c=>c.querySelector(':scope > .p81-kind'));
+            if(labels.length!==2||!labels[0]||!labels[1])return;
+            const labelCopies=labels.map(label=>{
+                const copy=label.cloneNode(true);
+                Object.assign(copy.style,{position:'absolute',visibility:'hidden',width:'max-content',maxWidth:'none'});
+                card.append(copy);
+                return copy;
+            });
+            compProbes.push({card,promptCells,labels,labelCopies});
+        });
+    }
+
+    // Single reflow to measure all section cues & comparison labels
+    const sectionWidths=sectionProbes.map(({copies})=>copies.reduce((max,c)=>Math.max(max,Math.ceil(c.getBoundingClientRect().width)),0));
+    const compLabelWidths=compProbes.map(({labelCopies})=>labelCopies.map(c=>c.getBoundingClientRect().width));
+
+    // Remove all clones and write --p81-cue-width & --p81-kind-width
+    sectionProbes.forEach(({cards,copies},i)=>{
+        copies.forEach(c=>c.remove());
+        for(const card of cards)card.style.setProperty('--p81-cue-width',(sectionWidths[i]+8)+'px');
+    });
+    const compActive=[];
+    compProbes.forEach((item,i)=>{
+        item.labelCopies.forEach(c=>c.remove());
+        const anchor=item.card.querySelector('.p81-cue-words[data-repeat-anchor]'),target=item.card.querySelector('.p81-cue-words[data-repeat-cue]');
         const spacer=target?.querySelector('.p81-drill-repeat-spacer'),mark=target?.querySelector('.p81-repeat-mark'),afterSpacer=target?.querySelector('.p81-drill-repeat-after-spacer');
         const targets=[...(anchor?.querySelectorAll('.target-word')||[])];
         let first=null,last=null;
@@ -1253,60 +1477,80 @@ function measureSectionCues(group) {
             first=targets[0]||null;
             last=targets[targets.length-1]||null;
         }else{
-            const display=id=>cueText(id);
-            const firstText=display(anchor?.dataset.repeatStart),lastText=display(anchor?.dataset.repeatEnd);
-            first=targets.find(e=>e.textContent.includes(firstText||'\u0000'));
-            last=[...targets].reverse().find(e=>e.textContent.includes(lastText||'\u0000'));
-            if(!first&&targets.length>0)first=targets[0];
-            if(!last&&targets.length>0)last=targets[targets.length-1];
+            const firstText=cueText(anchor?.dataset.repeatStart),lastText=cueText(anchor?.dataset.repeatEnd);
+            first=targets.find(e=>e.textContent.includes(firstText||'\u0000'))||(targets[0]||null);
+            last=[...targets].reverse().find(e=>e.textContent.includes(lastText||'\u0000'))||(targets[targets.length-1]||null);
         }
         if(!anchor||!target||!spacer||!mark||!first||!last)return;
-        promptCells[0].style.setProperty('--p81-kind-width',labelWidths[0]+'px');
-        promptCells[1].style.setProperty('--p81-kind-width',labelWidths[1]+'px');
-        const firstRect=first.getBoundingClientRect(),lastRect=last.getBoundingClientRect(),targetRect=target.getBoundingClientRect(),markWidth=mark.getBoundingClientRect().width;
+        item.promptCells[0].style.setProperty('--p81-kind-width',compLabelWidths[i][0]+'px');
+        item.promptCells[1].style.setProperty('--p81-kind-width',compLabelWidths[i][1]+'px');
+        compActive.push({...item,anchor,target,spacer,mark,afterSpacer,first,last});
+    });
+
+    if(!compActive.length)return;
+
+    // Comparison Phase 1: batched reads for spacer & initial afterSpacer widths
+    const compPhase1=compActive.map(item=>{
+        const firstRect=item.first.getBoundingClientRect(),lastRect=item.last.getBoundingClientRect();
+        const targetRect=item.target.getBoundingClientRect(),markRect=item.mark.getBoundingClientRect();
+        const anchorRect=item.anchor.getBoundingClientRect();
         let centerX=(firstRect.left+lastRect.right)/2;
-        if(labels.some(l=>l.textContent.includes('Uncomfortable'))){
+        if(item.labels.some(l=>l.textContent.includes('Uncomfortable'))){
             if(englishCues){
                 centerX=(lastRect.left+lastRect.right)/2;
             }else{
-                const text=last.textContent;
+                const text=item.last.textContent;
                 const idx=text.indexOf('話')!==-1?text.indexOf('話'):text.indexOf('は');
                 let found=false;
-                if(idx!==-1&&last.firstChild){
+                if(idx!==-1&&item.last.firstChild){
                     try{
                         const range=document.createRange();
-                        range.setStart(last.firstChild,idx);
-                        range.setEnd(last.firstChild,idx+1);
+                        range.setStart(item.last.firstChild,idx);
+                        range.setEnd(item.last.firstChild,idx+1);
                         const r=range.getBoundingClientRect();
                         if(r.width>0){centerX=(r.left+r.right)/2;found=true;}
                     }catch(_){}
                 }
-                if(!found)centerX=lastRect.left+markWidth/2;
+                if(!found)centerX=lastRect.left+markRect.width/2;
             }
         }
-        spacer.style.width=Math.max(0,centerX-markWidth/2-targetRect.left)+'px';
-        if(afterSpacer){
-            const anchorRight=Math.max(anchor.getBoundingClientRect().right,lastRect.right);
-            const markRight=mark.getBoundingClientRect().right;
-            afterSpacer.style.width=Math.max(0,anchorRight-markRight)+'px';
-            const selects=[...card.querySelectorAll('select.p81-select')];
-            if(selects.length===2&&Math.abs(selects[0].getBoundingClientRect().top-firstRect.top)<8){
-                const delta=selects[0].getBoundingClientRect().left-selects[1].getBoundingClientRect().left;
-                if(Math.abs(delta)>0.1)afterSpacer.style.width=Math.max(0,parseFloat(afterSpacer.style.width)+delta)+'px';
-            }
-        }
+        const spacerW=Math.max(0,centerX-markRect.width/2-targetRect.left);
+        const afterW=item.afterSpacer?Math.max(0,Math.max(anchorRect.right,lastRect.right)-(markRect.right+spacerW)):null;
+        return {firstRect,spacerW,afterW};
     });
+    compActive.forEach((item,i)=>{
+        item.spacer.style.width=compPhase1[i].spacerW+'px';
+        if(item.afterSpacer&&compPhase1[i].afterW!==null)item.afterSpacer.style.width=compPhase1[i].afterW+'px';
+    });
+
+    // Comparison Phase 2: batched reads for select alignment fine-tuning
+    const compPhase2=compActive.map((item,i)=>{
+        if(!item.afterSpacer||compPhase1[i].afterW===null)return null;
+        const selects=[...item.card.querySelectorAll('select.p81-select')];
+        if(selects.length===2){
+            const s0=selects[0].getBoundingClientRect(),s1=selects[1].getBoundingClientRect();
+            if(Math.abs(s0.top-compPhase1[i].firstRect.top)<8){
+                const delta=s0.left-s1.left;
+                if(Math.abs(delta)>0.1)return Math.max(0,compPhase1[i].afterW+delta);
+            }
+        }
+        return null;
+    });
+    compActive.forEach((item,i)=>{if(compPhase2[i]!==null)item.afterSpacer.style.width=compPhase2[i]+'px';});
+}
+function measureSectionCues(group) {
+    measureSectionsBatch([group]);
 }
 function measureCues() {
     document.querySelectorAll('.p81-drill-repeat-spacer,.p81-drill-repeat-after-spacer').forEach(e=>{e.style.width='0px';});
     measureExampleCues();
-    document.querySelectorAll('.p81-section').forEach(measureSectionCues);
+    measureSectionsBatch(document.querySelectorAll('.p81-section'));
 }
 function sync() {
     const recBusy=Boolean(session||preparing);
     const playing=Boolean(playButton||utterance||playingAudio);
     const settingsLocked=recBusy||playing;
-    document.querySelectorAll('#drill1Container button:not(.stop-record-btn),#drill1Container select,#drill6Container button').forEach(e=>e.disabled=recBusy);
+    document.querySelectorAll('#drill1Container button:not(.stop-record-btn):not(select > button),#drill1Container select,#drill6Container button').forEach(e=>e.disabled=recBusy);
     document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e=>e.disabled=settingsLocked);
     const voiceLocked=settingsLocked||!preferredVoice81;
     document.querySelectorAll('#voiceSelect,#voiceDropdownBtn').forEach(e=>e.disabled=voiceLocked);
@@ -1315,6 +1559,7 @@ function sync() {
         if(voiceMenu&&!voiceMenu.hidden)voiceMenu.hidden=true;
         const voiceBtn=$('voiceDropdownBtn');
         if(voiceBtn)voiceBtn.setAttribute('aria-expanded','false');
+        translationManager?.closeMenus();
     }
     document.querySelectorAll('#drill1Container .stop-record-btn').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true');b.classList.remove('stop-btn-active');});
     views.forEach(v=>{
@@ -1994,7 +2239,7 @@ showResult = function(...args) {
     return result;
 };
 
-window.practice81State = { saved, sections, sync, render, choices };
+window.practice81State = { saved, sections, sync, render, choices, P81_TRANSLATIONS, translationKeyFor, translationManager };
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;if(session){session.discard=true;session.stop('',true);}}});

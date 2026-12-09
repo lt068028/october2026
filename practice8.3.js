@@ -8,6 +8,104 @@ let englishCues=false;
 let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map();
+const P83_TRANSLATIONS={
+  "ex1-0-q1": {"en":"Who teaches?","de":"Wer unterrichtet?","it":"Chi insegna?","fr":"Qui enseigne ?","es":"¿Quién enseña?"},
+  "ex1-0-q2": {"en":"Which teacher teaches?","de":"Welcher Lehrer unterrichtet?","it":"Quale insegnante insegna?","fr":"Quel professeur enseigne ?","es":"¿Qué profesor enseña?"},
+  "ex1-0-a": {"en":"The teacher teaches.","de":"Der Lehrer unterrichtet.","it":"L'insegnante insegna.","fr":"Le professeur enseigne.","es":"El profesor enseña."},
+  "ex1-1-q1": {"en":"What is in the kitchen?","de":"Was ist in der Küche?","it":"Cosa c'è in cucina?","fr":"Qu'y a-t-il dans la cuisine ?","es":"¿Qué hay en la cocina?"},
+  "ex1-1-q2": {"en":"Which fruit is there?","de":"Welches Obst gibt es?","it":"Quale frutto c'è?","fr":"Quel fruit y a-t-il ?","es":"¿Qué fruta hay?"},
+  "ex1-1-a": {"en":"There is an apple.","de":"Es gibt einen Apfel.","it":"C'è una mela.","fr":"Il y a une pomme.","es":"Hay una manzana."},
+  "ex2-0-q1": {"en":"Who is kind?","de":"Wer ist freundlich?","it":"Chi è gentile?","fr":"Qui est gentil ?","es":"¿Quién es amable?"},
+  "ex2-0-q2": {"en":"Which store's clerk is kind?","de":"Der Verkäufer welches Ladens ist freundlich?","it":"Il commesso di quale negozio è gentile?","fr":"Le vendeur de quel magasin est gentil ?","es":"¿El dependiente de qué tienda es amable?"},
+  "ex2-0-a": {"en":"The bookstore clerk is kind.","de":"Der Verkäufer der Buchhandlung ist freundlich.","it":"Il commesso della libreria è gentile.","fr":"Le vendeur de la librairie est gentil.","es":"El dependiente de la librería es amable."},
+  "ex2-1-q1": {"en":"What is interesting?","de":"Was ist interessant?","it":"Che cosa è interessante?","fr":"Qu'est-ce qui est intéressant ?","es":"¿Qué es interesante?"},
+  "ex2-1-q2": {"en":"Which game is interesting?","de":"Welches Spiel ist interessant?","it":"Quale gioco è interessante?","fr":"Quel jeu est intéressant ?","es":"¿Qué juego es interesante?"},
+  "ex2-1-a": {"en":"This RPG is interesting.","de":"Dieses Rollenspiel ist interessant.","it":"Questo RPG è interessante.","fr":"Ce RPG est intéressant.","es":"Este RPG es interesante."},
+  "ex3-0-q1": {"en":"Which one is coming?","de":"Welcher kommt?","it":"Quale arriva?","fr":"Lequel arrive ?","es":"¿Cuál viene?"},
+  "ex3-0-q2": {"en":"Which bus is coming?","de":"Welcher Bus kommt?","it":"Quale autobus arriva?","fr":"Quel bus arrive ?","es":"¿Qué autobús viene?"},
+  "ex3-0-a": {"en":"Number 2 is coming.","de":"Nummer 2 kommt.","it":"Arriva il numero 2.","fr":"Le numéro 2 arrive.","es":"Viene el número 2."},
+  "ex3-1-q1": {"en":"Which part don't you understand?","de":"Welche Stelle verstehst du nicht?","it":"Quale parte non capisci?","fr":"Quelle partie ne comprends-tu pas ?","es":"¿Qué parte no entiendes?"},
+  "ex3-1-q2": {"en":"Which page don't you understand?","de":"Welche Seite verstehst du nicht?","it":"Quale pagina non capisci?","fr":"Quelle page ne comprends-tu pas ?","es":"¿Qué página no entiendes?"},
+  "ex3-1-a": {"en":"I don't understand page 4.","de":"Ich verstehe Seite 4 nicht.","it":"Non capisco la pagina 4.","fr":"Je ne comprends pas la page 4.","es":"No entiendo la página 4."},
+  "ex4-0-q1": {"en":"Which one is missing?","de":"Welches fehlt?","it":"Quale manca?","fr":"Lequel manque ?","es":"¿Cuál falta?"},
+  "ex4-0-q2": {"en":"Which book is missing?","de":"Welches Buch fehlt?","it":"Quale libro manca?","fr":"Quel livre manque ?","es":"¿Qué libro falta?"},
+  "ex4-0-a": {"en":"The Spanish book is missing.","de":"Das Spanischbuch fehlt.","it":"Manca il libro di spagnolo.","fr":"Le livre d'espagnol manque.","es":"Falta el libro de español."},
+  "ex4-1-q1": {"en":"Where is quiet?","de":"Wo ist es ruhig?","it":"Dov'è tranquillo?","fr":"Où est-ce calme ?","es":"¿Dónde es tranquilo?"},
+  "ex4-1-q2": {"en":"Which room is quiet?","de":"Welches Zimmer ist ruhig?","it":"Quale stanza è tranquilla?","fr":"Quelle pièce est calme ?","es":"¿Qué habitación es tranquila?"},
+  "ex4-1-a": {"en":"That room is quiet.","de":"Dieses Zimmer ist ruhig.","it":"Quella stanza è tranquilla.","fr":"Cette pièce est calme.","es":"Esa habitación es tranquila."},
+  "ex4-2-q1": {"en":"When are you free?","de":"Wann hast du frei?","it":"Quando sei libero?","fr":"Quand es-tu libre ?","es":"¿Cuándo estás libre?"},
+  "ex4-2-q2": {"en":"What day of the week are you free?","de":"An welchem Wochentag hast du frei?","it":"Che giorno della settimana sei libero?","fr":"Quel jour de la semaine es-tu libre ?","es":"¿Qué día de la semana estás libre?"},
+  "ex4-2-a": {"en":"Wednesday is free.","de":"Mittwoch ist frei.","it":"Il mercoledì sono libero.","fr":"Mercredi est libre.","es":"El miércoles estoy libre."},
+  "d1-0-q1": {"en":"Who helps?","de":"Wer hilft?","it":"Chi aiuta?","fr":"Qui aide ?","es":"¿Quién ayuda?"},
+  "d1-0-q2": {"en":"Which student helps?","de":"Welcher Student hilft?","it":"Quale studente aiuta?","fr":"Quel étudiant aide ?","es":"¿Qué estudiante ayuda?"},
+  "d1-0-a": {"en":"Yamada-san helps.","de":"Yamada-san hilft.","it":"Yamada-san aiuta.","fr":"Yamada-san aide.","es":"Yamada-san ayuda."},
+  "d1-1-q1": {"en":"Who cooks?","de":"Wer kocht?","it":"Chi cucina?","fr":"Qui cuisine ?","es":"¿Quién cocina?"},
+  "d1-1-q2": {"en":"Which student cooks?","de":"Welcher Student kocht?","it":"Quale studente cucina?","fr":"Quel étudiant cuisine ?","es":"¿Qué estudiante cocina?"},
+  "d1-1-a": {"en":"Tanaka-san cooks.","de":"Tanaka-san kocht.","it":"Tanaka-san cucina.","fr":"Tanaka-san cuisine.","es":"Tanaka-san cocina."},
+  "d1-2-q1": {"en":"What is in the park?","de":"Was ist im Park?","it":"Cosa c'è nel parco?","fr":"Qu'y a-t-il dans le parc ?","es":"¿Qué hay en el parque?"},
+  "d1-2-q2": {"en":"Which pet is there?","de":"Welches Haustier ist dort?","it":"Quale animale domestico c'è?","fr":"Quel animal de compagnie y a-t-il ?","es":"¿Qué mascota hay?"},
+  "d1-2-a": {"en":"There is a dog.","de":"Es gibt einen Hund.","it":"C'è un cane.","fr":"Il y a un chien.","es":"Hay un perro."},
+  "d1-3-q1": {"en":"What is swimming in this pond?","de":"Was schwimmt in diesem Teich?","it":"Cosa sta nuotando in questo stagno?","fr":"Qu'est-ce qui nage dans cet étang ?","es":"¿Qué está nadando en este estanque?"},
+  "d1-3-q2": {"en":"Which fish is swimming?","de":"Welcher Fisch schwimmt?","it":"Quale pesce sta nuotando?","fr":"Quel poisson nage ?","es":"¿Qué pez está nadando?"},
+  "d1-3-a": {"en":"A koi carp is swimming.","de":"Ein Koi schwimmt.","it":"Sta nuotando una carpa koi.","fr":"Une carpe koï nage.","es":"Una carpa koi está nadando."},
+  "d2-0-q1": {"en":"Who excels at studying?","de":"Wer ist stark im Lernen?","it":"Chi eccelle nello studio?","fr":"Qui excelle dans les études ?","es":"¿Quién destaca en los estudios?"},
+  "d2-0-q2": {"en":"Which person excels at studying?","de":"Welche Person ist stark im Lernen?","it":"Quale persona eccelle nello studio?","fr":"Quelle personne excelle dans les études ?","es":"¿Qué persona destaca en los estudios?"},
+  "d2-0-a": {"en":"Yamaguchi-san excels at studying.","de":"Yamaguchi-san ist stark im Lernen.","it":"Yamaguchi-san eccelle nello studio.","fr":"Yamaguchi-san excelle dans les études.","es":"Yamaguchi-san destaca en los estudios."},
+  "d2-1-q1": {"en":"Who is good at playing the piano?","de":"Wer kann gut Klavier spielen?","it":"Chi è bravo a suonare il pianoforte?","fr":"Qui sait bien jouer du piano ?","es":"¿A quién se le da bien tocar el piano?"},
+  "d2-1-q2": {"en":"Which classmate is good at playing the piano?","de":"Welcher Mitschüler kann gut Klavier spielen?","it":"Quale compagno di classe è bravo a suonare il pianoforte?","fr":"Quel camarade de classe sait bien jouer du piano ?","es":"¿A qué compañero de clase se le da bien tocar el piano?"},
+  "d2-1-a": {"en":"Nakayama-san is good at playing the piano.","de":"Nakayama-san kann gut Klavier spielen.","it":"Nakayama-san è bravo a suonare il pianoforte.","fr":"Nakayama-san sait bien jouer du piano.","es":"A Nakayama-san se le da bien tocar el piano."},
+  "d2-2-q1": {"en":"Who dislikes singing?","de":"Wer singt ungern?","it":"Chi odia cantare?","fr":"Qui déteste chanter ?","es":"¿A quién no le gusta cantar?"},
+  "d2-2-q2": {"en":"Which friend dislikes singing?","de":"Welcher Freund singt ungern?","it":"Quale amico odia cantare?","fr":"Quel ami déteste chanter ?","es":"¿A qué amigo no le gusta cantar?"},
+  "d2-2-a": {"en":"Yamamoto-san dislikes singing.","de":"Yamamoto-san singt ungern.","it":"Yamamoto-san odia cantare.","fr":"Yamamoto-san déteste chanter.","es":"A Yamamoto-san no le gusta cantar."},
+  "d2-3-q1": {"en":"What is fun?","de":"Was macht Spaß?","it":"Che cosa è divertente?","fr":"Qu'est-ce qui est amusant ?","es":"¿Qué es divertido?"},
+  "d2-3-q2": {"en":"Which sport is fun?","de":"Welcher Sport macht Spaß?","it":"Quale sport è divertente?","fr":"Quel sport est amusant ?","es":"¿Qué deporte es divertido?"},
+  "d2-3-a": {"en":"Tennis is fun.","de":"Tennis macht Spaß.","it":"Il tennis è divertente.","fr":"Le tennis est amusant.","es":"El tenis es divertido."},
+  "d2-4-q1": {"en":"What do you like?","de":"Was magst du?","it":"Cosa ti piace?","fr":"Qu'aimes-tu ?","es":"¿Qué te gusta?"},
+  "d2-4-q2": {"en":"Which music do you like?","de":"Welche Musik magst du?","it":"Welche Musik magst du?","fr":"Quelle musique aimes-tu ?","es":"¿Qué música te gusta?"},
+  "d2-4-a": {"en":"I like rock.","de":"Ich mag Rock.","it":"Mi piace il rock.","fr":"J'aime le rock.","es":"Me gusta el rock."},
+  "d2-5-q1": {"en":"What is difficult?","de":"Was ist schwierig?","it":"Che cosa è difficile?","fr":"Qu'est-ce qui est difficile ?","es":"¿Qué es difícil?"},
+  "d2-5-q2": {"en":"Which class is difficult?","de":"Welcher Kurs ist schwierig?","it":"Quale corso è difficile?","fr":"Quel cours est difficile ?","es":"¿Qué clase es difícil?"},
+  "d2-5-a": {"en":"The English class is difficult.","de":"Der Englischkurs ist schwierig.","it":"Il corso di inglese è difficile.","fr":"Le cours d'anglais est difficile.","es":"La clase de inglés es difícil."},
+  "d3-0-q1": {"en":"Which one has started?","de":"Welcher hat angefangen?","it":"Quale è iniziato?","fr":"Lequel a commencé ?","es":"¿Cuál ha empezado?"},
+  "d3-0-q2": {"en":"Which movie has started?","de":"Welcher Film hat angefangen?","it":"Quale film è iniziato?","fr":"Quel film a commencé ?","es":"¿Qué película ha empezado?"},
+  "d3-0-a": {"en":"The Italian movie has started.","de":"Der italienische Film hat angefangen.","it":"È iniziato il film italiano.","fr":"Le film italien a commencé.","es":"Ha empezado la película italiana."},
+  "d3-1-q1": {"en":"Which one has finished?","de":"Welcher ist zu Ende?","it":"Quale è finito?","fr":"Lequel est terminé ?","es":"¿Cuál ha terminado?"},
+  "d3-1-q2": {"en":"Which event has finished?","de":"Welches Event ist zu Ende?","it":"Quale evento è finito?","fr":"Quel événement est terminé ?","es":"¿Qué evento ha terminado?"},
+  "d3-1-a": {"en":"The dance event has finished.","de":"Das Tanzevent ist zu Ende.","it":"L'evento di danza è finito.","fr":"L'événement de danse est terminé.","es":"El evento de baile ha terminado."},
+  "d3-2-q1": {"en":"Which place makes it?","de":"Welche Stelle stellt es her?","it":"Quale posto lo produce?","fr":"Quel endroit le fabrique ?","es":"¿Qué lugar lo fabrica?"},
+  "d3-2-q2": {"en":"Which company makes it?","de":"Welche Firma stellt es her?","it":"Quale azienda lo produce?","fr":"Quelle entreprise le fabrique ?","es":"¿Qué empresa lo fabrica?"},
+  "d3-2-a": {"en":"A French company makes it.","de":"Eine französische Firma stellt es her.","it":"Lo produce un'azienda francese.","fr":"Une entreprise française le fabrique.","es":"Lo fabrica una empresa francesa."},
+  "d3-3-q1": {"en":"Which group is taking a break?","de":"Wer hat Pause?","it":"Chi fa una pausa?","fr":"Quel groupe fait une pause ?","es":"¿Qué grupo descansa?"},
+  "d3-3-q2": {"en":"Which team is taking a break?","de":"Welches Team hat Pause?","it":"Quale squadra fa una pausa?","fr":"Quelle équipe fait une pause ?","es":"¿Qué equipo descansa?"},
+  "d3-3-a": {"en":"Tanaka-san's team is taking a break.","de":"Tanaka-sans Team hat Pause.","it":"La squadra di Tanaka-san fa una pausa.","fr":"L'équipe de Tanaka-san fait une pause.","es":"El equipo de Tanaka-san descansa."},
+  "d4-0-q1": {"en":"Which one is expensive?","de":"Welches ist teuer?","it":"Quale è costoso?","fr":"Lequel est cher ?","es":"¿Cuál es caro?"},
+  "d4-0-q2": {"en":"Which watch is expensive?","de":"Welche Uhr ist teuer?","it":"Quale orologio è costoso?","fr":"Quelle montre est chère ?","es":"¿Qué reloj es caro?"},
+  "d4-0-a": {"en":"That watch is expensive.","de":"Jene Uhr ist teuer.","it":"Quell'orologio è costoso.","fr":"Cette montre-là est chère.","es":"Ese reloj es caro."},
+  "d4-1-q1": {"en":"Which one is new?","de":"Welcher ist neu?","it":"Quale è nuovo?","fr":"Lequel est neuf ?","es":"¿Cuál es nuevo?"},
+  "d4-1-q2": {"en":"Which pen is new?","de":"Welcher Stift ist neu?","it":"Quale penna è nuova?","fr":"Quel stylo est neuf ?","es":"¿Qué bolígrafo es nuevo?"},
+  "d4-1-a": {"en":"My younger sister's pen is new.","de":"Der Stift meiner jüngeren Schwester ist neu.","it":"La penna di mia sorella minore è nuova.","fr":"Le stylo de ma petite sœur est neuf.","es":"El bolígrafo de mi hermana menor es nuevo."},
+  "d4-2-q1": {"en":"Where is close?","de":"Wo ist es nah?","it":"Quale posto è vicino?","fr":"Quel endroit est proche ?","es":"¿Qué lugar está cerca?"},
+  "d4-2-q2": {"en":"Which convenience store is close?","de":"Welcher Convenience Store ist nah?","it":"Quale minimarket è vicino?","fr":"Quel commerce de proximité est proche ?","es":"¿Qué tienda de conveniencia está cerca?"},
+  "d4-2-a": {"en":"Lawson is close.","de":"Lawson ist nah.","it":"Lawson è vicino.","fr":"Lawson est proche.","es":"Lawson está cerca."},
+  "d4-3-q1": {"en":"Where is clean?","de":"Wo ist es sauber?","it":"Dov'è pulito?","fr":"Quel endroit est propre ?","es":"¿Qué lugar está limpio?"},
+  "d4-3-q2": {"en":"Which restroom is clean?","de":"Welche Toilette ist sauber?","it":"Quale bagno è pulito?","fr":"Quelles toilettes sont propres ?","es":"¿Qué baño está limpio?"},
+  "d4-3-a": {"en":"The station restroom is clean.","de":"Die Bahnhofstoilette ist sauber.","it":"Il bagno della stazione è pulito.","fr":"Les toilettes de la gare sont propres.","es":"El baño de la estación está limpio."},
+  "d4-4-q1": {"en":"When is good?","de":"Wann passt es gut?","it":"Quando va bene?","fr":"Quand est-ce que ça convient ?","es":"¿Cuándo viene bien?"},
+  "d4-4-q2": {"en":"Which day is good?","de":"Welcher Tag passt gut?","it":"Quale giorno va bene?","fr":"Quel jour convient ?","es":"¿Qué día viene bien?"},
+  "d4-4-a": {"en":"Christmas is good.","de":"Weihnachten passt gut.","it":"Natale va bene.","fr":"Noël convient.","es":"Navidad viene bien."},
+  "d4-5-q1": {"en":"When are you busy?","de":"Wann bist du beschäftigt?","it":"Quando sei impegnato?","fr":"Quand es-tu occupé ?","es":"¿Cuándo estás ocupado?"},
+  "d4-5-q2": {"en":"Which time is busy?","de":"Welche Zeit ist beschäftigt?","it":"Quale orario è impegnativo?","fr":"Quel créneau est chargé ?","es":"¿Qué horario está ocupado?"},
+  "d4-5-a": {"en":"The afternoon is busy.","de":"Der Nachmittag ist voll.","it":"Il pomeriggio è impegnato.","fr":"L'après-midi est chargé.","es":"La tarde está ocupada."}
+};
+function translationText(tKey, lang) {
+    const entry = tKey ? P83_TRANSLATIONS[tKey] : null;
+    return entry ? (entry[lang] || entry.en || '') : '';
+}
+const translationManager = window.DrillTranslation?.createManager({
+    preset: 'japanese',
+    idPrefix: 'p83-translation-tip',
+    canToggleMenu: () => !(session || preparing)
+}) || null;
 const words={};
 function W(id,kanji,hira,romaji,meaning,english) {
     words[id]={kanji,hira,romaji,meaning,english:english||meaning.replace(/^to\s+/,'').split(';')[0].trim()};
@@ -214,8 +312,8 @@ function makeRow(id,spec,extra={}){
  })];
  if(speechStyle!=='formal'){
   for(const text of [...refs]){
-   // Both the plain written question with か and the conversational question are valid.
-   if(text.endsWith('？'))refs.push(text.slice(0,-1)+'か。');
+   // Plain written question with か is accepted in Informal only (excluded in Casual per PROJECT_SPEC §5.1).
+   if(speechStyle==='informal'&&text.endsWith('？'))refs.push(text.slice(0,-1)+'か。');
    if(speechStyle==='casual'){
     refs.push(text.replace(/([てで])い(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1$2'));
     refs.push(text.replace(/([てで])(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1い$2'));
@@ -758,10 +856,11 @@ function findDiff(actual, reference) {
 function showResult(key,notice='') {
     const v=views.get(key);if(!v)return;
     const value=saved.get(key);
+    if(v.sttActions)v.sttActions.querySelectorAll('.play-recording-btn').forEach(b=>b.remove());
     v.result.classList.remove('not-recorded-yet');
     v.result.replaceChildren();v.correction.replaceChildren();v.correction.hidden=true;
     v.feedback.replaceChildren();v.feedback.hidden=true;
-    if(session?.key===key){v.result.textContent='Recording...';return;}
+    if(session?.key===key){if(v.translation)v.translation.hidden=true;v.result.textContent='Recording...';return;}
     if(value?.raw) {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.3'});
         if(value.correct)FeedbackStatus.appendAccepted(v.result,displayed);
@@ -781,7 +880,13 @@ function showResult(key,notice='') {
     }else {v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
     if(value?.url) {
         const play=button('▶️',()=>playRecording(key,play),'Play your recorded voice');
-        play.classList.add('play-recording-btn');v.result.append(play);
+        play.classList.add('play-recording-btn');
+        if(v.sttActions)v.sttActions.prepend(play);
+        else v.result.append(play);
+    }
+    if(v.translation) {
+        if(value?.raw?.trim()||value?.url||notice)translationManager?.markEligible(key);
+        v.translation.refresh();
     }
     if(notice){const note=document.createElement('span');note.className='p81-notice';note.textContent=notice;v.result.append(note);}
 }
@@ -821,7 +926,15 @@ function addExample(root,si){
    cue.innerHTML=cues(r);
    const arrow=node('span','p81-arrow',r.kind==='A'?'':'👉️'),listen=button('🔊きく',()=>{if(!session&&!preparing)speak(r.text,listen);}),text=node('span','p81-model');
    text.innerHTML=modelHTML(r);
-   row.append(kind,cue,arrow,listen,text);
+   const transCtrl=(translationManager&&P83_TRANSLATIONS[r.id])
+    ? translationManager.createControl(r.id,lang=>translationText(r.id,lang),true)
+    : null;
+   let modelNode=text;
+   if(transCtrl){
+    modelNode=node('span','p81-model-cell');
+    modelNode.append(text,transCtrl);
+   }
+   row.append(kind,cue,arrow,listen,modelNode);
    ex.append(row);
   });
  });
@@ -896,6 +1009,7 @@ function setupUnlearnedAccordion(){
 }
 function render(){
  updateUnlearnedLexicon();
+ translationManager?.clearControls();
  const root=$('drill1Container');root.replaceChildren();views.clear();
  sections.forEach((section,si)=>{
   const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);
@@ -934,7 +1048,7 @@ function render(){
     cue.append(makeKindBadge(r.kind));
     const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
     if(r.yn)for(const value of ['yes','no']){const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback();choices.set(r.id,value);render();});choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',value==='yes'?'Affirmative response':'Negative response');choose.setAttribute('aria-pressed',String(!r.pending&&r.answer===value));cue.append(choose);}
-    const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions'),listen=button('🔊きく',()=>{if(!session&&!preparing)speak(r.text,listen);}),rec=button('🎙️とる',()=>record(key,r)),stop=button('⏹️',()=>{if(session?.key===key)session.stop();});stop.disabled=true;actions.append(listen,rec,stop);if(window.QuestionIndicator&&typeof window.QuestionIndicator.attach==='function'){window.QuestionIndicator.attach(stop,r.id.endsWith('-q1')||r.id.endsWith('-q2'));}const wrap=node('span','recording-result'),result=node('span','result-text');wrap.append(result);line.append(actions,wrap);const correction=node('div','correction-box'),feeling=node('div','p81-feedback');correction.hidden=true;feeling.hidden=true;cell.append(line,correction,feeling);tr.append(cue,cell);body.append(tr);views.set(key,{r,rec,listen,stop,result,correction,feedback:feeling});showResult(key);
+    const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions'),listen=button('🔊きく',()=>{if(!session&&!preparing)speak(r.text,listen);}),rec=button('🎙️とる',()=>record(key,r)),stop=button('⏹️',()=>{if(session?.key===key)session.stop();});stop.disabled=true;actions.append(listen,rec,stop);if(window.QuestionIndicator&&typeof window.QuestionIndicator.attach==='function'){window.QuestionIndicator.attach(stop,r.id.endsWith('-q1')||r.id.endsWith('-q2'));}const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),sttActions=node('span','stt-result-actions'),result=node('span','result-text');const translation=(translationManager&&P83_TRANSLATIONS[r.id])?translationManager.createControl(key,lang=>translationText(r.id,lang),false):null;if(translation)sttActions.append(translation);mainRow.append(sttActions,result);wrap.append(mainRow);line.append(actions,wrap);const correction=node('div','correction-box'),feeling=node('div','p81-feedback');correction.hidden=true;feeling.hidden=true;cell.append(line,correction,feeling);tr.append(cue,cell);body.append(tr);views.set(key,{r,rec,listen,stop,result,sttActions,translation,correction,feedback:feeling});showResult(key);
    });card.append(table);group.append(card);
   });root.append(group);
  });ConversationDisplay.format();measureCues();renderEnglishCuePanel();sync();
@@ -965,7 +1079,33 @@ function renderEnglishCuePanel(){
  panel.append(copy,toggle);
  container.append(panel);
 }
-function measureCues(){const intro=document.querySelector('#drill1 .example-box');if(intro){intro.style.removeProperty('--p82-concept-factor');const labels=[...intro.querySelectorAll('.p81-kind')],natural=Math.max(...labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}));if(natural)intro.style.setProperty('--p82-concept-factor',parseFloat(getComputedStyle(labels[0]).fontSize)/natural);}document.querySelectorAll('.p81-section').forEach(group=>{let width=0;for(const cell of group.querySelectorAll('.p81-card .prompt-label')){const copy=cell.cloneNode(true);copy.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none',whiteSpace:'nowrap'});group.append(copy);width=Math.max(width,Math.ceil(copy.getBoundingClientRect().width));copy.remove();}for(const card of group.querySelectorAll('.p81-card'))card.style.setProperty('--p81-cue-width',(width+8)+'px');});}
+function measureCues(){
+ const intro=document.querySelector('#drill1 .example-box');
+ if(intro){
+  intro.style.removeProperty('--p82-concept-factor');
+  const labels=[...intro.querySelectorAll('.p81-kind')];
+  const natural=Math.max(0,...labels.map(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().width;}));
+  if(natural)intro.style.setProperty('--p82-concept-factor',parseFloat(getComputedStyle(labels[0]).fontSize)/natural);
+ }
+ const sectionsList=[...document.querySelectorAll('.p81-section')];
+ const batch=[];
+ for(const group of sectionsList){
+  const copies=[];
+  for(const cell of group.querySelectorAll('.p81-card .prompt-label')){
+   const copy=cell.cloneNode(true);
+   copy.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());
+   Object.assign(copy.style,{position:'absolute',visibility:'hidden',display:'block',width:'max-content',maxWidth:'none',whiteSpace:'nowrap'});
+   group.append(copy);
+   copies.push(copy);
+  }
+  batch.push({group,copies});
+ }
+ const widths=batch.map(({copies})=>copies.reduce((max,c)=>Math.max(max,Math.ceil(c.getBoundingClientRect().width)),0));
+ batch.forEach(({group,copies},idx)=>{
+  copies.forEach(c=>c.remove());
+  for(const card of group.querySelectorAll('.p81-card'))card.style.setProperty('--p81-cue-width',(widths[idx]+8)+'px');
+ });
+}
 function sync() {
     const recBusy=Boolean(session||preparing);
     const playing=Boolean(playButton||utterance||playingAudio);
@@ -979,6 +1119,7 @@ function sync() {
         if(voiceMenu&&!voiceMenu.hidden)voiceMenu.hidden=true;
         const voiceBtn=$('voiceDropdownBtn');
         if(voiceBtn)voiceBtn.setAttribute('aria-expanded','false');
+        translationManager?.closeMenus();
     }
     views.forEach(v=>{if(v.r.pending){for(const b of [v.listen,v.rec]){b.disabled=true;b.dataset.selectionHelp=v.r.qa==='response'?'Choose Yes/No first.':v.r.comparison?'Choose an adjective that matches the label.':'Choose an expression first.';}}
         const canStop=session?.key===keyFor(v.r)&&session.manual&&!session.stopping;v.stop.disabled=!canStop;v.stop.classList.toggle('stop-btn-active',Boolean(canStop));});
@@ -1622,7 +1763,7 @@ showResult = function(...args) {
 };
 window.practice83State = {
     saved, choices, rowsFor, keyFor, entriesFor83, matchesAnswer, sync, render,
-    showResult,
+    showResult, P83_TRANSLATIONS, translationManager,
     busy: () => Boolean(session || preparing)
 };
 

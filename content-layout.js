@@ -52,13 +52,13 @@
         }
         target.style.minWidth = original.matches('button,select,input') ? computed.minWidth : '0';
         target.style.maxWidth = 'none';
-        target.style.width = original.style.width ? original.style.width : (original.matches('.p81-kind,.p81-repeat-spacer,.p81-drill-repeat-spacer,.p81-repeat-separator-spacer,.practice7-category,.conversation-role-circle,.p82-question-marker-icon')) ? computed.width : 'auto';
+        target.style.width = original.style.width ? original.style.width : (original.matches('.p81-kind,.p81-repeat-spacer,.p81-drill-repeat-spacer,.p81-repeat-separator-spacer,.practice7-category,.conversation-role-circle,.p82-question-marker-icon,select.p81-base-select')) ? computed.width : 'auto';
         if (computed.display.includes('grid')) target.style.gridTemplateColumns = computed.gridTemplateColumns.split(/\s+/).map(() => 'max-content').join(' ');
         if (original.matches('select,input')) target.value = original.value;
     }
     function copyIntrinsicSubtree(original, copy) {
         copyIntrinsicStyles(original, copy);
-        if (original instanceof SVGElement) return;
+        if (original instanceof SVGElement || original.tagName === 'SELECT') return;
         const origChildren = original.children;
         const copyChildren = copy.children;
         for (let i = origChildren.length - 1; i >= 0; i--) {
@@ -125,10 +125,11 @@
         measureRoot.replaceChildren();
     }
     function intrinsic(element, presentation, bypassCache = false) {
+        const forceBypass = bypassCache === true;
         if (!measureHost.isConnected) document.body.append(measureHost);
         const style = getComputedStyle(element);
         const key = intrinsicKey(element, presentation, style);
-        if (!bypassCache) {
+        if (!forceBypass) {
             if (measures.get(element)?.key === key) return measures.get(element).width;
             if (intrinsicCache.has(key)) {
                 const width = intrinsicCache.get(key);
@@ -141,7 +142,7 @@
         const width = copy.getBoundingClientRect().width;
         copy.remove();
         measures.set(element, {key, width});
-        if (!bypassCache) setBoundedCache(intrinsicCache, key, width);
+        if (!forceBypass) setBoundedCache(intrinsicCache, key, width);
         return width;
     }
     function renderedKey(element, style) {
@@ -243,34 +244,37 @@
             for (let i = 0; i < numbers.length; i++) intrinsicTargets.push(numbers[i]);
             for (let i = 0; i < cues.length; i++) {
                 const cueEl = cues[i];
-                const units = cueUnits(cueEl);
                 if (targetPage) {
+                    const units = cueUnits(cueEl);
                     renderedTargets.push(cueEl, ...units);
                     intrinsicTargets.push(cueEl);
                 } else {
-                    intrinsicTargets.push(cueEl, ...units);
+                    intrinsicTargets.push(cueEl);
                 }
             }
             for (let i = 0; i < controls.length; i++) {
                 const cell = controls[i];
                 const act = cell.querySelector('.recording-actions');
                 if (act) intrinsicTargets.push(act);
-                const result = cell.querySelector('.recording-result');
-                if (result && result.getClientRects().length) {
-                    const row = result.querySelector('.result-main-row');
-                    const text = row?.querySelector('.result-text');
-                    const sttActions = row?.querySelector('.stt-result-actions');
-                    if (sttActions && getComputedStyle(sttActions).display !== 'none') intrinsicTargets.push(sttActions);
-                    intrinsicTargets.push(text || result);
+                if (targetPage) {
+                    const result = cell.querySelector('.recording-result');
+                    if (result && result.getClientRects().length) {
+                        const row = result.querySelector('.result-main-row');
+                        const text = row?.querySelector('.result-text');
+                        const sttActions = row?.querySelector('.stt-result-actions');
+                        if (sttActions && getComputedStyle(sttActions).display !== 'none') intrinsicTargets.push(sttActions);
+                        intrinsicTargets.push(text || result);
+                    }
                 }
             }
         });
+        document.querySelectorAll('.prompt-label .recording-actions:has(.p81-cue-button-group) .p81-cue-button-group').forEach(g => intrinsicTargets.push(g));
         batchIntrinsic(intrinsicTargets);
         batchRenderedIntrinsic(renderedTargets);
         for (let i = 0; i < activeTables.length; i++) {
             const {table, cues, controls, targetPage, numbers} = activeTables[i];
-            const number = Math.max(0, ...numbers.map(intrinsic));
-            const cue = Math.max(...cues.map(targetPage ? renderedIntrinsic : intrinsic));
+            const number = Math.max(0, ...numbers.map(el => intrinsic(el)));
+            const cue = Math.max(...cues.map(el => (targetPage ? renderedIntrinsic(el) : intrinsic(el))));
             const actions = Math.max(...controls.map(cell => {
                 const s = getComputedStyle(cell);
                 return intrinsic(cell.querySelector('.recording-actions')) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
@@ -281,8 +285,8 @@
             const info = {
                 table, cues, controls, numbers, number, cue, actions,
                 shareCueTrack: Boolean(targetPage),
-                cueMinimum: Math.max(...cues.map(cueMinimumWidth)),
-                resultMinimum: Math.max(0, ...controls.map(resultMinimumWidth))
+                cueMinimum: targetPage ? Math.max(...cues.map(cueMinimumWidth)) : 0,
+                resultMinimum: targetPage ? Math.max(0, ...controls.map(resultMinimumWidth)) : 0
             };
             infos.push(info);
             if (!groups.has(group)) groups.set(group, []);
@@ -331,27 +335,39 @@
             info.inline = inline;
         }
         // Pass 2: Share the longest cue track only among inline tables in the group.
-        for (const info of infos) {
-            const {table, cues, controls, numbers, cue, group, groupNumber, available, inline} = info;
-            const track = info.sharedCueTrack ?? (inline ? Math.max(cue, ...group.filter(i => i.inline).map(i => i.cue)) : cue);
-            table.classList.add('content-record-grid');
-            table.dataset.contentLayout = inline ? 'inline' : 'stacked';
-            table.dataset.contentNumber = groupNumber > 0 ? 'true' : 'false';
-            table.style.setProperty('--content-number-width', groupNumber + 'px');
-            table.style.setProperty('--content-cue-width', track + 'px');
-            table.querySelectorAll('td[rowspan]').forEach(e => e.style.setProperty('--content-row-span', String(e.rowSpan)));
-            numbers.forEach(e => e.dataset.contentCell = 'number');
-            cues.forEach(e => e.dataset.contentCell = 'cue');
-            controls.forEach(e => e.dataset.contentCell = 'controls');
-            table.querySelectorAll('.meaning-change-row > td,.p7-shirt-note > td').forEach(e => e.dataset.contentCell = 'note');
-            widths.set(table, available);
-        }
+        return () => {
+            for (const info of infos) {
+                const {table, cues, controls, numbers, cue, group, groupNumber, available, inline} = info;
+                const track = info.sharedCueTrack ?? (inline ? Math.max(cue, ...group.filter(i => i.inline).map(i => i.cue)) : cue);
+                table.classList.add('content-record-grid');
+                table.dataset.contentLayout = inline ? 'inline' : 'stacked';
+                table.dataset.contentNumber = groupNumber > 0 ? 'true' : 'false';
+                table.style.setProperty('--content-number-width', groupNumber + 'px');
+                table.style.setProperty('--content-cue-width', track + 'px');
+                table.querySelectorAll('td[rowspan]').forEach(e => e.style.setProperty('--content-row-span', String(e.rowSpan)));
+                numbers.forEach(e => e.dataset.contentCell = 'number');
+                cues.forEach(e => e.dataset.contentCell = 'cue');
+                controls.forEach(e => e.dataset.contentCell = 'controls');
+                table.querySelectorAll('.meaning-change-row > td,.p7-shirt-note > td').forEach(e => e.dataset.contentCell = 'note');
+                widths.set(table, available);
+            }
+        };
     }
     function inlineActions() {
+        const items = [];
         document.querySelectorAll('.prompt-label .recording-actions:has(.p81-cue-button-group)').forEach(actions => {
             const group = actions.querySelector('.p81-cue-button-group');
-            actions.style.setProperty('--content-action-width', intrinsic(group) + 'px');
+            if (group) items.push({actions, group});
         });
+        if (!items.length) return () => {};
+        const missing = items.map(i => i.group).filter(g => !measures.has(g));
+        if (missing.length) batchIntrinsic(missing);
+        const actionWidths = items.map(i => measures.get(i.group)?.width ?? intrinsic(i.group));
+        return () => {
+            for (let i = 0; i < items.length; i++) {
+                items[i].actions.style.setProperty('--content-action-width', actionWidths[i] + 'px');
+            }
+        };
     }
     function modelMinimum(element) {
         const elStyle = getComputedStyle(element);
@@ -388,6 +404,12 @@
                 const gapCount = (badgeW > 0 ? 1 : 0) + (transW > 0 ? 1 : 0);
                 width = Math.max(width, textMin + badgeW + transW + gapCount * 6);
             });
+        } else {
+            const directTrans = element.querySelector(':scope > .translation-control:not([hidden])');
+            if (directTrans) {
+                const transW = intrinsic(directTrans);
+                if (transW > 0) width = width > 0 ? width + transW + 8 : transW;
+            }
         }
         if (width > 0) width = Math.min(intrinsic(element), width);
         minimums.set(element, {key, width});
@@ -397,7 +419,7 @@
     function cueMinimumWidth(element) {
         const measure = element.closest('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page') ? renderedIntrinsic : intrinsic;
         const units = cueUnits(element);
-        return Math.max(modelMinimum(element), 0, ...units.map(measure));
+        return Math.max(modelMinimum(element), 0, ...units.map(el => measure(el)));
     }
     function resultMinimumWidth(cell) {
         const result=cell.querySelector('.recording-result');
@@ -514,14 +536,15 @@
             widths.set(table,width);
         }
     }
-    function adaptiveExample(root,entries) {
+    function adaptiveExample(root,entries,premeasured=null,deferWrites=false) {
         // A decorative role image still represents a non-empty labelled role.
         const labelHasContent=label=>Boolean(label&&(label.textContent.trim()||label.querySelector('.conversation-role-icon[aria-label]')));
-        const rows=entries.filter(e=>e.audio&&e.model);if(!rows.length)return;
-        root.classList.add('content-adaptive-example');
+        const rows=entries.filter(e=>e.audio&&e.model);if(!rows.length)return () => {};
         if(!observed.has(root)){resize.observe(root);observed.add(root);}
-        rows.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentAdaptiveCell=k;}));
-        const style=getComputedStyle(root),width=root.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),gap=parseFloat(style.columnGap)||4;
+        const rootClientWidth=premeasured?premeasured.clientWidth:root.clientWidth;
+        const style=premeasured?null:getComputedStyle(root);
+        const width=premeasured?premeasured.innerWidth:(rootClientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+        const gap=premeasured?premeasured.gap:(parseFloat(style.columnGap)||4);
         const maximum=(key,fn=intrinsic)=>Math.max(0,...rows.map(r=>r[key]?fn(r[key]):0));
         const labelWidth=maximum('label'),naturalCue=Boolean(root.closest('.practice00-page'));
         const templatePage=Boolean(root.closest('body.practice00-page[data-practice="0.0"]'));
@@ -538,7 +561,9 @@
         const fixed=(hasCategory?categoryWidth+gap:0)+(hasLabel?labelWidth+gap:0)+(hasArrow?arrowWidth+gap:0)+audioWidth+gap;
         const cueTrack=cueAbove?0:(naturalCue?reserveMeasuredCue(cueWidth,cueMin,modelMin,Math.max(0,width-fixed)):balanceCueTrack(cueWidth,cueMin,modelWidth,modelMin,Math.max(0,width-fixed)));
         const modelRoom=width-fixed-cueTrack-gap;
-        const hasModelTrack=!cueAbove&&rows.some(r=>modelMinimum(r.model)<=modelRoom+.25);
+        const rowModelMins=new Map(rows.map(r=>[r.model,modelMinimum(r.model)]));
+        const rowModelIntrinsics=new Map(rows.map(r=>[r.model,intrinsic(r.model)]));
+        const hasModelTrack=!cueAbove&&rows.some(r=>rowModelMins.get(r.model)<=modelRoom+.25);
         const tracks=[];let catCol,labelCol,arrowCol;
         if(hasCategory){catCol=tracks.length+1;tracks.push(categoryWidth+'px');}
         if(hasLabel){labelCol=tracks.length+1;tracks.push(labelWidth+'px');}
@@ -546,42 +571,49 @@
         if(hasArrow){arrowCol=tracks.length+1;tracks.push(arrowWidth+'px');}
         const audioCol=tracks.length+1;tracks.push(hasModelTrack?audioWidth+'px':`minmax(${audioWidth}px,1fr)`);
         const modelCol=tracks.length+1;if(hasModelTrack)tracks.push('minmax(0,1fr)');
-        const previousTracks=root.style.gridTemplateColumns;
-        root.style.setProperty('grid-template-columns',tracks.join(' '),'important');
-        if(previousTracks!==root.style.gridTemplateColumns)exampleChanged=true;
-        categories.forEach(e=>e.dataset.contentCategory=hasCategory?'inline':'above');
-        root.dataset.contentAdaptive=cueAbove?'cue-above':hasLabel?'inline':'label-above';
-        function place(e,column,row,span=1){if(!e)return;const nextRow=row+' / span '+span;if(e.style.gridColumn!==column||e.style.gridRow!==nextRow)exampleChanged=true;e.dataset.contentAdaptiveBox='true';e.style.setProperty('grid-column',column,'important');e.style.setProperty('grid-row',row+' / span '+span,'important');}
-        let line=1,category=null,categoryStart=0;
-        function finishCategory(){if(category&&hasCategory)place(category,String(catCol),categoryStart,line-categoryStart);}
-        for(const entry of entries){
-            if(entry.header){place(entry.header,cueCol+' / -1',line++);continue;}
-            if(entry.divider){finishCategory();category=null;place(entry.divider,'1 / -1',line++);continue;}
-            if(entry.category){finishCategory();category=entry.category;categoryStart=line;if(!hasCategory)place(category,'1 / -1',line++);continue;}
-            if(entry.full){place(entry.full,'1 / -1',line++);continue;}
-            const outerLine=line;
-            if(entry.owner){
-                const owner=entry.owner,nextRow=outerLine+' / span 1';
-                if(owner.style.gridColumn!=='1 / -1'||owner.style.gridRow!==nextRow)exampleChanged=true;
-                owner.style.setProperty('grid-column','1 / -1','important');owner.style.setProperty('grid-row',nextRow,'important');
-                line=1;
+        const apply = () => {
+            root.classList.add('content-adaptive-example');
+            rows.forEach(r=>['label','cue','arrow','audio','model'].forEach(k=>{if(r[k])r[k].dataset.contentAdaptiveCell=k;}));
+            const previousTracks=root.style.gridTemplateColumns;
+            root.style.setProperty('grid-template-columns',tracks.join(' '),'important');
+            if(previousTracks!==root.style.gridTemplateColumns)exampleChanged=true;
+            categories.forEach(e=>e.dataset.contentCategory=hasCategory?'inline':'above');
+            root.dataset.contentAdaptive=cueAbove?'cue-above':hasLabel?'inline':'label-above';
+            function place(e,column,row,span=1){if(!e)return;const nextRow=row+' / span '+span;if(e.style.gridColumn!==column||e.style.gridRow!==nextRow)exampleChanged=true;e.dataset.contentAdaptiveBox='true';e.style.setProperty('grid-column',column,'important');e.style.setProperty('grid-row',row+' / span '+span,'important');}
+            let line=1,category=null,categoryStart=0;
+            function finishCategory(){if(category&&hasCategory)place(category,String(catCol),categoryStart,line-categoryStart);}
+            for(const entry of entries){
+                if(entry.header){place(entry.header,cueCol+' / -1',line++);continue;}
+                if(entry.divider){finishCategory();category=null;place(entry.divider,'1 / -1',line++);continue;}
+                if(entry.category){finishCategory();category=entry.category;categoryStart=line;if(!hasCategory)place(category,'1 / -1',line++);continue;}
+                if(entry.full){place(entry.full,'1 / -1',line++);continue;}
+                const outerLine=line;
+                if(entry.owner){
+                    const owner=entry.owner,nextRow=outerLine+' / span 1';
+                    if(owner.style.gridColumn!=='1 / -1'||owner.style.gridRow!==nextRow)exampleChanged=true;
+                    owner.style.setProperty('grid-column','1 / -1','important');owner.style.setProperty('grid-row',nextRow,'important');
+                    line=1;
+                }
+                if(entry.introOnly){if(!hasLabel&&labelHasContent(entry.label))place(entry.label,'1 / -1',line++);else place(entry.label,String(labelCol||1),line);place(entry.before,cueCol+' / -1',line++);line=outerLine+1;continue;}
+                const r=entry;if(!r.audio||!r.model)continue;
+                if(r.before&&r.before.textContent.trim()){if(!hasLabel&&labelHasContent(r.label))place(r.label,'1 / -1',line++);else place(r.label,String(labelCol||1),line);place(r.before,cueCol+' / -1',line++);}
+                else if(!hasLabel&&labelHasContent(r.label))place(r.label,'1 / -1',line++);
+                else place(r.label,hasLabel?String(labelCol):'1',line);
+                if(cueAbove&&r.cue){place(r.cue,'1 / -1',line++);}
+                else place(r.cue,String(cueCol),line);
+                place(r.arrow,String(arrowCol||cueCol),line);place(r.audio,String(audioCol),line);
+                const remaining=hasModelTrack?modelRoom:-1;
+                const inline=hasModelTrack&&rowModelMins.get(r.model)<=remaining+.25;
+                const offset=(hasCategory?categoryWidth+gap:0)+(hasLabel?labelWidth+gap:0);
+                const start=rowModelIntrinsics.get(r.model)>width-offset+.25?(hasCategory?catCol+1:1):cueCol;
+                place(r.model,inline?String(modelCol):start+' / -1',inline?line:line+1);
+                r.model.dataset.contentModel=inline?'inline':'below';line=entry.owner?outerLine+1:line+(inline?1:2);
             }
-            if(entry.introOnly){if(!hasLabel&&labelHasContent(entry.label))place(entry.label,'1 / -1',line++);else place(entry.label,String(labelCol||1),line);place(entry.before,cueCol+' / -1',line++);line=outerLine+1;continue;}
-            const r=entry;if(!r.audio||!r.model)continue;
-            if(r.before&&r.before.textContent.trim()){if(!hasLabel&&labelHasContent(r.label))place(r.label,'1 / -1',line++);else place(r.label,String(labelCol||1),line);place(r.before,cueCol+' / -1',line++);}
-            else if(!hasLabel&&labelHasContent(r.label))place(r.label,'1 / -1',line++);
-            else place(r.label,hasLabel?String(labelCol):'1',line);
-            if(cueAbove&&r.cue){place(r.cue,'1 / -1',line++);}
-            else place(r.cue,String(cueCol),line);
-            place(r.arrow,String(arrowCol||cueCol),line);place(r.audio,String(audioCol),line);
-            const remaining=hasModelTrack?modelRoom:-1;
-            const inline=hasModelTrack&&modelMinimum(r.model)<=remaining+.25;
-            const offset=(hasCategory?categoryWidth+gap:0)+(hasLabel?labelWidth+gap:0);
-            const start=intrinsic(r.model)>width-offset+.25?(hasCategory?catCol+1:1):cueCol;
-            place(r.model,inline?String(modelCol):start+' / -1',inline?line:line+1);
-            r.model.dataset.contentModel=inline?'inline':'below';line=entry.owner?outerLine+1:line+(inline?1:2);
-        }
-        finishCategory();widths.set(root,root.clientWidth);
+            finishCategory();widths.set(root,rootClientWidth);
+        };
+        if(deferWrites)return {apply,cueTrack:cueAbove?width:cueTrack};
+        apply();
+        return {apply:()=>{},cueTrack:cueAbove?width:cueTrack};
     }
     function modernExamples(){
         const prepared = [];
@@ -598,7 +630,7 @@
                 else if(child.matches('.p83-example-divider'))entries.push({divider:child});
                 else if(child.matches('.p81-example-row')){
                     child.dataset.contentAdaptiveOwner='true';
-                    const entry={owner:child,label:child.querySelector(':scope > .example-label-title'),cue:child.querySelector(':scope > .p81-example-cue'),arrow:child.querySelector(':scope > .p81-arrow'),audio:child.querySelector(':scope > button'),model:child.querySelector(':scope > .p81-model')};
+                    const entry={owner:child,label:child.querySelector(':scope > .example-label-title'),cue:child.querySelector(':scope > .p81-example-cue'),arrow:child.querySelector(':scope > .p81-arrow'),audio:child.querySelector(':scope > button'),model:child.querySelector(':scope > .p81-model-cell, :scope > .p81-model')};
                     entries.push(entry);
                     if(entry.label)intrinsicTargets.push(entry.label);
                     if(entry.cue){
@@ -613,6 +645,8 @@
                     if(entry.audio)intrinsicTargets.push(entry.audio);
                     if(entry.model){
                         intrinsicTargets.push(entry.model);
+                        const directTrans=entry.model.querySelector(':scope > .translation-control:not([hidden])');
+                        if(directTrans)intrinsicTargets.push(directTrans);
                         entry.model.querySelectorAll('.p96-ex3-model-line').forEach(line=>{
                             if(line.children[0])intrinsicTargets.push(line.children[0]);
                             const badge=line.querySelector('.tense-badge');
@@ -623,24 +657,46 @@
                     }
                 }
             }
-            prepared.push({root,entries});
+            const style=getComputedStyle(root);
+            const clientWidth=root.clientWidth;
+            const innerWidth=clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+            const gap=parseFloat(style.columnGap)||4;
+            prepared.push({root,entries,premeasured:{clientWidth,innerWidth,gap}});
         });
         batchIntrinsic(intrinsicTargets);
         batchRenderedIntrinsic(renderedTargets);
-        for(const {root,entries} of prepared){
-            adaptiveExample(root,entries);
+        const plans = prepared.map(({root,entries,premeasured}) => {
+            const res = adaptiveExample(root,entries,premeasured,true);
+            let degreePlan = null;
             if(root.matches('.p81-degree-example')){
                 const cues=[...root.querySelectorAll('.p81-example-cue')];
-                const prefixWidth=Math.max(...cues.map(c=>intrinsic(c.querySelector('.p81-degree-cue-prefix'))));
-                const tailWidth=Math.max(...cues.map(c=>intrinsic(c.querySelector('.p81-degree-cue-tail'))));
-                const state=prefixWidth+tailWidth>Math.min(...cues.map(c=>c.clientWidth))+.25?'stacked':'inline';
-                if(root.dataset.contentDegree!==state)exampleChanged=true;
-                root.dataset.contentDegree=state;
-                root.style.setProperty('--content-degree-tail',tailWidth+'px');
+                const prefixWidth=Math.max(...cues.map(c=>measures.get(c.querySelector('.p81-degree-cue-prefix'))?.width ?? intrinsic(c.querySelector('.p81-degree-cue-prefix'))));
+                const tailWidth=Math.max(...cues.map(c=>measures.get(c.querySelector('.p81-degree-cue-tail'))?.width ?? intrinsic(c.querySelector('.p81-degree-cue-tail'))));
+                const cueWidth=res.cueTrack || Math.min(...cues.map(c=>c.clientWidth));
+                degreePlan={state:prefixWidth+tailWidth>cueWidth+.25?'stacked':'inline',tailWidth};
             }
-            const prefix=root.querySelector('.p83-header-prefix'),cue=root.querySelector('.p81-example-cue'),targets=cue?.querySelectorAll('.target-word');
-            if(prefix&&targets?.length>1){const r=cue.getBoundingClientRect(),t=targets[1].getBoundingClientRect();prefix.style.width=(Math.abs(t.y-targets[0].getBoundingClientRect().y)<2?Math.max(0,t.x-r.x):0)+'px';}
-        }
+            return {root,apply:res.apply,degreePlan};
+        });
+        return () => {
+            for(const {root,apply,degreePlan} of plans){
+                apply();
+                if(degreePlan){
+                    if(root.dataset.contentDegree!==degreePlan.state)exampleChanged=true;
+                    root.dataset.contentDegree=degreePlan.state;
+                    root.style.setProperty('--content-degree-tail',degreePlan.tailWidth+'px');
+                }
+            }
+            const p83Prefixes=[];
+            for(const {root} of plans){
+                const prefix=root.querySelector('.p83-header-prefix'),cue=root.querySelector('.p81-example-cue'),targets=cue?.querySelectorAll('.target-word');
+                if(prefix&&targets?.length>1)p83Prefixes.push({prefix,cue,targets});
+            }
+            const p83Widths=p83Prefixes.map(({cue,targets})=>{
+                const r=cue.getBoundingClientRect(),t=targets[1].getBoundingClientRect();
+                return (Math.abs(t.y-targets[0].getBoundingClientRect().y)<2?Math.max(0,t.x-r.x):0)+'px';
+            });
+            p83Prefixes.forEach(({prefix},i)=>{prefix.style.width=p83Widths[i];});
+        };
     }
     function sceneExamples(){
         document.querySelectorAll('.p21-which-models,.p2x-price-example,.p2x-food-example,.p23-conversation-models').forEach(root=>{
@@ -664,15 +720,28 @@
         });
     }
     function degreeGuides(){
-        document.querySelectorAll('.p81-degree-scale').forEach(root=>{
+        const roots=[...document.querySelectorAll('.p81-degree-scale')];
+        if(!roots.length)return () => {};
+        const markTargets=[];
+        for(const root of roots){
             if(!observed.has(root)){resize.observe(root);observed.add(root);}
+            for(const p of root.children)markTargets.push(p.querySelector('.p81-degree-marks')||p);
+        }
+        batchIntrinsic(markTargets);
+        const plans=roots.map(root=>{
             const points=[...root.children],style=getComputedStyle(root),gap=parseFloat(style.columnGap)||0;
-            const available=root.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+            const rootClientWidth=root.clientWidth;
+            const available=rootClientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
             const needed=Math.max(...points.map(p=>Math.max(modelMinimum(p),intrinsic(p.querySelector('.p81-degree-marks')||p))));
             const count=Math.max(1,Math.min(points.length,Math.floor((available+gap)/(needed+gap))));
-            root.classList.add('content-degree-guide');points.forEach(p=>p.dataset.contentAdaptiveBox='true');
-            root.style.gridTemplateColumns=`repeat(${count},minmax(0,1fr))`;widths.set(root,root.clientWidth);
+            return {root,points,count,rootClientWidth};
         });
+        return () => {
+            for(const {root,points,count,rootClientWidth} of plans){
+                root.classList.add('content-degree-guide');points.forEach(p=>p.dataset.contentAdaptiveBox='true');
+                root.style.gridTemplateColumns=`repeat(${count},minmax(0,1fr))`;widths.set(root,rootClientWidth);
+            }
+        };
     }
     // Photograph controls keep each zone/speaker group intact; only the number
     // of whole groups per row changes with the space actually available.
@@ -720,23 +789,27 @@
         queued = false;
         observer.disconnect();
         for (const element of observed) if (!element.isConnected) { resize.unobserve(element); observed.delete(element); }
-        recordings();
-        inlineActions();
+        const applyRecordings = recordings();
+        const applyInlineActions = inlineActions();
+        const applyModernExamples = modernExamples();
+        const applyDegreeGuides = degreeGuides();
+        observed.forEach(e=>fonts.set(e,getComputedStyle(e).font));
+        applyRecordings();
+        applyInlineActions();
+        applyModernExamples();
+        applyDegreeGuides();
         examples();
-        modernExamples();
         sceneExamples();
-        degreeGuides();
         photographControls();
         foodCallouts();
         if(exampleChanged){exampleChanged=false;document.dispatchEvent(new Event('content-layout'));schedule();}
-        observed.forEach(e=>fonts.set(e,getComputedStyle(e).font));
         observer.observe(document.body, {childList: true, subtree: true, characterData: true});
     }
     function schedule() { if (!queued) { queued = true; requestAnimationFrame(refresh); } }
     const observer = new MutationObserver(records => {
         if (records.some(r => {
             const target=r.target.nodeType===Node.ELEMENT_NODE?r.target:r.target.parentElement;
-            if (target?.closest('.ex-audio-btn,.drill-listen-btn,.drill-record-btn,.play-recording-btn')) return false;
+            if (target?.closest('.ex-audio-btn,.drill-listen-btn,.drill-record-btn,.play-recording-btn,.recording-actions > button,.p81-example-row > button')) return false;
             const sharedContent=target?.closest('.prompt-label,.drill-cue-cell,.recording-actions,.example-box');
             const targetResult=document.body.matches('body.practice00-page[data-practice="0.0"],body.uebung00-page,body.practice82-page,body.practice96-page,body.uebung11-page')&&target?.closest('.recording-result,.result-text');
             return sharedContent||targetResult||[...r.addedNodes].some(n=>n.nodeType===Node.ELEMENT_NODE&&(n.matches('table.recording-table,.example-box')||n.querySelector('table.recording-table,.example-box')));

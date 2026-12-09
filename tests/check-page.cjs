@@ -88,6 +88,86 @@ function startStaticServer() {
   });
 }
 
+const DEFAULT_PROFILE = {
+  recordingMode: 'drill-audio',
+  playbackMode: 'toggle-stop',
+  selectors: {
+    ready: '.drill-record-btn',
+    exListen: '.ex-audio-btn:not(:disabled)',
+    drListen: '.drill-listen-btn:not(:disabled)',
+    copyBtn: '.p82-copy-button:not(:disabled), .uebung-copy-button:not(:disabled)'
+  },
+  checks: {
+    autostopTipLine: true,
+    micSvgWidth20: true,
+    emptySttPreservation: true
+  },
+  requiredTranslation: null
+};
+
+const PAGE_PROFILES = {
+  'practice0.0.html': {
+    requiredTranslation: { exampleMin: 1, drillRequired: true }
+  },
+  'uebung0.0.html': {
+    requiredTranslation: { exampleMin: 1, drillRequired: true }
+  },
+  'practice9.6.html': {
+    requiredTranslation: { exampleMin: 1, drillRequired: true }
+  },
+  'uebung1.1.html': {
+    requiredTranslation: { exampleMin: 4, drillRequired: true }
+  },
+  'practice8.2.html': {
+    requiredTranslation: { exampleMin: 1, drillRequired: true }
+  },
+  'practice8.1.html': {
+    recordingMode: 'legacy-dom',
+    playbackMode: 'legacy-playing',
+    selectors: {
+      ready: '.p81-card .recording-actions button',
+      exListen: '.p81-example-row > button:not(:disabled)',
+      drListen: '.p81-card .recording-actions button:not(:disabled)',
+      copyBtn: '.p81-copy-button:not(:disabled)'
+    },
+    checks: {
+      autostopTipLine: false,
+      micSvgWidth20: false,
+      emptySttPreservation: false
+    },
+    requiredTranslation: { exampleMin: 15, drillRequired: true }
+  },
+  'practice8.3.html': {
+    recordingMode: 'legacy-dom',
+    playbackMode: 'legacy-playing',
+    selectors: {
+      ready: '.p81-card .recording-actions button',
+      exListen: '.p81-example-row > button:not(:disabled)',
+      drListen: '.p81-card .recording-actions button:not(:disabled)',
+      copyBtn: '.p83-copy-button:not(:disabled)'
+    },
+    checks: {
+      autostopTipLine: false,
+      micSvgWidth20: false,
+      emptySttPreservation: false
+    },
+    requiredTranslation: { exampleMin: 27, drillRequired: true }
+  }
+};
+
+function getPageProfile(pageFile) {
+  const override = PAGE_PROFILES[pageFile] || {};
+  return {
+    ...DEFAULT_PROFILE,
+    ...override,
+    selectors: { ...DEFAULT_PROFILE.selectors, ...(override.selectors || {}) },
+    checks: { ...DEFAULT_PROFILE.checks, ...(override.checks || {}) },
+    requiredTranslation: override.requiredTranslation !== undefined
+      ? override.requiredTranslation
+      : DEFAULT_PROFILE.requiredTranslation
+  };
+}
+
 function addBrowserMocks(page) {
   return page.addInitScript(() => {
     window.__mock = {
@@ -99,6 +179,11 @@ function addBrowserMocks(page) {
       utterances: [],
       autoFinishSpeech: false,
       lastCopiedText: null
+    };
+    window.__legacyRec = {
+      loud: true,
+      recorder: null,
+      recognition: null
     };
 
     const origClone = Node.prototype.cloneNode;
@@ -215,23 +300,63 @@ function addBrowserMocks(page) {
           frequencyBinCount: 128,
           connect() {},
           disconnect() {},
-          getByteTimeDomainData(arr) { arr.fill(140); }
+          getByteTimeDomainData(arr) { arr.fill(140); },
+          getFloatTimeDomainData(arr) { arr.fill(window.__legacyRec.loud ? 0.1 : 0); }
         };
       }
       resume() { return Promise.resolve(); }
       close() { return Promise.resolve(); }
     };
     window.webkitAudioContext = window.AudioContext;
-    window.MediaRecorder = class MockMediaRecorder {};
+
+    window.MediaRecorder = class MockMediaRecorder {
+      constructor() {
+        this.state = 'inactive';
+        this.mimeType = 'audio/webm';
+        this.ondataavailable = null;
+        this.onstop = null;
+        this.onerror = null;
+        window.__legacyRec.recorder = this;
+      }
+      start() { this.state = 'recording'; }
+      stop() {
+        if (this.state === 'inactive') return;
+        this.state = 'inactive';
+        if (typeof this.ondataavailable === 'function') {
+          this.ondataavailable({ data: new Blob(['mock-audio'], { type: 'audio/webm' }) });
+        }
+        queueMicrotask(() => { if (typeof this.onstop === 'function') this.onstop(); });
+      }
+    };
     window.MediaRecorder.isTypeSupported = () => true;
-    window.SpeechRecognition = class MockSpeechRecognition {};
+
+    window.SpeechRecognition = class MockSpeechRecognition {
+      constructor() {
+        this.lang = '';
+        this.continuous = false;
+        this.interimResults = false;
+        this.onresult = null;
+        this.onerror = null;
+        this.onend = null;
+        this._running = false;
+        window.__legacyRec.recognition = this;
+      }
+      start() { this._running = true; }
+      stop() {
+        if (!this._running) return;
+        this._running = false;
+        queueMicrotask(() => { if (typeof this.onend === 'function') this.onend(); });
+      }
+      abort() { this._running = false; }
+    };
     window.webkitSpeechRecognition = window.SpeechRecognition;
   });
 }
 
 async function runPageCheck(browser, port, pageFile) {
   const startedAt = Date.now();
-  const metrics = { page: pageFile, toggles: {}, playback: {}, layout: {} };
+  const profile = getPageProfile(pageFile);
+  const metrics = { page: pageFile, profile: profile.recordingMode, toggles: {}, playback: {}, layout: {} };
   let checks = 0;
   const check = (cond, msg) => { checks += 1; assert.ok(cond, `[${pageFile}] ${msg}`); };
 
@@ -242,7 +367,7 @@ async function runPageCheck(browser, port, pageFile) {
   await addBrowserMocks(page);
 
   await page.goto(`http://127.0.0.1:${port}/${pageFile}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.drill-record-btn', { timeout: 10000 });
+  await page.waitForSelector(profile.selectors.ready, { timeout: 10000 });
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 
   const pageMeta = await page.evaluate(() => ({
@@ -313,6 +438,7 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   // Voice dropdown open / select / close (when present with >= 2 options)
+  let selectedVoiceValue = null;
   if (await page.locator('#voiceDropdownBtn').count() > 0) {
     const optCount = await page.locator('#voiceDropdownMenu .voice-dropdown-item').count();
     if (optCount >= 2) {
@@ -321,32 +447,57 @@ async function runPageCheck(browser, port, pageFile) {
       await page.locator('#voiceDropdownMenu .voice-dropdown-item').nth(1).click();
       check(await page.locator('#voiceDropdownMenu').evaluate(el => el.hidden), 'Voice dropdown closes on selection');
     }
+    selectedVoiceValue = await page.evaluate(() => document.getElementById('voiceSelect')?.value ?? null);
   }
 
-  // Common UI static checks: Autostop Tooltip .tip-line + 2s of silence., and all mic SVGs width="20"
+  // Common UI static checks: Autostop Tooltip .tip-line + 2s of silence., mic SVG width="20", and required Example translations
   const staticChecks = await page.evaluate(() => {
     const tipBox = document.querySelector('#labelAutoRecord > .custom-tip-box');
     const tipLines = tipBox ? [...tipBox.querySelectorAll('.tip-line')].length : 0;
     const tipInlineStyles = tipBox ? [...tipBox.querySelectorAll('[style]')].length : -1;
     const tipText = tipBox ? tipBox.textContent : '';
     const micWidths = [...document.querySelectorAll('.drill-record-btn svg')].map(s => s.getAttribute('width'));
-    return { hasTipBox: Boolean(tipBox), tipLines, tipInlineStyles, tipText, micWidths };
+    const exTransVisible = [...document.querySelectorAll('.example-box .translation-control')].filter(el => !el.hidden);
+    const exTransIcons = exTransVisible.filter(el => el.querySelector('.translation-trigger[data-translation-icon="dictionary"] svg')).length;
+    const exTransNonEmpty = exTransVisible.filter(el => (el.querySelector('.tooltip-tip')?.textContent || '').trim().length > 0).length;
+    return {
+      hasTipBox: Boolean(tipBox),
+      tipLines,
+      tipInlineStyles,
+      tipText,
+      micWidths,
+      exTransCount: exTransVisible.length,
+      exTransIcons,
+      exTransNonEmpty
+    };
   });
-  if (staticChecks.hasTipBox) {
+  if (profile.checks.autostopTipLine && staticChecks.hasTipBox) {
     check(staticChecks.tipLines >= 2 && staticChecks.tipInlineStyles === 0 && staticChecks.tipText.includes('2s of silence.'),
       `Autostop tooltip check failed: ${JSON.stringify(staticChecks)}`);
   }
-  check(staticChecks.micWidths.length >= 1 && staticChecks.micWidths.every(w => w === '20'),
-    `All ${staticChecks.micWidths.length} mic SVGs must have width="20", got sample=${staticChecks.micWidths.slice(0, 5)}`);
+  if (profile.checks.micSvgWidth20) {
+    check(staticChecks.micWidths.length >= 1 && staticChecks.micWidths.every(w => w === '20'),
+      `All ${staticChecks.micWidths.length} mic SVGs must have width="20", got sample=${staticChecks.micWidths.slice(0, 5)}`);
+  }
+  if (profile.requiredTranslation) {
+    check(staticChecks.exTransCount >= profile.requiredTranslation.exampleMin,
+      `Expected >= ${profile.requiredTranslation.exampleMin} visible Example translation buttons, got ${staticChecks.exTransCount}`);
+    check(staticChecks.exTransIcons === staticChecks.exTransCount && staticChecks.exTransNonEmpty === staticChecks.exTransCount,
+      `All ${staticChecks.exTransCount} Example translation buttons must have dictionary SVG and non-empty tooltip text (icons=${staticChecks.exTransIcons}, nonEmpty=${staticChecks.exTransNonEmpty})`);
+  }
 
   // =========================================================================
-  // 2. Playback / Stop / Lock immediacy, cloneNode === 0, bounce guard, stale callback
+  // 2. Playback / Stop / Lock immediacy, cloneNode === 0, stale callback, Voice restoration
   // =========================================================================
-  const playReport = await page.evaluate(async () => {
-    const exBtn = document.querySelector('.ex-audio-btn:not(:disabled)');
-    const drBtn = document.querySelector('.drill-listen-btn:not(:disabled)');
+  const playReport = await page.evaluate(async ({ playbackMode, exListenSel, drListenSel }) => {
+    const exBtn = document.querySelector(exListenSel);
+    const drBtn = playbackMode === 'legacy-playing'
+      ? [...document.querySelectorAll(drListenSel)].find(b => b.textContent.includes('きく'))
+      : document.querySelector(drListenSel);
     const voiceBtn = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
+    const voiceSelect = document.getElementById('voiceSelect');
     const settingBtn = document.querySelector('.compact-settings .segmented-control button[data-value]');
+    const voiceBefore = voiceSelect ? voiceSelect.value : null;
 
     let ex = null;
     let firstUtt = null;
@@ -357,18 +508,37 @@ async function runPageCheck(browser, port, pageFile) {
       exBtn.click();
       const firstSpeak = window.__mock.speaks[0];
       const speakAtMs = firstSpeak ? +(firstSpeak.at - t0).toFixed(1) : -1;
-      const exPlayingSync = exBtn.classList.contains('is-playing');
+      const exPlayingSync = playbackMode === 'legacy-playing'
+        ? (exBtn.disabled && exBtn.textContent.trim() === 'Playing...')
+        : exBtn.classList.contains('is-playing');
       const exVoiceLocked = voiceBtn ? voiceBtn.disabled : true;
       const exSettingsLocked = settingBtn ? settingBtn.disabled : true;
       const tPaint = await new Promise(r => requestAnimationFrame(() => r(performance.now() - t0)));
       const exPlayClones = window.__mock.cloneCount;
       firstUtt = window.__mock.lastUtterance;
 
+      // Verify translation menu remains browseable during playback
+      let exTransOpenDuringPlay = null;
+      const sampleExTrans = document.querySelector('.example-box .translation-control:not([hidden])');
+      if (sampleExTrans) {
+        const trig = sampleExTrans.querySelector('.translation-trigger');
+        trig?.click();
+        exTransOpenDuringPlay = !sampleExTrans.querySelector('.translation-language-menu')?.hidden;
+        trig?.click();
+      }
+
       window.__mock.cloneCount = 0;
       const speaksBeforeStop = window.__mock.speaks.length;
-      exBtn.click();
-      const exStoppedSync = !exBtn.classList.contains('is-playing');
+      if (playbackMode === 'legacy-playing') {
+        if (firstUtt) firstUtt._emit('end');
+      } else {
+        exBtn.click();
+      }
+      const exStoppedSync = playbackMode === 'legacy-playing'
+        ? (!exBtn.disabled && exBtn.textContent.trim() !== 'Playing...')
+        : !exBtn.classList.contains('is-playing');
       const exUnlockedAfterStop = (!voiceBtn || !voiceBtn.disabled) && (!settingBtn || !settingBtn.disabled);
+      const voiceAfterEx = voiceSelect ? voiceSelect.value : null;
       const speaksAfterStop = window.__mock.speaks.length;
       const exStopClones = window.__mock.cloneCount;
 
@@ -379,8 +549,10 @@ async function runPageCheck(browser, port, pageFile) {
         exVoiceLocked,
         exSettingsLocked,
         exPlayClones,
+        exTransOpenDuringPlay,
         exStoppedSync,
         exUnlockedAfterStop,
+        voiceRestored: voiceAfterEx === voiceBefore,
         replayedOnStop: speaksAfterStop !== speaksBeforeStop,
         exStopClones
       };
@@ -393,30 +565,47 @@ async function runPageCheck(browser, port, pageFile) {
       const td0 = performance.now();
       drBtn.click();
       const drSpeakAtMs = window.__mock.speaks[0] ? +(window.__mock.speaks[0].at - td0).toFixed(1) : -1;
+      const drPlayingSync = playbackMode === 'legacy-playing'
+        ? (drBtn.disabled && drBtn.textContent.trim() === 'Playing...')
+        : drBtn.classList.contains('is-playing');
       const drVoiceLocked = voiceBtn ? voiceBtn.disabled : true;
       const drSettingsLocked = settingBtn ? settingBtn.disabled : true;
       const drPaint = await new Promise(r => requestAnimationFrame(() => r(performance.now() - td0)));
       const drClones = window.__mock.cloneCount;
+      const drUtt = window.__mock.lastUtterance;
 
       if (firstUtt) firstUtt._emit('end');
-      const stillPlayingAfterStale = drBtn.classList.contains('is-playing') && (!voiceBtn || voiceBtn.disabled);
+      const stillPlayingAfterStale = (playbackMode === 'legacy-playing'
+        ? (drBtn.disabled && drBtn.textContent.trim() === 'Playing...')
+        : drBtn.classList.contains('is-playing')) && (!voiceBtn || voiceBtn.disabled);
 
       const drSpeaksBeforeStop = window.__mock.speaks.length;
-      drBtn.click();
+      if (playbackMode === 'legacy-playing') {
+        if (drUtt) drUtt._emit('end');
+      } else {
+        drBtn.click();
+      }
       const drUnlockedAfterStop = (!voiceBtn || !voiceBtn.disabled) && (!settingBtn || !settingBtn.disabled) && window.__mock.speaks.length === drSpeaksBeforeStop;
+      const voiceAfterDr = voiceSelect ? voiceSelect.value : null;
 
       dr = {
         speakAtMs: drSpeakAtMs,
         firstPaintMs: +drPaint.toFixed(1),
+        drPlayingSync,
         drVoiceLocked,
         drSettingsLocked,
         drClones,
         stillPlayingAfterStale,
-        drUnlockedAfterStop
+        drUnlockedAfterStop,
+        voiceRestored: voiceAfterDr === voiceBefore
       };
     }
 
     return { ex, dr };
+  }, {
+    playbackMode: profile.playbackMode,
+    exListenSel: profile.selectors.exListen,
+    drListenSel: profile.selectors.drListen
   });
   metrics.playback = playReport;
   if (playReport.ex) {
@@ -424,162 +613,317 @@ async function runPageCheck(browser, port, pageFile) {
     check(playReport.ex.firstPaintMs <= 200, `Ex firstPaintMs=${playReport.ex.firstPaintMs}ms`);
     check(playReport.ex.exPlayingSync && playReport.ex.exVoiceLocked && playReport.ex.exSettingsLocked, `Ex play must lock UI/voice immediately: ${JSON.stringify(playReport.ex)}`);
     check(playReport.ex.exPlayClones === 0 && playReport.ex.exStopClones === 0, `Ex play/stop cloneNode must be 0: play=${playReport.ex.exPlayClones} stop=${playReport.ex.exStopClones}`);
-    check(playReport.ex.exStoppedSync && playReport.ex.exUnlockedAfterStop && !playReport.ex.replayedOnStop, `Ex stop must unlock without re-playing: ${JSON.stringify(playReport.ex)}`);
+    check(playReport.ex.exStoppedSync && playReport.ex.exUnlockedAfterStop && !playReport.ex.replayedOnStop && playReport.ex.voiceRestored,
+      `Ex stop must unlock and restore voice without re-playing: ${JSON.stringify(playReport.ex)}`);
+    if (profile.requiredTranslation && playReport.ex.exTransOpenDuringPlay !== null) {
+      check(playReport.ex.exTransOpenDuringPlay === true, 'Example translation menu must remain openable during playback');
+    }
   }
-  check(Boolean(playReport.dr), 'Expected at least one enabled .drill-listen-btn');
+  check(Boolean(playReport.dr), `Expected at least one enabled Drill listen button (${profile.selectors.drListen})`);
   check(playReport.dr.speakAtMs >= 0 && playReport.dr.speakAtMs <= 50, `Dr speakAtMs=${playReport.dr.speakAtMs}ms`);
   check(playReport.dr.firstPaintMs <= 200, `Dr firstPaintMs=${playReport.dr.firstPaintMs}ms`);
-  check(playReport.dr.drVoiceLocked && playReport.dr.drSettingsLocked && playReport.dr.drClones === 0, `Dr play must lock UI/voice with 0 cloneNode: ${JSON.stringify(playReport.dr)}`);
-  check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop, `Stale callback harmless & Dr stop unlock: ${JSON.stringify(playReport.dr)}`);
+  check(playReport.dr.drPlayingSync && playReport.dr.drVoiceLocked && playReport.dr.drSettingsLocked && playReport.dr.drClones === 0,
+    `Dr play must lock UI/voice with 0 cloneNode: ${JSON.stringify(playReport.dr)}`);
+  check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
+    `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
 
   // =========================================================================
-  // 3. Representative recording flows: Valid short STT -> Empty STT protection -> Long wrap STT -> Copy
+  // 3. Representative recording flows: Valid short STT -> (Empty STT if supported) -> Long wrap STT -> Copy
   // =========================================================================
-  const recResult = await page.evaluate(async ({ isGerman }) => {
-    const flush = () => new Promise(resolve => setTimeout(resolve, 0));
-    let relayCalls = 0;
-    let voiceLockedDuringRec = false;
-    let nextScenario = null;
-    const origStart = window.DrillAudio.startRecordingSession;
-    const origRelay = window.DrillAudio.playRelay;
+  let recResult;
+  if (profile.recordingMode === 'drill-audio') {
+    recResult = await page.evaluate(async ({ isGerman, copyBtnSel, voiceBefore }) => {
+      const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+      let relayCalls = 0;
+      let voiceLockedDuringRec = false;
+      let nextScenario = null;
+      const origStart = window.DrillAudio.startRecordingSession;
+      const origRelay = window.DrillAudio.playRelay;
 
-    window.DrillAudio.playRelay = () => { relayCalls += 1; };
-    window.DrillAudio.startRecordingSession = opts => {
-      const handle = { key: opts.key, manual: opts.manual, recordingStarted: true, stopping: false, stop() {}, abort() {} };
-      const sc = nextScenario;
-      sc._allowEmptyBlob = opts.shouldCreateBlob({ hasValidStt: false, speechStarted: true, audioOnly: false, raw: '', stopReason: 'silence' });
-      queueMicrotask(() => {
-        opts.onStart(handle);
-        const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
-        if (!vb || vb.disabled) voiceLockedDuringRec = true;
-        opts.onComplete({
-          key: opts.key,
-          manual: opts.manual,
-          audioOnly: false,
-          recordingStarted: true,
-          raw: sc.raw ?? '',
-          hasValidStt: Boolean(sc.hasValidStt),
-          speechStarted: true,
-          protectedBy5sStt: false,
-          blob: sc.hasAudio ? new Blob(['mock']) : null,
-          url: sc.url ?? null,
-          hasAudio: Boolean(sc.hasAudio),
-          hasNonEmptyChunks: sc.hasNonEmptyChunks !== undefined ? sc.hasNonEmptyChunks : true,
-          discard: Boolean(sc.discard),
-          stopReason: sc.stopReason || 'silence',
-          notice: sc.notice || ''
+      window.DrillAudio.playRelay = () => { relayCalls += 1; };
+      window.DrillAudio.startRecordingSession = opts => {
+        const handle = { key: opts.key, manual: opts.manual, recordingStarted: true, stopping: false, stop() {}, abort() {} };
+        const sc = nextScenario;
+        sc._allowEmptyBlob = opts.shouldCreateBlob({ hasValidStt: false, speechStarted: true, audioOnly: false, raw: '', stopReason: 'silence' });
+        queueMicrotask(() => {
+          opts.onStart(handle);
+          const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
+          if (!vb || vb.disabled) voiceLockedDuringRec = true;
+          opts.onComplete({
+            key: opts.key,
+            manual: opts.manual,
+            audioOnly: false,
+            recordingStarted: true,
+            raw: sc.raw ?? '',
+            hasValidStt: Boolean(sc.hasValidStt),
+            speechStarted: true,
+            protectedBy5sStt: false,
+            blob: sc.hasAudio ? new Blob(['mock']) : null,
+            url: sc.url ?? null,
+            hasAudio: Boolean(sc.hasAudio),
+            hasNonEmptyChunks: sc.hasNonEmptyChunks !== undefined ? sc.hasNonEmptyChunks : true,
+            discard: Boolean(sc.discard),
+            stopReason: sc.stopReason || 'silence',
+            notice: sc.notice || ''
+          });
         });
-      });
-      return handle;
-    };
-
-    try {
-      // Find first two enabled drill rows (works for both P0.0/P9.6 table tr and D0.0/D1.1 .drill-row tr)
-      const enabledRows = [...document.querySelectorAll('tr')].filter(tr => Boolean(tr.querySelector('.drill-record-btn:not(:disabled)')));
-      if (enabledRows.length < 2) throw new Error('Expected at least 2 enabled drill rows, found ' + enabledRows.length);
-      const row0 = enabledRows[0];
-      const row1 = enabledRows[1];
-      row0.dataset.checkPageRole = 'short-and-empty';
-      row1.dataset.checkPageRole = 'long-wrap';
-
-      const clearRelay = row => {
-        const listen = row.querySelector('.drill-listen-btn');
-        if (listen?.classList.contains('is-playing')) listen.click();
+        return handle;
       };
 
-      // (A) Short 1-line valid STT on row0
-      const shortRaw = isGerman ? 'Hallo Welt' : 'テストをします';
-      nextScenario = { hasValidStt: true, raw: shortRaw, hasAudio: true, url: 'blob:check-page-short' };
-      row0.querySelector('.drill-record-btn').click();
-      await flush();
-      clearRelay(row0);
+      try {
+        const enabledRows = [...document.querySelectorAll('tr')].filter(tr => Boolean(tr.querySelector('.drill-record-btn:not(:disabled)')));
+        if (enabledRows.length < 2) throw new Error('Expected at least 2 enabled drill rows, found ' + enabledRows.length);
+        const row0 = enabledRows[0];
+        const row1 = enabledRows[1];
+        row0.dataset.checkPageRole = 'short-and-empty';
+        row1.dataset.checkPageRole = 'long-wrap';
 
-      const trCtrl = row0.querySelector('.translation-control');
-      let transMenuOpened = null;
-      if (trCtrl && !trCtrl.hidden) {
-        const trigger = trCtrl.querySelector('.translation-trigger');
-        trigger?.click();
-        transMenuOpened = !trCtrl.querySelector('.translation-language-menu')?.hidden;
-        trigger?.click();
-      }
+        const clearRelay = row => {
+          const listen = row.querySelector('.drill-listen-btn');
+          if (listen?.classList.contains('is-playing')) listen.click();
+        };
 
-      const validState = {
-        voiceLockedDuringRec,
-        allowEmptyBlob: nextScenario._allowEmptyBlob,
-        text: row0.querySelector('.result-text')?.textContent || '',
-        hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
-        hasTransCtrl: Boolean(trCtrl),
-        transVisible: trCtrl ? !trCtrl.hidden : null,
-        transMenuOpened,
-        relayCalls
-      };
-
-      // (B) Empty STT re-recording on SAME row0 -> preserves text/play/translation & suppresses relay
-      const relayBeforeEmpty = relayCalls;
-      nextScenario = { hasValidStt: false, raw: '', hasAudio: false, url: null, hasNonEmptyChunks: true };
-      row0.querySelector('.drill-record-btn').click();
-      await flush();
-      const notice = row0.querySelector('.result-sub-row .result-notice');
-      const emptyState = {
-        text: row0.querySelector('.result-text')?.textContent || '',
-        hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
-        transVisible: trCtrl ? !trCtrl.hidden : null,
-        noticeText: notice?.textContent || '',
-        noticeFontSize: notice ? getComputedStyle(notice).fontSize : '',
-        noticeInlineFontSize: notice ? notice.style.fontSize : '',
-        relayDelta: relayCalls - relayBeforeEmpty
-      };
-
-      // (C) Long wrapping STT on row1 (includes double spaces for Japanese pre-wrap verification)
-      const longRaw = isGerman
-        ? 'Ich fahre heute Nachmittag vielleicht mit dem schnellen Zug nach Hamburg oder München zum Bahnhof und komme erst spät am Abend wieder zurück, weil ich noch Freunde treffen und etwas für morgen einkaufen möchte.'
-        : 'これは長い音声認識結果の表示テストです。  もう一度同じ文を繰り返して複数行に折り返したときの先頭位置と全幅の回り込みを確認しています。さらに十分な長さを追加して二行目が右端のアクション下まで回り込むことも確認します。';
-      nextScenario = { hasValidStt: true, raw: longRaw, hasAudio: true, url: 'blob:check-page-long' };
-      row1.querySelector('.drill-record-btn').click();
-      await flush();
-      clearRelay(row1);
-
-      const res1 = row1.querySelector('.result-text');
-      const longDom = {
-        whiteSpace: res1 ? getComputedStyle(res1).whiteSpace : '',
-        renderedText: res1 ? res1.textContent : ''
-      };
-
-      // (D) Copy button verification via mocked clipboard
-      window.__mock.lastCopiedText = null;
-      const copyBtn = document.querySelector('.p82-copy-button:not(:disabled), .uebung-copy-button:not(:disabled)');
-      let copiedText = null;
-      if (copyBtn) {
-        copyBtn.click();
+        // (A) Short 1-line valid STT on row0
+        const shortRaw = isGerman ? 'Hallo Welt' : 'テストをします';
+        nextScenario = { hasValidStt: true, raw: shortRaw, hasAudio: true, url: 'blob:check-page-short' };
+        row0.querySelector('.drill-record-btn').click();
         await flush();
-        copiedText = window.__mock.lastCopiedText;
-      }
+        clearRelay(row0);
 
-      return { validState, emptyState, longDom, hasCopyBtn: Boolean(copyBtn), copiedText };
-    } finally {
-      window.DrillAudio.startRecordingSession = origStart;
-      window.DrillAudio.playRelay = origRelay;
-    }
-  }, { isGerman: pageMeta.isGerman });
+        const trCtrl = row0.querySelector('.translation-control');
+        let transMenuOpened = null;
+        let transTipText = '';
+        if (trCtrl && !trCtrl.hidden) {
+          transTipText = (trCtrl.querySelector('.tooltip-tip')?.textContent || '').trim();
+          const trigger = trCtrl.querySelector('.translation-trigger');
+          trigger?.click();
+          transMenuOpened = !trCtrl.querySelector('.translation-language-menu')?.hidden;
+          trigger?.click();
+        }
+        const voiceAfterRec = document.getElementById('voiceSelect')?.value ?? null;
+        const voiceBtnAfterRec = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
+
+        const validState = {
+          voiceLockedDuringRec,
+          voiceRestoredAfterRec: (voiceBefore === null || voiceAfterRec === voiceBefore) && (!voiceBtnAfterRec || !voiceBtnAfterRec.disabled),
+          allowEmptyBlob: nextScenario._allowEmptyBlob,
+          text: row0.querySelector('.result-text')?.textContent || '',
+          hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
+          hasTransCtrl: Boolean(trCtrl),
+          transVisible: trCtrl ? !trCtrl.hidden : null,
+          transMenuOpened,
+          transTipText,
+          transMenuBlockedDuringRec: null,
+          relayCalls
+        };
+
+        // (B) Empty STT re-recording on SAME row0 -> preserves text/play/translation & suppresses relay
+        const relayBeforeEmpty = relayCalls;
+        nextScenario = { hasValidStt: false, raw: '', hasAudio: false, url: null, hasNonEmptyChunks: true };
+        row0.querySelector('.drill-record-btn').click();
+        await flush();
+        const notice = row0.querySelector('.result-sub-row .result-notice');
+        const emptyState = {
+          text: row0.querySelector('.result-text')?.textContent || '',
+          hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
+          transVisible: trCtrl ? !trCtrl.hidden : null,
+          noticeText: notice?.textContent || '',
+          noticeFontSize: notice ? getComputedStyle(notice).fontSize : '',
+          noticeInlineFontSize: notice ? notice.style.fontSize : '',
+          relayDelta: relayCalls - relayBeforeEmpty
+        };
+
+        // (C) Long wrapping STT on row1 (includes double spaces for Japanese pre-wrap verification)
+        const longRaw = isGerman
+          ? 'Ich fahre heute Nachmittag vielleicht mit dem schnellen Zug nach Hamburg oder München zum Bahnhof und komme erst spät am Abend wieder zurück, weil ich noch Freunde treffen und etwas für morgen einkaufen möchte.'
+          : 'これは長い音声認識結果の表示テストです。  もう一度同じ文を繰り返して複数行に折り返したときの先頭位置と全幅の回り込みを確認しています。さらに十分な長さを追加して二行目が右端のアクション下まで回り込むことも確認します。';
+        nextScenario = { hasValidStt: true, raw: longRaw, hasAudio: true, url: 'blob:check-page-long' };
+        row1.querySelector('.drill-record-btn').click();
+        await flush();
+        clearRelay(row1);
+
+        const res1 = row1.querySelector('.result-text');
+        const longDom = {
+          whiteSpace: res1 ? getComputedStyle(res1).whiteSpace : '',
+          renderedText: res1 ? res1.textContent : ''
+        };
+
+        // (D) Copy button verification via mocked clipboard
+        window.__mock.lastCopiedText = null;
+        const copyBtn = document.querySelector(copyBtnSel);
+        let copiedText = null;
+        if (copyBtn) {
+          copyBtn.click();
+          await flush();
+          copiedText = window.__mock.lastCopiedText;
+        }
+
+        return { validState, emptyState, longDom, hasCopyBtn: Boolean(copyBtn), copiedText };
+      } finally {
+        window.DrillAudio.startRecordingSession = origStart;
+        window.DrillAudio.playRelay = origRelay;
+      }
+    }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
+  } else {
+    // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore }) => {
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      let relayCalls = 0;
+      const origRelay = window.DrillAudio.playRelay;
+      window.DrillAudio.playRelay = () => { relayCalls += 1; };
+
+      const autoToggle = document.getElementById('toggleRecordMode');
+      const autoLabel = document.querySelector('label.switch:has(#toggleRecordMode)');
+      const toggledAutostop = Boolean(autoToggle && autoToggle.checked && autoLabel);
+      if (toggledAutostop) autoLabel.click();
+
+      try {
+        const getRowBtns = tr => {
+          const btns = [...tr.querySelectorAll('.recording-actions button')];
+          return {
+            listen: btns.find(b => b.textContent.includes('きく')) || null,
+            rec: btns.find(b => b.textContent.includes('とる')) || null,
+            stop: btns.find(b => b.textContent.includes('⏹')) || null
+          };
+        };
+        const enabledRows = [...document.querySelectorAll('.p81-card tbody > tr')].filter(tr => {
+          const b = getRowBtns(tr);
+          return Boolean(b.rec && !b.rec.disabled && b.stop);
+        });
+        if (enabledRows.length < 2) throw new Error('Expected at least 2 enabled legacy drill rows, found ' + enabledRows.length);
+        const row0 = enabledRows[0];
+        const row1 = enabledRows[1];
+        row0.dataset.checkPageRole = 'short-and-empty';
+        row1.dataset.checkPageRole = 'long-wrap';
+
+        let voiceLockedDuringRec = false;
+        let transMenuBlockedDuringRec = null;
+
+        async function recordRow(row, transcript, checkLocks) {
+          const btns = getRowBtns(row);
+          window.__legacyRec.loud = true;
+          btns.rec.click();
+          for (let i = 0; i < 40 && btns.stop.disabled; i++) await wait(20);
+          await wait(360); // >= 3 analyser intervals so s.heard becomes true
+          if (checkLocks) {
+            const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
+            if (!vb || vb.disabled) voiceLockedDuringRec = true;
+            const exTrans = document.querySelector('.example-box .translation-control:not([hidden])');
+            if (exTrans) {
+              exTrans.querySelector('.translation-trigger')?.click();
+              transMenuBlockedDuringRec = Boolean(exTrans.querySelector('.translation-language-menu')?.hidden);
+            }
+          }
+          const recObj = window.__legacyRec.recognition;
+          if (recObj && typeof recObj.onresult === 'function') {
+            recObj.onresult({
+              resultIndex: 0,
+              results: [{ isFinal: true, 0: { transcript } }]
+            });
+          }
+          btns.stop.click();
+          for (let i = 0; i < 50 && (btns.rec.disabled || row.querySelector('.result-text')?.textContent === 'Recording...'); i++) {
+            await wait(20);
+          }
+        }
+
+        // (A) Short 1-line valid STT on row0
+        await recordRow(row0, 'テストをします', true);
+        const trCtrl = row0.querySelector('.translation-control');
+        let transMenuOpened = null;
+        let transTipText = '';
+        let playBeforeTrans = null;
+        if (trCtrl && !trCtrl.hidden) {
+          transTipText = (trCtrl.querySelector('.tooltip-tip')?.textContent || '').trim();
+          const trigger = trCtrl.querySelector('.translation-trigger');
+          trigger?.click();
+          transMenuOpened = !trCtrl.querySelector('.translation-language-menu')?.hidden;
+          trigger?.click();
+          const actsChildren = [...(row0.querySelector('.stt-result-actions')?.children || [])];
+          const playIdx = actsChildren.findIndex(el => el.classList.contains('play-recording-btn'));
+          const transIdx = actsChildren.findIndex(el => el.classList.contains('translation-control'));
+          playBeforeTrans = playIdx >= 0 && transIdx > playIdx;
+        }
+        const voiceAfterRec = document.getElementById('voiceSelect')?.value ?? null;
+        const voiceBtnAfterRec = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
+
+        const validState = {
+          voiceLockedDuringRec,
+          voiceRestoredAfterRec: (voiceBefore === null || voiceAfterRec === voiceBefore) && (!voiceBtnAfterRec || !voiceBtnAfterRec.disabled),
+          allowEmptyBlob: null,
+          text: row0.querySelector('.result-text')?.textContent || '',
+          hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
+          hasTransCtrl: Boolean(trCtrl),
+          transVisible: trCtrl ? !trCtrl.hidden : null,
+          transMenuOpened,
+          transTipText,
+          playBeforeTrans,
+          transMenuBlockedDuringRec,
+          relayCalls
+        };
+
+        // (C) Long wrapping STT on row1
+        const longRaw = 'これは長い音声認識結果の表示テストです。  もう一度同じ文を繰り返して複数行に折り返したときの先頭位置と全幅の回り込みを確認しています。さらに十分な長さを追加して二行目が右端のアクション下まで回り込むことも確認します。';
+        await recordRow(row1, longRaw, false);
+
+        const res1 = row1.querySelector('.result-text');
+        const longDom = {
+          whiteSpace: res1 ? getComputedStyle(res1).whiteSpace : '',
+          renderedText: res1 ? res1.textContent : ''
+        };
+
+        // (D) Copy button verification via mocked clipboard
+        window.__mock.lastCopiedText = null;
+        const copyBtn = document.querySelector(copyBtnSel);
+        let copiedText = null;
+        if (copyBtn) {
+          copyBtn.click();
+          await wait(20);
+          copiedText = window.__mock.lastCopiedText;
+        }
+
+        return { validState, emptyState: null, longDom, hasCopyBtn: Boolean(copyBtn), copiedText };
+      } finally {
+        if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
+        window.DrillAudio.playRelay = origRelay;
+      }
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
+  }
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
-  check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
+  check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
+  if (recResult.validState.transMenuBlockedDuringRec !== null) {
+    check(recResult.validState.transMenuBlockedDuringRec === true, 'Translation menu must not open during active recording');
+  }
+  if (profile.checks.emptySttPreservation) {
+    check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
+  }
   check(recResult.validState.text.trim().length > 0 && recResult.validState.hasPlayBtn,
     `Valid STT must render text and play button: ${JSON.stringify(recResult.validState)}`);
   check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
-  if (recResult.validState.hasTransCtrl) {
+  if (profile.requiredTranslation?.drillRequired) {
+    check(recResult.validState.hasTransCtrl === true, 'Required Drill translation control missing on recorded row');
+    check(recResult.validState.transVisible === true, 'Translation button must become visible after recording');
+    check(recResult.validState.transMenuOpened === true, 'Translation menu must open on click');
+    check(recResult.validState.transTipText.length > 0, 'Drill translation tooltip must be non-empty');
+    if (recResult.validState.playBeforeTrans !== null && recResult.validState.playBeforeTrans !== undefined) {
+      check(recResult.validState.playBeforeTrans === true, 'Play recording button must precede translation button in .stt-result-actions');
+    }
+  } else if (recResult.validState.hasTransCtrl) {
     check(recResult.validState.transVisible === true, 'Translation button must become visible after recording');
     check(recResult.validState.transMenuOpened === true, 'Translation menu must open on click');
   }
 
-  check(recResult.emptyState.text === recResult.validState.text && recResult.emptyState.hasPlayBtn,
-    `Empty STT must preserve existing answer/play button: ${JSON.stringify(recResult.emptyState)}`);
-  if (recResult.validState.hasTransCtrl) {
-    check(recResult.emptyState.transVisible === true, 'Empty STT must preserve translation button visibility');
+  if (profile.checks.emptySttPreservation && recResult.emptyState) {
+    check(recResult.emptyState.text === recResult.validState.text && recResult.emptyState.hasPlayBtn,
+      `Empty STT must preserve existing answer/play button: ${JSON.stringify(recResult.emptyState)}`);
+    if (recResult.validState.hasTransCtrl) {
+      check(recResult.emptyState.transVisible === true, 'Empty STT must preserve translation button visibility');
+    }
+    check(recResult.emptyState.noticeText.includes('No transcription available.') && recResult.emptyState.noticeFontSize === '18.2px' && recResult.emptyState.noticeInlineFontSize === '',
+      `Notice must be CSS 18.2px with no inline fontSize: ${JSON.stringify(recResult.emptyState)}`);
+    check(recResult.emptyState.relayDelta === 0, `Empty STT must suppress Auto-Compare relay: ${JSON.stringify(recResult.emptyState)}`);
   }
-  check(recResult.emptyState.noticeText.includes('No transcription available.') && recResult.emptyState.noticeFontSize === '18.2px' && recResult.emptyState.noticeInlineFontSize === '',
-    `Notice must be CSS 18.2px with no inline fontSize: ${JSON.stringify(recResult.emptyState)}`);
-  check(recResult.emptyState.relayDelta === 0, `Empty STT must suppress Auto-Compare relay: ${JSON.stringify(recResult.emptyState)}`);
 
   if (!pageMeta.isGerman) {
     check(recResult.longDom.whiteSpace === 'pre-wrap', `Japanese page must use white-space: pre-wrap, got ${recResult.longDom.whiteSpace}`);
@@ -588,6 +932,10 @@ async function runPageCheck(browser, port, pageFile) {
   if (recResult.hasCopyBtn) {
     check(typeof recResult.copiedText === 'string' && recResult.copiedText.trim().length > 0, 'Copy button must copy non-empty text');
     check(!recResult.copiedText.includes('undefined'), `Copy text must not contain undefined:\n${recResult.copiedText}`);
+    if (recResult.validState.transTipText) {
+      check(!recResult.copiedText.includes(recResult.validState.transTipText),
+        `Copy text must not leak translation text "${recResult.validState.transTipText}":\n${recResult.copiedText}`);
+    }
     if (pageMeta.dataPractice) {
       check(recResult.copiedText.includes(`Practice ${pageMeta.dataPractice}`),
         `Copy header must include "Practice ${pageMeta.dataPractice}":\n${recResult.copiedText}`);

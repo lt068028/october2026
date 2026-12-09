@@ -67,6 +67,7 @@
             : (PRESETS[options.preset] || PRESETS.japanese);
         const storageKey = options.storageKey || STORAGE_KEY;
         const idPrefix = options.idPrefix || "translation-tip";
+        const canToggleMenu = typeof options.canToggleMenu === "function" ? options.canToggleMenu : null;
 
         let currentLanguage = languages[0].id;
         let sequence = 0;
@@ -114,6 +115,13 @@
 
         function isEligible(key) {
             return Boolean(key && eligible.has(key));
+        }
+
+        function removeControl(control) {
+            if (!control) return;
+            if (control.menu) control.menu.hidden = true;
+            if (control.trigger) control.trigger.setAttribute("aria-expanded", "false");
+            controls.delete(control);
         }
 
         function clearControls() {
@@ -177,6 +185,10 @@
             const toggleMenu = event => {
                 event.preventDefault();
                 event.stopPropagation();
+                if (canToggleMenu && !canToggleMenu()) {
+                    closeMenus();
+                    return;
+                }
                 const shouldOpen = menu.hidden;
                 activeManagers.forEach(manager => manager.closeMenus(parent));
                 menu.hidden = !shouldOpen;
@@ -216,6 +228,7 @@
             selectedLanguage,
             setLanguage,
             createControl,
+            removeControl,
             markEligible,
             isEligible,
             clearControls,
