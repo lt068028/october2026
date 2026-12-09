@@ -7580,12 +7580,16 @@ body.site-scale.practice96-page .p81-example-row .p81-model:has(> .translation-c
     display: flex;
     width: 100%;
     min-width: 0;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
 }
 .practice96-page .p81-model:has(> .translation-control) > .p00-model-text {
     min-width: 0;
     flex: 1 1 auto;
+}
+body.site-scale.practice96-page .p81-example-row .p81-model > .translation-control,
+.practice96-page .p81-model:has(> .translation-control) > .translation-control {
+    align-self: flex-start;
 }
 .practice96-page .p81-model:has(.p96-ex3-model-line) > .p00-model-text {
     display: flex;
@@ -7599,7 +7603,7 @@ body.site-scale.practice96-page .p81-example-row .p81-model:has(> .translation-c
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content max-content;
     width: 100%;
-    align-items: center;
+    align-items: start;
     column-gap: 6px;
     min-width: 0;
     line-height: 1.4;
@@ -7613,19 +7617,48 @@ body.site-scale.practice96-page .p81-example-row .p81-model:has(> .translation-c
     display: inline-flex;
     align-items: center;
     gap: 3px;
+    padding: 3px 8px;
+    line-height: 1.3;
     margin: 0;
     justify-self: end;
-    align-self: center;
+    align-self: start;
 }
 .practice96-page .p96-ex3-model-line > .translation-control {
     justify-self: end;
-    align-self: center;
+    align-self: start;
 }
 
+.practice96-page .tense-badge--past {
+    background: #bae6fd;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
 .practice96-page .tense-badge--present {
     background: #ecfdf5;
     color: #047857;
-    border: 1px solid #a7f3d0;
+    border: 1px solid #6ee7b7;
+}
+.practice96-page .tense-badge--present-state {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
+@media (prefers-color-scheme: dark) {
+    .practice96-page .tense-badge--past {
+        background: #164e63;
+        color: #bae6fd;
+        border: 1px solid #0284c7;
+    }
+    .practice96-page .tense-badge--present {
+        background: #064e3b;
+        color: #a7f3d0;
+        border: 1px solid #059669;
+    }
+    .practice96-page .tense-badge--present-state {
+        background: #14532d;
+        color: #bbf7d0;
+        border: 1px solid #16a34a;
+    }
 }
 
 .practice96-page .p96-neg-highlight {
