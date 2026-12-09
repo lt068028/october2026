@@ -455,44 +455,75 @@ function addBrowserMocks(page) {
         const dr31q2 = document.querySelector('tr[data-row="dr3-1-q2"]');
         const dr12q = document.querySelector('tr[data-row="dr1-2-q"]');
 
-        // (A) Valid STT on Dr2-3 A (including browser STT misrecognition 開始に -> accepted)
+        // (A) Valid STT on Dr2-3 A (row-scoped 開始に -> screen displays かえしに in both Kanji & Hiragana, raw & Copy preserve 開始に)
         nextScenario = { hasValidStt: true, raw: 'いいえ まだです 今開始に行きます', hasAudio: true, url: 'blob:p96-valid-1' };
         dr23a.querySelector('.drill-record-btn').click();
         const listen23 = dr23a.querySelector('.drill-listen-btn');
         if (listen23?.classList.contains('is-playing')) listen23.click();
 
+        const validTextKanji = dr23a.querySelector('.result-text')?.textContent || '';
+        const copyDr2 = window.practice00State.buildCumulativeCopyText82(1);
+        const savedRawDr23a = window.practice00State.saved.get('dr2-3-a:fixed')?.raw || '';
+        // Switch Script Mode to Hiragana and confirm display still shows かえしに (not 開始に), then restore Kanji
+        document.querySelector('#scriptModeControl button[data-value="hiragana"]').click();
+        const validTextHira = document.querySelector('tr[data-row="dr2-3-a"] .result-text')?.textContent || '';
+        document.querySelector('#scriptModeControl button[data-value="kanji"]').click();
+        const dr23aAfter = document.querySelector('tr[data-row="dr2-3-a"]');
+
+        // Also test mismatch on Dr2-3 A with 開始に (screen displays かえしに with no red on かえしに, Copy keeps 開始に with no ＿開始)
+        nextScenario = { hasValidStt: true, raw: 'いい山田です 今開始に行きます', hasAudio: true, url: 'blob:p96-mis-kaishi' };
+        dr23aAfter.querySelector('.drill-record-btn').click();
+        const listen23Mis = dr23aAfter.querySelector('.drill-listen-btn');
+        if (listen23Mis?.classList.contains('is-playing')) listen23Mis.click();
+        const kaishiMisScreen = dr23aAfter.querySelector('.result-text')?.textContent || '';
+        const kaishiMisReds = [...dr23aAfter.querySelectorAll('.p00-mismatch-error')].map(e => e.textContent);
+        const kaishiMisCopy = window.practice00State.buildCumulativeCopyText82(1);
+
+        // Restore accepted Dr2-3 A recording so empty-STT test (B) validates preservation of accepted state
+        nextScenario = { hasValidStt: true, raw: 'いいえ まだです 今開始に行きます', hasAudio: true, url: 'blob:p96-valid-1b' };
+        dr23aAfter.querySelector('.drill-record-btn').click();
+        const listen23b = dr23aAfter.querySelector('.drill-listen-btn');
+        if (listen23b?.classList.contains('is-playing')) listen23b.click();
+
         const validState = {
           voiceLockedDuringRec,
           allowEmptyBlob: nextScenario._allowEmptyBlob,
-          text: dr23a.querySelector('.result-text')?.textContent || '',
-          isAccepted: Boolean(dr23a.querySelector('.feedback-accepted-result')),
-          hasPlayBtn: Boolean(dr23a.querySelector('.play-recording-btn')),
-          transVisible: !dr23a.querySelector('.translation-control')?.hidden,
+          textKanji: validTextKanji,
+          textHira: validTextHira,
+          savedRaw: savedRawDr23a,
+          copyDr2,
+          kaishiMisScreen,
+          kaishiMisReds,
+          kaishiMisCopy,
+          isAccepted: Boolean(dr23aAfter.querySelector('.feedback-accepted-result')),
+          hasPlayBtn: Boolean(dr23aAfter.querySelector('.play-recording-btn')),
+          transVisible: !dr23aAfter.querySelector('.translation-control')?.hidden,
           relayCalls
         };
 
         // Open translation menu on recorded row to verify interaction
-        const trTrigger = dr23a.querySelector('.translation-trigger');
+        const trTrigger = dr23aAfter.querySelector('.translation-trigger');
         trTrigger?.click();
-        const transMenuOpened = !dr23a.querySelector('.translation-language-menu')?.hidden;
+        const transMenuOpened = !dr23aAfter.querySelector('.translation-language-menu')?.hidden;
         trTrigger?.click(); // close
 
         // (A2) Valid destination へ STT on Dr1-3 Q -> accepted
+        const dr13qNow = document.querySelector('tr[data-row="dr1-3-q"]');
         nextScenario = { hasValidStt: true, raw: 'もう5時ですよ うちへ帰ってください', hasAudio: true, url: 'blob:p96-valid-2' };
-        dr13q.querySelector('.drill-record-btn').click();
-        const listen13 = dr13q.querySelector('.drill-listen-btn');
+        dr13qNow.querySelector('.drill-record-btn').click();
+        const listen13 = dr13qNow.querySelector('.drill-listen-btn');
         if (listen13?.classList.contains('is-playing')) listen13.click();
-        const dr13Accepted = Boolean(dr13q.querySelector('.feedback-accepted-result'));
+        const dr13Accepted = Boolean(dr13qNow.querySelector('.feedback-accepted-result'));
 
         // (B) Empty STT re-recording on SAME Dr2-3 A -> preserves answer/play/translation & suppresses relay
         const relayBeforeEmpty = relayCalls;
         nextScenario = { hasValidStt: false, raw: '', hasAudio: false, url: null, hasNonEmptyChunks: true };
-        dr23a.querySelector('.drill-record-btn').click();
-        const notice = dr23a.querySelector('.result-sub-row .result-notice');
+        dr23aAfter.querySelector('.drill-record-btn').click();
+        const notice = dr23aAfter.querySelector('.result-sub-row .result-notice');
         const emptyState = {
-          text: dr23a.querySelector('.result-text')?.textContent || '',
-          hasPlayBtn: Boolean(dr23a.querySelector('.play-recording-btn')),
-          transVisible: !dr23a.querySelector('.translation-control')?.hidden,
+          text: dr23aAfter.querySelector('.result-text')?.textContent || '',
+          hasPlayBtn: Boolean(dr23aAfter.querySelector('.play-recording-btn')),
+          transVisible: !dr23aAfter.querySelector('.translation-control')?.hidden,
           noticeText: notice?.textContent || '',
           noticeFontSize: notice ? getComputedStyle(notice).fontSize : '',
           noticeInlineFontSize: notice ? notice.style.fontSize : '',
@@ -500,29 +531,33 @@ function addBrowserMocks(page) {
         };
 
         // (C) Mismatch recordings on Dr3-1 q1 & q2 (real-device regression: no ＿昨日, preserve consecutive spaces & pre-wrap, Copy Q labels)
+        const dr31q1Now = document.querySelector('tr[data-row="dr3-1-q1"]');
+        const dr31q2Now = document.querySelector('tr[data-row="dr3-1-q2"]');
+        const dr12qNow = document.querySelector('tr[data-row="dr1-2-q"]');
+
         nextScenario = { hasValidStt: true, raw: '昨日新聞は読みませんでしたね  ', hasAudio: true, url: 'blob:p96-mis-1' };
-        dr31q1.querySelector('.drill-record-btn').click();
-        const listen31q1 = dr31q1.querySelector('.drill-listen-btn');
+        dr31q1Now.querySelector('.drill-record-btn').click();
+        const listen31q1 = dr31q1Now.querySelector('.drill-listen-btn');
         if (listen31q1?.classList.contains('is-playing')) listen31q1.click();
 
         nextScenario = { hasValidStt: true, raw: '今日もう読みましたか', hasAudio: true, url: 'blob:p96-mis-2' };
-        dr31q2.querySelector('.drill-record-btn').click();
-        const listen31q2 = dr31q2.querySelector('.drill-listen-btn');
+        dr31q2Now.querySelector('.drill-record-btn').click();
+        const listen31q2 = dr31q2Now.querySelector('.drill-listen-btn');
         if (listen31q2?.classList.contains('is-playing')) listen31q2.click();
 
         // (D) Long STT on Dr1-2 Q to force multi-line wrap (2-3 lines) for Item 4 layout measurement
         nextScenario = { hasValidStt: true, raw: 'もう十二時ですよ。ひるごはんを、食べてください。  もう十二時ですよ。ひるごはんを、食べてください。もう十二時ですよ。ひるごはんを食べてください。', hasAudio: true, url: 'blob:p96-long-1' };
-        dr12q.querySelector('.drill-record-btn').click();
-        const listen12 = dr12q.querySelector('.drill-listen-btn');
+        dr12qNow.querySelector('.drill-record-btn').click();
+        const listen12 = dr12qNow.querySelector('.drill-listen-btn');
         if (listen12?.classList.contains('is-playing')) listen12.click();
 
-        const res31q1 = dr31q1.querySelector('.result-text');
-        const res31q2 = dr31q2.querySelector('.result-text');
+        const res31q1 = dr31q1Now.querySelector('.result-text');
+        const res31q2 = dr31q2Now.querySelector('.result-text');
         const mismatchDom = {
           whiteSpace: getComputedStyle(res31q1).whiteSpace,
           renderedTextQ1: res31q1.textContent,
           renderedTextQ2: res31q2.textContent,
-          redsQ1: [...dr31q1.querySelectorAll('.p00-mismatch-error')].map(e => e.textContent),
+          redsQ1: [...dr31q1Now.querySelectorAll('.p00-mismatch-error')].map(e => e.textContent),
           copyText: window.practice00State.buildCumulativeCopyText82(2)
         };
 
@@ -535,13 +570,21 @@ function addBrowserMocks(page) {
 
     check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
     check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
-    check(recResult.validState.isAccepted && recResult.validState.text.includes('開始に行きます') && recResult.validState.hasPlayBtn && recResult.validState.transVisible,
-      `Valid STT state failed: ${JSON.stringify(recResult.validState)}`);
-    check(recResult.validState.relayCalls === 1, `Expected 1 Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
+    check(recResult.validState.isAccepted && recResult.validState.textKanji.includes('かえしに行きます') && !recResult.validState.textKanji.includes('開始に') && recResult.validState.hasPlayBtn && recResult.validState.transVisible,
+      `Dr2-3 A Kanji display must show かえしに (not 開始に): ${JSON.stringify(recResult.validState)}`);
+    check(recResult.validState.textHira.includes('かえしに') && !recResult.validState.textHira.includes('開始に'),
+      `Dr2-3 A Hiragana display must show かえしに (not 開始に): ${recResult.validState.textHira}`);
+    check(recResult.validState.savedRaw === 'いいえ まだです 今開始に行きます' && recResult.validState.copyDr2.includes('今開始に行きます'),
+      `Dr2-3 A raw STT & Copy must preserve 開始に: raw="${recResult.validState.savedRaw}" copy="${recResult.validState.copyDr2}"`);
+    check(recResult.validState.kaishiMisScreen.includes('いい＿山田です 今かえしに行きます') && !recResult.validState.kaishiMisReds.includes('か') && recResult.validState.kaishiMisReds.includes('山'),
+      `Dr2-3 A mismatch screen must display かえしに without red and detect 山田: screen="${recResult.validState.kaishiMisScreen}" reds=${JSON.stringify(recResult.validState.kaishiMisReds)}`);
+    check(recResult.validState.kaishiMisCopy.includes('いい＿山田です 今開始に行きます'),
+      `Dr2-3 A mismatch Copy must keep 開始に without ＿開始 and detect 山田: ${recResult.validState.kaishiMisCopy}`);
+    check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
     check(recResult.dr13Accepted, 'Dr1-3 Q destination へ must render as accepted');
     check(recResult.transMenuOpened, 'Translation menu on recorded drill row must open on click');
 
-    check(recResult.emptyState.text.includes('開始に行きます') && recResult.emptyState.hasPlayBtn && recResult.emptyState.transVisible,
+    check(recResult.emptyState.text.includes('かえしに行きます') && recResult.emptyState.hasPlayBtn && recResult.emptyState.transVisible,
       `Empty STT must preserve existing answer/buttons: ${JSON.stringify(recResult.emptyState)}`);
     check(recResult.emptyState.noticeText.includes('No transcription available.') && recResult.emptyState.noticeFontSize === '18.2px' && recResult.emptyState.noticeInlineFontSize === '',
       `Notice must be CSS 18.2px with no inline fontSize: ${JSON.stringify(recResult.emptyState)}`);

@@ -399,7 +399,7 @@ for (const [contracted, full] of [
   check(nemasu === 'ねます', `diffTokens('ねます') => "${nemasu}" (must preserve ね)`);
 }
 
-// Item 2 & Real-device Copy log regressions (Dr2-3 A 返しに/帰しに/開始に & Dr3-1 q1/q2)
+// Item 2 & Real-device Copy log regressions (Dr2-3 A 返しに/帰しに/開始に row-scoped & Dr3-1 q1/q2)
 {
   for (const [style, inp] of [
     ['formal', 'いいえ まだです 今返しに行きます'],
@@ -411,7 +411,7 @@ for (const [contracted, full] of [
   ]) {
     const { r: dr23a } = getP96Row('dr2-3-a', style);
     check(p96.classifyAnswer(inp, dr23a)?.judgment === 'accepted', `Dr2-3 A/${style} "${inp}" should be accepted`);
-    const d = p96.findDiff(inp, dr23a.answerRule.accepted, style);
+    const d = p96.findDiff(inp, dr23a.answerRule.accepted, style, dr23a.id);
     check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0, `Dr2-3 A/${style} "${inp}" findDiff should be 0`);
   }
 
@@ -421,17 +421,116 @@ for (const [contracted, full] of [
     ['いい山田です 今開始に行きます', 'いい＿山田です 今開始に行きます', '開'],
   ]) {
     check(p96.classifyAnswer(mis23, dr23a)?.judgment === 'mismatch', `Dr2-3 A "${mis23}" should be mismatch`);
-    const d23 = p96.findDiff(mis23, dr23a.answerRule.accepted, 'formal');
+    const d23 = p96.findDiff(mis23, dr23a.answerRule.accepted, 'formal', dr23a.id);
     const m23 = p96.copyRawWithMissingMarkers(mis23, d23);
     check(!m23.includes('＿' + forbiddenChar) && ![...d23.red].map(i => d23.chars[i]).includes(forbiddenChar),
       `Dr2-3 A must NOT flag ${forbiddenChar} as red/missing, got: ${m23}`);
     check(m23 === expectedCopy, `Dr2-3 A marked copy expected "${expectedCopy}", got "${m23}"`);
   }
 
-  // Negative guard: 開始しました on Dr4-4 must NOT be accepted
+  // Negative guards for row-scoped 開始に: non-行く verb on dr2-3-a & any other row must NOT rewrite 開始に
+  check(p96.classifyAnswer('いいえ まだです 今開始にします', dr23a)?.judgment !== 'accepted',
+    'Dr2-3 A must NOT accept 開始にします (wrong verb)');
   const { r: dr44q } = getP96Row('dr4-4-q', 'formal');
   check(p96.classifyAnswer('もう、しゅくだいを、開始しましたか。', dr44q)?.judgment !== 'accepted',
     'Dr4-4 Q must NOT accept 開始しましたか');
+  const { r: dr24a } = getP96Row('dr2-4-a', 'formal');
+  check(p96.classifyAnswer('いいえ まだです 今開始に行きます', dr24a)?.judgment !== 'accepted',
+    'Dr2-4 A must NOT accept 開始に行きます');
+  const dNon23 = p96.findDiff('今開始に行きます', ['今かえしに行きます'], 'formal', 'dr2-4-a');
+  check(dNon23 && dNon23.cost > 0 && dNon23.red.size > 0,
+    'findDiff must NOT treat 開始に as かえしに outside dr2-3-a');
+
+  // Dr2-5 response-word flexibility (omitted / はい / いいえ / うん / ううん / いや) + standalone Incomplete guards
+  for (const [rowId, style, sample] of [
+    ['dr2-1-a', 'formal', 'まだです 今電話します'],
+    ['dr2-1-a', 'casual', 'まだだよ 今電話するね'],
+    ['dr2-1-a', 'casual', 'うん まだだよ 今電話するね'],
+    ['dr2-2-a', 'casual', 'うん まだだよ 今閉めるね'],
+    ['dr2-3-a', 'casual', 'まだだよ 今開始に行くね'],
+    ['dr2-4-a', 'casual', 'はい まだだよ 今借りに行くね'],
+    ['dr3-4-a', 'formal', 'まだ話していません'],
+    ['dr4-4-a', 'formal', 'まだ始めていません'],
+    ['dr5-4-a', 'casual', 'いいえ 持ってきてない'],
+    ['dr5-4-a', 'formal', '持ってきていません'],
+    ['dr5-4-a', 'informal', 'いいえ 持ってきていない'],
+  ]) {
+    const { r } = getP96Row(rowId, style);
+    check(p96.classifyAnswer(sample, r)?.judgment === 'accepted',
+      `Response-word flexibility ${rowId}/${style} "${sample}" should be accepted, got ${p96.classifyAnswer(sample, r)?.judgment}`);
+    const d = p96.findDiff(sample, r.answerRule.accepted, style, r.id);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+      `Response-word flexibility ${rowId}/${style} "${sample}" findDiff should be 0`);
+  }
+  for (const [rowId, style, solo] of [
+    ['dr2-1-a', 'casual', 'ううん'],
+    ['dr2-1-a', 'formal', 'いいえ'],
+    ['dr3-4-a', 'formal', 'いいえ'],
+    ['dr4-4-a', 'casual', 'ううん'],
+    ['dr5-4-a', 'informal', 'いや'],
+    ['dr5-4-a', 'casual', 'うん'],
+    ['dr5-4-a', 'formal', 'はい'],
+  ]) {
+    const { r } = getP96Row(rowId, style);
+    check(p96.classifyAnswer(solo, r)?.judgment === 'incomplete',
+      `Standalone response word ${rowId}/${style} "${solo}" must be incomplete, got ${p96.classifyAnswer(solo, r)?.judgment}`);
+  }
+
+  // Dr3-3 Q1 / A: 運動する / 運動をする both accepted across all 3 styles & Q1 model unified without を
+  {
+    const { r: q1F } = getP96Row('dr3-3-q1', 'formal');
+    check(q1F.text === 'きのう、ジムで、うんどうしませんでしたね。', `dr3-3-q1 formal model expected without を, got "${q1F.text}"`);
+    for (const [rowId, style, sample] of [
+      ['dr3-3-q1', 'formal', 'きのうジムで運動しませんでしたね'],
+      ['dr3-3-q1', 'formal', 'きのうジムで運動をしませんでしたね'],
+      ['dr3-3-q1', 'informal', 'きのうジムで運動しなかった'],
+      ['dr3-3-q1', 'informal', 'きのうジムで運動をしなかった'],
+      ['dr3-3-q1', 'casual', 'きのうジムで運動しなかったね'],
+      ['dr3-3-q1', 'casual', 'きのうジムで運動をしなかったね'],
+      ['dr3-3-a', 'formal', 'いいえ まだ運動していません'],
+      ['dr3-3-a', 'formal', 'いいえ まだ運動をしていません'],
+      ['dr3-3-a', 'informal', 'まだ運動していない'],
+      ['dr3-3-a', 'informal', 'まだ運動をしていない'],
+      ['dr3-3-a', 'casual', 'ううん まだ運動してないよ'],
+      ['dr3-3-a', 'casual', 'ううん まだ運動をしてないよ'],
+    ]) {
+      const { r } = getP96Row(rowId, style);
+      check(p96.classifyAnswer(sample, r)?.judgment === 'accepted',
+        `Dr3-3 運動(を)する ${rowId}/${style} "${sample}" should be accepted`);
+      const d = p96.findDiff(sample, r.answerRule.accepted, style, r.id);
+      check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+        `Dr3-3 運動(を)する ${rowId}/${style} "${sample}" findDiff should be 0`);
+    }
+  }
+
+  // Dr1 1st-sentence final particles (だ/だよ/だね/だよね) across all Dr1 items (Informal/Casual) + 食べた mismatch guard
+  for (const [rowId, style, sample] of [
+    ['dr1-2-q', 'casual', 'もう12時だね 昼ご飯 食べて'],
+    ['dr1-2-q', 'casual', 'もう12時だよね 昼ご飯 食べて'],
+    ['dr1-2-q', 'casual', 'もう12時だ 昼ご飯 食べて'],
+    ['dr1-2-q', 'casual', 'もう12時だよ 昼ご飯 食べて'],
+    ['dr1-2-q', 'informal', 'もう12時だね 昼ご飯を食べて'],
+    ['dr1-1-q', 'casual', 'もう8時半だね 出かけて'],
+    ['dr1-3-q', 'casual', 'もう5時だね うちへ帰って'],
+    ['dr1-4-q', 'casual', 'もう9時だよね お風呂に入って'],
+    ['dr1-1-a', 'casual', 'まだ8時半だね もうちょっと家にいるよ'],
+    ['dr1-2-a', 'informal', 'まだ12時だね もうちょっと仕事する'],
+  ]) {
+    const { r } = getP96Row(rowId, style);
+    check(p96.classifyAnswer(sample, r)?.judgment === 'accepted',
+      `Dr1 1st-sentence particle ${rowId}/${style} "${sample}" should be accepted, got ${p96.classifyAnswer(sample, r)?.judgment}`);
+    const d = p96.findDiff(sample, r.answerRule.accepted, style, r.id);
+    check(d && d.cost === 0 && d.red.size === 0 && d.gaps.size === 0,
+      `Dr1 1st-sentence particle ${rowId}/${style} "${sample}" findDiff should be 0`);
+  }
+  {
+    const { r: dr12qC } = getP96Row('dr1-2-q', 'casual');
+    check(p96.classifyAnswer('もう12時だね 昼ご飯 食べた', dr12qC)?.judgment === 'mismatch',
+      'Dr1-2 Q casual 食べた must be mismatch (2nd sentence imperative required)');
+    const { r: dr12qI } = getP96Row('dr1-2-q', 'informal');
+    check(p96.classifyAnswer('もう12時だね 昼ご飯を食べた', dr12qI)?.judgment === 'mismatch',
+      'Dr1-2 Q informal 食べた must be mismatch');
+  }
 
   // Dr3-1 q1 & q2 split regression checks
   const { r: dr31q1 } = getP96Row('dr3-1-q1', 'formal');

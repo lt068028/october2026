@@ -188,13 +188,18 @@ const comparisonReadings=[
  ['食べ','たべ'],['食べる','たべる'],
  ['見','み'],['入っ','はいっ'],['入り','はいり'],['入る','はいる'],['家に','うちに'],['家へ','うちへ'],['行っ','いっ'],['行き','いき'],['行く','いく'],
  ['の本','のほん'],['の日','のひ'],['今日','きょう'],['今','いま'],['学校','がっこう'],['新聞','しんぶん'],['友だち','ともだち'],
- ['クラスメイト','くらすめーと'],['ティーシャツ','Tシャツ'],['紙','かみ'],['片仮名','かたかな'],['開始に','かえしに']
+ ['クラスメイト','くらすめーと'],['ティーシャツ','Tシャツ'],['紙','かみ'],['片仮名','かたかな']
 ];
+const DR23A_KAISHI_RE=/開始に(?=[\s、,]*?(?:行|い)(?:き|く|っ|け|か))/gu;
+function normalizeDr23aKaishi(text,rowId){
+ if(rowId!=='dr2-3-a')return String(text??'');
+ return String(text??'').replace(DR23A_KAISHI_RE,'かえしに');
+}
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
 function normalizeAnswerToken(text,r){
- let value=String(text??'');
+ let value=normalizeDr23aKaishi(text,r?.id);
  if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/ですよ/gu,'です').replace(/(ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
  return normalizeToken(value);
 }
@@ -272,9 +277,9 @@ const sections=[
     {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-3-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','gym','undou_suru'],cueMarkup:'きのう/ジム/うんどう/する⊖',model:'きのう、ジムで、うんどうを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうを、しませんでしたね。']}},
+    {id:'dr3-3-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','gym','undou_suru'],cueMarkup:'きのう/ジム/うんどうする⊖',model:'きのう、ジムで、うんどうしませんでしたね。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうしませんでしたね。','きのう、ジムで、うんどうを、しませんでしたね。']}},
     {id:'dr3-3-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
-    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだです。','まだです。']}}
+    {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだ、うんどうをしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
     {id:'dr3-4-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','kazoku','hanasu'],cueMarkup:'きのう/かぞく/話す⊖',model:'きのう、かぞくと、話しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。']}},
@@ -404,6 +409,8 @@ function styledCandidate(candidate,style,spec){
  value=value.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
  return value;
 }
+const NEG_RESPONSE_WORDS=['いいえ','ううん','いや','はい','うん','いえ'];
+const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|ううん|いや|はい|うん|いえ)[、,\s]*/u;
 function styleAnswerCandidates(spec,style){
  const baseSource=spec.answerRule?.accepted||[];
  const source=spec.destinationParticles?.length
@@ -413,8 +420,30 @@ function styleAnswerCandidates(spec,style){
  if(spec.question&&style==='informal'){
   candidates.push(...candidates.map(v=>v.replace(/？$/u,'か？')));
  }
+ if(String(spec.id||'').startsWith('dr1-')&&style!=='formal'){
+  const expanded=[];
+  for(const v of candidates){
+   expanded.push(v);
+   if(/(?:時|時半)だ(?:よね|よ|ね)?。/u.test(v)){
+    for(const end of ['だ。','だよ。','だね。','だよね。']){
+     expanded.push(v.replace(/((?:時|時半))だ(?:よね|よ|ね)?。/u,'$1'+end));
+    }
+   }
+  }
+  candidates=expanded;
+ }
  if(style==='casual'){
   candidates.push(...candidates.map(v=>v.replace(/(?<!何)を[、,]?(?=食べ|作|しめ|かえし|かり|飲|読|し|そうじ|書|せんたく|おぼえ|はじめ|見|きっ|わすれ|かっ|もって)/gu,'')));
+ }
+ if(spec.qa==='answer'&&spec.cueIds?.[0]==='iie'){
+  const expanded=[...candidates];
+  for(const v of candidates){
+   const body=v.replace(LEADING_NEG_RESPONSE_RE,'');
+   if(!body)continue;
+   expanded.push(body);
+   for(const rw of NEG_RESPONSE_WORDS)expanded.push(rw+'、'+body);
+  }
+  candidates=expanded;
  }
  return [...new Set(candidates.filter(Boolean))];
 }
@@ -1028,12 +1057,18 @@ const DIFF_TOKEN_UNITS=[...new Set([
 function normalizeDiffChunk(unit){
  return hira(unit).replace(/[\[\]⊖]/g,'').replace(/[\p{P}\p{Z}\s]/gu,'');
 }
-function diffTokens(text,style=speechStyle) {
+function diffTokens(text,style=speechStyle,rowId='') {
  const chars=Array.from(String(text).normalize('NFKC'));
  const tokens=[];
  const skip=leadingFillerLength(chars.join(''));
  for(let i=skip;i<chars.length;){
   const rest=chars.slice(i).join('');
+  if(rowId==='dr2-3-a'&&/^開始に(?=[\s、,]*?(?:行|い)(?:き|く|っ|け|か))/u.test(rest)){
+   const end=i+3;
+   for(const c of 'かえしに')tokens.push({value:c,start:i,end});
+   i=end;
+   continue;
+  }
   const unit=DIFF_TOKEN_UNITS.find(w=>rest.startsWith(w))||chars[i];
   const end=i+Array.from(unit).length;
   for(const c of normalizeDiffChunk(unit))tokens.push({value:c,start:i,end});
@@ -1055,11 +1090,11 @@ function diffTokens(text,style=speechStyle) {
  }
  return {chars,tokens};
 }
-function findDiff(actual,references,style=speechStyle) {
- const a=diffTokens(actual,style);
+function findDiff(actual,references,style=speechStyle,rowId='') {
+ const a=diffTokens(actual,style,rowId);
  const candidateTokens=(Array.isArray(references)?references:[])
   .filter(ref=>typeof ref==='string'&&ref.trim())
-  .map(ref=>diffTokens(ref,style).tokens)
+  .map(ref=>diffTokens(ref,style,rowId).tokens)
   .filter(tokens=>tokens.length);
  const best=DrillAnswer.computeMismatchDiff(a.tokens,candidateTokens);
  if(!best)return null;
@@ -1095,7 +1130,8 @@ function showResult(key,notice='') {
  if(session?.key===key){v.result.classList.add('recording-status');v.result.textContent='Recording...';return;}
  let noticeHandledInMain=false;
  if(value?.raw?.trim()){
-  const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
+  const rawDisplayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'0.0'});
+  const displayed=normalizeDr23aKaishi(rawDisplayed,v.r.id);
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
   if(!value.style){value.judgment=judgment;value.status=judgment;}
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
@@ -1122,7 +1158,7 @@ function showResult(key,notice='') {
    start.append(startText);
    const rest=node('span','p00-mismatch-rest');
    const candidates=(value.answerCandidates||v.r.answerRule?.accepted||[]).filter(Boolean);
-   let best=findDiff(displayed,candidates,value.style||v.r.style);
+   let best=findDiff(displayed,candidates,value.style||v.r.style,v.r.id);
    if(best)best=STTDisplay.projectDiff(best,displayed);
    const chars=best?.chars||Array.from(displayed);
    let leadingCount=0;
@@ -1749,7 +1785,7 @@ function entriesFor82(si) {
             const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
             const candidates=Array.isArray(entry.answerCandidates)?entry.answerCandidates:(r.answerRule?.accepted||[]);
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style, r.id))
                 : raw;
             const label = r.copyKind || r.kind;
             entries.push(rowNum + '. ' + (label ? label + ': ' : '') + mark + copyRaw);
