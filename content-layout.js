@@ -708,7 +708,7 @@
                     child.dataset.contentAdaptiveOwner='true';const c=[...child.children];entries.push({owner:child,label:c[0],cue:c[1],arrow:c[2],audio:c[3],model:c[4]});
                 } else if(child.matches('.p22-conversation-line')){
                     child.dataset.contentAdaptiveOwner='true';child.querySelector('.p22-cue-arrow').dataset.contentAdaptiveFlatten='true';
-                    entries.push({owner:child,label:child.firstElementChild,cue:child.querySelector('.p22-example-cue'),arrow:child.querySelector('.p22-example-arrow'),audio:child.querySelector(':scope > button'),model:child.lastElementChild});
+                    entries.push({owner:child,label:child.firstElementChild,cue:child.querySelector('.p22-example-cue'),arrow:child.querySelector('.p22-example-arrow'),audio:child.querySelector(':scope > button'),model:child.querySelector(':scope > .lesson2-translated-model') || child.lastElementChild});
                 } else if(child.matches('.p21-model-line')){
                     child.dataset.contentAdaptiveOwner='true';const label=child.querySelector('.p23-model-speaker'),before=child.querySelector('.p23-model-intro');
                     const audio=child.querySelector('.p23-example-audio');

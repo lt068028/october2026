@@ -3762,7 +3762,7 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
 [data-practice="2.2"] :is(.p2x-price-example,.p2x-food-example) .p22-example-cue { min-width: 0; overflow-wrap: anywhere; }
 @media(max-width:700px) {
  [data-practice="2.2"] :is(.p2x-price-example,.p2x-food-example) { grid-template-columns: max-content minmax(0,1fr) max-content max-content; }
- [data-practice="2.2"] :is(.p2x-price-example,.p2x-food-example) > .p22-conversation-line > span:last-child { grid-column: 2 / -1; }
+ [data-practice="2.2"] :is(.p2x-price-example,.p2x-food-example) > .p22-conversation-line > .lesson2-translated-model { grid-column: 2 / -1; }
 }
 
 /* Practice 1.1: narrow examples keep arrow/audio columns shared across rows. */
@@ -8266,4 +8266,11 @@ body.site-scale .recording-controls > .recording-result > .result-main-row:has(>
         grid-column: 1 / -1;
         grid-row: 6;
     }
+}
+
+
+/* Keep Lesson 2 translation controls next to their model or recording. */
+.lesson2-translated-model > .translation-control,
+:is(.practice21-page, [data-practice="2.2"], [data-practice="2.3"]) .recording-result > .translation-control {
+    margin-inline-start: 4px;
 }

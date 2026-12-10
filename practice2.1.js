@@ -12,6 +12,76 @@ const practice2State = {
     savedResults: {}
 };
 
+const P21_TRANSLATIONS = {
+    "ex1-book-x": ["This is a book.", "Das hier ist ein Buch.", "Questo è un libro.", "Ceci est un livre.", "Esto es un libro."],
+    "ex1-book-y": ["That is a book.", "Das da ist ein Buch.", "Quello è un libro.", "Cela est un livre.", "Eso es un libro."],
+    "ex1-bag-x": ["That is a bag.", "Das da ist eine Tasche.", "Quella è una borsa.", "Cela est un sac.", "Eso es un bolso."],
+    "ex1-bag-y": ["This is a bag.", "Das hier ist eine Tasche.", "Questa è una borsa.", "Ceci est un sac.", "Esto es un bolso."],
+    "ex1-clock-x": ["That over there is a watch.", "Das dort ist eine Uhr.", "Quello là è un orologio.", "Cela là-bas est une montre.", "Aquello de allí es un reloj."],
+    "ex1-clock-y": ["That over there is a watch.", "Das dort ist eine Uhr.", "Quello là è un orologio.", "Cela là-bas est une montre.", "Aquello de allí es un reloj."],
+    "ex2-phone-intro": ["My smartphone is this one.", "Mein Smartphone ist dieses hier.", "Il mio smartphone è questo.", "Mon smartphone est celui-ci.", "Mi smartphone es este."],
+    "ex2-phone-q": ["Which one is Y-san's smartphone?", "Welches ist Y-sans Smartphone?", "Qual è lo smartphone di Y-san?", "Lequel est le smartphone de Y-san ?", "¿Cuál es el smartphone de Y-san?"],
+    "ex2-phone-r": ["It's that one over there.", "Das dort drüben.", "È quello là.", "C'est celui là-bas.", "Es aquel de allí."],
+    "p21_d1_s0_A_0": ["This is a pen.", "Das hier ist ein Stift.", "Questa è una penna.", "Ceci est un stylo.", "Esto es un bolígrafo."],
+    "p21_d1_s0_A_1": ["That is a newspaper.", "Das da ist eine Zeitung.", "Quello è un giornale.", "Cela est un journal.", "Eso es un periódico."],
+    "p21_d1_s0_A_2": ["That over there is a hat.", "Das dort ist ein Hut.", "Quello là è un cappello.", "Cela là-bas est un chapeau.", "Aquello de allí es un sombrero."],
+    "p21_d1_s0_B_0": ["This is a newspaper.", "Das hier ist eine Zeitung.", "Questo è un giornale.", "Ceci est un journal.", "Esto es un periódico."],
+    "p21_d1_s0_B_1": ["That is a pen.", "Das da ist ein Stift.", "Quella è una penna.", "Cela est un stylo.", "Eso es un bolígrafo."],
+    "p21_d1_s0_B_2": ["That over there is a hat.", "Das dort ist ein Hut.", "Quello là è un cappello.", "Cela là-bas est un chapeau.", "Aquello de allí es un sombrero."],
+    "p21_d1_s1_q_0": ["Is this a pencil?", "Ist das hier ein Bleistift?", "Questa è una matita?", "Ceci est-il un crayon ?", "¿Esto es un lápiz?"],
+    "p21_d1_s1_r_0": ["No, it's a notebook.", "Nein, das ist ein Notizbuch.", "No, è un quaderno.", "Non, c'est un cahier.", "No, es un cuaderno."],
+    "p21_d1_s1_q_1": ["Is that a T-shirt?", "Ist das da ein T-Shirt?", "Quella è una maglietta?", "Cela est-il un T-shirt ?", "¿Eso es una camiseta?"],
+    "p21_d1_s1_r_1": ["No, it's a pencil.", "Nein, das ist ein Bleistift.", "No, è una matita.", "Non, c'est un crayon.", "No, es un lápiz."],
+    "p21_d1_s1_q_2": ["Is that over there a notebook?", "Ist das dort ein Notizbuch?", "Quello là è un quaderno?", "Cela là-bas est-il un cahier ?", "¿Aquello de allí es un cuaderno?"],
+    "p21_d1_s1_r_2": ["No, it's a T-shirt.", "Nein, das ist ein T-Shirt.", "No, è una maglietta.", "Non, c'est un T-shirt.", "No, es una camiseta."],
+    "p21_d2_s0_q_0": ["What is this?", "Was ist das hier?", "Che cos'è questo?", "Qu'est-ce que c'est que ceci ?", "¿Qué es esto?"],
+    "p21_d2_s0_r_0": ["That is an onigiri.", "Das da ist ein Onigiri.", "Quello è un onigiri.", "Cela est un onigiri.", "Eso es un onigiri."],
+    "p21_d2_s0_q_1": ["What is that?", "Was ist das da?", "Che cos'è quello?", "Qu'est-ce que c'est que cela ?", "¿Qué es eso?"],
+    "p21_d2_s0_r_1": ["This is a bento.", "Das hier ist ein Bento.", "Questo è un bento.", "Ceci est un bento.", "Esto es un bento."],
+    "p21_d2_s0_q_2": ["What is that over there?", "Was ist das dort?", "Che cos'è quello là?", "Qu'est-ce que c'est là-bas ?", "¿Qué es aquello de allí?"],
+    "p21_d2_s0_r_2": ["That over there is a sandwich.", "Das dort ist ein Sandwich.", "Quello là è un panino.", "Cela là-bas est un sandwich.", "Aquello de allí es un sándwich."],
+    "p21_d2_s1_q_0": ["What is this?", "Was ist das hier?", "Che cos'è questo?", "Qu'est-ce que c'est que ceci ?", "¿Qué es esto?"],
+    "p21_d2_s1_r_0": ["That is a sweatshirt.", "Das da ist ein Sweatshirt.", "Quella è una felpa.", "Cela est un sweat.", "Eso es una sudadera."],
+    "p21_d2_s1_q_1": ["What is that?", "Was ist das da?", "Che cos'è quello?", "Qu'est-ce que c'est que cela ?", "¿Qué es eso?"],
+    "p21_d2_s1_r_1": ["These are jeans.", "Das hier ist eine Jeans.", "Questi sono jeans.", "Ceci est un jean.", "Esto son unos vaqueros."],
+    "p21_d2_s1_q_2": ["What is that over there?", "Was ist das dort?", "Che cos'è quello là?", "Qu'est-ce que c'est là-bas ?", "¿Qué es aquello de allí?"],
+    "p21_d2_s1_r_2": ["Those over there are shoes.", "Das dort sind Schuhe.", "Quelle là sono scarpe.", "Cela là-bas sont des chaussures.", "Aquello de allí son zapatos."],
+    "p21_d3_s0_q_0": ["Which one is Y-san's dictionary?", "Welches ist Y-sans Wörterbuch?", "Qual è il dizionario di Y-san?", "Lequel est le dictionnaire de Y-san ?", "¿Cuál es el diccionario de Y-san?"],
+    "p21_d3_s0_r_0": ["It's this one.", "Dieses hier.", "È questo.", "C'est celui-ci.", "Es este."],
+    "p21_d3_s0_q_1": ["Which one is X-san's dictionary?", "Welches ist X-sans Wörterbuch?", "Qual è il dizionario di X-san?", "Lequel est le dictionnaire de X-san ?", "¿Cuál es el diccionario de X-san?"],
+    "p21_d3_s0_r_1": ["It's that one over there.", "Das dort drüben.", "È quello là.", "C'est celui là-bas.", "Es aquel de allí."],
+    "p21_d3_s1_q_0": ["Which one is Y-san's wallet?", "Welches ist Y-sans Portemonnaie?", "Qual è il portafoglio di Y-san?", "Lequel est le portefeuille de Y-san ?", "¿Cuál es la cartera de Y-san?"],
+    "p21_d3_s1_r_0": ["It's that one over there.", "Das dort drüben.", "È quello là.", "C'est celui là-bas.", "Es aquella de allí."],
+    "p21_d3_s1_q_1": ["Which one is X-san's wallet?", "Welches ist X-sans Portemonnaie?", "Qual è il portafoglio di X-san?", "Lequel est le portefeuille de X-san ?", "¿Cuál es la cartera de X-san?"],
+    "p21_d3_s1_r_1": ["It's this one.", "Dieses hier.", "È questo.", "C'est celui-ci.", "Es esta."],
+};
+
+const practice2Translations = P21_TRANSLATIONS;
+const practice2Translation = practice2Translations && window.DrillTranslation?.createManager({
+    idPrefix: 'lesson2-translation',
+    canToggleMenu: () => !activeRecognitionSession && !practice2State.startingRow
+});
+const practice2TranslationLanguages = ['en', 'de', 'it', 'fr', 'es'];
+
+function practice2TranslationControl(key, visible = true) {
+    const translations = practice2Translations?.[key];
+    return translations && practice2Translation?.createControl(
+        key,
+        language => translations[practice2TranslationLanguages.indexOf(language)],
+        visible
+    );
+}
+
+function practice2TranslatedModel(key, model) {
+    const control = practice2TranslationControl(key);
+    if (!control) return model;
+
+    const wrapper = document.createElement('span');
+    wrapper.className = 'lesson2-translated-model';
+    wrapper.append(model, control);
+    return wrapper;
+}
+
 const VOICE_STORAGE_KEY = "october2026.selectedVoiceName";
 let preferredVoice = null;
 
@@ -611,6 +681,7 @@ function practice2ShowNotice(resultSpan, message) {
     if (!message) return;
 
     const notice = document.createElement("span");
+    notice.className = "lesson2-recording-notice";
 
     notice.textContent = message + " ";
     notice.style.color = "var(--text-secondary)";
@@ -1339,7 +1410,10 @@ function practice2ShowNotice(resultSpan, message) {
             const group=node('section','p21-model-group');const heading=node('h3');heading.innerHTML=formatWord(o.hira,o.kanji,o.romaji,o.meaning);group.append(heading);
             for(const speaker of ['A','B']) {
                 const row=node('p','p21-model-line');row.dataset.modelSpeaker=speaker;row.dataset.object=o.id;
-                row.append(node('strong','',`${speakerName(speaker)}：`),modelText(()=>statement(pro(speaker,o),noun(o)),o));group.append(row);
+                row.append(node('strong','',`${speakerName(speaker)}：`),practice2TranslatedModel(
+                    `ex1-${o.kind}-${speaker === 'A' ? 'x' : 'y'}`,
+                    modelText(()=>statement(pro(speaker,o),noun(o)),o)
+                ));group.append(row);
             }
             modelList.append(group);
         }
@@ -1550,7 +1624,8 @@ function practice2ShowNotice(resultSpan, message) {
             line.append(node('strong','',speakerName(speaker)+'：'));
             if(cue){const prompt=node('span','p21-which-cue');prompt.innerHTML=cue;line.append(prompt,node('span','','👉️'));}
             const sound=listen(()=>{showExample(speaker);return text();},'🔊きく',()=>showExample.announce(speaker));sound.dataset.speaker=speaker;sound.dataset.targetPolicy=part==='question'?'question':'answer';sound.dataset.targetZone=part==='intro'?mine.zone:yours.zone;
-            line.append(sound,modelText(text,phone,true,{withWordTooltips:false}));models.append(line);
+            const key = {intro:'ex2-phone-intro',question:'ex2-phone-q',response:'ex2-phone-r'}[part];
+            line.append(sound,practice2TranslatedModel(key,modelText(text,phone,true,{withWordTooltips:false})));models.append(line);
         }
         exampleBox.append(models);d3.append(exampleBox);showExample('A');
         const panel3=node('div','info-panel info-panel-task1');panel3.append(node('span','info-panel-title','Drill 3: Which one?'),node('span','info-panel-desc','💡Take turns asking. Use これ／それ／あれ for the color shown.'));d3.append(panel3);
@@ -1780,6 +1855,14 @@ function practice2ShowNotice(resultSpan, message) {
 
     practice2SyncRecordingUI = function() {
         originalSync();
+        practice2Translation?.closeMenus();
+        for (const [key, view] of Object.entries(practice2State.views || {})) {
+            if (!view.translation) continue;
+            const saved = practice2State.savedResults[key];
+            const notice = view.resultSpan.querySelector('.lesson2-recording-notice');
+            const visible = Boolean(saved?.rawTranscript?.trim() || practice2State.audioUrls[key] || notice);
+            if (view.translation.hidden === visible) view.translation.setVisible(visible);
+        }
         practice2SyncPhotoSpeaker();
 
         document.querySelectorAll(
@@ -1812,6 +1895,7 @@ function practice2ShowNotice(resultSpan, message) {
         stopAllPlayback();
 
         document.querySelectorAll(".p21-image-tip-host").forEach(e=>e.remove());
+        practice2Translation?.clearControls();
         practice2State.views = {};
         practice2State.replyReferences = {};
 
@@ -2414,6 +2498,8 @@ function bindRecorderEvents(
     };
 
     practice2State.views[rowKey] = view;
+    view.translation = practice2TranslationControl(rowKey, false);
+    if (view.translation) resultSpan.after(view.translation);
     if (typeof ResizeObserver !== 'undefined') {
         const controls = resultSpan.closest('.recording-controls');
         if (controls) new ResizeObserver(() => requestAnimationFrame(() => practice21UpdateRetryWrap(view))).observe(controls);

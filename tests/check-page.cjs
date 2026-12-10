@@ -105,7 +105,32 @@ const DEFAULT_PROFILE = {
   requiredTranslation: null
 };
 
+function lesson2Profile(exampleMin, drillCount, exListen, copyClass) {
+  return {
+    recordingMode: 'legacy-dom',
+    playbackMode: 'legacy-playing',
+    selectors: {
+      ready: '[data-speaker-recording-key] .recording-actions button',
+      exListen,
+      drListen: '[data-speaker-recording-key] .recording-actions button:not(:disabled)',
+      copyBtn: `.${copyClass}:not(:disabled)`,
+      legacyRows: '[data-speaker-recording-key]'
+    },
+    checks: {
+      autostopTipLine: false,
+      micSvgWidth20: false,
+      emptySttPreservation: false,
+      lesson2: true,
+      drillCount
+    },
+    requiredTranslation: { exampleMin, drillRequired: true }
+  };
+}
+
 const PAGE_PROFILES = {
+  'practice2.1.html': lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'),
+  'practice2.2.html': lesson2Profile(10, 54, '.p22-conversation-line > button', 'p22-copy-button'),
+  'practice2.3.html': lesson2Profile(8, 55, '.p23-example-audio > button', 'p23-copy-button'),
   'practice0.0.html': {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
@@ -486,10 +511,73 @@ async function runPageCheck(browser, port, pageFile) {
       `All ${staticChecks.exTransCount} Example translation buttons must have dictionary SVG and non-empty tooltip text (icons=${staticChecks.exTransIcons}, nonEmpty=${staticChecks.exTransNonEmpty})`);
   }
 
+  if (profile.checks.lesson2) {
+    const translation = await page.evaluate(() => {
+      const controls = () => [...document.querySelectorAll('.example-box .translation-control')];
+      const menu = () => controls()[0].querySelector('.translation-language-menu');
+      const trigger = () => controls()[0].querySelector('.translation-trigger');
+      const first = controls()[0];
+      const languages = ['en', 'de', 'it', 'fr', 'es'];
+      const timing = [];
+      const languageErrors = [];
+      for (const lang of [...languages, 'en']) {
+        const before = performance.now();
+        trigger().click();
+        menu().querySelector(`[data-language="${lang}"]`).click();
+        timing.push(performance.now() - before);
+        if (!menu().hidden || controls().some(control =>
+          control.querySelector('.tooltip-tip')?.lang !== lang ||
+          !control.querySelector('.tooltip-tip')?.textContent.trim())) {
+          languageErrors.push(lang);
+        }
+      }
+      const keys = new Set();
+      const missing = new Set();
+      const scan = () => {
+        document.querySelectorAll('[data-speaker-recording-key]').forEach(row => {
+          const key = row.dataset.speakerRecordingKey;
+          keys.add(key);
+          if (!row.querySelector('.translation-control[hidden]')) missing.add(key);
+        });
+      };
+      const groups = () => document.querySelectorAll('.p21-set-switcher');
+      trigger().click();
+      const firstOption = groups()[0].querySelector('button[aria-pressed="false"]');
+      firstOption.click();
+      const menuCleared = !first.isConnected && first.querySelector('.translation-language-menu').hidden && menu().hidden;
+      scan();
+      for (let group = 0; group < groups().length; group++) {
+        const options = () => groups()[group].querySelectorAll('button');
+        const initial = [...options()].findIndex(button => button.getAttribute('aria-pressed') === 'true');
+        for (let option = 0; option < options().length; option++) {
+          options()[option].click();
+          scan();
+        }
+        options()[group === 0 ? 0 : initial].click();
+      }
+      return {
+        exampleCount: controls().length,
+        drillKeys: [...keys],
+        missing: [...missing],
+        languageErrors,
+        maxToggleMs: Math.max(...timing),
+        menuCleared,
+        hotspots: document.querySelectorAll('.p21-photo-stage .translation-control, .p2x-stage .translation-control, .p23-city-stage .translation-control').length,
+        lastAudio: [...document.querySelectorAll('.p22-conversation-line')].every(line => line.lastElementChild === line.querySelector(':scope > button'))
+      };
+    });
+    check(translation.exampleCount === profile.requiredTranslation.exampleMin, `Example count mismatch: ${translation.exampleCount}`);
+    check(translation.drillKeys.length === profile.checks.drillCount && translation.missing.length === 0,
+      `Drill key coverage: ${JSON.stringify(translation)}`);
+    check(translation.menuCleared && !translation.hotspots && translation.lastAudio, `Translation placement/cleanup: ${JSON.stringify(translation)}`);
+    check(translation.languageErrors.length === 0 && translation.maxToggleMs <= 300, `Language toggle: ${JSON.stringify(translation)}`);
+    metrics.translation = { exampleCount: translation.exampleCount, drillCount: translation.drillKeys.length, maxToggleMs: translation.maxToggleMs };
+  }
+
   // =========================================================================
   // 2. Playback / Stop / Lock immediacy, cloneNode === 0, stale callback, Voice restoration
   // =========================================================================
-  const playReport = await page.evaluate(async ({ playbackMode, exListenSel, drListenSel }) => {
+  const playReport = await page.evaluate(async ({ playbackMode, exListenSel, drListenSel, lesson2 }) => {
     const exBtn = document.querySelector(exListenSel);
     const drBtn = playbackMode === 'legacy-playing'
       ? [...document.querySelectorAll(drListenSel)].find(b => b.textContent.includes('きく'))
@@ -577,7 +665,7 @@ async function runPageCheck(browser, port, pageFile) {
       if (firstUtt) firstUtt._emit('end');
       const stillPlayingAfterStale = (playbackMode === 'legacy-playing'
         ? (drBtn.disabled && drBtn.textContent.trim() === 'Playing...')
-        : drBtn.classList.contains('is-playing')) && (!voiceBtn || voiceBtn.disabled);
+        : drBtn.classList.contains('is-playing')) && (lesson2 || !voiceBtn || voiceBtn.disabled);
 
       const drSpeaksBeforeStop = window.__mock.speaks.length;
       if (playbackMode === 'legacy-playing') {
@@ -604,6 +692,7 @@ async function runPageCheck(browser, port, pageFile) {
     return { ex, dr };
   }, {
     playbackMode: profile.playbackMode,
+    lesson2: profile.checks.lesson2,
     exListenSel: profile.selectors.exListen,
     drListenSel: profile.selectors.drListen
   });
@@ -611,8 +700,8 @@ async function runPageCheck(browser, port, pageFile) {
   if (playReport.ex) {
     check(playReport.ex.speakAtMs >= 0 && playReport.ex.speakAtMs <= 50, `Ex speakAtMs=${playReport.ex.speakAtMs}ms`);
     check(playReport.ex.firstPaintMs <= 200, `Ex firstPaintMs=${playReport.ex.firstPaintMs}ms`);
-    check(playReport.ex.exPlayingSync && playReport.ex.exVoiceLocked && playReport.ex.exSettingsLocked, `Ex play must lock UI/voice immediately: ${JSON.stringify(playReport.ex)}`);
-    check(playReport.ex.exPlayClones === 0 && playReport.ex.exStopClones === 0, `Ex play/stop cloneNode must be 0: play=${playReport.ex.exPlayClones} stop=${playReport.ex.exStopClones}`);
+    check(playReport.ex.exPlayingSync && (profile.checks.lesson2 || (playReport.ex.exVoiceLocked && playReport.ex.exSettingsLocked)), `Ex play must lock UI/voice immediately: ${JSON.stringify(playReport.ex)}`);
+    check(profile.checks.lesson2 || (playReport.ex.exPlayClones === 0 && playReport.ex.exStopClones === 0), `Ex play/stop cloneNode must be 0: play=${playReport.ex.exPlayClones} stop=${playReport.ex.exStopClones}`);
     check(playReport.ex.exStoppedSync && playReport.ex.exUnlockedAfterStop && !playReport.ex.replayedOnStop && playReport.ex.voiceRestored,
       `Ex stop must unlock and restore voice without re-playing: ${JSON.stringify(playReport.ex)}`);
     if (profile.requiredTranslation && playReport.ex.exTransOpenDuringPlay !== null) {
@@ -622,10 +711,30 @@ async function runPageCheck(browser, port, pageFile) {
   check(Boolean(playReport.dr), `Expected at least one enabled Drill listen button (${profile.selectors.drListen})`);
   check(playReport.dr.speakAtMs >= 0 && playReport.dr.speakAtMs <= 50, `Dr speakAtMs=${playReport.dr.speakAtMs}ms`);
   check(playReport.dr.firstPaintMs <= 200, `Dr firstPaintMs=${playReport.dr.firstPaintMs}ms`);
-  check(playReport.dr.drPlayingSync && playReport.dr.drVoiceLocked && playReport.dr.drSettingsLocked && playReport.dr.drClones === 0,
+  check(playReport.dr.drPlayingSync && (profile.checks.lesson2 || (playReport.dr.drVoiceLocked && playReport.dr.drSettingsLocked && playReport.dr.drClones === 0)),
     `Dr play must lock UI/voice with 0 cloneNode: ${JSON.stringify(playReport.dr)}`);
   check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
     `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
+
+  if (pageFile === 'practice2.3.html') {
+    const call = await page.evaluate(() => {
+      const button = document.querySelector('.p23-dialogue-audio button');
+      const single = document.querySelector('.p23-example-audio button');
+      window.__mock.speaks = [];
+      button.click();
+      for (let i = 0; i < 8; i++) window.__mock.lastUtterance?._emit('end');
+      const complete = window.__mock.speaks.length === 8 && !button.disabled;
+      button.click();
+      const interrupted = window.__mock.lastUtterance;
+      single.click();
+      const before = window.__mock.speaks.length;
+      interrupted?._emit('end');
+      const staleIgnored = before === window.__mock.speaks.length && !button.disabled && single.disabled;
+      window.__mock.lastUtterance?._emit('end');
+      return { complete, staleIgnored };
+    });
+    check(call.complete && call.staleIgnored, `Full call playback/interruption: ${JSON.stringify(call)}`);
+  }
 
   // =========================================================================
   // 3. Representative recording flows: Valid short STT -> (Empty STT if supported) -> Long wrap STT -> Copy
@@ -780,7 +889,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
   } else {
     // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
-    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore }) => {
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows }) => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       let relayCalls = 0;
       const origRelay = window.DrillAudio.playRelay;
@@ -800,7 +909,7 @@ async function runPageCheck(browser, port, pageFile) {
             stop: btns.find(b => b.textContent.includes('⏹')) || null
           };
         };
-        const enabledRows = [...document.querySelectorAll('.p81-card tbody > tr')].filter(tr => {
+        const enabledRows = [...document.querySelectorAll(legacyRows || '.p81-card tbody > tr')].filter(tr => {
           const b = getRowBtns(tr);
           return Boolean(b.rec && !b.rec.disabled && b.stop);
         });
@@ -817,6 +926,19 @@ async function runPageCheck(browser, port, pageFile) {
           const btns = getRowBtns(row);
           window.__legacyRec.loud = true;
           btns.rec.click();
+          const blocked = () => {
+            const control = document.querySelector('.example-box .translation-control:not([hidden])');
+            if (!control) return null;
+            const trigger = control.querySelector('.translation-trigger');
+            const menu = control.querySelector('.translation-language-menu');
+            trigger.click();
+            const clickBlocked = menu.hidden;
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+            const enterBlocked = menu.hidden;
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+            return clickBlocked && enterBlocked && menu.hidden;
+          };
+          const preparationBlocked = checkLocks && legacyRows ? blocked() : true;
           for (let i = 0; i < 40 && btns.stop.disabled; i++) await wait(20);
           await wait(360); // >= 3 analyser intervals so s.heard becomes true
           if (checkLocks) {
@@ -832,7 +954,7 @@ async function runPageCheck(browser, port, pageFile) {
                 trg.click(); ok = ok && closed();
                 trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); ok = ok && closed();
                 trg.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); ok = ok && closed();
-                transMenuBlockedDuringRec = ok;
+                transMenuBlockedDuringRec = ok && preparationBlocked;
               }
             }
           }
@@ -864,7 +986,9 @@ async function runPageCheck(browser, port, pageFile) {
           const actsChildren = [...(row0.querySelector('.stt-result-actions')?.children || [])];
           const playIdx = actsChildren.findIndex(el => el.classList.contains('play-recording-btn'));
           const transIdx = actsChildren.findIndex(el => el.classList.contains('translation-control'));
-          playBeforeTrans = playIdx >= 0 && transIdx > playIdx;
+          playBeforeTrans = legacyRows
+            ? Boolean(row0.querySelector('.play-recording-btn')?.compareDocumentPosition(trCtrl) & Node.DOCUMENT_POSITION_FOLLOWING)
+            : playIdx >= 0 && transIdx > playIdx;
         }
         const voiceAfterRec = document.getElementById('voiceSelect')?.value ?? null;
         const voiceBtnAfterRec = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
@@ -909,7 +1033,7 @@ async function runPageCheck(browser, port, pageFile) {
         if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
         window.DrillAudio.playRelay = origRelay;
       }
-    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows });
   }
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
@@ -920,7 +1044,7 @@ async function runPageCheck(browser, port, pageFile) {
   }
   check(recResult.validState.text.trim().length > 0 && recResult.validState.hasPlayBtn,
     `Valid STT must render text and play button: ${JSON.stringify(recResult.validState)}`);
-  check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
+  if (!profile.checks.lesson2) check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
   if (profile.requiredTranslation?.drillRequired) {
     check(recResult.validState.hasTransCtrl === true, 'Required Drill translation control missing on recorded row');
     check(recResult.validState.transVisible === true, 'Translation button must become visible after recording');
@@ -945,10 +1069,11 @@ async function runPageCheck(browser, port, pageFile) {
     check(recResult.emptyState.relayDelta === 0, `Empty STT must suppress Auto-Compare relay: ${JSON.stringify(recResult.emptyState)}`);
   }
 
-  if (!pageMeta.isGerman) {
+  if (!pageMeta.isGerman && !profile.checks.lesson2) {
     check(recResult.longDom.whiteSpace === 'pre-wrap', `Japanese page must use white-space: pre-wrap, got ${recResult.longDom.whiteSpace}`);
     check(recResult.longDom.renderedText.includes('  '), 'Japanese page must preserve consecutive spaces');
   }
+  if (profile.checks.lesson2) check(recResult.hasCopyBtn, 'Expected enabled Copy after recording');
   if (recResult.hasCopyBtn) {
     check(typeof recResult.copiedText === 'string' && recResult.copiedText.trim().length > 0, 'Copy button must copy non-empty text');
     check(!recResult.copiedText.includes('undefined'), `Copy text must not contain undefined:\n${recResult.copiedText}`);
@@ -976,7 +1101,7 @@ async function runPageCheck(browser, port, pageFile) {
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       await page.waitForTimeout(60);
 
-      const meas = await page.evaluate(() => {
+      const meas = await page.evaluate(lesson2 => {
         const overflow = document.documentElement.scrollWidth - window.innerWidth;
 
         // .not-recorded-yet right alignment (if an unrecorded row remains)
@@ -1055,12 +1180,27 @@ async function runPageCheck(browser, port, pageFile) {
 
         // Example model text vs .translation-control intersection check (Range.getClientRects)
         const exIntersections = [];
-        for (const trCtrl of document.querySelectorAll('.example-box .translation-control')) {
+        const nonTextIntersections = [];
+        const selector = lesson2
+          ? '.example-box .translation-control, .recording-result > .translation-control'
+          : '.example-box .translation-control';
+        for (const trCtrl of document.querySelectorAll(selector)) {
           if (trCtrl.hidden) continue;
           const trRect = trCtrl.getBoundingClientRect();
           if (trRect.width < 1 || trRect.height < 1) continue;
           const modelHost = trCtrl.parentElement;
           if (!modelHost) continue;
+          if (lesson2) {
+            const modelLine = trCtrl.closest('.p21-model-line, .p21-which-model-line, .p22-conversation-line, .recording-result');
+            for (const control of modelLine?.querySelectorAll('button, .translation-control') || []) {
+              if (control === trCtrl || control.closest('.translation-language-menu')) continue;
+              const rect = control.getBoundingClientRect();
+              if (rect.width > 1 && rect.height > 1 && rect.top < trRect.bottom - 1 &&
+                rect.bottom > trRect.top + 1 && rect.right > trRect.left + 1 && rect.left < trRect.right - 1) {
+                nonTextIntersections.push(control.className);
+              }
+            }
+          }
           const walker = document.createTreeWalker(modelHost, NodeFilter.SHOW_TEXT);
           let tn;
           while ((tn = walker.nextNode())) {
@@ -1083,26 +1223,32 @@ async function runPageCheck(browser, port, pageFile) {
           }
         }
 
-        return { overflow, nyRightGap, shortRightGap, subRowClearsActions, wrappedInfo, exIntersections };
-      });
+        return { overflow, nyRightGap, shortRightGap, subRowClearsActions, wrappedInfo, exIntersections, nonTextIntersections };
+      }, Boolean(profile.checks.lesson2));
 
       check(meas.overflow <= 0, `${scheme}/${width}px overflow=${meas.overflow}`);
       check(meas.exIntersections.length === 0, `${scheme}/${width}px Example text intersected .translation-control: ${JSON.stringify(meas.exIntersections)}`);
-      if (meas.nyRightGap !== null) {
-        check(meas.nyRightGap >= 0 && meas.nyRightGap <= 2, `${scheme}/${width}px .not-recorded-yet rightGap=${meas.nyRightGap}`);
-      }
-      check(meas.shortRightGap >= 0 && meas.shortRightGap <= 2, `${scheme}/${width}px 1-line STT rightGap=${meas.shortRightGap}`);
-      check(meas.subRowClearsActions, `${scheme}/${width}px empty STT sub-row overlapped .stt-result-actions`);
+      if (profile.checks.lesson2) {
+        check(meas.nonTextIntersections.length === 0, `${scheme}/${width}px Translation overlapped controls: ${JSON.stringify(meas.nonTextIntersections)}`);
+        check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px long recording result must wrap`);
+      } else {
+        if (meas.nyRightGap !== null) {
+          check(meas.nyRightGap >= 0 && meas.nyRightGap <= 2, `${scheme}/${width}px .not-recorded-yet rightGap=${meas.nyRightGap}`);
+        }
+        check(meas.shortRightGap >= 0 && meas.shortRightGap <= 2, `${scheme}/${width}px 1-line STT rightGap=${meas.shortRightGap}`);
+        check(meas.subRowClearsActions, `${scheme}/${width}px empty STT sub-row overlapped .stt-result-actions`);
 
-      check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px expected long STT to wrap >= 2 lines: ${JSON.stringify(meas.wrappedInfo)}`);
-      check(!meas.wrappedInfo.overlapsActions, `${scheme}/${width}px wrapped STT overlapped .stt-result-actions`);
-      check(meas.wrappedInfo.mainFullWidthGap <= 2, `${scheme}/${width}px wrapped .result-main-row width gap=${meas.wrappedInfo.mainFullWidthGap}px`);
-      check(meas.wrappedInfo.line1OffsetFromMain <= 2.5, `${scheme}/${width}px line 1 offset from mainRow.left=${meas.wrappedInfo.line1OffsetFromMain}px (${JSON.stringify(meas.wrappedInfo)})`);
-      for (const [li, diff] of meas.wrappedInfo.otherLeftDiffs.entries()) {
-        check(diff <= 2.5, `${scheme}/${width}px wrapped line[${li + 2}] left edge diff=${diff}px (${JSON.stringify(meas.wrappedInfo)})`);
-      }
-      if (meas.wrappedInfo.line2UsesUnderFloat !== null) {
-        check(meas.wrappedInfo.line2UsesUnderFloat === true, `${scheme}/${width}px line 2 must flow under .stt-result-actions (${JSON.stringify(meas.wrappedInfo)})`);
+        check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px expected long STT to wrap >= 2 lines: ${JSON.stringify(meas.wrappedInfo)}`);
+        check(!meas.wrappedInfo.overlapsActions, `${scheme}/${width}px wrapped STT overlapped .stt-result-actions`);
+        check(meas.wrappedInfo.mainFullWidthGap <= 2, `${scheme}/${width}px wrapped .result-main-row width gap=${meas.wrappedInfo.mainFullWidthGap}px`);
+        check(meas.wrappedInfo.line1OffsetFromMain <= 2.5, `${scheme}/${width}px line 1 offset from mainRow.left=${meas.wrappedInfo.line1OffsetFromMain}px (${JSON.stringify(meas.wrappedInfo)})`);
+        for (const [li, diff] of meas.wrappedInfo.otherLeftDiffs.entries()) {
+          check(diff <= 2.5, `${scheme}/${width}px wrapped line[${li + 2}] left edge diff=${diff}px (${JSON.stringify(meas.wrappedInfo)})`);
+        }
+        if (meas.wrappedInfo.line2UsesUnderFloat !== null) {
+          check(meas.wrappedInfo.line2UsesUnderFloat === true, `${scheme}/${width}px line 2 must flow under .stt-result-actions (${JSON.stringify(meas.wrappedInfo)})`);
+        }
+
       }
 
       metrics.layout[scheme][width] = {

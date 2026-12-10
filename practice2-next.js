@@ -34,6 +34,169 @@ const practice2State = {
     savedResults: {}
 };
 
+const P22_TRANSLATIONS = {
+    "ex1-hat-x-a": ["This hat is 1,000 yen.", "Dieser Hut hier kostet 1.000 Yen.", "Questo cappello costa 1.000 yen.", "Ce chapeau-ci coûte 1 000 yens.", "Este sombrero cuesta 1.000 yenes."],
+    "ex1-hat-x-b": ["That hat is 3,000 yen.", "Dieser Hut da kostet 3.000 Yen.", "Quel cappello costa 3.000 yen.", "Ce chapeau-là coûte 3 000 yens.", "Ese sombrero cuesta 3.000 yenes."],
+    "ex1-hat-x-far": ["That hat over there is 4,000 yen.", "Jener Hut dort kostet 4.000 Yen.", "Quel cappello là costa 4.000 yen.", "Ce chapeau là-bas coûte 4 000 yens.", "Aquel sombrero cuesta 4.000 yenes."],
+    "ex1-hat-y-a": ["That hat is 1,000 yen.", "Dieser Hut da kostet 1.000 Yen.", "Quel cappello costa 1.000 yen.", "Ce chapeau-là coûte 1 000 yens.", "Ese sombrero cuesta 1.000 yenes."],
+    "ex1-hat-y-b": ["This hat is 3,000 yen.", "Dieser Hut hier kostet 3.000 Yen.", "Questo cappello costa 3.000 yen.", "Ce chapeau-ci coûte 3 000 yens.", "Este sombrero cuesta 3.000 yenes."],
+    "ex1-hat-y-far": ["That hat over there is 4,000 yen.", "Jener Hut dort kostet 4.000 Yen.", "Quel cappello là costa 4.000 yen.", "Ce chapeau là-bas coûte 4 000 yens.", "Aquel sombrero cuesta 4.000 yenes."],
+    "ex2-price-q": ["How much is this watch?", "Wie viel kostet diese Uhr hier?", "Quanto costa questo orologio?", "Combien coûte cette montre-ci ?", "¿Cuánto cuesta este reloj?"],
+    "ex2-price-r": ["That watch is 6,000 yen.", "Diese Uhr da kostet 6.000 Yen.", "Quell'orologio costa 6.000 yen.", "Cette montre-là coûte 6 000 yens.", "Ese reloj cuesta 6.000 yenes."],
+    "ex3-food-q": ["Which fruit is 300 yen?", "Welches Obst kostet 300 Yen?", "Quale frutto costa 300 yen?", "Quel fruit coûte 300 yens ?", "¿Qué fruta cuesta 300 yenes?"],
+    "ex3-food-r": ["It's that fruit.", "Dieses Obst da.", "È quel frutto.", "C'est ce fruit-là.", "Es esa fruta."],
+    "p22_statements_s0_B_0": ["That bag is 2,000 yen.", "Diese Tasche da kostet 2.000 Yen.", "Quella borsa costa 2.000 yen.", "Ce sac-là coûte 2 000 yens.", "Ese bolso cuesta 2.000 yenes."],
+    "p22_statements_s0_A_1": ["This bag is 2,000 yen.", "Diese Tasche hier kostet 2.000 Yen.", "Questa borsa costa 2.000 yen.", "Ce sac-ci coûte 2 000 yens.", "Este bolso cuesta 2.000 yenes."],
+    "p22_statements_s0_B_2": ["That bag over there is 8,000 yen.", "Jene Tasche dort kostet 8.000 Yen.", "Quella borsa là costa 8.000 yen.", "Ce sac là-bas coûte 8 000 yens.", "Aquel bolso cuesta 8.000 yenes."],
+    "p22_statements_s1_B_0": ["That watch is 6,000 yen.", "Diese Uhr da kostet 6.000 Yen.", "Quell'orologio costa 6.000 yen.", "Cette montre-là coûte 6 000 yens.", "Ese reloj cuesta 6.000 yenes."],
+    "p22_statements_s1_A_1": ["This watch is 6,000 yen.", "Diese Uhr hier kostet 6.000 Yen.", "Questo orologio costa 6.000 yen.", "Cette montre-ci coûte 6 000 yens.", "Este reloj cuesta 6.000 yenes."],
+    "p22_statements_s1_B_2": ["That watch over there is 10,000 yen.", "Jene Uhr dort kostet 10.000 Yen.", "Quell'orologio là costa 10.000 yen.", "Cette montre là-bas coûte 10 000 yens.", "Aquel reloj cuesta 10.000 yenes."],
+    "p22_price_s0_A_0_q": ["How much is this bag?", "Wie viel kostet diese Tasche hier?", "Quanto costa questa borsa?", "Combien coûte ce sac-ci ?", "¿Cuánto cuesta este bolso?"],
+    "p22_price_s0_A_0_r": ["That bag is 2,000 yen.", "Diese Tasche da kostet 2.000 Yen.", "Quella borsa costa 2.000 yen.", "Ce sac-là coûte 2 000 yens.", "Ese bolso cuesta 2.000 yenes."],
+    "p22_price_s0_A_1_q": ["How much is that bag?", "Wie viel kostet diese Tasche da?", "Quanto costa quella borsa?", "Combien coûte ce sac-là ?", "¿Cuánto cuesta ese bolso?"],
+    "p22_price_s0_A_1_r": ["This bag is 5,000 yen.", "Diese Tasche hier kostet 5.000 Yen.", "Questa borsa costa 5.000 yen.", "Ce sac-ci coûte 5 000 yens.", "Este bolso cuesta 5.000 yenes."],
+    "p22_price_s0_A_2_q": ["How much is that bag over there?", "Wie viel kostet jene Tasche dort?", "Quanto costa quella borsa là?", "Combien coûte ce sac là-bas ?", "¿Cuánto cuesta aquel bolso?"],
+    "p22_price_s0_A_2_r": ["That bag over there is 8,000 yen.", "Jene Tasche dort kostet 8.000 Yen.", "Quella borsa là costa 8.000 yen.", "Ce sac là-bas coûte 8 000 yens.", "Aquel bolso cuesta 8.000 yenes."],
+    "p22_price_s1_A_0_q": ["How much is this watch?", "Wie viel kostet diese Uhr hier?", "Quanto costa questo orologio?", "Combien coûte cette montre-ci ?", "¿Cuánto cuesta este reloj?"],
+    "p22_price_s1_A_0_r": ["That watch is 6,000 yen.", "Diese Uhr da kostet 6.000 Yen.", "Quell'orologio costa 6.000 yen.", "Cette montre-là coûte 6 000 yens.", "Ese reloj cuesta 6.000 yenes."],
+    "p22_price_s1_A_1_q": ["How much is that watch?", "Wie viel kostet diese Uhr da?", "Quanto costa quell'orologio?", "Combien coûte cette montre-là ?", "¿Cuánto cuesta ese reloj?"],
+    "p22_price_s1_A_1_r": ["This watch is 9,000 yen.", "Diese Uhr hier kostet 9.000 Yen.", "Questo orologio costa 9.000 yen.", "Cette montre-ci coûte 9 000 yens.", "Este reloj cuesta 9.000 yenes."],
+    "p22_price_s1_A_2_q": ["How much is that watch over there?", "Wie viel kostet jene Uhr dort?", "Quanto costa quell'orologio là?", "Combien coûte cette montre là-bas ?", "¿Cuánto cuesta aquel reloj?"],
+    "p22_price_s1_A_2_r": ["That watch over there is 10,000 yen.", "Jene Uhr dort kostet 10.000 Yen.", "Quell'orologio là costa 10.000 yen.", "Cette montre là-bas coûte 10 000 yens.", "Aquel reloj cuesta 10.000 yenes."],
+    "p22_food_s0_A_0_q": ["Which onigiri is 300 yen?", "Welches Onigiri kostet 300 Yen?", "Quale onigiri costa 300 yen?", "Quel onigiri coûte 300 yens ?", "¿Qué onigiri cuesta 300 yenes?"],
+    "p22_food_s0_A_0_r": ["It's that onigiri.", "Dieses Onigiri da.", "È quell'onigiri.", "C'est cet onigiri-là.", "Es ese onigiri."],
+    "p22_food_s0_A_1_q": ["Which onigiri is 600 yen?", "Welches Onigiri kostet 600 Yen?", "Quale onigiri costa 600 yen?", "Quel onigiri coûte 600 yens ?", "¿Qué onigiri cuesta 600 yenes?"],
+    "p22_food_s0_A_1_r": ["It's this onigiri.", "Dieses Onigiri hier.", "È questo onigiri.", "C'est cet onigiri-ci.", "Es este onigiri."],
+    "p22_food_s0_A_2_q": ["Which onigiri is 900 yen?", "Welches Onigiri kostet 900 Yen?", "Quale onigiri costa 900 yen?", "Quel onigiri coûte 900 yens ?", "¿Qué onigiri cuesta 900 yenes?"],
+    "p22_food_s0_A_2_r": ["It's that onigiri over there.", "Jenes Onigiri dort.", "È quell'onigiri là.", "C'est cet onigiri là-bas.", "Es aquel onigiri."],
+    "p22_food_s1_A_0_q": ["Which bento is 1,000 yen?", "Welches Bento kostet 1.000 Yen?", "Quale bento costa 1.000 yen?", "Quel bento coûte 1 000 yens ?", "¿Qué bento cuesta 1.000 yenes?"],
+    "p22_food_s1_A_0_r": ["It's that bento.", "Dieses Bento da.", "È quel bento.", "C'est ce bento-là.", "Es ese bento."],
+    "p22_food_s1_A_1_q": ["Which bento is 2,000 yen?", "Welches Bento kostet 2.000 Yen?", "Quale bento costa 2.000 yen?", "Quel bento coûte 2 000 yens ?", "¿Qué bento cuesta 2.000 yenes?"],
+    "p22_food_s1_A_1_r": ["It's this bento.", "Dieses Bento hier.", "È questo bento.", "C'est ce bento-ci.", "Es este bento."],
+    "p22_food_s1_A_2_q": ["Which bento is 3,000 yen?", "Welches Bento kostet 3.000 Yen?", "Quale bento costa 3.000 yen?", "Quel bento coûte 3 000 yens ?", "¿Qué bento cuesta 3.000 yenes?"],
+    "p22_food_s1_A_2_r": ["It's that bento over there.", "Jenes Bento dort.", "È quel bento là.", "C'est ce bento là-bas.", "Es aquel bento."],
+    "p22_people_mixed_q_0": ["Who is that person?", "Wer ist diese Person da?", "Chi è quella persona?", "Qui est cette personne-là ?", "¿Quién es esa persona?"],
+    "p22_people_mixed_r_0": ["This person is Takeshi-san.", "Diese Person hier ist Takeshi-san.", "Questa persona è Takeshi-san.", "Cette personne-ci est Takeshi-san.", "Esta persona es Takeshi-san."],
+    "p22_people_mixed_q_1": ["Who is that person?", "Wer ist diese Person da?", "Chi è quella persona?", "Qui est cette personne-là ?", "¿Quién es esa persona?"],
+    "p22_people_mixed_r_1": ["This person is Mary-san.", "Diese Person hier ist Mary-san.", "Questa persona è Mary-san.", "Cette personne-ci est Mary-san.", "Esta persona es Mary-san."],
+    "p22_people_mixed_q_2": ["Who is that person over there?", "Wer ist jene Person dort?", "Chi è quella persona là?", "Qui est cette personne là-bas ?", "¿Quién es aquella persona?"],
+    "p22_people_mixed_r_2": ["That person over there is Robert-san.", "Jene Person dort ist Robert-san.", "Quella persona là è Robert-san.", "Cette personne là-bas est Robert-san.", "Aquella persona es Robert-san."],
+    "p22_people_relations_q_0": ["Is that person Y-san's classmate?", "Ist diese Person da Y-sans Mitschüler?", "Quella persona è un compagno di classe di Y-san?", "Cette personne-là est-elle un camarade de classe de Y-san ?", "¿Esa persona es compañero de clase de Y-san?"],
+    "p22_people_relations_r_0": ["No, this person is my younger brother.", "Nein, diese Person hier ist mein jüngerer Bruder.", "No, questa persona è mio fratello minore.", "Non, cette personne-ci est mon petit frère.", "No, esta persona es mi hermano menor."],
+    "p22_people_relations_q_1": ["Is that person X-san's classmate?", "Ist diese Person da X-sans Mitschüler?", "Quella persona è un compagno di classe di X-san?", "Cette personne-là est-elle un camarade de classe de X-san ?", "¿Esa persona es compañero de clase de X-san?"],
+    "p22_people_relations_r_1": ["No, this person is my friend.", "Nein, diese Person hier ist mein Freund.", "No, questa persona è un mio amico.", "Non, cette personne-ci est mon ami.", "No, esta persona es mi amigo."],
+    "p22_people_classmate_q_2": ["Which person is Y-san's classmate?", "Welche Person ist Y-sans Mitschüler?", "Quale persona è il compagno di classe di Y-san?", "Quelle personne est le camarade de classe de Y-san ?", "¿Qué persona es el compañero de clase de Y-san?"],
+    "p22_people_classmate_r_2": ["It's that person over there.", "Jene Person dort.", "È quella persona là.", "C'est cette personne là-bas.", "Es aquella persona."],
+    "p22_d5_adjective_0_q": ["Which umbrella is X-san's umbrella?", "Welcher Regenschirm ist X-sans Regenschirm?", "Quale ombrello è l'ombrello di X-san?", "Quel parapluie est le parapluie de X-san ?", "¿Qué paraguas es el paraguas de X-san?"],
+    "p22_d5_adjective_0_r": ["It's that umbrella over there.", "Jener Regenschirm dort.", "È quell'ombrello là.", "C'est ce parapluie là-bas.", "Es aquel paraguas."],
+    "p22_d5_adjective_1_q": ["Which umbrella is Y-san's umbrella?", "Welcher Regenschirm ist Y-sans Regenschirm?", "Quale ombrello è l'ombrello di Y-san?", "Quel parapluie est le parapluie de Y-san ?", "¿Qué paraguas es el paraguas de Y-san?"],
+    "p22_d5_adjective_1_r": ["It's this umbrella.", "Dieser Regenschirm hier.", "È questo ombrello.", "C'est ce parapluie-ci.", "Es este paraguas."],
+    "p22_d5_adjective_2_q": ["Which umbrella is the teacher's umbrella?", "Welcher Regenschirm ist der Regenschirm des Lehrers?", "Quale ombrello è l'ombrello dell'insegnante?", "Quel parapluie est le parapluie du professeur ?", "¿Qué paraguas es el paraguas del profesor?"],
+    "p22_d5_adjective_2_r": ["It's this umbrella.", "Dieser Regenschirm hier.", "È questo ombrello.", "C'est ce parapluie-ci.", "Es este paraguas."],
+    "p22_d5_pronoun_0_q": ["Which one is X-san's umbrella?", "Welcher ist X-sans Regenschirm?", "Qual è l'ombrello di X-san?", "Lequel est le parapluie de X-san ?", "¿Cuál es el paraguas de X-san?"],
+    "p22_d5_pronoun_0_r": ["It's that one over there.", "Der dort drüben.", "È quello là.", "C'est celui là-bas.", "Es aquel de allí."],
+    "p22_d5_pronoun_1_q": ["Which one is Y-san's umbrella?", "Welcher ist Y-sans Regenschirm?", "Qual è l'ombrello di Y-san?", "Lequel est le parapluie de Y-san ?", "¿Cuál es el paraguas de Y-san?"],
+    "p22_d5_pronoun_1_r": ["It's this one.", "Dieser hier.", "È questo.", "C'est celui-ci.", "Es este."],
+    "p22_d5_pronoun_2_q": ["Which one is the teacher's umbrella?", "Welcher ist der Regenschirm des Lehrers?", "Qual è l'ombrello dell'insegnante?", "Lequel est le parapluie du professeur ?", "¿Cuál es el paraguas del profesor?"],
+    "p22_d5_pronoun_2_r": ["It's this one.", "Dieser hier.", "È questo.", "C'est celui-ci.", "Es este."],
+};
+
+const P23_TRANSLATIONS = {
+    "ex1-call-x-intro": ["I'm in Japan.", "Ich bin in Japan.", "Io sono in Giappone.", "Moi, je suis au Japon.", "Yo estoy en Japón."],
+    "ex1-call-x-period": ["It's morning here.", "Hier ist es Morgen.", "Qui è mattina.", "Ici, c'est le matin.", "Aquí es por la mañana."],
+    "ex1-call-y-q": ["Where are you, Y-san?", "Wo bist du, Y-san?", "Dove sei, Y-san?", "Où es-tu, Y-san ?", "¿Dónde estás, Y-san?"],
+    "ex1-call-y-r": ["I'm in the UK.", "Ich bin in Großbritannien.", "Io sono nel Regno Unito.", "Moi, je suis au Royaume-Uni.", "Yo estoy en el Reino Unido."],
+    "ex1-call-y-period": ["It's night here.", "Hier ist es Nacht.", "Qui è notte.", "Ici, c'est la nuit.", "Aquí es de noche."],
+    "ex1-call-z-q": ["Where is Z-san?", "Wo ist Z-san?", "Dov'è Z-san?", "Où est Z-san ?", "¿Dónde está Z-san?"],
+    "ex1-call-z-r": ["Z-san is in the US.", "Z-san ist in den USA.", "Z-san è negli Stati Uniti.", "Z-san est aux États-Unis.", "Z-san está en Estados Unidos."],
+    "ex1-call-z-period": ["It's evening over there.", "Dort ist es Abend.", "Là è sera.", "Là-bas, c'est le soir.", "Allí es por la tarde."],
+    "p23_describe_s0_0": ["Here is Japan.", "Hier ist Japan.", "Qui è il Giappone.", "Ici, c'est le Japon.", "Aquí es Japón."],
+    "p23_describe_s0_1": ["There is France.", "Da ist Frankreich.", "Lì è la Francia.", "Là, c'est la France.", "Ahí es Francia."],
+    "p23_describe_s0_2": ["Over there is the US.", "Dort ist die USA.", "Là è gli Stati Uniti.", "Là-bas, ce sont les États-Unis.", "Allí es Estados Unidos."],
+    "p23_describe_cities_0": ["Here is Osaka.", "Hier ist Osaka.", "Qui è Osaka.", "Ici, c'est Osaka.", "Aquí es Osaka."],
+    "p23_describe_cities_1": ["There is Paris.", "Da ist Paris.", "Lì è Parigi.", "Là, c'est Paris.", "Ahí es París."],
+    "p23_describe_cities_2": ["Over there is Los Angeles.", "Dort ist Los Angeles.", "Là è Los Angeles.", "Là-bas, c'est Los Angeles.", "Allí es Los Ángeles."],
+    "p23_describe_time_0": ["It's 6:00 a.m. here.", "Hier ist es 6 Uhr morgens.", "Qui sono le 6 di mattina.", "Ici, il est 6 heures du matin.", "Aquí son las 6 de la mañana."],
+    "p23_describe_time_1": ["It's 10:00 p.m. there.", "Da ist es 22 Uhr abends.", "Lì sono le 10 di sera.", "Là, il est 22 heures.", "Ahí son las 10 de la noche."],
+    "p23_describe_time_2": ["It's 1:00 p.m. over there.", "Dort ist es 13 Uhr nachmittags.", "Là è l'una del pomeriggio.", "Là-bas, il est 13 heures.", "Allí es la 1 de la tarde."],
+    "p23_where_d1_s0_0_q": ["Where is Y-san?", "Wo ist Y-san?", "Dov'è Y-san?", "Où est Y-san ?", "¿Dónde está Y-san?"],
+    "p23_where_d1_s0_0_r": ["Here is a café.", "Hier ist ein Café.", "Qui c'è una caffetteria.", "Ici, c'est un café.", "Aquí es una cafetería."],
+    "p23_where_d1_s0_1_q": ["Where is X-san?", "Wo ist X-san?", "Dov'è X-san?", "Où est X-san ?", "¿Dónde está X-san?"],
+    "p23_where_d1_s0_1_r": ["Here is a bank.", "Hier ist eine Bank.", "Qui c'è una banca.", "Ici, c'est une banque.", "Aquí es un banco."],
+    "p23_where_d1_s0_2_q": ["Where is Z-san?", "Wo ist Z-san?", "Dov'è Z-san?", "Où est Z-san ?", "¿Dónde está Z-san?"],
+    "p23_where_d1_s0_2_r": ["Z-san is at the library.", "Z-san ist in der Bibliothek.", "Z-san è in biblioteca.", "Z-san est à la bibliothèque.", "Z-san está en la biblioteca."],
+    "p23_where_d1_s1_0_q": ["Where is the bag?", "Wo ist die Tasche?", "Dov'è la borsa?", "Où est le sac ?", "¿Dónde está el bolso?"],
+    "p23_where_d1_s1_0_r": ["The bag is here.", "Die Tasche ist hier.", "La borsa è qui.", "Le sac est ici.", "El bolso está aquí."],
+    "p23_where_d1_s1_1_q": ["Where is the book?", "Wo ist das Buch?", "Dov'è il libro?", "Où est le livre ?", "¿Dónde está el libro?"],
+    "p23_where_d1_s1_1_r": ["The book is over there.", "Das Buch ist dort.", "Il libro è là.", "Le livre est là-bas.", "El libro está allí."],
+    "p23_where_d1_s1_2_q": ["Where is the notebook?", "Wo ist das Notizbuch?", "Dov'è il quaderno?", "Où est le cahier ?", "¿Dónde está el cuaderno?"],
+    "p23_where_d1_s1_2_r": ["The notebook is over there, too.", "Das Notizbuch ist auch dort.", "Anche il quaderno è là.", "Le cahier est là-bas aussi.", "El cuaderno también está allí."],
+    "p23_where_d1_s1_3_q": ["Where is the pen?", "Wo ist der Stift?", "Dov'è la penna?", "Où est le stylo ?", "¿Dónde está el bolígrafo?"],
+    "p23_where_d1_s1_3_r": ["The pen is here.", "Der Stift ist hier.", "La penna è qui.", "Le stylo est ici.", "El bolígrafo está aquí."],
+    "p23_where_d1_s2_0_q": ["Is the bag over there?", "Ist die Tasche dort?", "La borsa è là?", "Le sac est-il là-bas ?", "¿El bolso está allí?"],
+    "p23_where_d1_s2_0_r": ["No, it's not over there. It's here.", "Nein, nicht dort. Sie ist hier.", "No, non è là. È qui.", "Non, pas là-bas. Il est ici.", "No, no está allí. Está aquí."],
+    "p23_where_d1_s2_1_q": ["Is the book here?", "Ist das Buch hier?", "Il libro è qui?", "Le livre est-il ici ?", "¿El libro está aquí?"],
+    "p23_where_d1_s2_1_r": ["No, it's not there. It's over there.", "Nein, nicht da. Es ist dort.", "No, non è lì. È là.", "Non, pas là. Il est là-bas.", "No, no está ahí. Está allí."],
+    "p23_where_d1_s2_2_q": ["Is the notebook there?", "Ist das Notizbuch da?", "Il quaderno è lì?", "Le cahier est-il là ?", "¿El cuaderno está ahí?"],
+    "p23_where_d1_s2_2_r": ["No, it's not here. It's over there.", "Nein, nicht hier. Es ist dort.", "No, non è qui. È là.", "Non, pas ici. Il est là-bas.", "No, no está aquí. Está allí."],
+    "p23_where_d1_s2_3_q": ["Is the pen over there?", "Ist der Stift dort?", "La penna è là?", "Le stylo est-il là-bas ?", "¿El bolígrafo está allí?"],
+    "p23_where_d1_s2_3_r": ["No, it's not over there. It's here.", "Nein, nicht dort. Er ist hier.", "No, non è là. È qui.", "Non, pas là-bas. Il est ici.", "No, no está allí. Está aquí."],
+    "p23_dialogue_s0_0_q": ["Where are you there?", "Wo ist es da?", "Dov'è lì?", "Où êtes-vous là ?", "¿Dónde es ahí?"],
+    "p23_dialogue_s0_0_r": ["Here is France.", "Hier ist Frankreich.", "Qui è la Francia.", "Ici, c'est la France.", "Aquí es Francia."],
+    "p23_dialogue_s0_1_q": ["Where are you there?", "Wo ist es da?", "Dov'è lì?", "Où êtes-vous là ?", "¿Dónde es ahí?"],
+    "p23_dialogue_s0_1_r": ["Here is Japan.", "Hier ist Japan.", "Qui è il Giappone.", "Ici, c'est le Japon.", "Aquí es Japón."],
+    "p23_dialogue_s0_2_q": ["Where is Z-san?", "Wo ist Z-san?", "Dov'è Z-san?", "Où est Z-san ?", "¿Dónde está Z-san?"],
+    "p23_dialogue_s0_2_r": ["Z-san is in the US.", "Z-san ist in den USA.", "Z-san è negli Stati Uniti.", "Z-san est aux États-Unis.", "Z-san está en Estados Unidos."],
+    "p23_dialogue_s1_0_q": ["Where in France is that?", "Wo in Frankreich ist das da?", "Dov'è lì in Francia?", "Où est-ce en France ?", "¿En qué parte de Francia es ahí?"],
+    "p23_dialogue_s1_0_r": ["Here is Paris.", "Hier ist Paris.", "Qui è Parigi.", "Ici, c'est Paris.", "Aquí es París."],
+    "p23_dialogue_s1_1_q": ["Where in Japan is that?", "Wo in Japan ist das da?", "Dov'è lì in Giappone?", "Où est-ce au Japon ?", "¿En qué parte de Japón es ahí?"],
+    "p23_dialogue_s1_1_r": ["Here is Osaka.", "Hier ist Osaka.", "Qui è Osaka.", "Ici, c'est Osaka.", "Aquí es Osaka."],
+    "p23_dialogue_s1_2_q": ["Where in the US is Z-san?", "Wo in den USA ist Z-san?", "Dov'è Z-san negli Stati Uniti?", "Où est Z-san aux États-Unis ?", "¿En qué parte de Estados Unidos está Z-san?"],
+    "p23_dialogue_s1_2_r": ["Over there is Los Angeles.", "Dort ist Los Angeles.", "Là è Los Angeles.", "Là-bas, c'est Los Angeles.", "Allí es Los Ángeles."],
+    "p23_dialogue_s2_0_q": ["What time is it there?", "Wie spät ist es da?", "Che ora è lì?", "Quelle heure est-il là ?", "¿Qué hora es ahí?"],
+    "p23_dialogue_s2_0_r": ["It's 10:00 p.m. here.", "Hier ist es 22 Uhr abends.", "Qui sono le 10 di sera.", "Ici, il est 22 heures.", "Aquí son las 10 de la noche."],
+    "p23_dialogue_s2_1_q": ["What time is it there?", "Wie spät ist es da?", "Che ora è lì?", "Quelle heure est-il là ?", "¿Qué hora es ahí?"],
+    "p23_dialogue_s2_1_r": ["It's 6:00 a.m. here.", "Hier ist es 6 Uhr morgens.", "Qui sono le 6 di mattina.", "Ici, il est 6 heures du matin.", "Aquí son las 6 de la mañana."],
+    "p23_dialogue_s2_2_q": ["What time is it over there?", "Wie spät ist es dort?", "Che ora è là?", "Quelle heure est-il là-bas ?", "¿Qué hora es allí?"],
+    "p23_dialogue_s2_2_r": ["It's 1:00 p.m. over there.", "Dort ist es 13 Uhr nachmittags.", "Là è l'una del pomeriggio.", "Là-bas, il est 13 heures.", "Allí es la 1 de la tarde."],
+    "p23_dialogue_s3_0_q": ["What day of the week is it there?", "Welcher Wochentag ist da?", "Che giorno della settimana è lì?", "Quel jour de la semaine est-on là ?", "¿Qué día de la semana es ahí?"],
+    "p23_dialogue_s3_0_r": ["It's Saturday here.", "Hier ist Samstag.", "Qui è sabato.", "Ici, c'est samedi.", "Aquí es sábado."],
+    "p23_dialogue_s3_1_q": ["What day of the week is it there?", "Welcher Wochentag ist da?", "Che giorno della settimana è lì?", "Quel jour de la semaine est-on là ?", "¿Qué día de la semana es ahí?"],
+    "p23_dialogue_s3_1_r": ["It's Sunday here.", "Hier ist Sonntag.", "Qui è domenica.", "Ici, c'est dimanche.", "Aquí es domingo."],
+    "p23_dialogue_s3_2_q": ["What day of the week is it over there?", "Welcher Wochentag ist dort?", "Che giorno della settimana è là?", "Quel jour de la semaine est-on là-bas ?", "¿Qué día de la semana es allí?"],
+    "p23_dialogue_s3_2_r": ["It's Saturday over there, too.", "Dort ist auch Samstag.", "Anche là è sabato.", "Là-bas aussi, c'est samedi.", "Allí también es sábado."],
+};
+
+const lesson2Translations = {
+    '2.2': P22_TRANSLATIONS,
+    '2.3': P23_TRANSLATIONS
+};
+const practice2Translations = lesson2Translations[document.body.dataset.practice];
+const practice2Translation = practice2Translations && window.DrillTranslation?.createManager({
+    idPrefix: 'lesson2-translation',
+    canToggleMenu: () => !activeRecognitionSession && !practice2State.startingRow
+});
+const practice2TranslationLanguages = ['en', 'de', 'it', 'fr', 'es'];
+
+function practice2TranslationControl(key, visible = true) {
+    const translations = practice2Translations?.[key];
+    return translations && practice2Translation?.createControl(
+        key,
+        language => translations[practice2TranslationLanguages.indexOf(language)],
+        visible
+    );
+}
+
+function practice2TranslatedModel(key, model) {
+    const control = practice2TranslationControl(key);
+    if (!control) return model;
+
+    const wrapper = document.createElement('span');
+    wrapper.className = 'lesson2-translated-model';
+    wrapper.append(model, control);
+    return wrapper;
+}
+
 const VOICE_STORAGE_KEY = "october2026.selectedVoiceName";
 let preferredVoice = null;
 
@@ -652,6 +815,7 @@ function practice2ShowNotice(resultSpan, message) {
     if (!message) return;
 
     const notice = document.createElement("span");
+    notice.className = "lesson2-recording-notice";
 
     notice.textContent = message + " ";
     notice.style.color = "var(--text-secondary)";
@@ -1542,11 +1706,21 @@ function practice2ShowNotice(resultSpan, message) {
             b.dataset.speaker=who;b.dataset.zone=o.zone;audio.append(node('span','','👉️'),b);return audio;
         }
         const displayModel=({text,object:o})=>modelText(()=>speechStyle==='formal'?text().replace(/？/g,'。'):text(),o,true);
-        sentences.forEach(sentence=>{
+        const callKeys = [
+            ['ex1-call-x-intro', 'ex1-call-x-period'],
+            [null, 'ex1-call-y-q'],
+            ['ex1-call-y-r'],
+            [null, 'ex1-call-y-period'],
+            [null, 'ex1-call-z-q'],
+            ['ex1-call-z-r'],
+            [null, 'ex1-call-z-period']
+        ];
+        sentences.forEach((sentence, index)=>{
+            const [introKey, answerKey] = callKeys[index];
             const {who,object:o,intro,cue,label}=sentence,line=node('div','p21-model-line');line.dataset.modelSpeaker=who;line.dataset.zone=o.zone;if(sentence.role)line.dataset.conversationRole=sentence.role;
-            const introduction=node('span','p23-model-intro');if(intro)introduction.append(modelText(intro,o,true));
+            const introduction=node('span','p23-model-intro');if(intro)introduction.append(practice2TranslatedModel(introKey, modelText(intro,o,true)));
             line.append(node('strong','p23-model-speaker',label??speakerName(who)+':'),introduction);
-            if(cue){const prompt=node('span','p23-example-cue');prompt.innerHTML=cue();const answer=node('span','p23-model-answer');answer.append(displayModel(sentence));line.append(prompt,exampleCueAudio(sentence),answer);}
+            if(cue){const prompt=node('span','p23-example-cue');prompt.innerHTML=cue();const answer=node('span','p23-model-answer');answer.append(practice2TranslatedModel(answerKey, displayModel(sentence)));line.append(prompt,exampleCueAudio(sentence),answer);}
             list.append(line);
         });
         const dialogueAudio=node('span','p23-dialogue-audio');
@@ -1758,7 +1932,8 @@ function practice2ShowNotice(resultSpan, message) {
                 const sentences=node('div','p2x-speaker-sentences');
                 for(const o of exObjects) {
                     const row=node('p','p21-model-line');row.dataset.modelSpeaker=speaker;row.dataset.zone=o.zone;
-                    row.append(modelText(()=>describe(speaker,o),o));sentences.append(row);
+                    const key = `ex1-hat-${speaker === 'A' ? 'x' : 'y'}-${o.zone.toLowerCase()}`;
+                    row.append(practice2TranslatedModel(key, modelText(()=>describe(speaker,o),o)));sentences.append(row);
                 }group.append(sentences);list.append(group);
             }
         } else {
@@ -1810,8 +1985,9 @@ function practice2ShowNotice(resultSpan, message) {
         const objects=merchandise('clock');objects[1]={...objects[1],priceNumber:4000,priceHira:'よんせんえん',priceKanji:'四千円'};
         const sample=objects[0],box=node('section','example-box p2x-dialogue-example p2x-price-example');
         const select=scene(box,objects,{model:true}),q=node('p','example-text-layout p22-conversation-line'),r=node('p','example-text-layout p22-conversation-line');
-        q.append(node('strong','','X · Q: '),exampleCue(`${demonstrative('A',sample)}/${vocabulary(sample)}/${formatWord('いくら','いくら','ikura','how much')}`),listen(()=>{select('A','A');return question(adnominal('A',sample),'いくら');},'🔊きく',()=>select.announce('A')),modelText(()=>question(adnominal('A',sample),'いくら'),sample,false,{withWordTooltips:false}));
-        r.append(node('strong','','Y · A: '),exampleCue(`${demonstrative('B',sample)}/${vocabulary(sample)}/${priceCue(sample)}`),listen(()=>{select('B','A');return statement(adnominal('B',sample),price(sample));},'🔊きく',()=>select.announce('B')),modelText(()=>statement(adnominal('B',sample),price(sample)),sample,false,{withWordTooltips:false}));box.append(q,r);container.append(box);
+        q.append(node('strong','','X · Q: '),exampleCue(`${demonstrative('A',sample)}/${vocabulary(sample)}/${formatWord('いくら','いくら','ikura','how much')}`),listen(()=>{select('A','A');return question(adnominal('A',sample),'いくら');},'🔊きく',()=>select.announce('A')),practice2TranslatedModel('ex2-price-q', modelText(()=>question(adnominal('A',sample),'いくら'),sample,false,{withWordTooltips:false})));
+        r.append(node('strong','','Y · A: '),exampleCue(`${demonstrative('B',sample)}/${vocabulary(sample)}/${priceCue(sample)}`),listen(()=>{select('B','A');return statement(adnominal('B',sample),price(sample));},'🔊きく',()=>select.announce('B')),practice2TranslatedModel('ex2-price-r', modelText(()=>statement(adnominal('B',sample),price(sample)),sample,false,{withWordTooltips:false})));for (const line of [q, r]) line.append(line.querySelector(':scope > button'));
+        box.append(q,r);container.append(box);
     }
     function renderPriceDialogue(container) {
         priceConversationExample(container);
@@ -1832,8 +2008,9 @@ function practice2ShowNotice(resultSpan, message) {
         box.querySelector('.p2x-picture').dataset.whTargets='true';
         const qText=o=>'どの'+noun(o)+'が、'+price(o)+(speechStyle==='formal'?'ですか？':'？');
         const q=node('p','example-text-layout p22-conversation-line'),r=node('p','example-text-layout p22-conversation-line');
-        q.append(node('strong','','X · Q: '),exampleCue(`どの/${vocabulary(sample)}/${priceCue(sample)}`),listen(()=>{selectExample('A',null);return qText(sample);},'🔊きく',()=>selectExample.announce('A')),modelText(()=>qText(sample),sample,false,{withWordTooltips:false}));
-        r.append(node('strong','','Y · A: '),exampleCue(`${demonstrative('B',sample)}/${vocabulary(sample)}`),listen(()=>{selectExample('B',sample.zone);return short(adnominal('B',sample));},'🔊きく',()=>selectExample.announce('B')),modelText(()=>short(adnominal('B',sample)),sample,false,{withWordTooltips:false}));for(const [line,policy]of [[q,'question'],[r,'answer']]){const b=line.querySelector('button');b.dataset.targetPolicy=policy;b.dataset.targetZone=sample.zone;}
+        q.append(node('strong','','X · Q: '),exampleCue(`どの/${vocabulary(sample)}/${priceCue(sample)}`),listen(()=>{selectExample('A',null);return qText(sample);},'🔊きく',()=>selectExample.announce('A')),practice2TranslatedModel('ex3-food-q', modelText(()=>qText(sample),sample,false,{withWordTooltips:false})));
+        r.append(node('strong','','Y · A: '),exampleCue(`${demonstrative('B',sample)}/${vocabulary(sample)}`),listen(()=>{selectExample('B',sample.zone);return short(adnominal('B',sample));},'🔊きく',()=>selectExample.announce('B')),practice2TranslatedModel('ex3-food-r', modelText(()=>short(adnominal('B',sample)),sample,false,{withWordTooltips:false})));for(const [line,policy]of [[q,'question'],[r,'answer']]){const b=line.querySelector('button');b.dataset.targetPolicy=policy;b.dataset.targetZone=sample.zone;}
+        for (const line of [q, r]) line.append(line.querySelector(':scope > button'));
         box.append(q,r);container.append(box);
         panel(container,'Drill 3: どの＋Noun','💡Ask with どの＋noun.');
         const set=setButtons(container,['おにぎり',word('おべんとう','お弁当')],'choosingSet'),objects=merchandise(set===0?'onigiri':'bento'),select=scene(container,objects,{which:false,speakerGuide:false});
@@ -2185,6 +2362,14 @@ function practice2ShowNotice(resultSpan, message) {
 
     practice2SyncRecordingUI = function() {
         originalSync();
+        practice2Translation?.closeMenus();
+        for (const [key, view] of Object.entries(practice2State.views || {})) {
+            if (!view.translation) continue;
+            const saved = practice2State.savedResults[key];
+            const notice = view.resultSpan.querySelector('.lesson2-recording-notice');
+            const visible = Boolean(saved?.rawTranscript?.trim() || practice2State.audioUrls[key] || notice);
+            if (view.translation.hidden === visible) view.translation.setVisible(visible);
+        }
         practice2SyncPhotoSpeaker();
         practice2SyncCitySpeaker();
 
@@ -2218,6 +2403,7 @@ function practice2ShowNotice(resultSpan, message) {
         stopAllPlayback();
 
         document.querySelectorAll(".p21-image-tip-host").forEach(e=>e.remove());
+        practice2Translation?.clearControls();
         practice2State.views = {};
         practice2State.replyReferences = {};
 
@@ -2783,6 +2969,8 @@ function bindRecorderEvents(
     };
 
     practice2State.views[rowKey] = view;
+    view.translation = practice2TranslationControl(rowKey, false);
+    if (view.translation) resultSpan.after(view.translation);
     if (typeof ResizeObserver !== 'undefined') {
         const controls = resultSpan.closest('.recording-controls');
         if (controls) new ResizeObserver(() => requestAnimationFrame(() => practice21UpdateRetryWrap(view))).observe(controls);
