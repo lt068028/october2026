@@ -6,7 +6,11 @@ const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 let scriptMode='kanji',hintMode='hover',speechStyle='formal';
 let englishCues=false;
 const translationManager = window.DrillTranslation
-    ? window.DrillTranslation.createManager({ preset: 'japanese', idPrefix: 'p82-translation-tip' })
+    ? window.DrillTranslation.createManager({
+        preset: 'japanese',
+        idPrefix: 'p82-translation-tip',
+        canToggleMenu: () => !(session || preparing)
+    })
     : null;
 const P82_TRANSLATIONS = {
     'ex1-0': { en: 'I drink something.', de: 'Ich trinke etwas.', it: 'Bevo qualcosa.', fr: 'Je bois quelque chose.', es: 'Bebo algo.' },
@@ -549,6 +553,7 @@ function speechText(text) { return text.replace(/^ううん、/,'ううんん、
 
 const VOICE_STORAGE_KEY82 = 'october2026.selectedVoiceName';
 let preferredVoice81 = null;
+let selectedVoiceName82 = null;
 
 function voicePriorityRank81(v) {
     if (DrillAudio.isChromeJapanese3(v)) return -1;
@@ -574,6 +579,9 @@ function setupPreferredVoice82() {
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY82);
         } catch (e) {}
+        if (!savedName) {
+            savedName = selectedVoiceName82;
+        }
 
         let selected = savedName
             ? japanese.find(v => v.name === savedName)
@@ -660,6 +668,7 @@ function setupPreferredVoice82() {
             if (!selectEl.dataset.bound) {
                 selectEl.dataset.bound = 'true';
                 selectEl.addEventListener('change', () => {
+                    selectedVoiceName82 = selectEl.value;
                     try {
                         localStorage.setItem(
                             VOICE_STORAGE_KEY82,
@@ -706,6 +715,7 @@ function setupPreferredVoice82() {
                             item.textContent = v.name;
                             item.addEventListener('click', event => {
                                 event.stopPropagation();
+                                selectedVoiceName82 = v.name;
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY82, v.name);
                                 } catch (e) {}
@@ -1136,9 +1146,9 @@ function updateUnlearnedLexicon(){
 function setupUnlearnedAccordion(){
  const acc=$('unlearnedAccordion');
  if(!acc)return;
- if(sessionStorage.getItem('p82-unlearned-open')==='true')acc.open=true;
+ try{if(sessionStorage.getItem('p82-unlearned-open')==='true')acc.open=true;}catch(_){}
  acc.addEventListener('toggle',()=>{
-  sessionStorage.setItem('p82-unlearned-open',String(acc.open));
+  try{sessionStorage.setItem('p82-unlearned-open',String(acc.open));}catch(_){}
  });
 }
 function createQuestionMarker(){
@@ -1336,6 +1346,7 @@ function sync() {
         if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
         const voiceBtn = $('voiceDropdownBtn');
         if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
+        translationManager?.closeMenus();
     }
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
@@ -1477,19 +1488,27 @@ function record(key, r) {
             const wasPreparing = preparing;
             preparing = false;
             session = null;
+            const previous = saved.get(key) || {};
+            const releaseTemporaryUrl = () => {
+                if (res.url && res.url !== previous.url) {
+                    try { URL.revokeObjectURL(res.url); } catch (_) {}
+                }
+            };
 
             if (res.stopReason === "aborted") {
+                releaseTemporaryUrl();
+                showResult(key);
                 sync();
                 return;
             }
 
             if (wasPreparing || !res.recordingStarted) {
+                releaseTemporaryUrl();
                 showResult(key, res.notice);
                 sync();
                 return;
             }
 
-            const previous = saved.get(key) || {};
             const hasNormRaw = res.hasValidStt;
 
             if (
@@ -1853,7 +1872,7 @@ else initSttGuide82();
 
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;if(session){const s=session;session=null;s.abort();}}});
+DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;const s=session||DrillAudio.getActiveRecordingSession?.();session=null;if(s)s.abort();}});
 window.addEventListener('resize',()=>{if(!session&&!preparing)measureCues();else measureExampleColumns();});
 document.fonts.ready.then(measureCues);
 })();

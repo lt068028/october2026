@@ -1117,7 +1117,7 @@ window.DrillAudio = (() => {
     }
     function control(event) {
         if (!adapter) return;
-        const target = event.target.closest?.('button, input, select, textarea, a, summary, [role="option"]');
+        const target = event.target.closest?.('button, input, select, textarea, a, summary, [role="option"], [role="button"]');
         if (!target) return;
         if (target.matches('a.back-link')) { leave(); return; }
         if (adapter.busy() && !target.classList.contains('stop-btn-active')) {

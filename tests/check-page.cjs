@@ -636,6 +636,7 @@ async function runPageCheck(browser, port, pageFile) {
       const flush = () => new Promise(resolve => setTimeout(resolve, 0));
       let relayCalls = 0;
       let voiceLockedDuringRec = false;
+      let transMenuBlockedDuringRec = null;
       let nextScenario = null;
       const origStart = window.DrillAudio.startRecordingSession;
       const origRelay = window.DrillAudio.playRelay;
@@ -649,6 +650,15 @@ async function runPageCheck(browser, port, pageFile) {
           opts.onStart(handle);
           const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
           if (!vb || vb.disabled) voiceLockedDuringRec = true;
+          if (transMenuBlockedDuringRec === null) {
+            const exTrans = document.querySelector('.translation-control:not([hidden])');
+            const trg = exTrans?.querySelector('.translation-trigger');
+            if (trg) {
+              trg.click();
+              trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+              transMenuBlockedDuringRec = Boolean(exTrans.querySelector('.translation-language-menu')?.hidden);
+            }
+          }
           opts.onComplete({
             key: opts.key,
             manual: opts.manual,
@@ -713,7 +723,7 @@ async function runPageCheck(browser, port, pageFile) {
           transVisible: trCtrl ? !trCtrl.hidden : null,
           transMenuOpened,
           transTipText,
-          transMenuBlockedDuringRec: null,
+          transMenuBlockedDuringRec,
           relayCalls
         };
 

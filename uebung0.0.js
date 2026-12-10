@@ -472,6 +472,10 @@ function initGermanDrill() {
         const toggleMenu = event => {
             event.preventDefault();
             event.stopPropagation();
+            if (session || preparing) {
+                closeTranslationMenus();
+                return;
+            }
             const open = menu.hidden;
             closeTranslationMenus();
             menu.hidden = !open;
@@ -693,6 +697,7 @@ function initGermanDrill() {
         const busy = Boolean(session || preparing);
         const playing = Boolean(playingButton || activeExButton || relayKey);
         const locked = busy || playing;
+        if (locked) closeTranslationMenus();
         const relayView = relayKey ? views.get(relayKey) : null;
         const relayPlayBtn = relayView?.mainRow?.querySelector(".play-recording-btn");
 

@@ -436,6 +436,7 @@ function speechText(text) { return String(text||'').replace(/^ううん、/,'う
 
 const VOICE_STORAGE_KEY82 = 'october2026.selectedVoiceName';
 let preferredVoice81 = null;
+let selectedVoiceName82 = null;
 
 function voicePriorityRank81(v) {
     if (DrillAudio.isChromeJapanese3(v)) return -1;
@@ -461,6 +462,9 @@ function setupPreferredVoice82() {
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY82);
         } catch (e) {
+        }
+        if (!savedName) {
+            savedName = selectedVoiceName82;
         }
 
         let selected = savedName
@@ -548,6 +552,7 @@ function setupPreferredVoice82() {
             if (!selectEl.dataset.bound) {
                 selectEl.dataset.bound = 'true';
                 selectEl.addEventListener('change', () => {
+                    selectedVoiceName82 = selectEl.value;
                     try {
                         localStorage.setItem(
                             VOICE_STORAGE_KEY82,
@@ -595,6 +600,7 @@ function setupPreferredVoice82() {
                             item.textContent = v.name;
                             item.addEventListener('click', event => {
                                 event.stopPropagation();
+                                selectedVoiceName82 = v.name;
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY82, v.name);
                                 } catch (e) {
@@ -937,7 +943,7 @@ function createTranslationControl(key,getText,visible=true){
    closeTranslationMenus();refreshTranslationControls();
   });menu.append(option);
  });
- const toggleMenu=event=>{event.preventDefault();event.stopPropagation();const open=menu.hidden;closeTranslationMenus();menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
+ const toggleMenu=event=>{event.preventDefault();event.stopPropagation();if(session||preparing){closeTranslationMenus();return;}const open=menu.hidden;closeTranslationMenus();menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open));};
  trigger.addEventListener('click',toggleMenu);
  trigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){toggleMenu(event);}else if(event.key==='Escape'){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
  parent.append(host,menu);parent.setVisible=value=>{visible=value;refresh();};parent.setEligibilityKey=value=>{eligibilityKey=value;refresh();};parent.refresh=refresh;parent.menu=menu;parent.trigger=trigger;
@@ -1003,9 +1009,9 @@ function updateUnlearnedLexicon(){
 function setupUnlearnedAccordion(){
  const acc=$('unlearnedAccordion');
  if(!acc)return;
- if(sessionStorage.getItem('p00-unlearned-open')==='true')acc.open=true;
+ try{if(sessionStorage.getItem('p00-unlearned-open')==='true')acc.open=true;}catch(_){}
  acc.addEventListener('toggle',()=>{
-  sessionStorage.setItem('p00-unlearned-open',String(acc.open));
+  try{sessionStorage.setItem('p00-unlearned-open',String(acc.open));}catch(_){}
  });
 }
 function createQuestionMarker(){
@@ -1104,6 +1110,7 @@ function sync() {
         if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
         const voiceBtn = $('voiceDropdownBtn');
         if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
+        closeTranslationMenus();
     }
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
@@ -1208,7 +1215,7 @@ function record(key,r) {
    const releaseTemporaryUrl=()=>{
     if(res.url&&res.url!==previous.url){try{URL.revokeObjectURL(res.url);}catch(_){}}
    };
-   if(res.stopReason==='aborted'){releaseTemporaryUrl();sync();return;}
+   if(res.stopReason==='aborted'){releaseTemporaryUrl();showResult(key);sync();return;}
    if(wasPreparing||!res.recordingStarted||res.discard){releaseTemporaryUrl();showResult(key,res.notice);sync();return;}
    if(res.hasValidStt){
     const nextUrl=res.url||null;
@@ -1533,5 +1540,5 @@ else initSttGuide00();
 
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;if(session){const s=session;session=null;s.abort();}}});
+DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;const s=session||DrillAudio.getActiveRecordingSession?.();session=null;if(s)s.abort();}});
 })();

@@ -177,6 +177,10 @@
                 option.setAttribute("aria-pressed", "false");
                 option.addEventListener("click", event => {
                     event.stopPropagation();
+                    if (canToggleMenu && !canToggleMenu()) {
+                        closeMenus();
+                        return;
+                    }
                     setLanguage(language.id);
                 });
                 menu.append(option);

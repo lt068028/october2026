@@ -701,10 +701,7 @@ function stopPlayback() {
             playingAudio.pause();
             playingAudio.currentTime = 0;
             playingAudio.src = "";
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+        } catch (e) {}
         playingAudio = null;
     }
 
@@ -752,6 +749,7 @@ function speechText(text) {
 
 const VOICE_STORAGE_KEY73 = 'october2026.selectedVoiceName';
 let preferredVoice73 = null;
+let selectedVoiceName73 = null;
 
 function voicePriorityRank73(v) {
     if (DrillAudio.isChromeJapanese3(v)) return -1;
@@ -776,9 +774,9 @@ function setupPreferredVoice73() {
         let savedName = null;
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY73);
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
+        } catch (e) {}
+        if (!savedName) {
+            savedName = selectedVoiceName73;
         }
 
         let selected = savedName
@@ -866,15 +864,13 @@ function setupPreferredVoice73() {
             if (!selectEl.dataset.bound) {
                 selectEl.dataset.bound = 'true';
                 selectEl.addEventListener('change', () => {
+                    selectedVoiceName73 = selectEl.value;
                     try {
                         localStorage.setItem(
                             VOICE_STORAGE_KEY73,
                             selectEl.value
                         );
-                    } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                    } catch (e) {}
                     setupPreferredVoice73();
                 });
             }
@@ -914,12 +910,10 @@ function setupPreferredVoice73() {
                             item.textContent = v.name;
                             item.addEventListener('click', event => {
                                 event.stopPropagation();
+                                selectedVoiceName73 = v.name;
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY73, v.name);
-                                } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                                } catch (e) {}
                                 menu.hidden = true;
                                 if (btn) btn.setAttribute('aria-expanded', 'false');
                                 setupPreferredVoice73();

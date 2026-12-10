@@ -797,12 +797,25 @@ function initGermanDrill() {
     const saved = new Map(); // key -> { url, raw, correct, modelText, supplement, variety }
     const views = new Map(); // key -> { item, rec, listen, result, correction }
     const translation = window.DrillTranslation
-        ? window.DrillTranslation.createManager({ preset: "german", idPrefix: "d11-translation-tip" })
+        ? window.DrillTranslation.createManager({
+            preset: "german",
+            idPrefix: "d11-translation-tip",
+            canToggleMenu: () => !(session || preparing)
+        })
         : null;
     const translationTextFor = (key, language) => getTranslationText(key, language, currentVariety);
 
     const VOICE_STORAGE_KEY = "october2026.german.selectedVoiceName.v2";
-    let preferredVoiceName = localStorage.getItem(VOICE_STORAGE_KEY) || null;
+    function readPreferredVoiceName() {
+        try { return localStorage.getItem(VOICE_STORAGE_KEY) || null; } catch (_) { return null; }
+    }
+    function storePreferredVoiceName(name) {
+        try {
+            if (name) localStorage.setItem(VOICE_STORAGE_KEY, name);
+            else localStorage.removeItem(VOICE_STORAGE_KEY);
+        } catch (_) {}
+    }
+    let preferredVoiceName = readPreferredVoiceName();
     const INCOMPLETE_TIPS = ["Getting closer!", "Almost there!", "Keep it up!", "Nice flow!", "Great start!"];
 
     // -------------------------------------------------------------
@@ -2349,11 +2362,7 @@ function initGermanDrill() {
         voiceSelect.addEventListener("change", () => {
             stopAllPlayback();
             preferredVoiceName = voiceSelect.value;
-            if (preferredVoiceName) {
-                localStorage.setItem(VOICE_STORAGE_KEY, preferredVoiceName);
-            } else {
-                localStorage.removeItem(VOICE_STORAGE_KEY);
-            }
+            storePreferredVoiceName(preferredVoiceName);
             updateVoiceSelector();
         });
     }

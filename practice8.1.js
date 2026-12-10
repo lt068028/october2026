@@ -553,6 +553,7 @@ function speechText(text) { return text.replace(/^ううん、/,'ううんん、
 
 const VOICE_STORAGE_KEY81 = 'october2026.selectedVoiceName';
 let preferredVoice81 = null;
+let selectedVoiceName81 = null;
 
 function voicePriorityRank81(v) {
     if (DrillAudio.isChromeJapanese3(v)) return -1;
@@ -577,9 +578,9 @@ function setupPreferredVoice81() {
         let savedName = null;
         try {
             savedName = localStorage.getItem(VOICE_STORAGE_KEY81);
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
+        } catch (e) {}
+        if (!savedName) {
+            savedName = selectedVoiceName81;
         }
 
         let selected = savedName
@@ -667,15 +668,13 @@ function setupPreferredVoice81() {
             if (!selectEl.dataset.bound) {
                 selectEl.dataset.bound = 'true';
                 selectEl.addEventListener('change', () => {
+                    selectedVoiceName81 = selectEl.value;
                     try {
                         localStorage.setItem(
                             VOICE_STORAGE_KEY81,
                             selectEl.value
                         );
-                    } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
+                    } catch (e) {}
                     setupPreferredVoice81();
                 });
             }
@@ -720,6 +719,7 @@ function setupPreferredVoice81() {
                             item.textContent = v.name;
                             item.addEventListener('click', event => {
                                 event.stopPropagation();
+                                selectedVoiceName81 = v.name;
                                 try {
                                     localStorage.setItem(VOICE_STORAGE_KEY81, v.name);
                                 } catch (e) {}
@@ -1157,8 +1157,8 @@ function updateUnlearnedLexicon(){
 }
 function setupUnlearnedAccordion(){
  const acc=$('unlearnedAccordion');if(!acc)return;
- acc.open=sessionStorage.getItem('p81-unlearned-open')==='true';
- acc.addEventListener('toggle',()=>sessionStorage.setItem('p81-unlearned-open',String(acc.open)));
+ try{acc.open=sessionStorage.getItem('p81-unlearned-open')==='true';}catch(_){}
+ acc.addEventListener('toggle',()=>{try{sessionStorage.setItem('p81-unlearned-open',String(acc.open));}catch(_){}});
 }
 function buildCard(rows,index,si) {
     const card=node('div','drill-row p81-card');card.dataset.item=String(index+1);
