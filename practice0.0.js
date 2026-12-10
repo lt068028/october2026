@@ -63,7 +63,10 @@ function leadingFillerLength(text){
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
+function normalizeToken(text, style) {
+ const normalized = DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu, ''), 'ja');
+ return style === 'informal' ? normalized : normalized.replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u, '');
+}
 function normalize(text){return normalizeToken(text);}
 function makeOptionalAnswerCandidates(required, optionalParts) {
  const normalizedRequired=normalizeToken(required);
@@ -145,9 +148,13 @@ function styledCandidate(candidate,style,spec){
  if(spec.responsePolarity)value=value.replace(/^(?:はい|いいえ)/u,'');
  return value;
 }
-const NEG_RESPONSE_WORDS=['いいえ','いえ','ううん','いや'];
+const NEG_RESPONSE_WORDS = {
+ formal: ['いいえ', 'いいや'],
+ informal: ['いいえ', 'いや'],
+ casual: ['ううん', 'いや']
+};
 const POS_RESPONSE_WORDS=['はい','うん'];
-const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|いえ|ううん|いや)[、,\s]*/u;
+const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|いいや|ううん|いや|いえ)[、,\s]*/u;
 const LEADING_POS_RESPONSE_RE=/^(?:はい|うん)[、,\s]*/u;
 function styleAnswerCandidates(spec,style){
  const baseSource=spec.answerRule?.accepted||[];
@@ -170,14 +177,10 @@ function styleAnswerCandidates(spec,style){
   }
   candidates=expanded;
  }else if(spec.responsePolarity==='no'||(spec.qa==='answer'&&spec.cueIds?.[0]==='iie')){
-  const expanded=[...candidates];
-  for(const v of candidates){
-   const body=v.replace(LEADING_NEG_RESPONSE_RE,'');
-   if(!body)continue;
-   expanded.push(body);
-   for(const rw of NEG_RESPONSE_WORDS)expanded.push(rw+'、'+body);
-  }
-  candidates=expanded;
+  candidates=candidates.flatMap(value=>{
+   const body=value.replace(LEADING_NEG_RESPONSE_RE,'');
+   return body ? [body, ...NEG_RESPONSE_WORDS[style].map(word=>word+'、'+body)] : [];
+  });
  }
  return [...new Set(candidates.filter(Boolean))];
 }
@@ -207,7 +210,7 @@ function classifyAnswer(raw,r){
   ?[...new Set(rawAccepted.flatMap(c=>{const base=String(c).replace(/[?？。]+$/u,'');return [c,base,base+'？'];}))]
   :rawAccepted;
  const normalizeForAnswer=text=>{
-  const value=normalizeToken(text);
+  const value=normalizeToken(text,r.style);
   if(r.style!=='casual')return value;
   const match=value.match(/^(.*?)([?？]+)$/u);
   return match?DrillAnswer.canonicalizeCasualProgressive(match[1])+match[2]:DrillAnswer.canonicalizeCasualProgressive(value);
@@ -215,7 +218,9 @@ function classifyAnswer(raw,r){
  return DrillAnswer.classifyThreeStage(
   raw,
   candidates,
-  normalizeForAnswer
+  normalizeForAnswer,
+  undefined,
+  { japanese: { style: r.style, question: r.question } }
  );
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
@@ -420,15 +425,7 @@ function markPlaying(b) {
     }
 
     playButton = b;
-    if (b.classList.contains('play-recording-btn') || b.classList.contains('drill-listen-btn')) {
-        setDrillStopIcon(b);
-        sync();
-        return;
-    }
-
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+    setDrillStopIcon(b);
     sync();
 }
 
@@ -773,11 +770,13 @@ function diffTokens(text,style=speechStyle) {
   for(const c of normalizeDiffChunk(unit))tokens.push({value:c,start:i,end});
   i=end;
  }
- const tail=tokens.length;
- if(tail>=2&&tokens[tail-2].value==='よ'&&tokens[tail-1].value==='ね'&&(tail<3||tokens[tail-3].value!=='か')){
-  tokens.splice(tail-2,2);
- }else if(tail>=1&&(tokens[tail-1].value==='よ'||tokens[tail-1].value==='ね')&&(tail<2||tokens[tail-2].value!=='か')){
-  tokens.splice(tail-1,1);
+ if(style!=='informal'){
+  const tail=tokens.length;
+  if(tail>=2&&tokens[tail-2].value==='よ'&&tokens[tail-1].value==='ね'&&(tail<3||tokens[tail-3].value!=='か')){
+   tokens.splice(tail-2,2);
+  }else if(tail>=1&&(tokens[tail-1].value==='よ'||tokens[tail-1].value==='ね')&&(tail<2||tokens[tail-2].value!=='か')){
+   tokens.splice(tail-1,1);
+  }
  }
  if(style==='casual'){
   const joined=tokens.map(t=>t.value).join('');
@@ -936,9 +935,11 @@ function createTranslationControl(key,getText,visible=true){
   window.DrillTooltips?.position(host,tip);
  };
  TRANSLATION_LANGUAGES.forEach(language=>{
-  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.setAttribute('aria-pressed','false');
+  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.dataset.keepPlayback='true';option.setAttribute('aria-pressed','false');
   option.addEventListener('click',event=>{
-   event.stopPropagation();translationLanguage=language.id;
+   event.stopPropagation();
+   if(session||preparing)return;
+   translationLanguage=language.id;
    try{localStorage.setItem(TRANSLATION_STORAGE_KEY,language.id);}catch(_){}
    closeTranslationMenus();refreshTranslationControls();
   });menu.append(option);
@@ -1110,8 +1111,11 @@ function sync() {
         if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
         const voiceBtn = $('voiceDropdownBtn');
         if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
-        closeTranslationMenus();
     }
+    if (recBusy) closeTranslationMenus();
+    document.querySelectorAll('.translation-language-option').forEach(option => {
+        option.disabled = recBusy;
+    });
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {

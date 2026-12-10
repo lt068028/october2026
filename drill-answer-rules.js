@@ -43,11 +43,36 @@ window.DrillAnswer = (() => {
             return (tens ? (tens === 1 ? '' : kanjiDigits[tens]) + '十' : '') + (ones ? kanjiDigits[ones] : '');
         });
     }
-    function formAllowed(text, style = document.querySelector('#speechStyleControl [aria-pressed="true"]')?.dataset.value || 'formal') {
+    function formAllowed(text, style = document.querySelector('#speechStyleControl [aria-pressed="true"]')?.dataset.value || 'formal', japanese) {
+        if (japanese) {
+            const { question, candidates, normalize, normalizedInput } = japanese;
+            if (style === 'casual' && question) {
+                return !/か[?？]*$/.test(normalizedInput)
+                    || candidates.some(candidate => normalize(candidate) === normalizedInput);
+            }
+            if (style === 'informal') {
+                return !hasInformalFinalParticle(normalizedInput, candidates, normalize);
+            }
+        }
         if (style !== 'formal' || !/[?？]/.test(String(text))) return true;
         const body = String(text).normalize('NFKC')
             .replace(/[\p{P}\p{Z}\s]/gu, '').replace(/(?:よね|よ|ね)$/, '');
         return body.endsWith('か');
+    }
+
+    function hasInformalFinalParticle(input, candidates, normalize) {
+        // Candidates identify clause ends even when STT omits punctuation.
+        // A literal match or prefix can contain the same kana as part of a word.
+        if (candidates.some(candidate => normalize(candidate).startsWith(input))) return false;
+        return candidates.some(candidate => {
+            let prefix = '';
+            return String(candidate).split(/[、,。.!！?？;；]/u).some(clause => {
+                const part = normalize(clause);
+                if (!part) return false;
+                prefix += part;
+                return input.startsWith(prefix) && /^(?:よね|よ|ね)/u.test(input.slice(prefix.length));
+            });
+        });
     }
     // Comparison-only canonical form for the four Casual progressive contractions.
     // Call only in Casual after punctuation and sentence-final particles are normalized.
@@ -75,9 +100,13 @@ window.DrillAnswer = (() => {
         }
         return String(text ?? '');
     }
-    function isResponseWordOnly(text) {
+    function isResponseWordOnly(text, { negativeOnly = false } = {}) {
         const cleaned = stripSpeechFillers(text, 'ja')
             .replace(/[\p{P}\p{Z}\s]/gu, '');
+        if (negativeOnly) {
+            const kana = cleaned.replace(/[ァ-ヶ]/g, char => String.fromCharCode(char.charCodeAt(0) - 96));
+            return /^(?:いいえ|いいや|いや|ううん)$/.test(kana);
+        }
         return /^(?:はい|いいえ|うん|ううん)+$/.test(cleaned);
     }
     const COMMON_YN_ALTERNATIVES = {
@@ -166,7 +195,7 @@ window.DrillAnswer = (() => {
 
     // The single three-state classifier. Pages supply their accepted candidates and
     // comparison normalizer; optional mandatory-format validation runs before matching.
-    function classifyThreeStage(raw, candidates, normalize, isFormatAllowed) {
+    function classifyThreeStage(raw, candidates, normalize, isFormatAllowed, { japanese } = {}) {
         if (typeof normalize !== 'function') {
             throw new TypeError('classifyThreeStage requires a comparison normalizer.');
         }
@@ -175,7 +204,17 @@ window.DrillAnswer = (() => {
         if (typeof isFormatAllowed === 'function' && !isFormatAllowed(raw)) {
             return { judgment: 'mismatch', reason: 'format_constraint' };
         }
-        const normalizedCandidates = (Array.isArray(candidates) ? candidates : [])
+        const candidateList = Array.isArray(candidates) ? candidates : [];
+        if (japanese) {
+            const { style, question } = japanese;
+            if (isResponseWordOnly(raw, { negativeOnly: true })) {
+                return { judgment: 'incomplete', reason: 'response_word_only' };
+            }
+            if (!formAllowed(raw, style, { question, candidates: candidateList, normalize, normalizedInput })) {
+                return { judgment: 'mismatch', reason: 'format_constraint' };
+            }
+        }
+        const normalizedCandidates = candidateList
             .map(candidate => normalize(candidate))
             .filter(Boolean);
         if (normalizedCandidates.includes(normalizedInput)) {

@@ -793,12 +793,22 @@ for (const style of ['formal', 'informal', 'casual']) {
     ['formal', 'yes', 'いいえ もう飲みました', 'mismatch'],
     ['casual', 'yes', 'ううん もう飲んだよ', 'mismatch'],
     ['casual', 'yes', 'いや もう飲んだよ', 'mismatch'],
-    ['formal', 'yes', 'いいえ', 'mismatch'],
-    // Negative (no): omitted, いいえ, いえ, ううん, いや accepted; はい/うん mismatch
+    ['formal', 'yes', 'いいや もう飲みました', 'mismatch'],
+    // Negative (no): only response words appropriate for the selected style
     ['formal', 'no', 'まだ飲んでいません', 'accepted'],
     ['formal', 'no', 'いいえ まだ飲んでいません', 'accepted'],
-    ['formal', 'no', 'ううん まだ飲んでいません', 'accepted'],
-    ['casual', 'no', 'いいえ まだ飲んでないよ', 'accepted'],
+    ['formal', 'no', 'いいや まだ飲んでいません', 'accepted'],
+    ['formal', 'no', 'ううん まだ飲んでいません', 'mismatch'],
+    ['formal', 'no', 'いや まだ飲んでいません', 'mismatch'],
+    ['formal', 'no', 'いえ まだ飲んでいません', 'mismatch'],
+    ['informal', 'no', 'まだ飲んでいない', 'accepted'],
+    ['informal', 'no', 'いいえ まだ飲んでいない', 'accepted'],
+    ['informal', 'no', 'いや まだ飲んでいない', 'accepted'],
+    ['informal', 'no', 'いいや まだ飲んでいない', 'mismatch'],
+    ['informal', 'no', 'ううん まだ飲んでいない', 'mismatch'],
+    ['casual', 'no', 'いいえ まだ飲んでないよ', 'mismatch'],
+    ['casual', 'no', 'いいや まだ飲んでないよ', 'mismatch'],
+    ['casual', 'no', 'ううん まだ飲んでないよ', 'accepted'],
     ['casual', 'no', 'いや まだ飲んでないよ', 'accepted'],
     ['casual', 'no', 'まだ飲んでないよ', 'accepted'],
     ['formal', 'no', 'いいえ', 'incomplete'],
@@ -813,6 +823,17 @@ for (const style of ['formal', 'informal', 'casual']) {
     const got = p00.classifyAnswer(sample, r)?.judgment;
     check(got === expected, `P0.0 dr2-1-a(${ynChoice})/${style} "${sample}" expected ${expected}, got ${got}`);
   }
+  for (const style of ['formal', 'informal', 'casual']) {
+    for (const choice of ['yes', 'no']) {
+      const r = getP00Dr21a(style, choice);
+      for (const word of ['いいえ', 'いいや', 'いや', 'ううん']) {
+        const result = p00.classifyAnswer(`えーと、${word}。`, r);
+        check(result?.judgment === 'incomplete' && result.reason === 'response_word_only',
+          `P0.0 ${style}/${choice} single negative response ${word} must be incomplete`);
+      }
+    }
+  }
+
 }
 
 // Verify P0.0 drill-1-1 (テストをする / テストする) across all 3 styles + negative guards
@@ -846,6 +867,75 @@ for (const style of ['formal', 'informal', 'casual']) {
     const cls = p00.classifyAnswer(bad, r);
     check(cls?.judgment === 'mismatch', `P0.0 ${id}/${style} "${bad}" expected mismatch, got ${cls?.judgment}`);
   }
+}
+
+// P0.0 style constraints and compatibility of the shared classifier.
+{
+  const { DrillAnswer } = p00Env;
+  const classify = (raw, candidates, options, normalize = text => text.trim()) =>
+    DrillAnswer.classifyThreeStage(raw, candidates, normalize, undefined, options);
+  const comparison = text => p00.normalizeToken(text, 'informal');
+  const informal = { japanese: { style: 'informal', question: false } };
+  const candidates = ['コーヒーを飲む。次にテストをする。'];
+  for (const sample of [
+    'コーヒーを飲むね。次にテストをする。',
+    'コーヒーを飲むよね次にテストをする',
+    'コーヒーを飲むよ',
+    'コーヒーを飲む次にテストをするね',
+  ]) {
+    const result = classify(sample, candidates, informal, comparison);
+    check(result?.judgment === 'mismatch' && result.reason === 'format_constraint',
+      `Informal particle must be rejected before candidate matching: ${sample}`);
+  }
+  check(classify('コーヒーを飲む次にテストをする', candidates, informal, comparison)?.judgment === 'accepted',
+    'Unpunctuated Informal answer without particles remains accepted');
+  check(classify('いつもよく飲む', ['いつも、よく飲む。'], informal, comparison)?.judgment === 'accepted',
+    'A lexical よ following a candidate comma must be accepted');
+  check(classify('いつもよ', ['いつも、よく飲む。'], informal, comparison)?.judgment === 'incomplete',
+    'A lexical よ at the end of a candidate prefix must stay incomplete');
+
+  for (const particle of ['よ', 'ね', 'よね']) {
+    p00.setStyle('informal');
+    const row = p00.rowsFor(0)[0][0];
+    const sample = 'テストをする' + particle;
+    check(p00.classifyAnswer(sample, row)?.judgment === 'mismatch', `P0.0 Informal must reject ${sample}`);
+    const diff = p00.findDiff(sample, row.answerRule.accepted, 'informal');
+    check(diff?.cost === particle.length && diff.red.size === particle.length,
+      `P0.0 Informal mismatch diff must show ${particle}`);
+    for (const [style, body] of [['formal', 'テストをします'], ['casual', 'テストをする']]) {
+      p00.setStyle(style);
+      check(p00.classifyAnswer(body + particle, p00.rowsFor(0)[0][0])?.judgment === 'accepted',
+        `P0.0 ${style} must still accept ${particle}`);
+    }
+  }
+  p00.setStyle('informal');
+  const question = p00.rowsFor(1)[0][0];
+  check(question.text === 'もう、コーヒーを、飲んだ？', 'P0.0 Informal model must omit か and end with ？');
+  for (const ending of ['？', 'か', 'か？']) {
+    check(p00.classifyAnswer('もうコーヒーを飲んだ' + ending, question)?.judgment === 'accepted',
+      `P0.0 Informal matching question must accept ${ending}`);
+  }
+  check(p00.classifyAnswer('もう紅茶を飲んだか？', question)?.judgment === 'mismatch',
+    'An Informal か question with unrelated content must still be rejected');
+  p00.setStyle('casual');
+  check(p00.classifyAnswer('もうコーヒーを飲んだか？', p00.rowsFor(1)[0][0])?.reason === 'format_constraint',
+    'P0.0 Casual question must reject か through the shared classifier');
+  p00.setStyle('formal');
+  check(p00.classifyAnswer('イヤ？', p00.rowsFor(1)[0][0])?.reason === 'response_word_only',
+    'P0.0 standalone negative response with STT punctuation remains incomplete');
+
+  check(!DrillAnswer.isResponseWordOnly('いや') && !DrillAnswer.isResponseWordOnly('いいや'),
+    'Default response-word vocabulary remains unchanged');
+  check(DrillAnswer.formAllowed('テストするよ', 'informal'), 'Default Informal formAllowed remains unchanged');
+  check(classify('いいや', ['いいやです'])?.reason === 'string_prefix', 'Opt-out Japanese prefix remains in use');
+  check(classify('いいや', ['いいや'])?.judgment === 'accepted', 'Opt-out exact match remains in use');
+  check(classify('いいや', ['いいえ'])?.judgment === 'mismatch', 'Opt-out mismatch remains in use');
+  check(classify('ich fahre nach gra', ['ich fahre nach graz'])?.reason === 'string_prefix',
+    'German mid-word prefix stays incomplete');
+  check(DrillAnswer.classifyThreeStage('ich', ['ich'], text => text, () => false)?.reason === 'format_constraint',
+    'Legacy fourth-argument callback still rejects before matching');
+  check(classify('いいや', ['いいや'], informal, comparison)?.reason === 'response_word_only',
+    'Opt-in standalone negative response takes priority over exact matching');
 }
 
 // ============================================================================
