@@ -697,7 +697,7 @@ function initGermanDrill() {
         const busy = Boolean(session || preparing);
         const playing = Boolean(playingButton || activeExButton || relayKey);
         const locked = busy || playing;
-        if (locked) closeTranslationMenus();
+        if (busy) closeTranslationMenus();
         const relayView = relayKey ? views.get(relayKey) : null;
         const relayPlayBtn = relayView?.mainRow?.querySelector(".play-recording-btn");
 

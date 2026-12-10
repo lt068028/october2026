@@ -654,9 +654,13 @@ async function runPageCheck(browser, port, pageFile) {
             const exTrans = document.querySelector('.translation-control:not([hidden])');
             const trg = exTrans?.querySelector('.translation-trigger');
             if (trg) {
-              trg.click();
-              trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-              transMenuBlockedDuringRec = Boolean(exTrans.querySelector('.translation-language-menu')?.hidden);
+              const menuEl = exTrans.querySelector('.translation-language-menu');
+              const closed = () => Boolean(menuEl?.hidden);
+              let ok = true;
+              trg.click(); ok = ok && closed();
+              trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); ok = ok && closed();
+              trg.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); ok = ok && closed();
+              transMenuBlockedDuringRec = ok;
             }
           }
           opts.onComplete({
@@ -820,8 +824,16 @@ async function runPageCheck(browser, port, pageFile) {
             if (!vb || vb.disabled) voiceLockedDuringRec = true;
             const exTrans = document.querySelector('.example-box .translation-control:not([hidden])');
             if (exTrans) {
-              exTrans.querySelector('.translation-trigger')?.click();
-              transMenuBlockedDuringRec = Boolean(exTrans.querySelector('.translation-language-menu')?.hidden);
+              const trg = exTrans.querySelector('.translation-trigger');
+              const menuEl = exTrans.querySelector('.translation-language-menu');
+              if (trg && menuEl) {
+                const closed = () => Boolean(menuEl.hidden);
+                let ok = true;
+                trg.click(); ok = ok && closed();
+                trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); ok = ok && closed();
+                trg.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); ok = ok && closed();
+                transMenuBlockedDuringRec = ok;
+              }
             }
           }
           const recObj = window.__legacyRec.recognition;
@@ -902,9 +914,7 @@ async function runPageCheck(browser, port, pageFile) {
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
-  if (recResult.validState.transMenuBlockedDuringRec !== null) {
-    check(recResult.validState.transMenuBlockedDuringRec === true, 'Translation menu must not open during active recording');
-  }
+  check(recResult.validState.transMenuBlockedDuringRec === true, `Translation menu must not open during active recording (click/Enter/Space each; null=trigger not found): ${recResult.validState.transMenuBlockedDuringRec}`);
   if (profile.checks.emptySttPreservation) {
     check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
   }
