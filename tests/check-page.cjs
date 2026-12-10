@@ -217,6 +217,27 @@ function addBrowserMocks(page) {
       return origClone.apply(this, args);
     };
 
+    window.__mock.checkTranslationMenuBlocked = control => {
+      const trigger = control?.querySelector('.translation-trigger');
+      const menu = control?.querySelector('.translation-language-menu');
+      if (!trigger || !menu) return null;
+
+      const initiallyClosed = menu.hidden === true;
+      const results = {};
+      for (const [name, key] of [['click', null], ['Enter', 'Enter'], ['Space', ' ']]) {
+        // Each attempt starts with a closed menu, even if a previous attempt opened it.
+        menu.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+        if (key === null) {
+          trigger.click();
+        } else {
+          trigger.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+        }
+        results[name] = menu.hidden === true;
+      }
+      return { initiallyClosed, ...results };
+    };
+
     // Mock clipboard writeText for universal Copy verification across all pages
     const clipboardMock = {
       writeText: async text => {
@@ -716,6 +737,34 @@ async function runPageCheck(browser, port, pageFile) {
   check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
     `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
 
+  if (pageFile === 'uebung0.0.html') {
+    const firstExample = page.locator('#drillsContainer .example-box').first();
+    const listen = page.locator('#drillsContainer .drill-listen-btn').first();
+    const control = firstExample.locator('.translation-control');
+    const trigger = control.locator('.translation-trigger');
+    const menu = control.locator('.translation-language-menu');
+    const italian = menu.locator('button.translation-language-option[data-language="it"]');
+    const tip = control.locator('.tooltip-tip');
+    const originalLanguage = await tip.getAttribute('lang');
+    const originalText = await tip.textContent();
+
+    await listen.click();
+    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'D0.0 model audio must be playing before choosing a translation');
+    await trigger.click();
+    check(await italian.isEnabled(), 'D0.0 Italian language option must be enabled during playback');
+    await italian.click();
+    check(await tip.getAttribute('lang') === 'it' && await tip.textContent() === 'Questo è un test.',
+      'D0.0 Example translation must update to Italian during playback');
+    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'Language selection must leave D0.0 model playback running');
+    check(await menu.evaluate(element => element.hidden), 'D0.0 language menu must close after selection');
+    metrics.playback.translationSelectedDuringPlay = true;
+
+    await listen.click();
+    await trigger.click();
+    await menu.locator(`button.translation-language-option[data-language="${originalLanguage}"]`).click();
+    check(await tip.textContent() === originalText, 'D0.0 Example translation must return to the original language');
+  }
+
   if (pageFile === 'practice2.3.html') {
     const call = await page.evaluate(() => {
       const button = document.querySelector('.p23-dialogue-audio button');
@@ -760,17 +809,9 @@ async function runPageCheck(browser, port, pageFile) {
           const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
           if (!vb || vb.disabled) voiceLockedDuringRec = true;
           if (transMenuBlockedDuringRec === null) {
-            const exTrans = document.querySelector('.translation-control:not([hidden])');
-            const trg = exTrans?.querySelector('.translation-trigger');
-            if (trg) {
-              const menuEl = exTrans.querySelector('.translation-language-menu');
-              const closed = () => Boolean(menuEl?.hidden);
-              let ok = true;
-              trg.click(); ok = ok && closed();
-              trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); ok = ok && closed();
-              trg.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); ok = ok && closed();
-              transMenuBlockedDuringRec = ok;
-            }
+            transMenuBlockedDuringRec = window.__mock.checkTranslationMenuBlocked(
+              document.querySelector('.translation-control:not([hidden])')
+            );
           }
           opts.onComplete({
             key: opts.key,
@@ -921,42 +962,25 @@ async function runPageCheck(browser, port, pageFile) {
 
         let voiceLockedDuringRec = false;
         let transMenuBlockedDuringRec = null;
+        let transMenuBlockedDuringPreparation = null;
 
         async function recordRow(row, transcript, checkLocks) {
           const btns = getRowBtns(row);
           window.__legacyRec.loud = true;
           btns.rec.click();
-          const blocked = () => {
-            const control = document.querySelector('.example-box .translation-control:not([hidden])');
-            if (!control) return null;
-            const trigger = control.querySelector('.translation-trigger');
-            const menu = control.querySelector('.translation-language-menu');
-            trigger.click();
-            const clickBlocked = menu.hidden;
-            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-            const enterBlocked = menu.hidden;
-            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-            return clickBlocked && enterBlocked && menu.hidden;
-          };
-          const preparationBlocked = checkLocks && legacyRows ? blocked() : true;
+          if (checkLocks && legacyRows) {
+            transMenuBlockedDuringPreparation = window.__mock.checkTranslationMenuBlocked(
+              document.querySelector('.example-box .translation-control:not([hidden])')
+            );
+          }
           for (let i = 0; i < 40 && btns.stop.disabled; i++) await wait(20);
           await wait(360); // >= 3 analyser intervals so s.heard becomes true
           if (checkLocks) {
             const vb = document.getElementById('voiceDropdownBtn') || document.getElementById('voiceSelect');
             if (!vb || vb.disabled) voiceLockedDuringRec = true;
-            const exTrans = document.querySelector('.example-box .translation-control:not([hidden])');
-            if (exTrans) {
-              const trg = exTrans.querySelector('.translation-trigger');
-              const menuEl = exTrans.querySelector('.translation-language-menu');
-              if (trg && menuEl) {
-                const closed = () => Boolean(menuEl.hidden);
-                let ok = true;
-                trg.click(); ok = ok && closed();
-                trg.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); ok = ok && closed();
-                trg.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); ok = ok && closed();
-                transMenuBlockedDuringRec = ok && preparationBlocked;
-              }
-            }
+            transMenuBlockedDuringRec = window.__mock.checkTranslationMenuBlocked(
+              document.querySelector('.example-box .translation-control:not([hidden])')
+            );
           }
           const recObj = window.__legacyRec.recognition;
           if (recObj && typeof recObj.onresult === 'function') {
@@ -1004,6 +1028,7 @@ async function runPageCheck(browser, port, pageFile) {
           transMenuOpened,
           transTipText,
           playBeforeTrans,
+          transMenuBlockedDuringPreparation,
           transMenuBlockedDuringRec,
           relayCalls
         };
@@ -1038,7 +1063,15 @@ async function runPageCheck(browser, port, pageFile) {
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
-  check(recResult.validState.transMenuBlockedDuringRec === true, `Translation menu must not open during active recording (click/Enter/Space each; null=trigger not found): ${recResult.validState.transMenuBlockedDuringRec}`);
+  const menuChecks = [['active recording', recResult.validState.transMenuBlockedDuringRec]];
+  if (profile.checks.lesson2) {
+    menuChecks.push(['recording preparation', recResult.validState.transMenuBlockedDuringPreparation]);
+  }
+  for (const [state, results] of menuChecks) {
+    check(results !== null && results !== undefined, `Translation trigger or menu missing during ${state}`);
+    const failures = ['initiallyClosed', 'click', 'Enter', 'Space'].filter(input => results[input] !== true);
+    check(failures.length === 0, `Translation menu must stay closed during ${state}. Failed: ${failures.join(', ')}. Results: ${JSON.stringify(results)}`);
+  }
   if (profile.checks.emptySttPreservation) {
     check(recResult.validState.allowEmptyBlob === false, 'shouldCreateBlob must return false for empty STT');
   }

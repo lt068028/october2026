@@ -459,6 +459,7 @@ function initGermanDrill() {
             const option = node("button", "translation-language-option", language.label);
             option.type = "button";
             option.dataset.language = language.id;
+            option.dataset.keepPlayback = "true";
             option.setAttribute("aria-pressed", "false");
             option.addEventListener("click", event => {
                 event.stopPropagation();
@@ -712,13 +713,17 @@ function initGermanDrill() {
         });
 
         document.querySelectorAll(
-            "#drillsContainer button:not(.uebung-copy-button)"
+            "#drillsContainer button:not(.uebung-copy-button):not(.translation-language-option)"
         ).forEach(el => {
             const isCurrentPlaybackStop =
                 el === playingButton ||
                 el === activeExButton ||
                 (relayView && (el === relayView.listen || el === relayPlayBtn));
             el.disabled = isCurrentPlaybackStop ? busy : locked;
+        });
+
+        document.querySelectorAll("#drillsContainer button.translation-language-option").forEach(el => {
+            el.disabled = busy;
         });
 
         views.forEach((v, key) => {

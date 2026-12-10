@@ -112,7 +112,7 @@ const P23_TRANSLATIONS = {
     "ex1-call-z-period": ["It's evening over there.", "Dort ist es Abend.", "Là è sera.", "Là-bas, c'est le soir.", "Allí es por la tarde."],
     "p23_describe_s0_0": ["Here is Japan.", "Hier ist Japan.", "Qui è il Giappone.", "Ici, c'est le Japon.", "Aquí es Japón."],
     "p23_describe_s0_1": ["There is France.", "Da ist Frankreich.", "Lì è la Francia.", "Là, c'est la France.", "Ahí es Francia."],
-    "p23_describe_s0_2": ["Over there is the US.", "Dort ist die USA.", "Là è gli Stati Uniti.", "Là-bas, ce sont les États-Unis.", "Allí es Estados Unidos."],
+    "p23_describe_s0_2": ["Over there is the US.", "Dort sind die USA.", "Là ci sono gli Stati Uniti.", "Là-bas, ce sont les États-Unis.", "Allí es Estados Unidos."],
     "p23_describe_cities_0": ["Here is Osaka.", "Hier ist Osaka.", "Qui è Osaka.", "Ici, c'est Osaka.", "Aquí es Osaka."],
     "p23_describe_cities_1": ["There is Paris.", "Da ist Paris.", "Lì è Parigi.", "Là, c'est Paris.", "Ahí es París."],
     "p23_describe_cities_2": ["Over there is Los Angeles.", "Dort ist Los Angeles.", "Là è Los Angeles.", "Là-bas, c'est Los Angeles.", "Allí es Los Ángeles."],
