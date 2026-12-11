@@ -861,11 +861,17 @@ async function runPageCheck(browser, port, pageFile) {
   check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
     `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
 
-  if (['practice0.0.html', 'uebung0.0.html', 'uebung1.1.html'].includes(pageFile)) {
-    const expectedItalian = pageFile === 'uebung1.1.html' ? 'Vado a Salisburgo in auto.' : 'Questo è un test.';
+  const playbackTranslations = {
+    'practice0.0.html': 'Questo è un test.',
+    'practice9.6.html': 'Sono già le otto. Per favore, svegliati.',
+    'uebung0.0.html': 'Questo è un test.',
+    'uebung1.1.html': 'Vado a Salisburgo in auto.'
+  };
+  if (Object.hasOwn(playbackTranslations, pageFile)) {
+    const expectedItalian = playbackTranslations[pageFile];
     const firstExample = page.locator('.example-box').first();
     const listen = page.locator('.drill-listen-btn').first();
-    const control = firstExample.locator('.translation-control');
+    const control = firstExample.locator('.translation-control').first();
     const trigger = control.locator('.translation-trigger');
     const menu = control.locator('.translation-language-menu');
     const italian = menu.locator('button.translation-language-option[data-language="it"]');
@@ -1426,6 +1432,88 @@ async function runPageCheck(browser, port, pageFile) {
         sttWrap: meas.wrappedInfo
       };
     }
+  }
+
+  if (pageFile === 'practice9.6.html') {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(profile.selectors.ready);
+    await page.evaluate(() => {
+      window.DrillAudio.startRecordingSession = options => { window.__mock.p96Recording = options; };
+      window.Audio = function (src) {
+        return Object.assign(new EventTarget(), {
+          src, duration: 30, playbackRate: 1, currentTime: 0,
+          pause() {}, load() {},
+          play() {
+            window.__mock.p96Audio = this;
+            window.__mock.audioPlays++;
+            return Promise.resolve();
+          }
+        });
+      };
+    });
+
+    const exampleTranslation = page.locator('.example-box .translation-control').first();
+    const row = page.locator('tr:has(.drill-listen-btn)').first();
+    const model = row.locator('.drill-listen-btn');
+    const savedAudio = row.locator('.play-recording-btn');
+    const translation = row.locator('.translation-control');
+    await exampleTranslation.locator('.translation-trigger').click();
+    await row.locator('.drill-record-btn').click();
+    const checkBusy = async state => {
+      const report = await exampleTranslation.evaluate(control => ({
+        keys: window.__mock.checkTranslationMenuBlocked(control),
+        disabled: [...control.querySelectorAll('button.translation-language-option')].every(button => button.disabled)
+      }));
+      check(report.disabled && report.keys && Object.values(report.keys).every(Boolean),
+        `P9.6 translation blocked during ${state}: ${JSON.stringify(report)}`);
+    };
+    await checkBusy('preparation');
+    await page.evaluate(() => {
+      const options = window.__mock.p96Recording;
+      options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
+    });
+    await checkBusy('recording');
+    await page.evaluate(() => {
+      window.__mock.p96Recording.onComplete({
+        recordingStarted: true, hasValidStt: true, raw: 'もう八時半です。出かけてください。',
+        hasAudio: true, url: 'blob:p96-check-page-audio'
+      });
+    });
+
+    const verifySelection = async (label, button, language, expected) => {
+      const playing = () => button.evaluate(element => element.classList.contains('is-playing'));
+      const before = await page.evaluateHandle(() => ({
+        utterance: window.__mock.lastUtterance, audio: window.__mock.p96Audio,
+        cancels: window.__mock.cancels, plays: window.__mock.audioPlays
+      }));
+      const unchanged = () => page.evaluate(state => window.__mock.lastUtterance === state.utterance &&
+        window.__mock.p96Audio === state.audio && window.__mock.cancels === state.cancels &&
+        window.__mock.audioPlays === state.plays, before);
+      try {
+        check(await playing(), `P9.6 ${label} must be playing`);
+        await translation.locator('.translation-trigger').click();
+        check(await unchanged(), `P9.6 ${label} continues when opening the menu`);
+        await translation.locator(`button.translation-language-option[data-language="${language}"]`).click();
+        const tip = translation.locator('.tooltip-tip');
+        check(await tip.getAttribute('lang') === language && await tip.textContent() === expected,
+          `P9.6 ${label} translation updates`);
+        check(await playing() && await unchanged(), `P9.6 ${label} continues after selecting a language`);
+      } finally {
+        await before.dispose();
+      }
+    };
+
+    await verifySelection('Auto-Compare model', model, 'it', 'Sono già le otto e mezza. Per favore, esci.');
+    await page.evaluate(() => window.__mock.lastUtterance._emit('end'));
+    await page.waitForFunction(() => Boolean(window.__mock.p96Audio));
+    await verifySelection('Auto-Compare recording', savedAudio, 'fr', 'Il est déjà huit heures et demie. Sors, s’il te plaît.');
+    await page.evaluate(() => window.__mock.p96Audio.onended());
+    // A newly completed relay has the same 150 ms stop-button debounce as manual playback.
+    await page.waitForTimeout(160);
+    await savedAudio.click();
+    await verifySelection('saved recording', savedAudio, 'en', 'It is already eight-thirty. Please go out.');
+    await page.evaluate(() => window.__mock.p96Audio.onended());
+    check(!await savedAudio.evaluate(button => button.classList.contains('is-playing')), 'P9.6 saved-audio controls restore on natural end');
   }
 
   check(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join('; ')}`);

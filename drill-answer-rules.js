@@ -45,7 +45,8 @@ window.DrillAnswer = (() => {
     }
     function formAllowed(text, style = document.querySelector('#speechStyleControl [aria-pressed="true"]')?.dataset.value || 'formal', japanese) {
         if (japanese) {
-            const { question, candidates, normalize, normalizedInput } = japanese;
+            const { question, candidates, normalize, normalizedInput, confirmation } = japanese;
+            if (style === 'formal' && confirmation === true) return true;
             if (style === 'casual' && question) {
                 return !/か[?？]*$/.test(normalizedInput)
                     || candidates.some(candidate => normalize(candidate) === normalizedInput);
@@ -236,11 +237,11 @@ window.DrillAnswer = (() => {
         }
         const candidateList = Array.isArray(candidates) ? candidates : [];
         if (japanese) {
-            const { style, question } = japanese;
+            const { style, question, confirmation } = japanese;
             if (isResponseWordOnly(raw, { negativeOnly: true })) {
                 return { judgment: 'incomplete', reason: 'response_word_only' };
             }
-            if (!formAllowed(raw, style, { question, candidates: candidateList, normalize, normalizedInput })) {
+            if (!formAllowed(raw, style, { question, confirmation, candidates: candidateList, normalize, normalizedInput })) {
                 return { judgment: 'mismatch', reason: 'format_constraint' };
             }
         }

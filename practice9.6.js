@@ -197,11 +197,14 @@ function normalizeDr23aKaishi(text,rowId){
 }
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');}
+function normalizeToken(text,style){
+ const value=DrillAnswer.stripSpeechFillers(hira(text).replace(/[\[\]⊖]/g,'').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');
+ return style==='informal'?value:value.replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');
+}
 function normalizeAnswerToken(text,r){
  let value=normalizeDr23aKaishi(text,r?.id);
  if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/ですよ/gu,'です').replace(/(ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
- return normalizeToken(value);
+ return normalizeToken(value,r?.style);
 }
 function normalize(text){return normalizeToken(text);}
 
@@ -262,27 +265,27 @@ const sections=[
   title:'Drill 3: Vませんでした (Past) vs Vていません (ているPresent)',
   instruction:'Use Vませんでした for yesterday and まだVていません for something not done today.',
   example:[
-    {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
+    {id:'dr3-ex-q',kind:'Q',qa:'question',question:true,clauseKinds:['confirmation','question'],compactSep:true,negCueIndex:2,cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
     {id:'dr3-ex-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。','いいえ、まだです。','まだです。']}}
    ],
   cards:[
    [
-    {id:'dr3-1-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','shinbun','yomu'],cueMarkup:'きのう/新聞/読む⊖',model:'きのう、新聞を、読みませんでしたね。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。']}},
+    {id:'dr3-1-q1',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,cueIds:['kinou','shinbun','yomu'],cueMarkup:'きのう/新聞/読む⊖',model:'きのう、新聞を、読みませんでしたね。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。']}},
     {id:'dr3-1-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','yomu'],cueMarkup:'今日/もう/読む',model:'今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['今日は、もう、読みましたか。']}},
     {id:'dr3-1-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-2-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','inu_sanpo','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖',model:'きのう、いぬのさんぽを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。']}},
+    {id:'dr3-2-q1',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,cueIds:['kinou','inu_sanpo','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖',model:'きのう、いぬのさんぽを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。']}},
     {id:'dr3-2-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
     {id:'dr3-2-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-3-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','gym','undou_suru'],cueMarkup:'きのう/ジム/うんどうする⊖',model:'きのう、ジムで、うんどうしませんでしたね。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうしませんでしたね。','きのう、ジムで、うんどうを、しませんでしたね。']}},
+    {id:'dr3-3-q1',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,cueIds:['kinou','gym','undou_suru'],cueMarkup:'きのう/ジム/うんどうする⊖',model:'きのう、ジムで、うんどうしませんでしたね。',answerRule:{type:'exact',accepted:['きのう、ジムで、うんどうしませんでしたね。','きのう、ジムで、うんどうを、しませんでしたね。']}},
     {id:'dr3-3-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
     {id:'dr3-3-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','undou_suru'],cueMarkup:'いいえ/まだ/うんどうする⊖',model:'いいえ、まだ、うんどうしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、うんどうしていません。','いいえ、まだ、うんどうをしていません。','いいえ、まだです。','まだです。']}}
    ],
    [
-    {id:'dr3-4-q1',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,cueIds:['kinou','kazoku','hanasu'],cueMarkup:'きのう/かぞく/話す⊖',model:'きのう、かぞくと、話しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。']}},
+    {id:'dr3-4-q1',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,cueIds:['kinou','kazoku','hanasu'],cueMarkup:'きのう/かぞく/話す⊖',model:'きのう、かぞくと、話しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、かぞくと、話しませんでしたね。']}},
     {id:'dr3-4-q2',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,cueIds:['kyou','mou','hanasu'],cueMarkup:'今日/もう/話す',model:'今日は、もう、話しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、話しましたか。']}},
     {id:'dr3-4-a',kind:'A',qa:'answer',compactSep:true,negCueLast:true,cueIds:['iie','mada_notyet','hanasu'],cueMarkup:'いいえ/まだ/話す⊖',model:'いいえ、まだ、話していません。',answerRule:{type:'exact',accepted:['いいえ、まだ、話していません。','いいえ、まだです。','まだです。']}}
    ]
@@ -409,9 +412,9 @@ function styledCandidate(candidate,style,spec){
  value=value.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
  return value;
 }
-const NEG_RESPONSE_WORDS=['いいえ','いえ','ううん','いや'];
+const NEG_RESPONSE_WORDS={formal:['いいえ','いいや'],informal:['いいえ','いや'],casual:['ううん','いや']};
 const POS_RESPONSE_WORDS=['はい','うん'];
-const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|いえ|ううん|いや)[、,\s]*/u;
+const LEADING_NEG_RESPONSE_RE=/^(?:いいえ|いいや|いえ|ううん|いや)[、,\s]*/u;
 const LEADING_POS_RESPONSE_RE=/^(?:はい|うん)[、,\s]*/u;
 function styleAnswerCandidates(spec,style){
  const baseSource=spec.answerRule?.accepted||[];
@@ -419,10 +422,10 @@ function styleAnswerCandidates(spec,style){
   ? DrillAnswer.expandDestinationParticles(baseSource,spec.destinationParticles)
   : baseSource;
  let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
- if(spec.question&&style==='informal'){
+ if(spec.question&&!spec.confirmation&&style==='informal'){
   candidates.push(...candidates.map(v=>v.replace(/？$/u,'か？')));
  }
- if(String(spec.id||'').startsWith('dr1-')&&style!=='formal'){
+ if(String(spec.id||'').startsWith('dr1-')&&style==='casual'){
   const expanded=[];
   for(const v of candidates){
    expanded.push(v);
@@ -439,7 +442,8 @@ function styleAnswerCandidates(spec,style){
   for(const v of candidates){
    expanded.push(v);
    if(/まだ(?:だよ|だ)?。/u.test(v)){
-    for(const first of ['まだ。','まだだ。','まだだよ。']){
+    const firstClauses=style==='informal'?['まだ。','まだだ。']:['まだ。','まだだ。','まだだよ。'];
+    for(const first of firstClauses){
      expanded.push(v.replace(/まだ(?:だよ|だ)?。/u,first));
     }
    }
@@ -450,14 +454,10 @@ function styleAnswerCandidates(spec,style){
   candidates.push(...candidates.map(v=>v.replace(/(?<!何)を[、,]?(?=食べ|作|しめ|かえし|かり|飲|読|し|そうじ|書|せんたく|おぼえ|はじめ|見|きっ|わすれ|かっ|もって)/gu,'')));
  }
  if(spec.qa==='answer'&&spec.cueIds?.[0]==='iie'){
-  const expanded=[...candidates];
-  for(const v of candidates){
-   const body=v.replace(LEADING_NEG_RESPONSE_RE,'');
-   if(!body)continue;
-   expanded.push(body);
-   for(const rw of NEG_RESPONSE_WORDS)expanded.push(rw+'、'+body);
-  }
-  candidates=expanded;
+  candidates=candidates.flatMap(value=>{
+   const body=value.replace(LEADING_NEG_RESPONSE_RE,'');
+   return body?[body,...NEG_RESPONSE_WORDS[style].map(word=>word+'、'+body)]:[];
+  });
  }else if(spec.qa==='answer'&&spec.cueIds?.[0]==='hai'){
   const expanded=[...candidates];
   for(const v of candidates){
@@ -490,7 +490,10 @@ function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
 }));}
 function classifyAnswer(raw,r){
  if(!r||r.unselected||!r.answerRule)return null;
- const rawAccepted=r.answerRule.accepted||[];
+ const registered=r.answerRule.accepted||[];
+ const rawAccepted=r.style==='formal'&&r.clauseKinds?.[0]==='confirmation'&&r.clauseKinds?.[1]==='question'
+  ?registered.flatMap(candidate=>[candidate,candidate.replace('。','？')])
+  :registered;
  const candidates=r.question
   ?[...new Set(rawAccepted.flatMap(c=>{const base=String(c).replace(/[?？。]+$/u,'');return [c,base,base+'？'];}))]
   :rawAccepted;
@@ -503,7 +506,9 @@ function classifyAnswer(raw,r){
  return DrillAnswer.classifyThreeStage(
   raw,
   candidates,
-  normalizeForAnswer
+  normalizeForAnswer,
+  undefined,
+  {japanese:{style:r.style,question:r.question,confirmation:r.confirmation}}
  );
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
@@ -729,15 +734,7 @@ function markPlaying(b) {
     }
 
     playButton = b;
-    if (b.classList.contains('play-recording-btn') || b.classList.contains('drill-listen-btn')) {
-        setDrillStopIcon(b);
-        sync();
-        return;
-    }
-
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+    setDrillStopIcon(b);
     sync();
 }
 
@@ -1103,11 +1100,13 @@ function diffTokens(text,style=speechStyle,rowId='') {
   for(const c of normalizeDiffChunk(unit))tokens.push({value:c,start:i,end});
   i=end;
  }
- const tail=tokens.length;
- if(tail>=2&&tokens[tail-2].value==='よ'&&tokens[tail-1].value==='ね'&&(tail<3||tokens[tail-3].value!=='か')){
-  tokens.splice(tail-2,2);
- }else if(tail>=1&&(tokens[tail-1].value==='よ'||tokens[tail-1].value==='ね')&&(tail<2||tokens[tail-2].value!=='か')){
-  tokens.splice(tail-1,1);
+ if(style!=='informal'){
+  const tail=tokens.length;
+  if(tail>=2&&tokens[tail-2].value==='よ'&&tokens[tail-1].value==='ね'&&(tail<3||tokens[tail-3].value!=='か')){
+   tokens.splice(tail-2,2);
+  }else if(tail>=1&&(tokens[tail-1].value==='よ'||tokens[tail-1].value==='ね')&&(tail<2||tokens[tail-2].value!=='か')){
+   tokens.splice(tail-1,1);
+  }
  }
  if(style==='casual'){
   const joined=tokens.map(t=>t.value).join('');
@@ -1161,7 +1160,7 @@ function showResult(key,notice='') {
  if(value?.raw?.trim()){
   const rawDisplayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'9.6'});
   const displayed=normalizeDr23aKaishi(rawDisplayed,v.r.id);
-  const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
+  const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,confirmation:value.confirmation??v.r.confirmation,clauseKinds:value.clauseKinds??v.r.clauseKinds,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
   if(!value.style){value.judgment=judgment;value.status=judgment;}
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
   else if(judgment==='incomplete'){
@@ -1266,9 +1265,11 @@ function createTranslationControl(key,getText,visible=true){
   if(!parent.hidden&&host.isConnected)window.DrillTooltips?.position(host,tip);
  };
  TRANSLATION_LANGUAGES.forEach(language=>{
-  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.setAttribute('aria-pressed','false');
+  const option=node('button','translation-language-option',language.label);option.type='button';option.dataset.language=language.id;option.dataset.keepPlayback='true';option.setAttribute('aria-pressed','false');
   option.addEventListener('click',event=>{
-   event.stopPropagation();translationLanguage=language.id;
+   event.stopPropagation();
+   if(session||preparing)return;
+   translationLanguage=language.id;
    try{localStorage.setItem(TRANSLATION_STORAGE_KEY,language.id);}catch(_){}
    closeTranslationMenus();refreshTranslationControls();
   });menu.append(option);
@@ -1501,8 +1502,11 @@ function sync() {
         if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
         const voiceBtn = $('voiceDropdownBtn');
         if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
-        closeTranslationMenus();
     }
+    if (recBusy) closeTranslationMenus();
+    document.querySelectorAll('.translation-language-option').forEach(option => {
+        option.disabled = recBusy;
+    });
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {
@@ -1609,7 +1613,7 @@ function record(key,r) {
     const raw=String(res.raw??'');
     const classification=raw.trim()?classifyAnswer(raw,r):null;
     const judgment=classification?.judgment||null;
-    saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,reason:classification?.reason||null,status:judgment});
+    saved.set(key,{url:nextUrl,raw,modelText:r.text,modelHira:r.hira,style:r.style,question:r.question,confirmation:r.confirmation,clauseKinds:r.clauseKinds,answerCandidates:[...(r.answerRule?.accepted||[])],judgment,reason:classification?.reason||null,status:judgment});
     showResult(key,res.notice);
     sync();
     if(autoplay&&res.hasAudio){

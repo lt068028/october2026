@@ -441,23 +441,20 @@ for (const [contracted, full] of [
   check(dNon23 && dNon23.cost > 0 && dNon23.red.size > 0,
     'findDiff must NOT treat 開始に as かえしに outside dr2-3-a');
 
-  // Dr2-5 response-word polarity: omitted or negative words (いいえ/いえ/ううん/いや) accepted; Dr2 A まだ/まだだ/まだだよ + optional ね
+  // Dr2–5: style-specific negative responses and permitted first clauses
   for (const [rowId, style, sample] of [
     ['dr2-1-a', 'formal', 'まだです 今電話します'],
     ['dr2-1-a', 'casual', 'まだだよ 今電話するね'],
     ['dr2-1-a', 'casual', 'まだだ 今電話するね'],
     ['dr2-1-a', 'casual', 'まだだ 今電話する'],
     ['dr2-1-a', 'informal', 'まだ 今電話する'],
-    ['dr2-1-a', 'informal', 'まだだよ 今電話するね'],
     ['dr2-2-a', 'casual', 'まだ 今閉める'],
     ['dr2-2-a', 'casual', 'ううん まだ 今閉める'],
     ['dr2-2-a', 'casual', 'いや まだだ 今閉めるね'],
     ['dr2-3-a', 'casual', 'まだだよ 今開始に行くね'],
     ['dr2-3-a', 'casual', 'まだ 今返しに行く'],
-    ['dr2-4-a', 'casual', 'いえ まだだよ 今借りに行くね'],
     ['dr3-4-a', 'formal', 'まだ話していません'],
     ['dr4-4-a', 'formal', 'まだ始めていません'],
-    ['dr5-4-a', 'casual', 'いいえ 持ってきてない'],
     ['dr5-4-a', 'formal', '持ってきていません'],
     ['dr5-4-a', 'informal', 'いいえ 持ってきていない'],
   ]) {
@@ -469,8 +466,11 @@ for (const [contracted, full] of [
       `Response-word / Dr2 flexibility ${rowId}/${style} "${sample}" findDiff should be 0`);
   }
 
-  // Polarity contradiction guard: affirmative response words (はい / うん) on negative answers must be Mismatch
+  // Responses with forbidden particles, word choice, or polarity must be Mismatch
   for (const [rowId, style, badSample] of [
+    ['dr2-1-a', 'informal', 'まだだよ 今電話するね'],
+    ['dr2-4-a', 'casual', 'いえ まだだよ 今借りに行くね'],
+    ['dr5-4-a', 'casual', 'いいえ 持ってきてない'],
     ['dr2-4-a', 'casual', 'はい まだだよ 今借りに行くね'],
     ['dr2-4-a', 'casual', 'うん まだだよ 今借りに行くね'],
     ['dr2-2-a', 'casual', 'うん まだだよ 今閉めるね'],
@@ -481,6 +481,7 @@ for (const [contracted, full] of [
     ['dr5-4-a', 'casual', 'うん 持ってきてない'],
     ['dr5-4-a', 'formal', 'はい'],
     ['dr5-4-a', 'casual', 'うん'],
+    ['dr2-2-a', 'casual', 'いえ'],
   ]) {
     const { r } = getP96Row(rowId, style);
     check(p96.classifyAnswer(badSample, r)?.judgment === 'mismatch',
@@ -491,7 +492,7 @@ for (const [contracted, full] of [
   for (const [rowId, style, solo] of [
     ['dr2-1-a', 'casual', 'ううん'],
     ['dr2-1-a', 'formal', 'いいえ'],
-    ['dr2-2-a', 'casual', 'いえ'],
+    ['dr2-2-a', 'casual', 'いいや'],
     ['dr3-4-a', 'formal', 'いいえ'],
     ['dr4-4-a', 'casual', 'ううん'],
     ['dr5-4-a', 'informal', 'いや'],
@@ -509,7 +510,7 @@ for (const [contracted, full] of [
     );
     check(posCands.includes('もう、食べました。') && posCands.includes('はい、もう、食べました。') && posCands.includes('うん、もう、食べました。'),
       `Affirmative polarity must include omitted/はい/うん: ${JSON.stringify(posCands)}`);
-    check(!posCands.some(c => /^(?:いいえ|いえ|ううん|いや)/.test(c)),
+    check(!posCands.some(c => /^(?:いいえ|いいや|いえ|ううん|いや)/.test(c)),
       `Affirmative polarity must NOT include negative response words: ${JSON.stringify(posCands)}`);
   }
 
@@ -546,12 +547,12 @@ for (const [contracted, full] of [
     ['dr1-2-q', 'casual', 'もう12時だよね 昼ご飯 食べて'],
     ['dr1-2-q', 'casual', 'もう12時だ 昼ご飯 食べて'],
     ['dr1-2-q', 'casual', 'もう12時だよ 昼ご飯 食べて'],
-    ['dr1-2-q', 'informal', 'もう12時だね 昼ご飯を食べて'],
+    ['dr1-2-q', 'informal', 'もう12時だ 昼ご飯を食べて'],
     ['dr1-1-q', 'casual', 'もう8時半だね 出かけて'],
     ['dr1-3-q', 'casual', 'もう5時だね うちへ帰って'],
     ['dr1-4-q', 'casual', 'もう9時だよね お風呂に入って'],
     ['dr1-1-a', 'casual', 'まだ8時半だね もうちょっと家にいるよ'],
-    ['dr1-2-a', 'informal', 'まだ12時だね もうちょっと仕事する'],
+    ['dr1-2-a', 'informal', 'まだ12時だ もうちょっと仕事する'],
   ]) {
     const { r } = getP96Row(rowId, style);
     check(p96.classifyAnswer(sample, r)?.judgment === 'accepted',
@@ -565,11 +566,47 @@ for (const [contracted, full] of [
     check(p96.classifyAnswer('もう12時だね 昼ご飯 食べた', dr12qC)?.judgment === 'mismatch',
       'Dr1-2 Q casual 食べた must be mismatch (2nd sentence imperative required)');
     const { r: dr12qI } = getP96Row('dr1-2-q', 'informal');
-    check(p96.classifyAnswer('もう12時だね 昼ご飯を食べた', dr12qI)?.judgment === 'mismatch',
+    check(p96.classifyAnswer('もう12時だ 昼ご飯を食べた', dr12qI)?.judgment === 'mismatch',
       'Dr1-2 Q informal 食べた must be mismatch');
   }
 
-  // Dr3-1 q1 & q2 split regression checks
+  // Informal clause boundaries, response vocabulary and partial answers.
+{
+  for (const [id, sample] of [
+    ['dr1-2-q', 'もう12時だね 昼ご飯を食べて'],
+    ['dr1-2-a', 'まだ12時だね。もうちょっと仕事する'],
+    ['dr2-1-a', 'まだだよ。今電話する']
+  ]) {
+    const { r } = getP96Row(id, 'informal');
+    check(p96.classifyAnswer(sample, r)?.judgment === 'mismatch', `Informal particle must mismatch: ${sample}`);
+    const diff = p96.findDiff(sample, r.answerRule.accepted, r.style, r.id);
+    check([...diff.red].some(index => /[よね]/.test(diff.chars[index])), `Informal particle must appear in diff: ${sample}`);
+  }
+  const { r } = getP96Row('dr2-1-a', 'informal');
+  for (const sample of ['まだ', 'まだだ']) {
+    check(p96.classifyAnswer(sample, r)?.judgment === 'incomplete', `D2 first clause is incomplete: ${sample}`);
+    check(p96.classifyAnswer(sample + '。今電話する', r)?.judgment === 'accepted', `D2 complete reply: ${sample}`);
+  }
+  for (const sample of ['まだだ。今電話した', 'まだ。今閉める']) {
+    check(p96.classifyAnswer(sample, r)?.judgment === 'mismatch', `D2 wrong action or tense: ${sample}`);
+  }
+  for (const [style, accepted, rejected] of [
+    ['formal', ['いいえ', 'いいや'], ['ううん', 'いや']],
+    ['informal', ['いいえ', 'いや'], ['ううん', 'いいや']],
+    ['casual', ['ううん', 'いや'], ['いいえ', 'いいや']]
+  ]) {
+    const { r } = getP96Row('dr2-1-a', style);
+    const body = style === 'formal' ? 'まだです。今電話します' : 'まだだ。今電話する';
+    for (const word of accepted) check(p96.classifyAnswer(word + '、' + body, r)?.judgment === 'accepted',
+      `P9.6 accepted ${style} response: ${word}`);
+    for (const word of rejected) check(p96.classifyAnswer(word + '、' + body, r)?.judgment === 'mismatch',
+      `P9.6 rejected ${style} response: ${word}`);
+    for (const word of [...accepted, ...rejected]) check(p96.classifyAnswer(word + '。', r)?.reason === 'response_word_only',
+      `P9.6 standalone ${word} must be incomplete in ${style}`);
+  }
+}
+
+// Dr3-1 q1 & q2 split regression checks
   const { r: dr31q1 } = getP96Row('dr3-1-q1', 'formal');
   check(p96.classifyAnswer('きのう、新聞を、読みませんでしたね。', dr31q1)?.judgment === 'accepted', 'Dr3-1 q1 exact accepted');
   check(p96.classifyAnswer('きのう、新聞を、読みませんでしたね？', dr31q1)?.judgment === 'accepted', 'Dr3-1 q1 with ？ accepted');
@@ -588,6 +625,37 @@ for (const [contracted, full] of [
   const d31q2 = p96.findDiff(mis31q2, dr31q2.answerRule.accepted, 'formal');
   const m31q2 = p96.copyRawWithMissingMarkers(mis31q2, d31q2);
   check(m31q2 === '今日＿もう読みましたか', `Dr3-1 q2 marked copy expected "今日＿もう読みましたか", got "${m31q2}"`);
+}
+
+// Classify all four D3 pairs and the mixed Example with explicit speech-act metadata.
+{
+  for (let number = 1; number <= 4; number++) {
+    const q1Id = `dr3-${number}-q1`;
+    const q2Id = `dr3-${number}-q2`;
+    const { r: confirmation } = getP96Row(q1Id, 'formal');
+    const { r: question } = getP96Row(q2Id, 'formal');
+    const withQuestionMark = text => text.replace(/。$/, '？');
+    check(p96.classifyAnswer(confirmation.text, confirmation)?.judgment === 'accepted' &&
+      p96.classifyAnswer(withQuestionMark(confirmation.text), confirmation)?.judgment === 'accepted',
+    `D3 confirmation accepts both endings: ${q1Id}`);
+    check(p96.classifyAnswer(question.text.replace(/か。$/, '？'), question)?.judgment === 'mismatch',
+      `D3 normal Formal question requires か: ${q2Id}`);
+    const { r: informal } = getP96Row(q2Id, 'informal');
+    const { r: casual } = getP96Row(q2Id, 'casual');
+    check(p96.classifyAnswer(informal.text.replace(/？$/, 'か？'), informal)?.judgment === 'accepted',
+      `D3 Informal question permits registered か: ${q2Id}`);
+    check(p96.classifyAnswer(casual.text.replace(/？$/, 'か？'), casual)?.judgment === 'mismatch',
+      `D3 Casual question rejects か: ${q2Id}`);
+  }
+  p96.setStyle('formal');
+  const spec = p96.sections[2].example[0];
+  const example = p96.makeRow(spec.id, spec);
+  const body = example.text.replace(/[\[\]]/g, '');
+  check(p96.classifyAnswer(body, example)?.judgment === 'accepted' &&
+    p96.classifyAnswer(body.replace('ね。', 'ね？'), example)?.judgment === 'accepted',
+  'D3 mixed Example accepts its first confirmation with either punctuation');
+  check(p96.classifyAnswer(body.replace(/か。$/, '？'), example)?.judgment === 'mismatch',
+    'D3 mixed Example still requires か in the final clause');
 }
 
 // Item 3: Drill 3 3-row structure invariant checks (4 cards x 3 rows, 今日は、もう〜, ⊖ placement)
