@@ -80,7 +80,7 @@ function addCommonMocks(page) {
     const mockVoices = [
       { name: 'Google 日本語', lang: 'ja-JP', localService: false, default: true, voiceURI: 'Google 日本語' },
       { name: 'Google Deutsch', lang: 'de-DE', localService: false, default: false, voiceURI: 'Google Deutsch' },
-      { name: 'Google Deutsch (AT)', lang: 'de-AT', localService: false, default: false, voiceURI: 'Google Deutsch (AT)' },
+      { name: 'Microsoft Michael', lang: 'de-AT', localService: true, default: false, voiceURI: 'Microsoft Michael' },
       { name: 'Google Deutsch (CH)', lang: 'de-CH', localService: false, default: false, voiceURI: 'Google Deutsch (CH)' }
     ];
     class MockUtterance {
@@ -566,6 +566,9 @@ async function runD00Smoke(browser, port) {
   const modeInfo = await page.evaluate(() => {
     const deModel = document.querySelector('#drillsContainer .example-model-cell .model-text')?.textContent || '';
     document.querySelector('#germanVarietyControl button[data-value="AT"]').click();
+    const atVoice = document.getElementById('voiceSelect').value;
+    const atNotice = document.getElementById('voiceRegionNotice');
+    const atVoiceNotice = !atNotice.hidden && atNotice.textContent.includes('Google Deutsch (de-DE)');
     const atActive = document.querySelector('#germanVarietyControl button[data-value="AT"]').getAttribute('aria-pressed');
     document.querySelector('#germanVarietyControl button[data-value="CH"]').click();
     const chActive = document.querySelector('#germanVarietyControl button[data-value="CH"]').getAttribute('aria-pressed');
@@ -587,9 +590,11 @@ async function runD00Smoke(browser, port) {
     autoRec.click();
     autoPlay.click();
 
-    return { deModel, atActive, chActive, engAltLines, deAltLinesRestored, recInactive, playInactive };
+    return { deModel, atActive, atVoice, atVoiceNotice, chActive, engAltLines, deAltLinesRestored, recInactive, playInactive };
   });
   ok(modeInfo.atActive === 'true' && modeInfo.chActive === 'true', 'Variety switches across DE / AT / CH');
+  ok(modeInfo.atVoice === 'Google Deutsch' && modeInfo.atVoiceNotice,
+    'AT prefers high-quality de-DE over local de-AT and explains the selected voice');
   ok(modeInfo.engAltLines === 0 && modeInfo.deAltLinesRestored >= 2, `English Cues hides .uebung-cue-alt-line (${modeInfo.engAltLines}) and German restores (${modeInfo.deAltLinesRestored})`);
   ok(modeInfo.recInactive && modeInfo.playInactive, 'Autostop / Auto-Compare OFF toggle .inactive-mode');
 

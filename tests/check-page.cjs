@@ -424,6 +424,130 @@ async function runPageCheck(browser, port, pageFile) {
     isGerman: document.body.classList.contains('uebung00-page') || document.body.classList.contains('uebung11-page') || (document.documentElement.lang || '').toLowerCase().startsWith('de')
   }));
 
+  if (pageMeta.isGerman && ['uebung0.0.html', 'uebung1.1.html'].includes(pageFile)) {
+    const voiceReport = await page.evaluate(isD00 => {
+      const storageKey = 'october2026.german.selectedVoiceName.v2';
+      const select = document.getElementById('voiceSelect');
+      const notice = document.getElementById('voiceRegionNotice');
+      const synth = window.speechSynthesis;
+      const originalGetVoices = synth.getVoices;
+      const originalStart = window.DrillAudio.startRecordingSession;
+      const specialVoices = [
+        { name: 'Microsoft Michael', lang: 'de-AT', localService: true },
+        { name: 'Microsoft Swiss', lang: 'de-CH', localService: true },
+        { name: 'Google Deutsch-local', lang: 'de-AT', localService: false },
+        { name: 'Swiss Neural', lang: 'de-CH', localService: true },
+        { name: 'Google Deutsch', lang: 'de-DE', localService: false },
+        { name: 'Austrian Natural', lang: 'de-AT', localService: true },
+        { name: 'Austrian Online Variant', lang: 'de-Latn-AT', localService: false }
+      ];
+      const refresh = voices => {
+        synth.getVoices = () => voices;
+        synth.onvoiceschanged();
+      };
+      const switchVariety = variety => document.querySelector(`#germanVarietyControl button[data-value="${variety}"]`).click();
+      const restore = () => {
+        synth.getVoices = originalGetVoices;
+        synth.onvoiceschanged();
+        switchVariety('DE');
+      };
+      const readPlayback = () => {
+        const listen = document.querySelector('#drillsContainer .ex-audio-btn');
+        const expectedText = listen.closest('tr').querySelector('.example-model-cell .model-text').textContent.trim();
+        listen.click();
+        const utterance = window.__mock.lastUtterance;
+        const result = { voice: utterance.voice?.name ?? null, lang: utterance.lang, rate: utterance.rate,
+          textMatches: utterance.text === expectedText, locked: select.disabled };
+        utterance._emit('end');
+        return { ...result, restored: !select.disabled && select.value === (result.voice ?? '') };
+      };
+      const regionalNotice = () => ({ hidden: notice.hidden, text: notice.textContent });
+      const readStt = () => {
+        let lang;
+        window.DrillAudio.startRecordingSession = options => {
+          lang = options.lang;
+          options.onComplete({ recordingStarted: false, stopReason: 'aborted' });
+        };
+        document.querySelector('#drillsContainer .drill-record-btn').click();
+        return { lang, enabled: !select.disabled };
+      };
+
+      try {
+        switchVariety('AT');
+        refresh(specialVoices);
+        const ranking = [...select.options].map(option => option.value);
+        const native = { name: select.value, notice: regionalNotice() };
+        refresh(specialVoices.slice(0, 5));
+        const fallback = { name: select.value, notice: regionalNotice(), playback: readPlayback(), stt: readStt() };
+        document.querySelector(`#${isD00 ? 'drill2' : 'drill3'} .drill-listen-btn`).click();
+        const regionalUtterance = window.__mock.lastUtterance;
+        fallback.regionalDrill = {
+          text: regionalUtterance.text, voice: regionalUtterance.voice?.name, lang: regionalUtterance.lang
+        };
+        regionalUtterance._emit('end');
+        refresh(specialVoices.slice(0, 4));
+        const otherQuality = select.value;
+        refresh(specialVoices.slice(0, 3));
+        const local = select.value;
+        refresh([specialVoices[1]]);
+        const otherLocal = select.value;
+        refresh(specialVoices.slice(0, 5));
+        switchVariety('CH');
+        const swiss = { name: select.value, notice: regionalNotice(), playback: readPlayback(), stt: readStt() };
+        select.value = 'Microsoft Michael';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        const manual = { name: select.value, saved: localStorage.getItem(storageKey), notice: regionalNotice(), playback: readPlayback() };
+        refresh(specialVoices.slice(1, 5));
+        const missing = { name: select.value, saved: localStorage.getItem(storageKey) };
+        refresh(specialVoices.slice(0, 5));
+        const returned = select.value;
+        switchVariety('AT');
+        const matchingManual = { name: select.value, notice: regionalNotice() };
+
+        refresh([{ name: 'English', lang: 'en-US', localService: true }]);
+        const noVoice = { notice: regionalNotice(), playback: readPlayback(),
+          warning: !document.getElementById('germanTtsNotice').hidden };
+        return { ranking, native, fallback, otherQuality, local, otherLocal, swiss, manual, missing, returned, matchingManual, noVoice };
+      } finally {
+        window.DrillAudio.startRecordingSession = originalStart;
+        // Restore the default profile, including the in-memory manual preference.
+        select.value = '';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        restore();
+      }
+    }, pageFile === 'uebung0.0.html');
+    const { ranking, native, fallback, otherQuality, local, otherLocal, swiss, manual, missing, returned, matchingManual, noVoice } = voiceReport;
+    check(ranking.join('|') === ['Austrian Natural', 'Austrian Online Variant', 'Google Deutsch', 'Swiss Neural',
+      'Microsoft Michael', 'Google Deutsch-local', 'Microsoft Swiss'].join('|'), `German voice ranking: ${ranking}`);
+    check(native.name === 'Austrian Natural' && native.notice.hidden, 'Exact Austrian Natural outranks regional variant and hides notice');
+    check(fallback.name === 'Google Deutsch' && !fallback.notice.hidden && fallback.notice.text.includes('de-AT') &&
+      fallback.notice.text.includes('Google Deutsch (de-DE)'), 'AT regional notice uses actual DE voice despite an available native local voice');
+    const atText = pageFile === 'uebung0.0.html' ? 'Kaufst du heute Erdäpfel?' : 'Er fährt zum Spital.';
+    check(fallback.regionalDrill.text === atText && fallback.regionalDrill.voice === 'Google Deutsch' &&
+      fallback.regionalDrill.lang === 'de-DE', `AT Drill text stays regional: ${JSON.stringify(fallback.regionalDrill)}`);
+    check(otherQuality === 'Swiss Neural' && local === 'Microsoft Michael' && otherLocal === 'Microsoft Swiss',
+      'Automatic selection falls through other high quality, same-region local, then other German');
+    for (const [scenario, playback, voice, lang] of [
+      ['AT fallback', fallback.playback, 'Google Deutsch', 'de-DE'],
+      ['CH native', swiss.playback, 'Swiss Neural', 'de-CH'],
+      ['CH manual AT', manual.playback, 'Microsoft Michael', 'de-AT'],
+      ['AT system fallback', noVoice.playback, null, 'de-AT']
+    ]) {
+      check(playback.voice === voice && playback.lang === lang && playback.rate === 0.85 &&
+        playback.textMatches && playback.locked && playback.restored, `${scenario} playback: ${JSON.stringify(playback)}`);
+    }
+    check(fallback.stt.lang === 'de-AT' && fallback.stt.enabled && swiss.stt.lang === 'de-CH' && swiss.stt.enabled,
+      'STT uses the course locale and restores Voice controls');
+    check(swiss.name === 'Swiss Neural' && swiss.notice.hidden, 'CH native voice hides regional Info');
+    check(manual.saved === 'Microsoft Michael' && !manual.notice.hidden && manual.notice.text.includes('de-CH') &&
+      manual.notice.text.includes('Microsoft Michael (de-AT)'), 'Manual local choice overrides ranking, persists, and reports region difference');
+    check(missing.name === 'Swiss Neural' && missing.saved === 'Microsoft Michael' && returned === 'Microsoft Michael' &&
+      matchingManual.name === 'Microsoft Michael' && matchingManual.notice.hidden,
+      'Missing saved voice falls back temporarily and returns on voiceschanged; manual voice persists across varieties');
+    check(noVoice.notice.hidden && noVoice.warning, 'No German voices show startup Warning without regional Info');
+    metrics.germanVoices = voiceReport;
+  }
+
   // =========================================================================
   // 1. Global Settings full button sweep & static UI contract
   // =========================================================================

@@ -1061,41 +1061,33 @@ function initGermanDrill() {
     function getGermanVoices() {
         if (!window.speechSynthesis) return [];
         return window.speechSynthesis.getVoices().filter(v =>
-            normalizeLang(v.lang).startsWith("de")
+            /^de(?:-|$)/.test(normalizeLang(v.lang))
         );
     }
 
-    function selectVoiceForVariety(variety) {
-        const targetLoc = targetLocaleForVariety(currentVariety).toLowerCase();
-        const germanVoiceTier = v => {
-            const name = v?.name || "";
-            const isExact = (v?.lang || "").toLowerCase().replace("_", "-") === targetLoc;
-            const isHighQuality = !/-local|-language/i.test(name) &&
-                (v?.localService === false || /-network|natural|neural|online|google/i.test(name));
-            if (isExact && isHighQuality) return 0;
-            if (isHighQuality) return 1;
-            if (isExact) return 2;
-            return 3;
-        };
-        const voices = getGermanVoices().slice().sort((a, b) => germanVoiceTier(a) - germanVoiceTier(b));
-        if (!voices.length) return null;
+    function voiceRegionLocale(lang) {
+        return normalizeLang(lang).match(/^de(?:-[a-z]{4})?-([a-z]{2}|[0-9]{3})(?:-|$)/)?.[1] || "";
+    }
 
-        if (preferredVoiceName) {
-            const found = voices.find(v => v.name === preferredVoiceName);
-            if (found) return found;
-        }
-
+    function rankedGermanVoices(variety) {
         const targetLocale = normalizeLang(targetLocaleForVariety(variety));
-        const localeMatch = voices.find(v => normalizeLang(v.lang) === targetLocale);
-        if (localeMatch) return localeMatch;
+        const targetRegion = voiceRegionLocale(targetLocale);
+        return getGermanVoices().map(voice => {
+            const locale = normalizeLang(voice.lang);
+            const region = voiceRegionLocale(locale);
+            const highQuality = !/-local|-language/i.test(voice.name) &&
+                (voice.localService === false || /-network|natural|neural|online|google/i.test(voice.name));
+            const sameRegion = region === targetRegion;
+            let tier = 4;
+            if (highQuality) tier = sameRegion ? 0 : region === "de" ? 1 : 2;
+            else if (sameRegion) tier = 3;
+            return { voice, tier, exact: locale === targetLocale };
+        }).sort((a, b) => a.tier - b.tier || Number(b.exact) - Number(a.exact))
+            .map(entry => entry.voice);
+    }
 
-        const startsMatch = voices.find(v => normalizeLang(v.lang).startsWith(targetLocale));
-        if (startsMatch) return startsMatch;
-
-        const deMatch = voices.find(v => normalizeLang(v.lang).startsWith("de-de"));
-        if (deMatch) return deMatch;
-
-        return voices[0];
+    function selectVoiceForVariety(variety, voices = rankedGermanVoices(variety)) {
+        return voices.find(voice => voice.name === preferredVoiceName) ?? voices[0] ?? null;
     }
 
     function updateVoiceSelector() {
@@ -1103,18 +1095,7 @@ function initGermanDrill() {
         const notice = document.getElementById("voiceRegionNotice");
         if (!select) return;
 
-        const targetLoc = targetLocaleForVariety(currentVariety).toLowerCase();
-        const germanVoiceTier = v => {
-            const name = v?.name || "";
-            const isExact = (v?.lang || "").toLowerCase().replace("_", "-") === targetLoc;
-            const isHighQuality = !/-local|-language/i.test(name) &&
-                (v?.localService === false || /-network|natural|neural|online|google/i.test(name));
-            if (isExact && isHighQuality) return 0;
-            if (isHighQuality) return 1;
-            if (isExact) return 2;
-            return 3;
-        };
-        const voices = getGermanVoices().slice().sort((a, b) => germanVoiceTier(a) - germanVoiceTier(b));
+        const voices = rankedGermanVoices(currentVariety);
         select.replaceChildren();
 
         if (!voices.length) {
@@ -1129,13 +1110,14 @@ function initGermanDrill() {
             });
         }
 
-        const chosen = selectVoiceForVariety(currentVariety);
+        const chosen = selectVoiceForVariety(currentVariety, voices);
         if (chosen) {
             select.value = chosen.name;
         }
 
-        const targetLocale = normalizeLang(targetLocaleForVariety(currentVariety));
-        const hasDirectLocale = voices.some(v => normalizeLang(v.lang) === targetLocale);
+        const targetLocale = targetLocaleForVariety(currentVariety);
+        const hasRegionalFallback = chosen &&
+            voiceRegionLocale(chosen.lang) !== voiceRegionLocale(targetLocale);
 
         if (notice) {
             const setInfoNotice = (msg) => {
@@ -1149,12 +1131,8 @@ function initGermanDrill() {
                 notice.setAttribute("aria-live", "polite");
                 notice.hidden = false;
             };
-            if (!voices.length) {
-                notice.replaceChildren();
-                notice.hidden = true;
-            } else if (!hasDirectLocale) {
-                const label = currentVariety === "AT" ? "de-AT (Austria)" : (currentVariety === "CH" ? "de-CH (Switzerland)" : "de-DE (Germany)");
-                setInfoNotice(`No native ${label} voice detected on this device. Using ${chosen ? chosen.name : "system voice"} with ${targetLocaleForVariety(currentVariety)} tag.`);
+            if (hasRegionalFallback) {
+                setInfoNotice(`Course locale: ${targetLocale}. Playback voice: ${chosen.name} (${chosen.lang.replace(/_/g, "-")}).`);
             } else {
                 notice.replaceChildren();
                 notice.hidden = true;
@@ -1191,14 +1169,10 @@ function initGermanDrill() {
         }
 
         const u = new SpeechSynthesisUtterance(text);
-        const locale = targetLocaleForVariety(currentVariety);
-        u.lang = locale;
-        u.rate = 0.85;
-
         const voice = selectVoiceForVariety(currentVariety);
-        if (voice) {
-            u.voice = voice;
-        }
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang.replace(/_/g, "-") : targetLocaleForVariety(currentVariety);
+        u.rate = 0.85;
 
         const playGen = playbackGeneration;
         const token = {
