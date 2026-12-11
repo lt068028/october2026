@@ -894,6 +894,25 @@ for (const style of ['formal', 'informal', 'casual']) {
   check(classify('いつもよ', ['いつも、よく飲む。'], informal, comparison)?.judgment === 'incomplete',
     'A lexical よ at the end of a candidate prefix must stay incomplete');
 
+  const ambiguousPrefixes = [
+    ['テストをするよ。', 'テストをする。よく復習する。'],
+    ['テストをするよ、', 'テストをする。よく復習する。'],
+    ['テストをするよ', 'テストをする。よく復習する。'],
+    ['テストをするね。', 'テストをする。ねこを見る。'],
+    ['テストをするよね、', 'テストをする。よねを読む。']
+  ];
+  for (const [sample, candidate] of ambiguousPrefixes) {
+    const result = classify(sample, [candidate], informal, comparison);
+    check(result?.judgment === 'mismatch' && result.reason === 'format_constraint',
+      `Explicit or sentence-final particle must take priority over a candidate prefix: ${sample}`);
+  }
+  check(classify('いつも、よく食べる。', ['いつも、よく飲む。'], informal, comparison)?.reason === 'no_candidate_prefix',
+    'Lexical よ in a different predicate must not be reported as a format constraint');
+  for (const sample of ['テストをする。よ', 'テストをする。よく']) {
+    check(classify(sample, ['テストをする。よく復習する。'], informal, comparison)?.judgment === 'incomplete',
+      `A lexical よ after an explicit sentence boundary must stay incomplete: ${sample}`);
+  }
+
   for (const particle of ['よ', 'ね', 'よね']) {
     p00.setStyle('informal');
     const row = p00.rowsFor(0)[0][0];

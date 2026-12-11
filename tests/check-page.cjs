@@ -861,9 +861,9 @@ async function runPageCheck(browser, port, pageFile) {
   check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
     `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
 
-  if (pageFile === 'uebung0.0.html') {
-    const firstExample = page.locator('#drillsContainer .example-box').first();
-    const listen = page.locator('#drillsContainer .drill-listen-btn').first();
+  if (['practice0.0.html', 'uebung0.0.html'].includes(pageFile)) {
+    const firstExample = page.locator('.example-box').first();
+    const listen = page.locator('.drill-listen-btn').first();
     const control = firstExample.locator('.translation-control');
     const trigger = control.locator('.translation-trigger');
     const menu = control.locator('.translation-language-menu');
@@ -873,20 +873,25 @@ async function runPageCheck(browser, port, pageFile) {
     const originalText = await tip.textContent();
 
     await listen.click();
-    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'D0.0 model audio must be playing before choosing a translation');
+    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'model audio must be playing before choosing a translation');
     await trigger.click();
-    check(await italian.isEnabled(), 'D0.0 Italian language option must be enabled during playback');
+    check(await italian.isEnabled(), 'Italian language option must be enabled during playback');
+    const utterance = await page.evaluateHandle(() => window.__mock.lastUtterance);
+    const cancels = await page.evaluate(() => window.__mock.cancels);
     await italian.click();
     check(await tip.getAttribute('lang') === 'it' && await tip.textContent() === 'Questo è un test.',
-      'D0.0 Example translation must update to Italian during playback');
-    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'Language selection must leave D0.0 model playback running');
-    check(await menu.evaluate(element => element.hidden), 'D0.0 language menu must close after selection');
+      'Example translation must update to Italian during playback');
+    check(await listen.evaluate(button => button.classList.contains('is-playing')), 'Language selection must leave model playback running');
+    check(await page.evaluate(active => window.__mock.lastUtterance === active, utterance) &&
+      await page.evaluate(() => window.__mock.cancels) === cancels, 'Language selection must not replace or cancel the active utterance');
+    await utterance.dispose();
+    check(await menu.evaluate(element => element.hidden), 'language menu must close after selection');
     metrics.playback.translationSelectedDuringPlay = true;
 
     await listen.click();
     await trigger.click();
     await menu.locator(`button.translation-language-option[data-language="${originalLanguage}"]`).click();
-    check(await tip.textContent() === originalText, 'D0.0 Example translation must return to the original language');
+    check(await tip.textContent() === originalText, 'Example translation must return to the original language');
   }
 
   if (pageFile === 'practice2.3.html') {

@@ -51,7 +51,7 @@ window.DrillAnswer = (() => {
                     || candidates.some(candidate => normalize(candidate) === normalizedInput);
             }
             if (style === 'informal') {
-                return !hasInformalFinalParticle(normalizedInput, candidates, normalize);
+                return !hasInformalFinalParticle(text, normalizedInput, candidates, normalize);
             }
         }
         if (style !== 'formal' || !/[?？]/.test(String(text))) return true;
@@ -60,17 +60,45 @@ window.DrillAnswer = (() => {
         return body.endsWith('か');
     }
 
-    function hasInformalFinalParticle(input, candidates, normalize) {
-        // Candidates identify clause ends even when STT omits punctuation.
-        // A literal match or prefix can contain the same kana as part of a word.
-        if (candidates.some(candidate => normalize(candidate).startsWith(input))) return false;
+    function hasInformalFinalParticle(text, input, candidates, normalize) {
+        const boundary = /([、,。.!！?？;；]+)/u;
+        const particle = /(?:よね|よ|ね)$/u;
+        const explicitEnds = new Set();
+        const inputBoundaries = new Set();
+        let inputPrefix = '';
+        const inputParts = String(text).split(boundary);
+        for (let i = 0; i + 1 < inputParts.length; i += 2) {
+            const part = normalize(inputParts[i]);
+            const withoutParticle = part.replace(particle, '');
+            if (withoutParticle && withoutParticle !== part) explicitEnds.add(inputPrefix + withoutParticle);
+            inputPrefix += part;
+            inputBoundaries.add(inputPrefix);
+        }
+
+        const isCandidatePrefix = candidates.some(candidate => normalize(candidate).startsWith(input));
         return candidates.some(candidate => {
+            const parts = String(candidate).split(boundary);
+            const clauses = parts.filter((_, index) => index % 2 === 0).map(normalize);
             let prefix = '';
-            return String(candidate).split(/[、,。.!！?？;；]/u).some(clause => {
-                const part = normalize(clause);
-                if (!part) return false;
-                prefix += part;
-                return input.startsWith(prefix) && /^(?:よね|よ|ね)/u.test(input.slice(prefix.length));
+            return clauses.some((clause, index) => {
+                if (!clause) return false;
+                prefix += clause;
+                if (explicitEnds.has(prefix)) return true;
+                if (inputBoundaries.has(prefix) || !input.startsWith(prefix)) return false;
+
+                const tail = input.slice(prefix.length);
+                const suffix = /^(?:よね|よ|ね)/u.exec(tail)?.[0];
+                if (!suffix) return false;
+                const rest = tail.slice(suffix.length);
+                const remainingCandidate = clauses.slice(index + 1).join('');
+                const separator = parts[index * 2 + 1] || '';
+                const commaOnly = /^[、,]+$/u.test(separator);
+                // A bare particle after a complete sentence can look like the start
+                // of the next word. A comma alone does not establish that boundary.
+                if (!rest || /^[?？]+$/u.test(rest)) return !isCandidatePrefix || !commaOnly;
+                // Infer an unpunctuated boundary only when removing the particle
+                // restores a matching continuation, avoiding lexical よ/ね.
+                return !isCandidatePrefix && remainingCandidate.startsWith(rest);
             });
         });
     }
