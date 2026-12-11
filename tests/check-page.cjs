@@ -863,6 +863,7 @@ async function runPageCheck(browser, port, pageFile) {
 
   const playbackTranslations = {
     'practice0.0.html': 'Questo è un test.',
+    'practice8.2.html': 'Bevo qualcosa.',
     'practice9.6.html': 'Sono già le otto. Per favore, svegliati.',
     'uebung0.0.html': 'Questo è un test.',
     'uebung1.1.html': 'Vado a Salisburgo in auto.'
@@ -1434,17 +1435,21 @@ async function runPageCheck(browser, port, pageFile) {
     }
   }
 
-  if (pageFile === 'practice9.6.html') {
+  if (['practice8.2.html', 'practice9.6.html'].includes(pageFile)) {
+    const fixture = pageFile === 'practice8.2.html'
+      ? { raw: 'クラスで、何か、話します。', it: 'Parlo di qualcosa a lezione.', fr: 'Je parle de quelque chose en cours.', en: 'I talk about something in class.' }
+      : { raw: 'もう八時半です。出かけてください。', it: 'Sono già le otto e mezza. Per favore, esci.',
+          fr: 'Il est déjà huit heures et demie. Sors, s’il te plaît.', en: 'It is already eight-thirty. Please go out.' };
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector(profile.selectors.ready);
     await page.evaluate(() => {
-      window.DrillAudio.startRecordingSession = options => { window.__mock.p96Recording = options; };
+      window.DrillAudio.startRecordingSession = options => { window.__mock.translationRecording = options; };
       window.Audio = function (src) {
         return Object.assign(new EventTarget(), {
           src, duration: 30, playbackRate: 1, currentTime: 0,
           pause() {}, load() {},
           play() {
-            window.__mock.p96Audio = this;
+            window.__mock.translationAudio = this;
             window.__mock.audioPlays++;
             return Promise.resolve();
           }
@@ -1465,55 +1470,55 @@ async function runPageCheck(browser, port, pageFile) {
         disabled: [...control.querySelectorAll('button.translation-language-option')].every(button => button.disabled)
       }));
       check(report.disabled && report.keys && Object.values(report.keys).every(Boolean),
-        `P9.6 translation blocked during ${state}: ${JSON.stringify(report)}`);
+        `translation blocked during ${state}: ${JSON.stringify(report)}`);
     };
     await checkBusy('preparation');
     await page.evaluate(() => {
-      const options = window.__mock.p96Recording;
+      const options = window.__mock.translationRecording;
       options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
     });
     await checkBusy('recording');
-    await page.evaluate(() => {
-      window.__mock.p96Recording.onComplete({
-        recordingStarted: true, hasValidStt: true, raw: 'もう八時半です。出かけてください。',
-        hasAudio: true, url: 'blob:p96-check-page-audio'
+    await page.evaluate(raw => {
+      window.__mock.translationRecording.onComplete({
+        recordingStarted: true, hasValidStt: true, raw,
+        hasAudio: true, url: 'blob:check-page-translation-audio'
       });
-    });
+    }, fixture.raw);
 
     const verifySelection = async (label, button, language, expected) => {
       const playing = () => button.evaluate(element => element.classList.contains('is-playing'));
       const before = await page.evaluateHandle(() => ({
-        utterance: window.__mock.lastUtterance, audio: window.__mock.p96Audio,
+        utterance: window.__mock.lastUtterance, audio: window.__mock.translationAudio,
         cancels: window.__mock.cancels, plays: window.__mock.audioPlays
       }));
       const unchanged = () => page.evaluate(state => window.__mock.lastUtterance === state.utterance &&
-        window.__mock.p96Audio === state.audio && window.__mock.cancels === state.cancels &&
+        window.__mock.translationAudio === state.audio && window.__mock.cancels === state.cancels &&
         window.__mock.audioPlays === state.plays, before);
       try {
-        check(await playing(), `P9.6 ${label} must be playing`);
+        check(await playing(), `${label} must be playing`);
         await translation.locator('.translation-trigger').click();
-        check(await unchanged(), `P9.6 ${label} continues when opening the menu`);
+        check(await unchanged(), `${label} continues when opening the menu`);
         await translation.locator(`button.translation-language-option[data-language="${language}"]`).click();
         const tip = translation.locator('.tooltip-tip');
         check(await tip.getAttribute('lang') === language && await tip.textContent() === expected,
-          `P9.6 ${label} translation updates`);
-        check(await playing() && await unchanged(), `P9.6 ${label} continues after selecting a language`);
+          `${label} translation updates`);
+        check(await playing() && await unchanged(), `${label} continues after selecting a language`);
       } finally {
         await before.dispose();
       }
     };
 
-    await verifySelection('Auto-Compare model', model, 'it', 'Sono già le otto e mezza. Per favore, esci.');
+    await verifySelection('Auto-Compare model', model, 'it', fixture.it);
     await page.evaluate(() => window.__mock.lastUtterance._emit('end'));
-    await page.waitForFunction(() => Boolean(window.__mock.p96Audio));
-    await verifySelection('Auto-Compare recording', savedAudio, 'fr', 'Il est déjà huit heures et demie. Sors, s’il te plaît.');
-    await page.evaluate(() => window.__mock.p96Audio.onended());
+    await page.waitForFunction(() => Boolean(window.__mock.translationAudio));
+    await verifySelection('Auto-Compare recording', savedAudio, 'fr', fixture.fr);
+    await page.evaluate(() => window.__mock.translationAudio.onended());
     // A newly completed relay has the same 150 ms stop-button debounce as manual playback.
     await page.waitForTimeout(160);
     await savedAudio.click();
-    await verifySelection('saved recording', savedAudio, 'en', 'It is already eight-thirty. Please go out.');
-    await page.evaluate(() => window.__mock.p96Audio.onended());
-    check(!await savedAudio.evaluate(button => button.classList.contains('is-playing')), 'P9.6 saved-audio controls restore on natural end');
+    await verifySelection('saved recording', savedAudio, 'en', fixture.en);
+    await page.evaluate(() => window.__mock.translationAudio.onended());
+    check(!await savedAudio.evaluate(button => button.classList.contains('is-playing')), 'saved-audio controls restore on natural end');
   }
 
   check(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join('; ')}`);

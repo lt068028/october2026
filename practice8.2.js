@@ -139,8 +139,12 @@ const dictionary=[...formReadings,...Object.values(words).map(w=>[w.kanji,w.hira
 [['聴く','きく'],['訊く','きく'],['友達','ともだち'],['友だち','ともだち'],['付ける','つける'],['点ける','つける']].forEach(e=>STTDisplay.register(...e));
 function displayKana(text){let value=String(text);for(const [k,h]of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\(（]を[\)）]/g,'').replace(/なにかを/g,'なにか').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja').replace(/^ううんん|^うんん/,'ううん').replace(/^いえ/,'いいえ');}
-function normalize(text){return normalizeToken(text).replace(/(?:よね|よ|ね)$/,'');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\(（]を[\)）]/g,'').replace(/なにかを/g,'なにか').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
+function normalize(text,style){
+ const value=normalizeToken(text);
+ return style==='informal'?value:value.replace(/(?:よね|よ|ね)(?=[?？]?$)/u,'');
+}
+const negativeResponseWords={formal:['いいえ','いいや'],informal:['いいえ','いや'],casual:['ううん','いや']};
 const sections=[
  {title:'Drill 1: 何か — Affirmative Sentences',instruction:'Place 何か naturally before the verb.'},
  {title:'Drill 2: 何か vs 何を — Questions',instruction:'Use 何か to ask about an unspecified item, or 何を to ask what specifically.'},
@@ -171,16 +175,19 @@ const habitExample={object:'shoes',verb:'wearshoes'};
 function inflect(s,negative=false){const v=verbs[s.verb];return speechStyle==='formal'?v[negative?(s.past?'pastNeg':'neg'):(s.past?'past':'masu')]:negative?v[s.past?'plainPastNeg':'plainNeg']:s.past?v.plainPast:v.dict;}
 function context(s){const pP=s.placeParticle?(s.placeParticle.endsWith('、')?s.placeParticle:s.placeParticle+'、'):'で、';const perP=s.personParticle?(s.personParticle.endsWith('、')?s.personParticle:s.personParticle+'、'):'に、';const tP=s.timeParticle?(s.timeParticle.endsWith('、')?s.timeParticle:s.timeParticle+'、'):'、';return (s.time?words[s.time].kanji+tP:'')+(s.place?words[s.place].kanji+pP:'')+(s.person?words[s.person].kanji+perP:'');}
 function sentenceFor(s){
- const isQuestion = s.mode==='wh' || s.mode==='question' || s.mode==='contrast';
- const ending = isQuestion ? (speechStyle==='formal'?'か。':'？') : (speechStyle==='casual'?'よ。':'。');
+ const ending = s.question ? (speechStyle==='formal'?'か。':'？') : (speechStyle==='casual'?'よ。':'。');
  if(s.mode==='wh')return 'どんな'+words[s.object].kanji+(s.objectParticle||'を、')+inflect(s)+ending;
  if(s.mode==='any')return '何でも、'+inflect(s)+ending;
- if(s.mode==='reply'){const no=s.answer==='no';return (speechStyle==='casual'?(no?'ううん、':'うん、'):(no?'いいえ、':'はい、'))+(no?'何も、':'')+inflect(s,no)+ending;}
+ if(s.mode==='reply'){
+  const no=s.answer==='no';
+  const response=no?(speechStyle==='informal'?'':negativeResponseWords[speechStyle][0]+'、'):(speechStyle==='casual'?'うん、':'はい、');
+  return response+(no?'何も、':'')+inflect(s,no)+ending;
+ }
  const target=s.object?words[s.object].kanji+(s.objectParticle||'、')+'何か、':(s.pronoun==='what'?'何を、':(s.withWo?'何か(を)、':(s.pronoun?words[s.pronoun].kanji+'、':'何か、')));
  return context(s)+target+inflect(s,s.pronoun==='nothing')+ending;
 }
 function makeRow(id,spec,extra={}){
- const r={id,...spec,...extra};r.text=sentenceFor(r);r.hira=displayKana(r.text);r.refs=[r.text,r.hira];
+ const r={id,...spec,...extra,style:speechStyle};r.text=sentenceFor(r);r.hira=displayKana(r.text);r.refs=[r.text,r.hira];
  if(r.withWo){r.refs.push(r.text.replace(/[\(（]を[\)）]/g,''),r.text.replace(/[\(（]を[\)）]/g,'を'));}
  if(r.mode==='statement'&&!r.intro){
   const ctx=r.place?words[r.place].kanji+(r.placeParticle||'で')+'、':r.person?words[r.person].kanji+(r.personParticle||'に')+'、':'';
@@ -192,7 +199,8 @@ function makeRow(id,spec,extra={}){
  }
  if(r.mode==='reply'){
   const no=r.answer==='no',verb=inflect(r,no)+'。';
-  const starts=speechStyle==='casual'?[no?'ううん、':'うん、','']:[no?'いいえ、':'はい、',''];
+  const responseWords=no?negativeResponseWords[speechStyle]:[speechStyle==='casual'?'うん':'はい'];
+  const starts=['',...responseWords.map(word=>word+'、')];
   const parts=[r.time?words[r.time].kanji+(r.timeParticle||'、'):'',r.place?words[r.place].kanji+(r.placeParticle||'で'):'',r.person?words[r.person].kanji+(r.personParticle||'に')+'、':''].filter(Boolean);
   const prefixes=parts.reduce((all,part)=>[...all,...all.map(prefix=>prefix+part)],['']);
   for(const prefix of prefixes)for(const object of no?['何も']:['','何か'])for(const start of starts){const part=prefix+object+verb;r.refs.push(start+part,start+'私は、'+part,'私は、'+start+part);}
@@ -247,11 +255,11 @@ function makeRow(id,spec,extra={}){
 function rowsFor(si){
  if(si===0)return statements.map((s,i)=>[makeRow('something-'+i,{...s,mode:'statement'})]);
  if(si===1)return contrastPairs.map((s,i)=>[
-  makeRow('contrast-'+i+'-something',{...s,pronoun:'something',mode:'contrast'}),
-  makeRow('contrast-'+i+'-what',{...s,pronoun:'what',mode:'contrast'})
+  makeRow('contrast-'+i+'-something',{...s,pronoun:'something',mode:'contrast',question:true}),
+  makeRow('contrast-'+i+'-what',{...s,pronoun:'what',mode:'contrast',question:true})
  ]);
- if(si===2)return conversations.map((s,i)=>{const id='yn-'+i+'-a',answer=choices.get(id);return [makeRow('yn-'+i+'-q',{...s,mode:'question'},{kind:'Q',qa:'question'}),makeRow(id,{...s,mode:'reply',answer:answer||'yes'},{kind:'A',qa:'response',yn:true,unselected:!answer})];});
- return habits.map((s,i)=>[makeRow('any-'+i+'-q',{...s,mode:'wh'},{kind:'Q',qa:'question'}),makeRow('any-'+i+'-a',{...s,mode:'any'},{kind:'A',qa:'response'})]);
+ if(si===2)return conversations.map((s,i)=>{const id='yn-'+i+'-a',answer=choices.get(id);return [makeRow('yn-'+i+'-q',{...s,mode:'question',question:true},{kind:'Q',qa:'question'}),makeRow(id,{...s,mode:'reply',answer:answer||'yes'},{kind:'A',qa:'response',yn:true,unselected:!answer})];});
+ return habits.map((s,i)=>[makeRow('any-'+i+'-q',{...s,mode:'wh',question:true},{kind:'Q',qa:'question'}),makeRow('any-'+i+'-a',{...s,mode:'any'},{kind:'A',qa:'response'})]);
 }
 const INCOMPLETE_TIPS = ['Getting closer!', 'Almost there!', 'Keep it up!', 'Nice flow!', 'Great start!'];
 const FOOTPRINTS_PATHS = [
@@ -290,26 +298,28 @@ function normalizeAnswerInput(raw, r) {
         : r.verb === 'attach' ? String(raw).replace(/^[付点]け/, 'つけ')
         : r.verb === 'takephoto' ? String(raw).replace(/取(ります|りました|りません|りませんでした|った|らない|らなかった|る)/g, '撮$1')
         : raw;
-    return normalize(value);
+    return normalize(value,r.style);
 }
-function evaluateAnswer(raw, r) {
-    const isQuestion = r.mode === 'q' || r.qa === 'question' || r.refs.some(t => /[?？]/.test(t));
-    const candidates = isQuestion
+function classifyAnswer(raw, r) {
+    if (!r || r.unselected) return null;
+    const candidates = r.question
         ? [...new Set(r.refs.flatMap(t => {
             const base = String(t).replace(/[?？。]+$/, '');
-            return [t, base, base + '？'];
+            return r.style === 'informal' ? [t, base, base + '？', base + 'か', base + 'か？'] : [t, base, base + '？'];
         }))]
         : r.refs;
     const acceptedCandidates = candidates.filter(candidate =>
-        !DrillAnswer.isResponseWordOnly(candidate)
+        !DrillAnswer.isResponseWordOnly(candidate) && !DrillAnswer.isResponseWordOnly(candidate, { negativeOnly: true })
     );
-    const result = DrillAnswer.classifyThreeStage(
+    return DrillAnswer.classifyThreeStage(
         raw,
         acceptedCandidates,
-        value => normalizeAnswerInput(value, r)
+        value => normalizeAnswerInput(value, r),
+        undefined,
+        { japanese: { style: r.style, question: r.question, allowNanikaPrefix: true } }
     );
-    return result?.judgment || 'mismatch';
 }
+function evaluateAnswer(raw, r) { return classifyAnswer(raw, r)?.judgment || 'mismatch'; }
 function matchesAnswer(raw, r) { return evaluateAnswer(raw, r) === 'accepted'; }
 function feedback(){return null;}
 function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
@@ -537,15 +547,7 @@ function markPlaying(b) {
     }
 
     playButton = b;
-    if (b.classList.contains('play-recording-btn') || b.classList.contains('drill-listen-btn')) {
-        setDrillStopIcon(b);
-        sync();
-        return;
-    }
-
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+    setDrillStopIcon(b);
     sync();
 }
 
@@ -868,7 +870,7 @@ function playRecording(key, b) {
     });
 }
 
-function diffTokens(text) {
+function diffTokens(text, style) {
     const chars = Array.from(
         String(text).normalize('NFKC')
     );
@@ -891,21 +893,23 @@ function diffTokens(text) {
         i = end;
     }
 
-    while (
-        tokens.length &&
-        /[よね]/.test(tokens[tokens.length - 1].c)
-    ) {
-        tokens.pop();
+    if (style === undefined) {
+        // Older saved results were rendered with no style-specific diff policy.
+        while (tokens.length && /[よね]/.test(tokens[tokens.length - 1].c)) tokens.pop();
+    } else if (style !== 'informal') {
+        const tail = tokens.map(token => token.c).join('');
+        const ending = /(?:よね|よ|ね)(?=[?？]*$)/u.exec(tail);
+        if (ending) tokens.splice(ending.index, ending[0].length);
     }
 
     return { chars, tokens };
 }
 
-function findDiff(actual, references) {
-    const a = diffTokens(actual);
+function findDiff(actual, references, style) {
+    const a = diffTokens(actual, style);
     const candidateTokens = (Array.isArray(references) ? references : [references])
         .filter(ref => typeof ref === 'string' && ref.trim())
-        .map(ref => diffTokens(ref).tokens)
+        .map(ref => diffTokens(ref, style).tokens)
         .filter(tokens => tokens.length);
     const best = DrillAnswer.computeMismatchDiff(a.tokens, candidateTokens);
     if (!best) return null;
@@ -947,7 +951,7 @@ function showResult(key,notice='') {
     }
     if(value?.raw) {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.2'});
-        const status=value.status||(value.correct?'accepted':evaluateAnswer(value.raw,v.r));
+        const status=value.status||(typeof value.correct==='boolean'?(value.correct?'accepted':'mismatch'):evaluateAnswer(value.raw,v.r));
         if(status==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
         else if(status==='incomplete') {
             const mark=node('span','p82-incomplete-mark custom-tip-wrap');
@@ -972,7 +976,7 @@ function showResult(key,notice='') {
             v.result.append(retryUnit);
             const red=text=>{const span=document.createElement('span');span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
             const rawDiff = Array.isArray(value.refs) && value.refs.length
-                ? findDiff(displayed, value.refs)
+                ? findDiff(displayed, value.refs, value.style)
                 : null;
             const best = rawDiff ? STTDisplay.projectDiff(rawDiff, displayed) : null;
             if(best){
@@ -1053,11 +1057,11 @@ function addExample(root,si){
  let samples;
  if(si===0)samples=['something','nothing','anything'].map((pronoun,i)=>makeRow('ex1-'+i,{verb:'drink',mode:pronoun==='anything'?'any':'statement',pronoun},{kind:['何か',speechStyle==='formal'?'何も〜ません':'何も〜ない','何でも'][i],englishLabel:['Unspecified','None','All-inclusive'][i],translation:['— I drink something.','— I drink nothing.','— I drink anything.'][i],intro:true}));
  else if(si===1)samples=[
-  makeRow('ex2-something',{verb:'see',pronoun:'something',mode:'contrast',withWo:true},{kind:'何か',englishLabel:'Unspecified',translation:'— Do you watch anything?'}),
-  makeRow('ex2-what',{verb:'see',pronoun:'what',mode:'contrast'},{kind:'何を',englishLabel:'Specific',translation:'— What do you watch?'})
+  makeRow('ex2-something',{verb:'see',pronoun:'something',mode:'contrast',question:true,withWo:true},{kind:'何か',englishLabel:'Unspecified',translation:'— Do you watch anything?'}),
+  makeRow('ex2-what',{verb:'see',pronoun:'what',mode:'contrast',question:true},{kind:'何を',englishLabel:'Specific',translation:'— What do you watch?'})
  ];
- else if(si===2)samples=[makeRow('ex3-q',{object:'souvenir',objectParticle:'に、',verb:'buy',mode:'question'},{kind:'Q',qa:'question'}),makeRow('ex3-yes',{verb:'buy',mode:'reply',answer:'yes'},{kind:'A',qa:'response'}),makeRow('ex3-no',{verb:'buy',mode:'reply',answer:'no'},{qa:'response'})];
- else samples=[makeRow('ex4-q',{...habitExample,mode:'wh'},{kind:'Q',qa:'question'}),makeRow('ex4-a',{...habitExample,mode:'any'},{kind:'A',qa:'response'})];
+ else if(si===2)samples=[makeRow('ex3-q',{object:'souvenir',objectParticle:'に、',verb:'buy',mode:'question',question:true},{kind:'Q',qa:'question'}),makeRow('ex3-yes',{verb:'buy',mode:'reply',answer:'yes'},{kind:'A',qa:'response'}),makeRow('ex3-no',{verb:'buy',mode:'reply',answer:'no'},{qa:'response'})];
+ else samples=[makeRow('ex4-q',{...habitExample,mode:'wh',question:true},{kind:'Q',qa:'question'}),makeRow('ex4-a',{...habitExample,mode:'any'},{kind:'A',qa:'response'})];
  samples.forEach((r, ri) => {
   const row=node('div','p81-example-row'),kind=node('span','example-label-title p81-kind');
   if(r.kind){
@@ -1346,8 +1350,12 @@ function sync() {
         if (voiceMenu && !voiceMenu.hidden) voiceMenu.hidden = true;
         const voiceBtn = $('voiceDropdownBtn');
         if (voiceBtn) voiceBtn.setAttribute('aria-expanded', 'false');
-        translationManager?.closeMenus();
     }
+    if (recBusy) translationManager?.closeMenus();
+    document.querySelectorAll('.translation-language-option').forEach(option => {
+        option.disabled = recBusy;
+        option.dataset.keepPlayback = 'true';
+    });
     document.querySelectorAll('#drill1Container select,.drill-cue-button,#drill1Container .answer-choice').forEach(e => e.disabled = recBusy);
     document.querySelectorAll('.ex-audio-btn').forEach(b => {
         if (recBusy || drPlaying) {
@@ -1526,6 +1534,7 @@ function record(key, r) {
                     modelText: r.text,
                     modelHira: r.hira,
                     refs: [...r.refs],
+                    style: r.style,
                     feedback: r.comparison && status === 'accepted' ? feedback(r, res.raw) : null,
                     status,
                     correct: status === 'accepted'
@@ -1752,7 +1761,7 @@ function entriesFor82(si) {
             const mark = (status === 'accepted' ? '✅' : status === 'incomplete' ? '👣' : status === 'mismatch' ? '🔥' : FeedbackStatus.clipboardMarker(entry)) + ' ';
             const role = r.kind ? r.kind + ': ' : '';
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, entry.refs || r.refs || []))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, entry.refs || r.refs || [], entry.style))
                 : raw;
             entries.push(rowNum + '. ' + role + mark + copyRaw);
         });

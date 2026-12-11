@@ -1031,6 +1031,80 @@ for (const style of ['formal', 'informal', 'casual']) {
     'Opt-in standalone negative response takes priority over exact matching');
 }
 
+// Practice 8.2 — question metadata, response words and saved-style diffs
+{
+  const { DrillAnswer, internals: p82, state } = loadPageInVm(
+    'practice8.2.js',
+    '{ rowsFor, classifyAnswer, normalizeToken, findDiff, speechText, setStyle: s => { speechStyle = s; } }',
+    'window.practice82State = {',
+    'practice82State'
+  );
+  for (const style of ['formal', 'informal', 'casual']) {
+    p82.setStyle(style);
+    for (let section = 0; section < 4; section++) {
+      for (const row of p82.rowsFor(section).flat().filter(row => !row.unselected)) {
+        check(p82.classifyAnswer(row.text, row)?.judgment === 'accepted', `P8.2 model matches itself: ${style}/${row.id}`);
+      }
+    }
+    for (const [section, count] of [[1, 8], [2, 5], [3, 3]]) {
+      check(p82.rowsFor(section).flat().filter(row => row.question === true).length === count,
+        `P8.2 explicit question metadata: ${style}/D${section + 1}`);
+    }
+    const row = p82.rowsFor(1)[0][0];
+    const ending = style === 'formal' ? '読みますか？' : '読む？';
+    check(p82.classifyAnswer('何か', row)?.judgment === 'incomplete', `P8.2 lexical か is a prefix: ${style}`);
+    for (const word of ['何か', '何かを']) {
+      check(p82.classifyAnswer(word + ending, row)?.judgment === 'accepted', `P8.2 optional を: ${style}/${word}`);
+    }
+    if (style !== 'formal') {
+      check(row.text.endsWith('読む？'), `P8.2 plain model omits question particle: ${style}`);
+      check(p82.classifyAnswer('何か読むか？', row)?.judgment === (style === 'informal' ? 'accepted' : 'mismatch'),
+        `P8.2 final question particle: ${style}`);
+    }
+    for (const answer of ['yes', 'no']) {
+      state.choices.set('yn-0-a', answer);
+      const reply = p82.rowsFor(2)[0][1];
+      for (const word of ['いいえ', 'いいや', 'いや', 'ううん']) {
+        check(p82.classifyAnswer('えーと、' + word + '。', reply)?.reason === 'response_word_only',
+          `P8.2 ${style}/${answer}: single negative word ${word}`);
+      }
+      check(p82.classifyAnswer('いえ', reply)?.judgment === 'mismatch', `P8.2 rejects legacy いえ: ${style}/${answer}`);
+    }
+    const no = p82.rowsFor(2)[0][1];
+    const body = style === 'formal' ? '何もしません' : '何もしない';
+    const permitted = { formal: ['いいえ', 'いいや'], informal: ['いいえ', 'いや'], casual: ['ううん', 'いや'] }[style];
+    for (const word of ['', ...permitted]) {
+      check(p82.classifyAnswer(word + body, no)?.judgment === 'accepted', `P8.2 negative response: ${style}/${word}`);
+    }
+    for (const word of ['はい', 'うん', 'いえ', 'ううんん', 'うんん', ...['いいえ', 'いいや', 'いや', 'ううん'].filter(word => !permitted.includes(word))]) {
+      check(p82.classifyAnswer(word + body, no)?.judgment === 'mismatch', `P8.2 forbidden response: ${style}/${word}`);
+    }
+    if (style === 'informal') check(no.text.startsWith('何も'), 'P8.2 Informal No model omits response word');
+  }
+  check(p82.normalizeToken('家で') === 'いえで' && p82.normalizeToken('ううんん') === 'ううんん',
+    'P8.2 comparison preserves lexical いえ and does not rewrite response words');
+  check(p82.speechText('ううん、何もしないよ。') === 'ううんん、何もしないよ。', 'P8.2 TTS response reading is retained');
+
+  p82.setStyle('informal');
+  const statement = p82.rowsFor(0)[0][0];
+  for (const particle of ['よ', 'ね', 'よね']) {
+    const raw = statement.text.replace(/。$/, particle);
+    check(p82.classifyAnswer(raw, statement)?.judgment === 'mismatch', `P8.2 Informal final particle: ${particle}`);
+    const diff = p82.findDiff(raw, statement.refs, statement.style);
+    const red = [...diff.red].sort((a, b) => a - b).map(index => diff.chars[index]).join('');
+    check(red === particle, `P8.2 Informal difference preserves the exact particle: ${red}`);
+  }
+  const savedRaw = 'えーと、何か話すよ';
+  state.saved.set(state.keyFor(statement), { raw: savedRaw, refs: statement.refs, status: 'mismatch', style: 'informal' });
+  const savedCopy = state.entriesFor82(0)[0];
+  p82.setStyle('formal');
+  check(savedCopy.includes('🔥') && savedCopy.includes('＿') && savedCopy.includes(savedRaw) &&
+    state.entriesFor82(0)[0] === savedCopy, 'P8.2 Copy preserves raw and missing marker using recorded style');
+  check(DrillAnswer.classifyThreeStage('なにか', ['なにかよむ'], text => text, undefined,
+    { japanese: { style: 'casual', question: true } })?.judgment === 'mismatch',
+    'P8.2 lexical-prefix exception cannot change other opt-in callers');
+}
+
 // ============================================================================
 // 4. Practice 8.3 — d1-3-a question-leak guard & d1-1-q1/q2 料理(を)する
 // ============================================================================

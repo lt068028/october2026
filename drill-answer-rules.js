@@ -45,11 +45,17 @@ window.DrillAnswer = (() => {
     }
     function formAllowed(text, style = document.querySelector('#speechStyleControl [aria-pressed="true"]')?.dataset.value || 'formal', japanese) {
         if (japanese) {
-            const { question, candidates, normalize, normalizedInput, confirmation } = japanese;
+            const { question, candidates, normalize, normalizedInput, confirmation, allowNanikaPrefix } = japanese;
             if (style === 'formal' && confirmation === true) return true;
             if (style === 'casual' && question) {
                 return !/か[?？]*$/.test(normalizedInput)
-                    || candidates.some(candidate => normalize(candidate) === normalizedInput);
+                    || candidates.some(candidate => {
+                        const value = normalize(candidate);
+                        return value === normalizedInput || (
+                            allowNanikaPrefix === true && /(?:何か|なにか)$/.test(normalizedInput) &&
+                            value.startsWith(normalizedInput)
+                        );
+                    });
             }
             if (style === 'informal') {
                 return !hasInformalFinalParticle(text, normalizedInput, candidates, normalize);
@@ -237,11 +243,11 @@ window.DrillAnswer = (() => {
         }
         const candidateList = Array.isArray(candidates) ? candidates : [];
         if (japanese) {
-            const { style, question, confirmation } = japanese;
+            const { style, question, confirmation, allowNanikaPrefix } = japanese;
             if (isResponseWordOnly(raw, { negativeOnly: true })) {
                 return { judgment: 'incomplete', reason: 'response_word_only' };
             }
-            if (!formAllowed(raw, style, { question, confirmation, candidates: candidateList, normalize, normalizedInput })) {
+            if (!formAllowed(raw, style, { question, confirmation, allowNanikaPrefix, candidates: candidateList, normalize, normalizedInput })) {
                 return { judgment: 'mismatch', reason: 'format_constraint' };
             }
         }
