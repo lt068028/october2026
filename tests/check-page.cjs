@@ -874,17 +874,21 @@ async function runPageCheck(browser, port, pageFile) {
 
     await listen.click();
     check(await listen.evaluate(button => button.classList.contains('is-playing')), 'model audio must be playing before choosing a translation');
+    const playbackBeforeMenu = await page.evaluateHandle(() => ({
+      utterance: window.__mock.lastUtterance,
+      cancels: window.__mock.cancels
+    }));
+    const playbackUnchanged = () => page.evaluate(before => Boolean(before.utterance) &&
+      window.__mock.lastUtterance === before.utterance && window.__mock.cancels === before.cancels, playbackBeforeMenu);
     await trigger.click();
+    check(await playbackUnchanged(), 'Opening the translation menu must not replace or cancel the active utterance');
     check(await italian.isEnabled(), 'Italian language option must be enabled during playback');
-    const utterance = await page.evaluateHandle(() => window.__mock.lastUtterance);
-    const cancels = await page.evaluate(() => window.__mock.cancels);
     await italian.click();
     check(await tip.getAttribute('lang') === 'it' && await tip.textContent() === 'Questo è un test.',
       'Example translation must update to Italian during playback');
     check(await listen.evaluate(button => button.classList.contains('is-playing')), 'Language selection must leave model playback running');
-    check(await page.evaluate(active => window.__mock.lastUtterance === active, utterance) &&
-      await page.evaluate(() => window.__mock.cancels) === cancels, 'Language selection must not replace or cancel the active utterance');
-    await utterance.dispose();
+    check(await playbackUnchanged(), 'Language selection must not replace or cancel the active utterance');
+    await playbackBeforeMenu.dispose();
     check(await menu.evaluate(element => element.hidden), 'language menu must close after selection');
     metrics.playback.translationSelectedDuringPlay = true;
 

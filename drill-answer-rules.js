@@ -61,12 +61,14 @@ window.DrillAnswer = (() => {
     }
 
     function hasInformalFinalParticle(text, input, candidates, normalize) {
-        const boundary = /([、,。.!！?？;；]+)/u;
+        // Keep punctuation boundaries before comparison normalization removes them.
+        const boundary = /([\p{P}]+)/u;
+        const splitBoundaries = value => String(value).normalize('NFKC').split(boundary);
         const particle = /(?:よね|よ|ね)$/u;
         const explicitEnds = new Set();
         const inputBoundaries = new Set();
         let inputPrefix = '';
-        const inputParts = String(text).split(boundary);
+        const inputParts = splitBoundaries(text);
         for (let i = 0; i + 1 < inputParts.length; i += 2) {
             const part = normalize(inputParts[i]);
             const withoutParticle = part.replace(particle, '');
@@ -77,7 +79,7 @@ window.DrillAnswer = (() => {
 
         const isCandidatePrefix = candidates.some(candidate => normalize(candidate).startsWith(input));
         return candidates.some(candidate => {
-            const parts = String(candidate).split(boundary);
+            const parts = splitBoundaries(candidate);
             const clauses = parts.filter((_, index) => index % 2 === 0).map(normalize);
             let prefix = '';
             return clauses.some((clause, index) => {

@@ -906,6 +906,12 @@ for (const style of ['formal', 'informal', 'casual']) {
     check(result?.judgment === 'mismatch' && result.reason === 'format_constraint',
       `Explicit or sentence-final particle must take priority over a candidate prefix: ${sample}`);
   }
+  for (const boundary of ['．', '.', '，', ',', '、', '。', '！', '？', '!', '?', '…', '；']) {
+    const sample = 'いつもよ' + boundary;
+    const result = classify(sample, ['いつも、よく飲む。'], informal, comparison);
+    check(result?.judgment === 'mismatch' && result.reason === 'format_constraint',
+      `Informal particle must be rejected before a punctuation boundary: ${sample}`);
+  }
   check(classify('いつも、よく食べる。', ['いつも、よく飲む。'], informal, comparison)?.reason === 'no_candidate_prefix',
     'Lexical よ in a different predicate must not be reported as a format constraint');
   for (const sample of ['テストをする。よ', 'テストをする。よく']) {
