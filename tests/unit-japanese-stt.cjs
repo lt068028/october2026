@@ -1103,6 +1103,29 @@ for (const style of ['formal', 'informal', 'casual']) {
     'P8.2 comparison preserves lexical いえ and does not rewrite response words');
   check(p82.speechText('ううん、何もしないよ。') === 'ううんん、何もしないよ。', 'P8.2 TTS response reading is retained');
 
+  p82.setStyle('casual');
+  const casualQuestion = p82.rowsFor(1)[0][0];
+  for (const [raw, expected] of [['何か読む？', 'accepted'], ['何か読むか？', 'mismatch']]) {
+    check(p82.classifyAnswer(raw, casualQuestion)?.judgment === expected, `P8.2 Casual question: ${raw}`);
+  }
+  const casualStatement = p82.rowsFor(0)[0][0];
+  const casualReply = p82.rowsFor(2)[0][1];
+  for (const particle of ['よ', 'ね', 'よね']) {
+    for (const punctuation of ['？', '']) {
+      const raw = '何か読む' + particle + punctuation;
+      check(p82.classifyAnswer(raw, casualQuestion)?.judgment === 'mismatch', `P8.2 rejects Casual question: ${raw}`);
+      const diff = p82.findDiff(raw, casualQuestion.refs, casualQuestion.style, casualQuestion.question);
+      const red = [...diff.red].sort((a, b) => a - b).map(index => diff.chars[index]).join('');
+      check(red === particle, `P8.2 Casual question highlights ${particle}: ${red}`);
+    }
+    for (const row of [casualStatement, casualReply]) {
+      const raw = row.text.replace(/(?:よ)?。$/, particle + '。');
+      check(p82.classifyAnswer(raw, row)?.judgment === 'accepted', `P8.2 accepts Casual statement or reply: ${raw}`);
+      const diff = p82.findDiff(raw, row.refs, row.style, row.question);
+      check(diff?.cost === 0, `P8.2 shows no diff for permitted Casual particle: ${raw}`);
+    }
+  }
+
   p82.setStyle('informal');
   const statement = p82.rowsFor(0)[0][0];
   for (const particle of ['よ', 'ね', 'よね']) {
@@ -1116,8 +1139,8 @@ for (const style of ['formal', 'informal', 'casual']) {
   state.saved.set(state.keyFor(statement), { raw: savedRaw, refs: statement.refs, status: 'mismatch', style: 'informal' });
   const savedCopy = state.entriesFor82(0)[0];
   p82.setStyle('formal');
-  check(savedCopy.includes('🔥') && savedCopy.includes('＿') && savedCopy.includes(savedRaw) &&
-    state.entriesFor82(0)[0] === savedCopy, 'P8.2 Copy preserves raw and missing marker using recorded style');
+  check(savedCopy === '1. 🔥 ＿' + savedRaw &&
+    state.entriesFor82(0)[0] === savedCopy, 'P8.2 Copy marks the missing opening clause before the raw STT using recorded style');
   check(DrillAnswer.classifyThreeStage('なにか', ['なにかよむ'], text => text, undefined,
     { japanese: { style: 'casual', question: true } })?.judgment === 'mismatch',
     'P8.2 lexical-prefix exception cannot change other opt-in callers');

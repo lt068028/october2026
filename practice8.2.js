@@ -140,9 +140,10 @@ const dictionary=[...formReadings,...Object.values(words).map(w=>[w.kanji,w.hira
 function displayKana(text){let value=String(text);for(const [k,h]of dictionary)value=value.split(k).join(h);return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/[\(（]を[\)）]/g,'').replace(/なにかを/g,'なにか').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,''),'ja');}
-function normalize(text,style){
+const finalParticle = /(?:よね|よ|ね)$/u;
+function normalize(text,style,question){
  const value=normalizeToken(text);
- return style==='informal'?value:value.replace(/(?:よね|よ|ね)(?=[?？]?$)/u,'');
+ return style==='informal'||question?value:value.replace(finalParticle,'');
 }
 const negativeResponseWords={formal:['いいえ','いいや'],informal:['いいえ','いや'],casual:['ううん','いや']};
 const sections=[
@@ -298,7 +299,7 @@ function normalizeAnswerInput(raw, r) {
         : r.verb === 'attach' ? String(raw).replace(/^[付点]け/, 'つけ')
         : r.verb === 'takephoto' ? String(raw).replace(/取(ります|りました|りません|りませんでした|った|らない|らなかった|る)/g, '撮$1')
         : raw;
-    return normalize(value,r.style);
+    return normalize(value,r.style,r.question);
 }
 function classifyAnswer(raw, r) {
     if (!r || r.unselected) return null;
@@ -870,7 +871,7 @@ function playRecording(key, b) {
     });
 }
 
-function diffTokens(text, style) {
+function diffTokens(text, style, question) {
     const chars = Array.from(
         String(text).normalize('NFKC')
     );
@@ -893,23 +894,23 @@ function diffTokens(text, style) {
         i = end;
     }
 
-    if (style === undefined) {
+    if (style === undefined && !question) {
         // Older saved results were rendered with no style-specific diff policy.
         while (tokens.length && /[よね]/.test(tokens[tokens.length - 1].c)) tokens.pop();
-    } else if (style !== 'informal') {
+    } else if (style !== 'informal' && !question) {
         const tail = tokens.map(token => token.c).join('');
-        const ending = /(?:よね|よ|ね)(?=[?？]*$)/u.exec(tail);
+        const ending = finalParticle.exec(tail);
         if (ending) tokens.splice(ending.index, ending[0].length);
     }
 
     return { chars, tokens };
 }
 
-function findDiff(actual, references, style) {
-    const a = diffTokens(actual, style);
+function findDiff(actual, references, style, question) {
+    const a = diffTokens(actual, style, question);
     const candidateTokens = (Array.isArray(references) ? references : [references])
         .filter(ref => typeof ref === 'string' && ref.trim())
-        .map(ref => diffTokens(ref, style).tokens)
+        .map(ref => diffTokens(ref, style, question).tokens)
         .filter(tokens => tokens.length);
     const best = DrillAnswer.computeMismatchDiff(a.tokens, candidateTokens);
     if (!best) return null;
@@ -976,7 +977,7 @@ function showResult(key,notice='') {
             v.result.append(retryUnit);
             const red=text=>{const span=document.createElement('span');span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
             const rawDiff = Array.isArray(value.refs) && value.refs.length
-                ? findDiff(displayed, value.refs, value.style)
+                ? findDiff(displayed, value.refs, value.style, value.question ?? v.r.question)
                 : null;
             const best = rawDiff ? STTDisplay.projectDiff(rawDiff, displayed) : null;
             if(best){
@@ -1535,6 +1536,7 @@ function record(key, r) {
                     modelHira: r.hira,
                     refs: [...r.refs],
                     style: r.style,
+                    question: r.question,
                     feedback: r.comparison && status === 'accepted' ? feedback(r, res.raw) : null,
                     status,
                     correct: status === 'accepted'
@@ -1761,7 +1763,7 @@ function entriesFor82(si) {
             const mark = (status === 'accepted' ? '✅' : status === 'incomplete' ? '👣' : status === 'mismatch' ? '🔥' : FeedbackStatus.clipboardMarker(entry)) + ' ';
             const role = r.kind ? r.kind + ': ' : '';
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, entry.refs || r.refs || [], entry.style))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, entry.refs || r.refs || [], entry.style, entry.question ?? r.question))
                 : raw;
             entries.push(rowNum + '. ' + role + mark + copyRaw);
         });
