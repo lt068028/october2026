@@ -55,24 +55,35 @@ function ok(val, label) {
 
         await page.goto('http://copy22.test/practice2.2.html');
         await page.waitForFunction(() => document.readyState === 'complete');
-        await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
+        await page.clock.setFixedTime(new Date('2026-11-16T03:00:00Z'));
 
         const copyButtons = page.locator('.p22-copy-button');
-        eq(await copyButtons.count(), 4, '4 copy buttons exist (Drill 1, Drill 2, Drill 3, Drill 4)');
-
-        // Drill 5 には Copy ボタンが存在しないこと（除外対象）
-        const drill5Buttons = page.locator('#drill5Container .p22-copy-button');
-        eq(await drill5Buttons.count(), 0, 'No copy button in Drill 5');
+        eq(await copyButtons.count(), 5, 'One Copy button for each of Drills 1–5');
+        const drill5 = page.locator('#drill5Container');
+        const drill5Button = drill5.locator('.p22-copy-button');
+        const checkDrill5Placement = async () => {
+            eq(await drill5Button.count(), 1, 'Drill 5 has one Copy button');
+            const siblings = await drill5Button.evaluate(button => {
+                const area = button.parentElement;
+                return [area.previousElementSibling?.matches('.drill-row'), area.nextElementSibling?.matches('.drill-cue-panel')];
+            });
+            eq(siblings, [true, true], 'Drill 5 Copy sits between the last question card and the cue panel');
+        };
+        await checkDrill5Placement();
+        for (const mode of ['Pronouns', 'Adjectives']) {
+            await drill5.getByRole('button', { name: mode, exact: true }).click();
+            await checkDrill5Placement();
+        }
 
         // 説明文・ヘルプテキスト
         const helpTexts = await page.locator('.p22-copy-help').allTextContents();
-        eq(helpTexts.length, 4, '4 copy help elements');
+        eq(helpTexts.length, 5, 'Five Copy help elements');
         helpTexts.forEach((text, i) => {
             eq(text, 'Copy your drill results to review or share.', `help text for Drill ${i + 1}`);
         });
 
         // 初期状態で disabled であること
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
             eq(await copyButtons.nth(i).isDisabled(), true, `Drill ${i + 1} button disabled initially`);
         }
 
@@ -136,6 +147,9 @@ function ok(val, label) {
                 audioOnly: false
             };
 
+            for (const key of ['p22_statements_s1_B_0', 'p22_price_s1_A_0_q', 'p22_food_s1_A_0_q', 'p22_people_relations_q_0']) {
+                practice2State.savedResults[key] = { rawTranscript: 'Inactive set transcript', isCorrect: true };
+            }
             renderAll();
         });
         await page.waitForTimeout(100);
@@ -144,6 +158,28 @@ function ok(val, label) {
         for (let i = 0; i < 4; i++) {
             eq(await copyButtons.nth(i).isEnabled(), true, `Drill ${i + 1} button enabled with results`);
         }
+
+        eq(await drill5Button.isDisabled(), true, 'Drill 5 remains disabled when only Drills 1–4 have results');
+
+        await page.evaluate(() => {
+            practice2State.savedResults.p22_d5_adjective_1_q = { rawTranscript: '　 ', isCorrect: true };
+            practice2State.savedResults.p22_d5_pronoun_2_r = { rawTranscript: 'Audio-only transcript', audioOnly: true };
+            practice2SyncRecordingUI();
+        });
+        eq(await drill5Button.isDisabled(), true, 'Blank and audio-only results do not enable Drill 5');
+        await page.evaluate(() => {
+            Object.assign(practice2State.savedResults, {
+                p22_d5_adjective_0_q: { rawTranscript: 'えーと Xさんの傘は、どの傘ですか？', isCorrect: true },
+                p22_d5_adjective_0_r: { rawTranscript: 'あの傘です。', isCorrect: true },
+                p22_d5_pronoun_1_q: { rawTranscript: 'Yさんの傘はどれですか。', isCorrect: true },
+                p22_d5_pronoun_1_r: { rawTranscript: 'それです', isCorrect: false }
+            });
+            renderAll();
+        });
+        eq(await drill5Button.isEnabled(), true, 'Drill 5 enables with saved STT');
+        await drill5.getByRole('button', { name: 'Pronouns', exact: true }).click();
+        await checkDrill5Placement();
+        eq(await drill5Button.isEnabled(), true, 'Drill 5 stays enabled after mode switch');
 
         // アイコン要素が含まれていること
         const iconInfo = await copyButtons.first().evaluate(btn => {
@@ -162,6 +198,7 @@ function ok(val, label) {
         ok(copiedTexts[0].includes('1. Y: ✅ そのかばんは三千円です'), 'Drill 1 entry 1 correct with Y speaker');
         ok(copiedTexts[0].includes('2. X: ✅ このかばんは千円です'), 'Drill 1 entry 2 correct with X speaker');
         ok(copiedTexts[0].includes('3. Y: ❌ あのかばんは四千円です'), 'Drill 1 entry 3 correct with Y speaker and cross mark');
+        eq(copiedTexts[0].split('\n').length, 4, 'Drill 1 includes only its three selected-set results');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -183,41 +220,52 @@ function ok(val, label) {
         await page.clock.fastForward(600);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'Reverted after 2s from second click');
 
-        // Drill 2 のコピー実行
-        await copyButtons.nth(1).click();
-        const copied2 = await page.evaluate(() => window.copied.at(-1));
-        const expectedHeader2 = 'Practice 2.2 — Drill 2: いくらですか — この・その・あの・どの — 2026-11-15';
-        ok(copied2.startsWith(expectedHeader2), 'Drill 2 header correct');
-        ok(copied2.includes('1. Q: ✅ このかばんはいくらですか'), 'Drill 2 Q entry correct');
-        ok(copied2.includes('1. A: ✅ そのかばんは千円です'), 'Drill 2 A entry correct');
+        const expectedBlocks = [
+            copiedTexts[0],
+            ['Practice 2.2 — Drill 2: いくらですか — この・その・あの・どの — 2026-11-15',
+                '1. Q: ✅ このかばんはいくらですか', '1. A: ✅ そのかばんは千円です'].join('\n'),
+            ['Practice 2.2 — Drill 3: どの＋Noun — この・その・あの・どの — 2026-11-15',
+                '1. Q: ✅ どのおにぎりが百円ですか', '1. A: ✅ そのおにぎりです'].join('\n'),
+            ['Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの — 2026-11-15',
+                '1. Q: ✅ その人はだれですか', '1. A: ✅ メアリーさんです'].join('\n'),
+            ['Practice 2.2 — Drill 5: どの＋Noun / どれ for objects — この・その・あの・どの — 2026-11-15',
+                'Adjectives', '1. Q: ✅ えーと Xさんの傘は、どの傘ですか？', '1. A: ✅ あの傘です。',
+                'Pronouns', '2. Q: ✅ Yさんの傘はどれですか。', '2. A: ❌ それです'].join('\n')
+        ];
+        for (let drill = 2; drill <= 5; drill++) {
+            await copyButtons.nth(drill - 1).click();
+            const copied = await page.evaluate(() => window.copied.at(-1));
+            eq(copied, expectedBlocks.slice(0, drill).join('\n\n'),
+                `Drill ${drill} copies cumulative local-date blocks in order, excluding later drills, inactive sets and ineligible rows`);
+        }
 
-        // Drill 3 のコピー実行
-        await copyButtons.nth(2).click();
-        const copied3 = await page.evaluate(() => window.copied.at(-1));
-        const expectedHeader3 = 'Practice 2.2 — Drill 3: どの＋Noun — この・その・あの・どの — 2026-11-15';
-        ok(copied3.startsWith(expectedHeader3), 'Drill 3 header correct');
-        ok(copied3.includes('1. Q: ✅ どのおにぎりが百円ですか'), 'Drill 3 Q entry correct');
-        ok(copied3.includes('1. A: ✅ そのおにぎりです'), 'Drill 3 A entry correct');
+        await page.evaluate(() => {
+            practice2State.priceDialogueSet = 1;
+            delete practice2State.savedResults.p22_price_s1_A_0_q;
+            renderAll();
+        });
+        eq(await copyButtons.nth(1).isDisabled(), true, 'Drill 2 ignores results from the nonselected set');
+        await drill5Button.click();
+        eq(await page.evaluate(() => window.copied.at(-1)),
+            expectedBlocks.filter((_, index) => index !== 1).join('\n\n'),
+            'Drill 5 omits the empty Drill 2 block and retains the saved source text without translations');
 
-        // Drill 4 のコピー実行
-        await copyButtons.nth(3).click();
-        const copied4 = await page.evaluate(() => window.copied.at(-1));
-        const expectedHeader4 = 'Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの — 2026-11-15';
-        ok(copied4.startsWith(expectedHeader4), 'Drill 4 header correct');
-        ok(copied4.includes('1. Q: ✅ その人はだれですか'), 'Drill 4 Q entry correct');
-        ok(copied4.includes('1. A: ✅ メアリーさんです'), 'Drill 4 A entry correct');
-
-        // 録音中（busy）に disabled になること
         await page.evaluate(() => {
             practice2State.startingRow = 'p22_statements_s0_B_0';
             practice2SyncRecordingUI();
         });
-        eq(await copyButtons.nth(0).isDisabled(), true, 'Button disabled while recording');
+        eq(await drill5Button.isDisabled(), true, 'Drill 5 disabled while preparing to record');
         await page.evaluate(() => {
+            activeRecognitionSession = { rowKey: 'p22_statements_s0_B_0', manual: false };
             practice2State.startingRow = null;
             practice2SyncRecordingUI();
         });
-        eq(await copyButtons.nth(0).isEnabled(), true, 'Button re-enabled after recording ends');
+        eq(await drill5Button.isDisabled(), true, 'Drill 5 disabled while recording');
+        await page.evaluate(() => {
+            activeRecognitionSession = null;
+            practice2SyncRecordingUI();
+        });
+        eq(await drill5Button.isEnabled(), true, 'Drill 5 re-enabled after recording');
 
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy22.cjs passed (${checks} checks)`);

@@ -3584,7 +3584,8 @@ const headers22 = {
     1: 'Practice 2.2 — Drill 1: この・その・あの＋Noun — この・その・あの・どの',
     2: 'Practice 2.2 — Drill 2: いくらですか — この・その・あの・どの',
     3: 'Practice 2.2 — Drill 3: どの＋Noun — この・その・あの・どの',
-    4: 'Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの'
+    4: 'Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの',
+    5: 'Practice 2.2 — Drill 5: どの＋Noun / どれ for objects — この・その・あの・どの'
 };
 
 const headers23 = {
@@ -3662,6 +3663,20 @@ function entriesFor22(drillNum) {
                 if (text) entries.push(`${i + 1}. A: ${aRes.isCorrect ? '✅ ' : '❌ '}${text}`);
             }
         });
+    } else if (drillNum === 5) {
+        for (const [mode, label] of [['adjective', 'Adjectives'], ['pronoun', 'Pronouns']]) {
+            const rows = [];
+            for (let index = 0; index < 3; index++) {
+                for (const [part, role] of [['q', 'Q'], ['r', 'A']]) {
+                    const result = practice2State.savedResults[`p22_d5_${mode}_${index}_${part}`];
+                    if (!result || result.audioOnly) continue;
+                    const raw = result.rawTranscript || result.userTranscript || '';
+                    if (!raw.trim()) continue;
+                    rows.push(`${index + 1}. ${role}: ${result.isCorrect ? '✅' : '❌'} ${raw}`);
+                }
+            }
+            if (rows.length) entries.push(label, ...rows);
+        }
     }
     return entries;
 }
@@ -3724,7 +3739,7 @@ function updateCopyButtonsNext() {
         const count = isP22 ? entriesFor22(drillNum).length : entriesFor23(drillNum).length;
         const isBusy = Boolean(typeof busy === 'function' ? busy() : (activeRecognitionSession || practice2State.startingRow));
         button.disabled = isBusy || count === 0;
-        button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+        button.style.setProperty('cursor', button.disabled ? (isP22 ? 'default' : 'not-allowed') : 'pointer', 'important');
     });
 }
 
@@ -3732,7 +3747,7 @@ function mountCopyAreasNext() {
     if (!window.FluentIcons?.markup) return;
     const isP22 = document.body.dataset.practice === '2.2';
     const prefix = isP22 ? 'p22' : 'p23';
-    const drills = isP22 ? [1, 2, 3, 4] : [1, 2, 3];
+    const drills = isP22 ? [1, 2, 3, 4, 5] : [1, 2, 3];
     const headers = isP22 ? headers22 : headers23;
     const getEntries = isP22 ? entriesFor22 : entriesFor23;
 
@@ -3740,6 +3755,7 @@ function mountCopyAreasNext() {
         const container = document.getElementById(`drill${drillNum}Container`);
         if (!container) return;
 
+        const nextPanel = isP22 && drillNum === 5 ? container.querySelector(':scope > .drill-cue-panel') : null;
         let area = container.querySelector(`.${prefix}-copy-area[data-drill-index="${drillNum}"]`);
         if (!area) {
             area = document.createElement('div');
@@ -3749,6 +3765,7 @@ function mountCopyAreasNext() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `example-button ${prefix}-copy-button`;
+            if (isP22) button.dataset.keepPlayback = 'true';
             button.innerHTML = window.FluentIcons.markup('clipboard', 20, `${prefix}-copy-icon`) + '<span>Copy my sentences</span>';
 
             const help = document.createElement('span');
@@ -3763,9 +3780,15 @@ function mountCopyAreasNext() {
                 if (!entries.length) return;
                 const now = new Date();
                 const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                const sections = [];
+                const firstDrill = isP22 ? 1 : drillNum;
+                for (let number = firstDrill; number <= drillNum; number++) {
+                    const rows = number === drillNum ? entries : getEntries(number);
+                    if (rows.length) sections.push([`${headers[number]} — ${date}`, ...rows].join('\n'));
+                }
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(headers[drillNum] + ' — ' + date + '\n' + entries.join('\n'));
+                    await navigator.clipboard.writeText(sections.join('\n\n'));
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {
@@ -3777,9 +3800,9 @@ function mountCopyAreasNext() {
             });
 
             area.append(button, help);
-            container.appendChild(area);
-        } else if (container.lastElementChild !== area) {
-            container.appendChild(area);
+            container.insertBefore(area, nextPanel);
+        } else if (nextPanel ? area.nextElementSibling !== nextPanel : container.lastElementChild !== area) {
+            container.insertBefore(area, nextPanel);
         }
     });
 
