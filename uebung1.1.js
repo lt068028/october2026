@@ -1016,7 +1016,7 @@ function initGermanDrill() {
         const busy = Boolean(session || preparing);
         const playing = Boolean(playingButton || activeExButton || relayKey);
         const locked = busy || playing;
-        if (locked) translation?.closeMenus();
+        if (busy) translation?.closeMenus();
         const cueToggle = document.querySelector("#drill5Container .drill-cue-button");
         if (cueToggle) cueToggle.disabled = busy;
         const relayView = relayKey ? views.get(relayKey) : null;
@@ -1029,13 +1029,18 @@ function initGermanDrill() {
         });
 
         document.querySelectorAll(
-            "#drillsContainer button:not(.uebung-copy-button)"
+            "#drillsContainer button:not(.uebung-copy-button):not(.translation-language-option)"
         ).forEach(el => {
             const isCurrentPlaybackStop =
                 el === playingButton ||
                 el === activeExButton ||
                 (relayView && (el === relayView.listen || el === relayPlayBtn));
             el.disabled = isCurrentPlaybackStop ? busy : locked;
+        });
+
+        document.querySelectorAll("#drillsContainer button.translation-language-option").forEach(option => {
+            option.disabled = busy;
+            option.dataset.keepPlayback = "true";
         });
 
         views.forEach((v, key) => {

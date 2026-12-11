@@ -861,7 +861,8 @@ async function runPageCheck(browser, port, pageFile) {
   check(playReport.dr.stillPlayingAfterStale && playReport.dr.drUnlockedAfterStop && playReport.dr.voiceRestored,
     `Stale callback harmless & Dr stop unlock/voice restore: ${JSON.stringify(playReport.dr)}`);
 
-  if (['practice0.0.html', 'uebung0.0.html'].includes(pageFile)) {
+  if (['practice0.0.html', 'uebung0.0.html', 'uebung1.1.html'].includes(pageFile)) {
+    const expectedItalian = pageFile === 'uebung1.1.html' ? 'Vado a Salisburgo in auto.' : 'Questo è un test.';
     const firstExample = page.locator('.example-box').first();
     const listen = page.locator('.drill-listen-btn').first();
     const control = firstExample.locator('.translation-control');
@@ -884,7 +885,7 @@ async function runPageCheck(browser, port, pageFile) {
     check(await playbackUnchanged(), 'Opening the translation menu must not replace or cancel the active utterance');
     check(await italian.isEnabled(), 'Italian language option must be enabled during playback');
     await italian.click();
-    check(await tip.getAttribute('lang') === 'it' && await tip.textContent() === 'Questo è un test.',
+    check(await tip.getAttribute('lang') === 'it' && await tip.textContent() === expectedItalian,
       'Example translation must update to Italian during playback');
     check(await listen.evaluate(button => button.classList.contains('is-playing')), 'Language selection must leave model playback running');
     check(await playbackUnchanged(), 'Language selection must not replace or cancel the active utterance');
