@@ -425,6 +425,13 @@ function styleAnswerCandidates(spec,style){
  if(spec.question&&!spec.confirmation&&style==='informal'){
   candidates.push(...candidates.map(v=>v.replace(/？$/u,'か？')));
  }
+ if(style==='formal'&&(/^dr1-/u.test(spec.id)||(/^dr2-/u.test(spec.id)&&spec.qa==='answer'))){
+  candidates=candidates.flatMap(value=>{
+   const firstClause=value.match(/^([^。]+です)(?:よね|よ|ね)?(。.+)$/u);
+   if(!firstClause)return [value];
+   return ['','よ','ね','よね'].map(particle=>firstClause[1]+particle+firstClause[2]);
+  });
+ }
  if(String(spec.id||'').startsWith('dr1-')&&style==='casual'){
   const expanded=[];
   for(const v of candidates){

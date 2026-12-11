@@ -147,8 +147,14 @@ function ok(val, label) {
                 audioOnly: false
             };
 
-            for (const key of ['p22_statements_s1_B_0', 'p22_price_s1_A_0_q', 'p22_food_s1_A_0_q', 'p22_people_relations_q_0']) {
-                practice2State.savedResults[key] = { rawTranscript: 'Inactive set transcript', isCorrect: true };
+            for (const [key, rawTranscript] of [
+                ['p22_statements_s1_B_0', 'その時計は三千円です'],
+                ['p22_price_s1_A_0_q', 'この時計はいくらですか'],
+                ['p22_food_s1_A_0_q', 'どのお弁当が百円ですか'],
+                ['p22_people_relations_q_0', 'その人はだれの先生ですか'],
+                ['p22_people_classmate_r_2', 'スーさんのクラスメートです']
+            ]) {
+                practice2State.savedResults[key] = { rawTranscript, isCorrect: true };
             }
             renderAll();
         });
@@ -170,7 +176,7 @@ function ok(val, label) {
         await page.evaluate(() => {
             Object.assign(practice2State.savedResults, {
                 p22_d5_adjective_0_q: { rawTranscript: 'えーと Xさんの傘は、どの傘ですか？', isCorrect: true },
-                p22_d5_adjective_0_r: { rawTranscript: 'あの傘です。', isCorrect: true },
+                p22_d5_adjective_0_r: { rawTranscript: '　 あの傘です。  ', isCorrect: true },
                 p22_d5_pronoun_1_q: { rawTranscript: 'Yさんの傘はどれですか。', isCorrect: true },
                 p22_d5_pronoun_1_r: { rawTranscript: 'それです', isCorrect: false }
             });
@@ -198,7 +204,8 @@ function ok(val, label) {
         ok(copiedTexts[0].includes('1. Y: ✅ そのかばんは三千円です'), 'Drill 1 entry 1 correct with Y speaker');
         ok(copiedTexts[0].includes('2. X: ✅ このかばんは千円です'), 'Drill 1 entry 2 correct with X speaker');
         ok(copiedTexts[0].includes('3. Y: ❌ あのかばんは四千円です'), 'Drill 1 entry 3 correct with Y speaker and cross mark');
-        eq(copiedTexts[0].split('\n').length, 4, 'Drill 1 includes only its three selected-set results');
+        ok(copiedTexts[0].endsWith('1. Y: ✅ その時計は三千円です'), 'Drill 1 includes the nonselected set');
+        eq(copiedTexts[0].split('\n').length, 5, 'Drill 1 includes both sets once');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -223,11 +230,11 @@ function ok(val, label) {
         const expectedBlocks = [
             copiedTexts[0],
             ['Practice 2.2 — Drill 2: いくらですか — この・その・あの・どの — 2026-11-15',
-                '1. Q: ✅ このかばんはいくらですか', '1. A: ✅ そのかばんは千円です'].join('\n'),
+                '1. Q: ✅ このかばんはいくらですか', '1. A: ✅ そのかばんは千円です', '1. Q: ✅ この時計はいくらですか'].join('\n'),
             ['Practice 2.2 — Drill 3: どの＋Noun — この・その・あの・どの — 2026-11-15',
-                '1. Q: ✅ どのおにぎりが百円ですか', '1. A: ✅ そのおにぎりです'].join('\n'),
+                '1. Q: ✅ どのおにぎりが百円ですか', '1. A: ✅ そのおにぎりです', '1. Q: ✅ どのお弁当が百円ですか'].join('\n'),
             ['Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの — 2026-11-15',
-                '1. Q: ✅ その人はだれですか', '1. A: ✅ メアリーさんです'].join('\n'),
+                '1. Q: ✅ その人はだれですか', '1. A: ✅ メアリーさんです', '1. Q: ✅ その人はだれの先生ですか', '3. A: ✅ スーさんのクラスメートです'].join('\n'),
             ['Practice 2.2 — Drill 5: どの＋Noun / どれ for objects — この・その・あの・どの — 2026-11-15',
                 'Adjectives', '1. Q: ✅ えーと Xさんの傘は、どの傘ですか？', '1. A: ✅ あの傘です。',
                 'Pronouns', '2. Q: ✅ Yさんの傘はどれですか。', '2. A: ❌ それです'].join('\n')
@@ -236,7 +243,7 @@ function ok(val, label) {
             await copyButtons.nth(drill - 1).click();
             const copied = await page.evaluate(() => window.copied.at(-1));
             eq(copied, expectedBlocks.slice(0, drill).join('\n\n'),
-                `Drill ${drill} copies cumulative local-date blocks in order, excluding later drills, inactive sets and ineligible rows`);
+                `Drill ${drill} copies cumulative local-date blocks in order, including nonselected sets and excluding later drills and ineligible rows`);
         }
 
         await page.evaluate(() => {
@@ -244,7 +251,13 @@ function ok(val, label) {
             delete practice2State.savedResults.p22_price_s1_A_0_q;
             renderAll();
         });
-        eq(await copyButtons.nth(1).isDisabled(), true, 'Drill 2 ignores results from the nonselected set');
+        eq(await copyButtons.nth(1).isEnabled(), true, 'Drill 2 enables with its own results in the nonselected set');
+        await page.evaluate(() => {
+            delete practice2State.savedResults.p22_price_s0_A_0_q;
+            delete practice2State.savedResults.p22_price_s0_A_0_r;
+            renderAll();
+        });
+        eq(await copyButtons.nth(1).isDisabled(), true, 'Drill 2 stays disabled when only other drills have results');
         await drill5Button.click();
         eq(await page.evaluate(() => window.copied.at(-1)),
             expectedBlocks.filter((_, index) => index !== 1).join('\n\n'),

@@ -199,6 +199,7 @@ function addBrowserMocks(page) {
       speaks: [],
       cancels: 0,
       audioPlays: 0,
+      audioPauses: 0,
       cloneCount: 0,
       lastUtterance: null,
       utterances: [],
@@ -1447,7 +1448,8 @@ async function runPageCheck(browser, port, pageFile) {
       window.Audio = function (src) {
         return Object.assign(new EventTarget(), {
           src, duration: 30, playbackRate: 1, currentTime: 0,
-          pause() {}, load() {},
+          pause() { window.__mock.audioPauses++; },
+          load() {},
           play() {
             window.__mock.translationAudio = this;
             window.__mock.audioPlays++;
@@ -1489,11 +1491,11 @@ async function runPageCheck(browser, port, pageFile) {
       const playing = () => button.evaluate(element => element.classList.contains('is-playing'));
       const before = await page.evaluateHandle(() => ({
         utterance: window.__mock.lastUtterance, audio: window.__mock.translationAudio,
-        cancels: window.__mock.cancels, plays: window.__mock.audioPlays
+        cancels: window.__mock.cancels, plays: window.__mock.audioPlays, pauses: window.__mock.audioPauses
       }));
       const unchanged = () => page.evaluate(state => window.__mock.lastUtterance === state.utterance &&
         window.__mock.translationAudio === state.audio && window.__mock.cancels === state.cancels &&
-        window.__mock.audioPlays === state.plays, before);
+        window.__mock.audioPlays === state.plays && window.__mock.audioPauses === state.pauses, before);
       try {
         check(await playing(), `${label} must be playing`);
         await translation.locator('.translation-trigger').click();

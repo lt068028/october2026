@@ -328,7 +328,7 @@ node tests/relay-zero-gap.cjs
 - **`node tests/practice2-next.cjs`**: 2.2のモデル、指示語、価格、場所、短答／全文判定、録音保持（`NEXT_SCREENSHOT_DIR` でスクリーンショット保存可能）。
 - **`node tests/practice2-next-inline-wrap-geometry.cjs`**: 2.2/2.3におけるインライン折り返しのDOMジオメトリ検証。
 - **`node tests/practice22-qa.cjs`**: 2.2限定のQ/A役割アイコン、人物角丸表示、Ex1〜Ex3およびD1〜D5の話者強調検証。
-- **`node tests/copy22.cjs`**: 2.2 Drill 1〜4のCopyボタン・出力見出し・対象範囲とクリップボード動作の検証。
+- **`node tests/copy22.cjs`**: 2.2 Drill 1〜5のCopyボタンと、全セット・両モードの保存済みSTTを含む累積出力、出力見出し、クリップボード動作の検証。
 - **`node tests/practice22-umbrellas.cjs`**: 2.2 D5傘比較課題のモデル、指示語／形式誤答判定、所有対象同期、録音排他と保持。
 - **`node tests/practice23-cities.cjs`**: 2.3街課題（Ex1、D1人物/持ち物所在、D2 Country/Time/Cities、D3 Day、D4 English cues）の全モデル、話者色交換、短答／全文判定、録音保持。
 - **`node tests/copy23.cjs`**: 2.3 Drill 1〜3のCopy対象、日付付き見出し、Copied表示・復帰、クリップボード失敗時の動作。

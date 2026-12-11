@@ -570,6 +570,24 @@ for (const [contracted, full] of [
       'Dr1-2 Q informal 食べた must be mismatch');
   }
 
+  for (const [id, formalFirst, formalSecond, informalFirst, informalSecond] of [
+    ['dr1-2-q', 'もう、十二時です', 'ひるごはんを、食べてください。', 'もう、十二時だ', 'ひるごはんを、食べて。'],
+    ['dr2-1-a', 'まだです', '今、電話します。', 'まだだ', '今、電話する。']
+  ]) {
+    const { r: formal } = getP96Row(id, 'formal');
+    const { r: informal } = getP96Row(id, 'informal');
+    for (const particle of ['', 'よ', 'ね', 'よね']) {
+      const formalText = `${formalFirst}${particle}。${formalSecond}`;
+      const informalText = `${informalFirst}${particle}。${informalSecond}`;
+      check(p96.classifyAnswer(formalText, formal)?.judgment === 'accepted',
+        `${id} accepts Formal first clause: ${formalText}`);
+      const diff = p96.findDiff(formalText, formal.answerRule.accepted, formal.style, formal.id);
+      check(diff?.cost === 0, `${id} shows no diff for accepted Formal first clause: ${formalText}`);
+      check(p96.classifyAnswer(informalText, informal)?.judgment === (particle ? 'mismatch' : 'accepted'),
+        `${id} allows only the particle-free Informal first clause: ${informalText}`);
+    }
+  }
+
   // Informal clause boundaries, response vocabulary and partial answers.
 {
   for (const [id, sample] of [

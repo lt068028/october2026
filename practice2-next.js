@@ -3596,73 +3596,32 @@ const headers23 = {
 
 function entriesFor22(drillNum) {
     const entries = [];
-    if (drillNum === 1) {
-        const set = practice2State.describeSet || 0;
-        [0, 1, 2].forEach(i => {
-            const speakerKey = i === 1 ? 'A' : 'B';
-            const speakerLabel = i === 1 ? 'X' : 'Y';
-            const key = `p22_statements_s${set}_${speakerKey}_${i}`;
-            const res = practice2State.savedResults[key];
-            if (!res || res.audioOnly) return;
-            const text = (res.rawTranscript || res.userTranscript || '').trim();
-            if (!text) return;
-            const mark = res.isCorrect ? '✅ ' : '❌ ';
-            entries.push(`${i + 1}. ${speakerLabel}: ${mark}${text}`);
-        });
-    } else if (drillNum === 2) {
-        const set = practice2State.priceDialogueSet || 0;
-        [0, 1, 2].forEach(i => {
-            const prefix = `p22_price_s${set}_A_${i}`;
-            const qRes = practice2State.savedResults[`${prefix}_q`];
-            const aRes = practice2State.savedResults[`${prefix}_r`];
-            if (qRes && !qRes.audioOnly) {
-                const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. Q: ${qRes.isCorrect ? '✅ ' : '❌ '}${text}`);
+    const addEntry = (index, role, key) => {
+        const result = practice2State.savedResults[key];
+        if (!result || result.audioOnly) return;
+        const text = (result.rawTranscript || result.userTranscript || '').trim();
+        if (text) entries.push(`${index + 1}. ${role}: ${result.isCorrect ? '✅' : '❌'} ${text}`);
+    };
+
+    if (drillNum >= 1 && drillNum <= 4) {
+        for (const set of [0, 1]) {
+            for (let index = 0; index < 3; index++) {
+                if (drillNum === 1) {
+                    const speaker = index === 1 ? 'A' : 'B';
+                    const label = index === 1 ? 'X' : 'Y';
+                    addEntry(index, label, `p22_statements_s${set}_${speaker}_${index}`);
+                } else if (drillNum === 4) {
+                    const topic = set === 0 ? 'mixed' : index === 2 ? 'classmate' : 'relations';
+                    addEntry(index, 'Q', `p22_people_${topic}_q_${index}`);
+                    addEntry(index, 'A', `p22_people_${topic}_r_${index}`);
+                } else {
+                    const topic = drillNum === 2 ? 'price' : 'food';
+                    const prefix = `p22_${topic}_s${set}_A_${index}`;
+                    addEntry(index, 'Q', `${prefix}_q`);
+                    addEntry(index, 'A', `${prefix}_r`);
+                }
             }
-            if (aRes && !aRes.audioOnly) {
-                const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. A: ${aRes.isCorrect ? '✅ ' : '❌ '}${text}`);
-            }
-        });
-    } else if (drillNum === 3) {
-        const set = practice2State.choosingSet || 0;
-        [0, 1, 2].forEach(i => {
-            const prefix = `p22_food_s${set}_A_${i}`;
-            const qRes = practice2State.savedResults[`${prefix}_q`];
-            const aRes = practice2State.savedResults[`${prefix}_r`];
-            if (qRes && !qRes.audioOnly) {
-                const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. Q: ${qRes.isCorrect ? '✅ ' : '❌ '}${text}`);
-            }
-            if (aRes && !aRes.audioOnly) {
-                const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. A: ${aRes.isCorrect ? '✅ ' : '❌ '}${text}`);
-            }
-        });
-    } else if (drillNum === 4) {
-        const set = practice2State.peopleConversationSet || 0;
-        const relationshipSet = (set === 1);
-        [0, 1, 2].forEach(i => {
-            let qKey, aKey;
-            if (relationshipSet && i === 2) {
-                qKey = 'p22_people_classmate_q_2';
-                aKey = 'p22_people_classmate_r_2';
-            } else {
-                const prefix = relationshipSet ? 'p22_people_relations' : 'p22_people_mixed';
-                qKey = `${prefix}_q_${i}`;
-                aKey = `${prefix}_r_${i}`;
-            }
-            const qRes = practice2State.savedResults[qKey];
-            const aRes = practice2State.savedResults[aKey];
-            if (qRes && !qRes.audioOnly) {
-                const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. Q: ${qRes.isCorrect ? '✅ ' : '❌ '}${text}`);
-            }
-            if (aRes && !aRes.audioOnly) {
-                const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                if (text) entries.push(`${i + 1}. A: ${aRes.isCorrect ? '✅ ' : '❌ '}${text}`);
-            }
-        });
+        }
     } else if (drillNum === 5) {
         for (const [mode, label] of [['adjective', 'Adjectives'], ['pronoun', 'Pronouns']]) {
             const rows = [];
@@ -3670,8 +3629,8 @@ function entriesFor22(drillNum) {
                 for (const [part, role] of [['q', 'Q'], ['r', 'A']]) {
                     const result = practice2State.savedResults[`p22_d5_${mode}_${index}_${part}`];
                     if (!result || result.audioOnly) continue;
-                    const raw = result.rawTranscript || result.userTranscript || '';
-                    if (!raw.trim()) continue;
+                    const raw = (result.rawTranscript || result.userTranscript || '').trim();
+                    if (!raw) continue;
                     rows.push(`${index + 1}. ${role}: ${result.isCorrect ? '✅' : '❌'} ${raw}`);
                 }
             }
