@@ -151,11 +151,11 @@ const PAGE_PROFILES = {
   },
   'practice8.1.html': {
     recordingMode: 'legacy-dom',
-    playbackMode: 'legacy-playing',
+    playbackMode: 'toggle-stop',
     selectors: {
       ready: '.p81-card .recording-actions button',
-      exListen: '.p81-example-row > button:not(:disabled)',
-      drListen: '.p81-card .recording-actions button:not(:disabled)',
+      exListen: '.ex-audio-btn:not(:disabled)',
+      drListen: '.drill-listen-btn:not(:disabled)',
       copyBtn: '.p81-copy-button:not(:disabled)'
     },
     checks: {
@@ -868,6 +868,7 @@ async function runPageCheck(browser, port, pageFile) {
   const playbackTranslations = {
     'practice0.0.html': 'Questo è un test.',
     'practice7.6.html': 'Vado al grande magazzino.',
+    'practice8.1.html': 'Mi piace viaggiare.',
     'practice8.2.html': 'Bevo qualcosa.',
     'practice9.6.html': 'Sono già le otto. Per favore, svegliati.',
     'uebung0.0.html': 'Questo è un test.',
@@ -1076,7 +1077,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
   } else {
     // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
-    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows }) => {
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81 }) => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       let relayCalls = 0;
       const origRelay = window.DrillAudio.playRelay;
@@ -1114,7 +1115,7 @@ async function runPageCheck(browser, port, pageFile) {
           const btns = getRowBtns(row);
           window.__legacyRec.loud = true;
           btns.rec.click();
-          if (checkLocks && legacyRows) {
+          if (checkLocks && (legacyRows || isP81)) {
             transMenuBlockedDuringPreparation = window.__mock.checkTranslationMenuBlocked(
               document.querySelector('.example-box .translation-control:not([hidden])')
             );
@@ -1204,7 +1205,7 @@ async function runPageCheck(browser, port, pageFile) {
         if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
         window.DrillAudio.playRelay = origRelay;
       }
-    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows });
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html' });
   }
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
@@ -1465,9 +1466,12 @@ async function runPageCheck(browser, port, pageFile) {
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
   }
 
-  if (['practice7.6.html', 'practice8.2.html', 'practice9.6.html'].includes(pageFile)) {
+  if (['practice7.6.html', 'practice8.1.html', 'practice8.2.html', 'practice9.6.html'].includes(pageFile)) {
+    const isP81 = pageFile === 'practice8.1.html';
     const fixture = pageFile === 'practice7.6.html'
       ? { raw: '京都に行きます。', it: 'Vado a Kyoto.', fr: 'Je vais à Kyoto.', en: 'I will go to Kyoto.' }
+      : isP81
+      ? { raw: '本が好きです。', it: 'Mi piacciono i libri.', fr: "J'aime les livres.", en: 'I like books.' }
       : pageFile === 'practice8.2.html'
       ? { raw: 'クラスで、何か、話します。', it: 'Parlo di qualcosa a lezione.', fr: 'Je parle de quelque chose en cours.', en: 'I talk about something in class.' }
       : { raw: 'もう八時半です。出かけてください。', it: 'Sono già le otto e mezza. Per favore, esci.',
@@ -1496,7 +1500,16 @@ async function runPageCheck(browser, port, pageFile) {
     const savedAudio = row.locator('.play-recording-btn');
     const translation = row.locator('.translation-control');
     await exampleTranslation.locator('.translation-trigger').click();
-    await row.locator('.drill-record-btn').click();
+    if(isP81){
+      await page.locator('label.switch:has(#toggleRecordMode)').click();
+      await page.evaluate(()=>{
+        const getUserMedia=window.DrillAudio.getUserMedia;
+        window.DrillAudio.getUserMedia=(...args)=>new Promise(resolve=>{
+          window.__mock.completeMicPreparation=()=>resolve(getUserMedia(...args));
+        });
+      });
+      await row.getByRole('button',{name:'🎙️とる',exact:true}).click();
+    }else await row.locator('.drill-record-btn').click();
     const checkBusy = async state => {
       const report = await exampleTranslation.evaluate(control => ({
         keys: window.__mock.checkTranslationMenuBlocked(control),
@@ -1506,19 +1519,35 @@ async function runPageCheck(browser, port, pageFile) {
         `translation blocked during ${state}: ${JSON.stringify(report)}`);
     };
     await checkBusy('preparation');
-    await page.evaluate(() => {
-      const options = window.__mock.translationRecording;
-      options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
-    });
-    await checkBusy('recording');
-    await page.evaluate(raw => {
-      window.__mock.translationRecording.onComplete({
-        recordingStarted: true, hasValidStt: true, raw,
-        hasAudio: true, url: 'blob:check-page-translation-audio'
+    if(isP81){
+      await page.evaluate(()=>{
+        window.__legacyRec.loud=true;
+        window.__mock.completeMicPreparation();
       });
-    }, fixture.raw);
+      await row.locator('.stop-btn-active').waitFor();
+      await checkBusy('recording');
+      await page.waitForTimeout(360);
+      await page.evaluate(raw=>{
+        window.__legacyRec.recognition.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:raw}}]});
+      },fixture.raw);
+      await row.locator('.stop-btn-active').click();
+      await model.locator('svg.fluent-icon-stop').waitFor();
+    }else{
+      await page.evaluate(() => {
+        const options = window.__mock.translationRecording;
+        options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
+      });
+      await checkBusy('recording');
+      await page.evaluate(raw => {
+        window.__mock.translationRecording.onComplete({
+          recordingStarted: true, hasValidStt: true, raw,
+          hasAudio: true, url: 'blob:check-page-translation-audio'
+        });
+      }, fixture.raw);
 
-    const verifySelection = async (label, button, language, expected) => {
+    }
+
+    const verifySelection = async (label, button, language, expected, control=translation) => {
       const playing = () => button.evaluate(element => element.classList.contains('is-playing'));
       const before = await page.evaluateHandle(() => ({
         utterance: window.__mock.lastUtterance, audio: window.__mock.translationAudio,
@@ -1529,10 +1558,10 @@ async function runPageCheck(browser, port, pageFile) {
         window.__mock.audioPlays === state.plays && window.__mock.audioPauses === state.pauses, before);
       try {
         check(await playing(), `${label} must be playing`);
-        await translation.locator('.translation-trigger').click();
+        await control.locator('.translation-trigger').click();
         check(await unchanged(), `${label} continues when opening the menu`);
-        await translation.locator(`button.translation-language-option[data-language="${language}"]`).click();
-        const tip = translation.locator('.tooltip-tip');
+        await control.locator(`button.translation-language-option[data-language="${language}"]`).click();
+        const tip = control.locator('.tooltip-tip');
         check(await tip.getAttribute('lang') === language && await tip.textContent() === expected,
           `${label} translation updates`);
         check(await playing() && await unchanged(), `${label} continues after selecting a language`);
@@ -1552,6 +1581,17 @@ async function runPageCheck(browser, port, pageFile) {
     await verifySelection('saved recording', savedAudio, 'en', fixture.en);
     await page.evaluate(() => window.__mock.translationAudio.onended());
     check(!await savedAudio.evaluate(button => button.classList.contains('is-playing')), 'saved-audio controls restore on natural end');
+    if(isP81){
+      await model.click();
+      await verifySelection('Drill model',model,'it',fixture.it);
+      await model.click();
+      const exampleAudio=page.locator('.ex-audio-btn').first();
+      await exampleAudio.click();
+      await verifySelection('Example model',exampleAudio,'en','I like travel.',exampleTranslation);
+      await page.evaluate(()=>window.__mock.lastUtterance._emit('error'));
+      check(!await exampleAudio.evaluate(button=>button.classList.contains('is-playing')), 'Example controls restore on speech error');
+    }
+
   }
 
   if (pageFile === 'practice7.6.html') {

@@ -89,6 +89,7 @@ function loadPageInVm(pageJsFile, extraExposeExpr, stateHook = 'window.practice0
     setTimeout,
     clearTimeout,
     URL,
+    CSS: { supports: () => false },
     ...windowObj,
   };
   ctx.globalThis = ctx;
@@ -1627,6 +1628,65 @@ const elapsedMs = Date.now() - startedAt;
   p76.setStyle('casual');
   check(state.entriesFor82(0).join() === firstCopy.join(), 'P7.6 Copy uses recording-time judgment and candidates');
   check(!state.buildCumulativeCopyText82(2).includes('Drill 2') && state.buildCumulativeCopyText82(2).includes('Drill 1'), 'P7.6 cumulative Copy omits unanswered drills');
+}
+
+// Practice 8.1 — common classification, style-specific differences and archived results.
+{
+  const {internals:p81,state}=loadPageInVm('practice8.1.js',
+    '{rowsFor,makeRow,classifyAnswer,recordedAdjective,speechText,normalize,findDiff,entriesFor81,setStyle:style=>{speechStyle=style}}',
+    'window.practice81State = {','practice81State');
+  function expect(raw,row,expected) {
+    check(p81.classifyAnswer(raw,row)?.judgment===expected, `P8.1 ${row.id}/${row.style}: ${raw} should be ${expected}`);
+  }
+  for(const style of ['formal','informal','casual']){
+    p81.setStyle(style);
+    state.choices.set('degree-0','washDish');
+    for(const id of ['self-0','self-1','self-2','self-3'])state.choices.set(id+'-response','yes');
+    for(let section=0;section<5;section++){
+      const rows=p81.rowsFor(section).flat();
+      for(const current of rows){
+        const row={...current,pending:false};
+        expect(row.text,row,'accepted');
+        expect(row.hira,row,'accepted');
+        expect('あした宇宙に行く',row,'mismatch');
+      }
+    }
+    for(const answer of ['yes','no']){
+      state.choices.set('self-0-response',answer);
+      const row=p81.rowsFor(1)[0][1];
+      for(const word of ['いいえ','いいや','いや','ううん'])expect(word,row,'incomplete');
+      for(const word of ['いえ','うんん','ううんん'])expect(word,row,'mismatch');
+      expect('はい',row,answer==='no'?'mismatch':'incomplete');
+    }
+  }
+  expect('いいえ、好きじゃないよ',p81.rowsFor(1)[0][1],'mismatch');
+  const casualQ=p81.rowsFor(1)[0][0];
+  expect('コーヒーを飲むのが好き？',casualQ,'accepted');
+  for(const tail of ['か','よ','ね','よね']){
+    for(const punctuation of ['','？'])expect('コーヒーを飲むのが好き'+tail+punctuation,casualQ,'mismatch');
+  }
+  check(p81.recordedAdjective('掃除するのが得意だよ。')==='strong','P8.1 Casual D5 adjective extraction');
+  check(p81.speechText('ううん、好きじゃないよ。').startsWith('ううんん、'),'P8.1 speech-only reading retained');
+  p81.setStyle('informal');
+  const informalQ=p81.rowsFor(1)[0][0];
+  expect('コーヒーを飲むのが好きか？',informalQ,'accepted');
+  check(informalQ.question&&!p81.rowsFor(1)[0][1].question,'P8.1 question metadata follows qa');
+  const row=p81.rowsFor(0)[0][0];
+  for(const particle of ['よ','ね','よね']){
+    const raw=row.text.replace(/。$/u,particle);
+    expect(raw,row,'mismatch');
+    const diff=p81.findDiff(raw,row.refs,row.style,row.question);
+    check([...diff.red].sort((a,b)=>a-b).map(i=>diff.chars[i]).join('')===particle,'P8.1 Informal diff preserves exact particle');
+  }
+  check(p81.normalize('よくねる','informal')==='よくねる'&&p81.normalize('いえ','formal')==='いえ','P8.1 lexical よ／ね and いえ remain unchanged');
+  p81.setStyle('formal');
+  expect('いいや、好きじゃないです',p81.rowsFor(1)[0][1],'accepted');
+  state.choices.set('self-0-response','yes');
+  expect('はい',p81.rowsFor(1)[0][1],'incomplete');
+  expect('はい、コーヒーを飲むのが',p81.rowsFor(1)[0][1],'incomplete');
+  state.saved.set('compare-0-action:fixed',{raw:'本読むのが好きです。',status:'mismatch',style:'formal',refs:['本を読むのが好きです。']});
+  p81.setStyle('casual');
+  check(p81.entriesFor81(0)[0]?.includes('🔥 本＿読むのが好きです。'),'P8.1 Copy uses stored style and inserts marker after 本');
 }
 
 console.log(`PASS: unit-japanese-stt (${checks} checks, ${elapsedMs}ms)`);

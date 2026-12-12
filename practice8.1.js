@@ -112,6 +112,13 @@ function translationKeyFor(r) {
     }
     return r.id;
 }
+function createTranslationControl(key,getText,visible){
+    const control=translationManager.createControl(key,getText,visible);
+    for(const element of [control,control.trigger,...control.querySelectorAll('.translation-language-option')]){
+        element.dataset.keepPlayback='true';
+    }
+    return control;
+}
 function translationText(tKey, lang) {
     const entry = tKey ? P81_TRANSLATIONS[tKey] : null;
     return entry ? (entry[lang] || entry.en || '') : '';
@@ -244,9 +251,16 @@ function hira(text) {
     for(const [from,to] of dictionary)value=value.split(from).join(to);
     return value.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 }
-function normalize(text) {
-    return hira(text).replace(/(?:ではありません|じゃありません|ではないです)/g,'じゃないです').replace(/[\p{P}\p{Z}\s]/gu,'').replace(/^(?:ううんん|うんん)/,'ううん').replace(/^いえ/,'いいえ').replace(/(?:よね|よ|ね)$/,'');
+const finalParticle = /(?:よね|よ|ね)$/u;
+function normalizedSpelling(text) {
+    return hira(text).replace(/(?:ではありません|じゃありません|ではないです)/g,'じゃないです');
 }
+function normalize(text, style=speechStyle, question=false) {
+    const value=normalizedSpelling(DrillAnswer.stripSpeechFillers(String(text).normalize('NFKC').trimStart(),'ja'))
+        .replace(/[\p{P}\p{Z}\s]/gu,'');
+    return style==='informal'||question||/[?？]\s*$/u.test(text)?value:value.replace(finalParticle,'');
+}
+const negativeResponses={formal:['いいえ','いいや'],informal:['いいえ','いや'],casual:['ううん','いや']};
 const action=(object,verb,particle=verb==='do'?'':'を')=>({object,verb,particle});
 const compareActions=[action('book','read'),action('music','listen'),action('cycling','ride','に')];
 const selfActions=[action('coffee','drink'),action('laundry','do'),action('breakfast','eat'),action('clothes','buy')];
@@ -315,6 +329,7 @@ const comparisons=[
 comparisons.forEach(spec=>{
  spec.impressionWords=Object.fromEntries(spec.options.map((id,i)=>[id,spec.labels[i]]));
 });
+const comparisonOrder=[1,2,3,0,4,5,6];
 const sections=[
     {title:'Drill 1: Nounが、すき↔️Verbのが、すき',instruction:'💡Say what you like and what you like doing.'},
     {title:'Drill 2: Verbのが、すき↔️きらい？',instruction:'💡Ask and answer about likes and dislikes.'},
@@ -331,11 +346,13 @@ function sentenceFor(spec,style=speechStyle,kanji=true,adjective=spec.adjective)
     const ending=style==='formal'?(negative?'じゃないです。':'です。'):(negative?(style==='casual'?'じゃないよ。':'じゃない。'):style==='casual'?'だよ。':'だ。');
     if(spec.qa==='question')return prefix+get(adjective)+(style==='formal'?'ですか。':'？');
     const body=(spec.short?'':prefix)+(spec.adverb?get(spec.adverb):'')+get(adjective)+ending;
-    if(spec.qa==='response')return (spec.answer==='no'?(style==='casual'?'ううん、':'いいえ、'):(style==='casual'?'うん、':'はい、'))+body;
+    if(spec.qa==='response')return (spec.answer==='no'?(style==='casual'?'ううん、':style==='informal'?'':'いいえ、'):(style==='casual'?'うん、':'はい、'))+body;
     return body;
 }
 function makeRow(id,spec,extra={}) {
     const r={...spec,...extra,id};
+    r.style=speechStyle;
+    r.question=r.qa==='question';
     r.text=sentenceFor(r,speechStyle,true);r.hira=sentenceFor(r,speechStyle,false);
     r.refs=[];
     const possible=[r.adjective];
@@ -364,6 +381,16 @@ function makeRow(id,spec,extra={}) {
         }
         r.refs.push(r.text.replace(/^(?:はい|いいえ|うん|ううん)、/,''),r.hira.replace(/^(?:はい|いいえ|うん|ううん)、/,''));
     }
+    if(r.qa==='response'&&r.answer==='no'){
+        r.refs=r.refs.flatMap(ref=>{
+            const body=ref.replace(/^(?:いいえ|ううん)、/u,'');
+            return [body,...negativeResponses[r.style].map(word=>word+'、'+body)];
+        });
+    }
+    if(r.question&&r.style==='informal'){
+        r.refs.push(...r.refs.map(ref=>ref.replace(/？$/u,'か？')));
+    }
+    r.refs=[...new Set(r.refs)];
     STTDisplay.register(r.text,r.hira);
     return r;
 }
@@ -381,31 +408,29 @@ function rowsFor(si) {
         const row=makeRow(id,{...selectedAction,...level},{selectKind:'activity',activity,pending:!activity,degreeLevel:level});
         return [row];
     });
-    const comparisonOrder=[1,2,3,0,4,5,6];
     return comparisonOrder.map(i=>{const spec=comparisons[i],abilityGroup=i>=1&&i<=3?'Own ability':"Others' ability";return spec.options.map(adjective=>{const id=`comparison-${i}-${adjective}`,choice=choices.get(id);return makeRow(id,{...spec,adjective},{comparison:true,comparisonBase:`comparison-${i}`,kind:spec.impressionWords[adjective],abilityGroup,selectKind:'comparison',pending:choice!==adjective,quizChoice:choice});});});
 }
-function matchesAnswer(raw,r) {
-    if(r.pending||!DrillAnswer.formAllowed(raw,speechStyle)||DrillAnswer.isResponseWordOnly(raw))return false;
-    const n=normalize(raw);
-    return Boolean(n)&&r.refs.some(ref=>normalize(ref)===n);
+function classifyAnswer(raw,r) {
+    if(r.pending)return null;
+    const {style,question}=r;
+    const normalizeForRow=value=>{
+        const normalized=normalize(value,style,question);
+        return r.qa==='response'&&r.answer==='yes'&&style==='casual'&&normalized==='はい'?'うん':normalized;
+    };
+    return DrillAnswer.classifyThreeStage(raw,r.refs,normalizeForRow,undefined,{japanese:{style,question}});
 }
-function evaluateDrill2YnAnswer(raw,r) {
-    if(r.pending||!DrillAnswer.formAllowed(raw,speechStyle))return 'mismatch';
-    if(matchesAnswer(raw,r))return 'accepted';
-    if(DrillAnswer.isResponseWordOnly(raw))return 'incomplete';
-    const n=normalize(raw);
-    if(n&&r.refs.some(ref=>normalize(ref).startsWith(n)))return 'incomplete';
-    return 'mismatch';
+function matchesAnswer(raw,r) {
+    return classifyAnswer(raw,r)?.judgment==='accepted';
 }
 function recordedAdjective(raw) {
-    const n=normalize(raw);
+    const n=normalize(raw,'casual');
     return adjectives.find(key=>n.endsWith(words[key].hira+'です')||n.endsWith(words[key].hira+'だ')||n.endsWith(words[key].hira));
 }
 function feedback(r,raw) {
     const adjective=recordedAdjective(raw);
     return adjective?r.impressions?.[adjective]||null:null;
 }
-function keyFor(r){if(r.comparison)return r.id+':'+(r.quizChoice||'unselected');return r.id+':' +(r.qa==='response'?(r.pending?'unselected':r.answer):r.selectKind==='activity'?(choices.get(r.id)||'unselected'):r.selectKind==='adverb'?r.adverb:r.selectKind?(r.pending?'unselected':r.adjective):'fixed');}
+function keyFor(r){if(r.comparison)return r.id+':'+(r.quizChoice||'unselected');return r.id+':' +(r.qa==='response'?(r.pending?'unselected':r.answer):r.selectKind==='activity'?(r.activity||'unselected'):r.selectKind==='adverb'?r.adverb:r.selectKind?(r.pending?'unselected':r.adjective):'fixed');}
 
 function cueText(id,mode=scriptMode) {
     const w=words[id];if(!w)return '';
@@ -529,23 +554,37 @@ function stopPlayback() {
         playingAudio = null;
     }
 
-    if (playButton) {
-        playButton.disabled = false;
-        playButton.replaceChildren(...playButton._contents);
-        playButton = null;
+    for(const button of playbackButtons){
+        button.replaceChildren(...button._contents);
+        button.classList.remove('is-playing','p82-autoplay-stop');
+        if(!button._originalTip)button.classList.remove('custom-tip-wrap');
+        if(button._originalLabel===null)button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label',button._originalLabel);
     }
-
-    utterance = null;
+    playbackButtons.clear();
+    playButton=null;
+    relayKey=null;
+    utterance=null;
     sync();
 }
 
-function markPlaying(b) {
-    if (!b) return;
-
-    playButton = b;
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+const playbackButtons=new Set();
+let relayKey=null;
+function markPlaying(b,relay=false) {
+    if(!b||playbackButtons.has(b))return;
+    if(!relay)playButton=b;
+    playbackButtons.add(b);
+    b._contents=Array.from(b.childNodes);
+    b._originalLabel=b.getAttribute('aria-label');
+    b._originalTip=b.classList.contains('custom-tip-wrap');
+    b.classList.add('is-playing');
+    b.setAttribute('aria-label','再生を停止');
+    b.replaceChildren(window.FluentIcons.create('stop',24,'','regular'));
+    if(relay){
+        b.classList.add('custom-tip-wrap','p82-autoplay-stop');
+        b.append(node('span','custom-tip-box','Auto-Compare: ON'));
+    }
+    b.disabled=false;
     sync();
 }
 
@@ -695,7 +734,7 @@ function setupPreferredVoice81() {
                     if (btnLabel) btnLabel.textContent = 'No Japanese voice available';
                     if (menu) menu.hidden = true;
                 } else {
-                    const locked = Boolean(session || preparing || playButton || utterance || playingAudio);
+                    const locked = Boolean(session || preparing || playButton || utterance || playingAudio || relayKey);
                     selectEl.disabled = locked;
                     if (btn) btn.disabled = locked;
                     if (locked && menu) {
@@ -764,6 +803,7 @@ if (window.speechSynthesis) {
 }
 
 function speak(text, b, done, relay = false) {
+    if(playbackButtons.has(b)){stopPlayback();return;}
     if (!relay) stopPlayback();
 
     if (!window.speechSynthesis) {
@@ -803,6 +843,7 @@ function speak(text, b, done, relay = false) {
     DrillAudio.speak(u);
 }
 function playRecording(key, b) {
+    if(playbackButtons.has(b)){stopPlayback();return;}
     const value = saved.get(key);
 
     if (!value?.url || session || preparing) return;
@@ -819,116 +860,43 @@ function playRecording(key, b) {
     DrillAudio.play(playingAudio, stopPlayback);
 }
 
-function diffTokens(text) {
-    const chars = Array.from(
-        String(text).normalize('NFKC')
-    );
-    const tokens = [];
-
-    const units = dictionary.map(x => x[0])
-        .sort((a, b) => b.length - a.length);
-
-    for (let i = 0; i < chars.length;) {
-        const rest = chars.slice(i).join('');
-        const unit = units.find(w => rest.startsWith(w))
-            || chars[i];
-        const end = i + Array.from(unit).length;
-
-        // 語の途中の「よ・ね」は削除しない。
-        for (const c of normalize(unit + '§').slice(0, -1)) {
-            tokens.push({ c, start: i, end });
-        }
-
-        i = end;
+const diffUnits=[...new Set([...dictionary.map(([word])=>word),'ではありません','じゃありません','ではないです'])]
+    .sort((a,b)=>b.length-a.length);
+function diffTokens(text, style, question) {
+    const chars=Array.from(String(text).normalize('NFKC'));
+    const tokens=[];
+    const raw=chars.join('').trimEnd();
+    const stripped=DrillAnswer.stripSpeechFillers(raw.trimStart(),'ja');
+    const start=raw.endsWith(stripped)?chars.length-Array.from(stripped).length:0;
+    for(let i=start;i<chars.length;){
+        const rest=chars.slice(i).join('');
+        const unit=diffUnits.find(word=>rest.startsWith(word))||chars[i];
+        const end=i+Array.from(unit).length;
+        for(const c of normalizedSpelling(unit).replace(/[\p{P}\p{Z}\s]/gu,'')) tokens.push({c,start:i,end});
+        i=end;
     }
-
-    while (
-        tokens.length &&
-        /[よね]/.test(tokens[tokens.length - 1].c)
-    ) {
-        tokens.pop();
+    if(style!=='informal'&&!question&&!/[?？]\s*$/u.test(text)){
+        const ending=finalParticle.exec(tokens.map(token=>token.c).join(''));
+        if(ending)tokens.splice(ending.index);
     }
-
-    return { chars, tokens };
+    return {chars,tokens};
 }
-
-function findDiff(actual, reference) {
-    const a = diffTokens(actual);
-    const b = diffTokens(reference);
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    const costs = Array.from(
-        { length: n + 1 },
-        () => Array(m + 1).fill(0)
-    );
-
-    for (let i = 0; i <= n; i++) costs[i][0] = i;
-    for (let j = 0; j <= m; j++) costs[0][j] = j;
-
-    for (let i = 1; i <= n; i++) {
-        for (let j = 1; j <= m; j++) {
-            costs[i][j] = Math.min(
-                costs[i - 1][j] + 1,
-                costs[i][j - 1] + 1,
-                costs[i - 1][j - 1] +
-                    (a.tokens[i - 1].c === b.tokens[j - 1].c
-                        ? 0 : 1)
-            );
-        }
+function findDiff(actual, refs, style, question) {
+    const {chars,tokens}=diffTokens(actual,style,question);
+    const candidates=refs.filter(ref=>typeof ref==='string'&&ref.trim()).map(ref=>diffTokens(ref,style,question).tokens);
+    const best=DrillAnswer.computeMismatchDiff(tokens,candidates);
+    if(!best)return null;
+    const red=new Set();
+    for(const index of best.redTokenIndexes){
+        const {start,end}=tokens[index];
+        for(let i=start;i<end;i++)red.add(i);
     }
-
-    const red = new Set();
-    const gaps = new Set();
-
-    const mark = token => {
-        for (let k = token.start; k < token.end; k++) {
-            red.add(k);
-        }
-    };
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        if (
-            i && j &&
-            costs[i][j] === costs[i - 1][j - 1] +
-                (a.tokens[i - 1].c === b.tokens[j - 1].c
-                    ? 0 : 1)
-        ) {
-            if (a.tokens[i - 1].c !== b.tokens[j - 1].c) {
-                mark(a.tokens[i - 1]);
-            }
-
-            i--;
-            j--;
-        } else if (
-            j &&
-            costs[i][j] === costs[i][j - 1] + 1
-        ) {
-            gaps.add(
-                i < n
-                    ? a.tokens[i].start
-                    : n
-                        ? a.tokens[n - 1].end
-                        : 0
-            );
-            j--;
-        } else {
-            mark(a.tokens[i - 1]);
-            i--;
-        }
-    }
-
-    return {
-        chars: a.chars,
-        red,
-        gaps,
-        cost: costs[n][m]
-    };
+    const gaps=new Set([...best.missingTokenIndexes].map(index=>tokens[index]?.start??tokens.at(-1)?.end??0));
+    return {chars,red,gaps,cost:best.cost};
 }
-
+function savedStatus(value) {
+    return value.status||(value.correct?'accepted':'mismatch');
+}
 function showResult(key,notice='') {
     const v=views.get(key);if(!v)return;
     const value=saved.get(key);
@@ -939,16 +907,17 @@ function showResult(key,notice='') {
     v.result.replaceChildren();v.correction.replaceChildren();v.correction.hidden=true;
     v.feedback.replaceChildren();v.feedback.hidden=true;
     if(session?.key===key){if(v.notYet)v.notYet.hidden=true;if(v.translation)v.translation.hidden=true;v.result.textContent='Recording...';return;}
-    if(value?.raw) {
+    if(value?.raw?.trim()) {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.1'});
-        if(value.correct)FeedbackStatus.appendAccepted(v.result,displayed);
-        else if(value.status==='incomplete'){
+        const status=savedStatus(value);
+        if(status==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
+        else if(status==='incomplete'){
             FeedbackStatus.appendIncomplete(v.result,displayed);
             v.correction.hidden=true;
         }
         else {
-            let best=value.refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0];
-            best=STTDisplay.projectDiff(best,displayed);
+            const diff=findDiff(displayed,value.refs||[],value.style,value.question??v.r.question);
+            const best=diff?STTDisplay.projectDiff(diff,displayed):{chars:Array.from(displayed),red:new Set(),gaps:new Set()};
             const red=text=>{const span=document.createElement('span');span.style.color='var(--error-text)';span.textContent=text;v.result.append(span);};
             for(let i=0;i<=best.chars.length;i++) {
                 if(best.gaps.has(i))red('＿');if(i===best.chars.length)break;
@@ -961,8 +930,11 @@ function showResult(key,notice='') {
         }
     }else if(!v.r.comparison){v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
     if(value?.url) {
-        const play=button('▶️',()=>playRecording(key,play),'Play your recorded voice');
+        const play=button(window.FluentIcons.create('playCircle',24,'','regular'),()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice':'');
+        play.setAttribute('aria-label','Play your recorded voice');
+        play.dataset.audioRole='play';
         play.classList.add('play-recording-btn');
+        play.dataset.keepPlayback='true';
         if(v.sttActions)v.sttActions.prepend(play);
         else v.result.append(play);
     }
@@ -1104,6 +1076,7 @@ function addExample(root,si) {
         }
         const arrow=node('span','p81-arrow',r.qa==='response'?'':'👉️');
         const listen=button(r.listenLabel||'🔊きく',()=>{if(!session&&!preparing)speak(r.text,listen);});
+        listen.classList.add('ex-audio-btn');listen.dataset.keepPlayback='true';
         if(r.answer){listen.dataset.answer=r.answer;listen.setAttribute('aria-label',r.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');}
         const text=node('span','p81-model');text.innerHTML=modelHTML(r,repeatPrefix,{withWordTooltips:false});SemanticDisplay.exampleNegatives(text);
         if(si===2||si===3||si===4){
@@ -1112,7 +1085,7 @@ function addExample(root,si) {
         }
         const tKey=translationKeyFor(r);
         const transCtrl=(translationManager&&tKey&&P81_TRANSLATIONS[tKey])
-            ? translationManager.createControl(r.id,lang=>translationText(tKey,lang),true)
+            ? createTranslationControl(r.id,lang=>translationText(tKey,lang),true)
             : null;
         let modelNode=text;
         if(transCtrl){
@@ -1173,6 +1146,7 @@ function buildCard(rows,index,si) {
         if(r.kind)cue.append(node('span','example-label-title p81-kind'+(r.comparison?' p81-concept-badge':''),r.kind));
         const cueBody=r.comparison?node('span','p81-cue-body'):cue;if(r.comparison)cue.append(cueBody);
         const listen=button('🔊きく',()=>{if(!session&&!preparing&&!r.pending&&!(r.selectKind==='activity'&&!choices.get(r.id)))speak(r.text,listen);});
+        listen.classList.add('drill-listen-btn');listen.dataset.keepPlayback='true';listen.dataset.audioRole='listen';
         const rec=button('🎙️とる',()=>record(key,r));
         const stop=button('⏹️',()=>{if(session?.key===key)session.stop();});stop.classList.add('stop-record-btn');stop.disabled=true;stop.setAttribute('aria-disabled','true');
         const content=node('span','p81-cue-words');
@@ -1228,7 +1202,7 @@ function buildCard(rows,index,si) {
         const result=node('span','result-text');
         const tKey=translationKeyFor(r);
         const translation=(translationManager&&tKey&&P81_TRANSLATIONS[tKey])
-            ? translationManager.createControl(key,lang=>translationText(tKey,lang),false)
+            ? createTranslationControl(key,lang=>translationText(tKey,lang),false)
             : null;
         if(translation)sttActions.append(translation);
         mainRow.append(sttActions,result);
@@ -1238,7 +1212,7 @@ function buildCard(rows,index,si) {
         const correction=node('div','correction-box');correction.hidden=true;
         const feeling=node('div','p81-feedback');feeling.setAttribute('role','status');feeling.hidden=true;
         cell.append(line,correction,feeling);tr.append(cue,cell);body.append(tr);
-        views.set(key,{r,rec,listen,stop,result,sttActions,translation,correction,feedback:feeling,notYet,nuance:pairNotice});showResult(key);
+        views.set(key,{r,rec,listen,stop,result,sttActions,translation,correction,feedback:feeling,notYet,nuance:pairNotice,isFirstRow:si===0&&index===0&&ri===0});showResult(key);
     });
     card.append(table);if(pairNotice)card.append(pairNotice);
     return card;
@@ -1548,7 +1522,7 @@ function measureCues() {
 }
 function sync() {
     const recBusy=Boolean(session||preparing);
-    const playing=Boolean(playButton||utterance||playingAudio);
+    const playing=Boolean(playButton||utterance||playingAudio||relayKey);
     const settingsLocked=recBusy||playing;
     document.querySelectorAll('#drill1Container button:not(.stop-record-btn):not(select > button),#drill1Container select,#drill6Container button').forEach(e=>e.disabled=recBusy);
     document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e=>e.disabled=settingsLocked);
@@ -1559,8 +1533,10 @@ function sync() {
         if(voiceMenu&&!voiceMenu.hidden)voiceMenu.hidden=true;
         const voiceBtn=$('voiceDropdownBtn');
         if(voiceBtn)voiceBtn.setAttribute('aria-expanded','false');
-        translationManager?.closeMenus();
+
     }
+    if(recBusy)translationManager?.closeMenus();
+    document.querySelectorAll('.translation-language-option').forEach(option=>option.disabled=recBusy);
     document.querySelectorAll('#drill1Container .stop-record-btn').forEach(b=>{b.disabled=true;b.setAttribute('aria-disabled','true');b.classList.remove('stop-btn-active');});
     views.forEach(v=>{
         const activitySelect=v.r.selectKind==='activity'?document.querySelector('[data-choice="'+v.r.id+'"]'):null;
@@ -1568,8 +1544,9 @@ function sync() {
         const pending=v.r.selectKind==='activity'?!activitySelected:Boolean(v.r.pending);
         const locked=recBusy||pending;
         for(const b of [v.listen,v.rec]){
-            b.disabled=locked;
-            b.setAttribute('aria-disabled',String(locked));
+            const disabled=locked||(b===v.listen&&playing&&!playbackButtons.has(b));
+            b.disabled=disabled;
+            b.setAttribute('aria-disabled',String(disabled));
             b.classList.toggle('is-selection-locked',pending);
             if(pending)b.dataset.selectionHelp=v.r.qa==='response'?'Choose Yes/No first.':v.r.comparison?'Choose an adjective that matches the label.':v.r.selectKind==='activity'?'Select first.':'Choose an expression first.';
             else delete b.dataset.selectionHelp;
@@ -1579,7 +1556,9 @@ function sync() {
         v.stop.setAttribute('aria-disabled',String(!canStop));
         v.stop.classList.toggle('stop-btn-active',canStop);
     });
-    if(playButton)playButton.disabled=true;
+    document.querySelectorAll('.ex-audio-btn,.play-recording-btn').forEach(button=>{
+        button.disabled=recBusy||(playing&&!playbackButtons.has(button));
+    });
 }
 async function record(key, r) {
     if (session || preparing || r.pending || (r.selectKind==='activity'&&!choices.get(r.id))) return;
@@ -1703,17 +1682,11 @@ async function record(key, r) {
                 URL.revokeObjectURL(previous.url);
             }
 
-            const d2Status = r.qa === "response" && s.raw.trim() ? evaluateDrill2YnAnswer(s.raw, r) : null;
+            const status=classifyAnswer(s.raw,r)?.judgment||'mismatch';
             saved.set(key, {
-                url,
-                raw: s.raw,
-                modelText:r.text, modelHira:r.hira, refs:[...r.refs],
-                feedback:r.comparison&&matchesAnswer(s.raw,r)?feedback(r,s.raw):null,
-                status: d2Status,
-                correct: d2Status ? d2Status === "accepted" : (
-                    Boolean(s.raw.trim()) &&
-                    matchesAnswer(s.raw, r)
-                )
+                url, raw:s.raw, modelText:r.text, modelHira:r.hira, refs:[...r.refs],
+                style:r.style, question:r.question, status, correct:status==='accepted',
+                feedback:r.comparison&&status==='accepted'?feedback(r,s.raw):null
             });
         }
 
@@ -1727,17 +1700,19 @@ async function record(key, r) {
 
         sync();
 
-        if (
-            autoplay &&
-            !s.discard &&
-            s.raw.trim()
-        ) {
+        if (autoplay && !s.discard && s.raw.trim() && saved.get(key)?.url && saved.get(key)!==previous) {
             const view = views.get(key);
             DrillAudio.playRelay({
                 recordButton: view.rec,
-                result: view.result,
-                speak: done => speak(r.text, null, done, true),
-                url: () => saved.get(key)?.url
+                result: view.sttActions,
+                speak: done => {
+                    relayKey=key;
+                    markPlaying(view.listen,true);
+                    markPlaying(view.sttActions.querySelector('.play-recording-btn'),true);
+                    speak(r.text,null,done,true);
+                },
+                url: () => saved.get(key)?.url,
+                keepButtons:true
             });
         }
     };
@@ -2124,24 +2099,54 @@ const headers81 = {
     4: 'Practice 8.1 — Drill 5: Compare じょうず・とくい・へた・にがて — じょうず／とくい／へた／にがて'
 };
 
+const copyRows81 = [
+    compareActions.map((_,i)=>['noun','action'].map(part=>({id:`compare-${i}-${part}`}))),
+    selfActions.map((_,i)=>[
+        {id:`self-${i}-question`,question:true,kind:'Q'},
+        ...['yes','no'].map(answer=>({id:`self-${i}-response`,qa:'response',answer,kind:'A'}))
+    ]),
+    people.map((_,i)=>['good','difficult'].map(adjective=>({id:`people-${i}`,selectKind:'ability',adjective}))),
+    degreeLevels.map((_,i)=>degreeActions.map(({actionId:activity})=>({id:`degree-${i}`,selectKind:'activity',activity}))),
+    comparisonOrder.map(i=>comparisons[i].options.map(adjective=>({
+        id:`comparison-${i}-${adjective}`, comparison:true, quizChoice:adjective, kind:comparisons[i].impressionWords[adjective]
+    })))
+].map(cards=>cards.flatMap((rows,index)=>rows.map(row=>({...row,key:keyFor(row),number:index+1}))));
+function savedTranscript(entry) {
+    return !entry?.audioOnly&&typeof entry?.raw==='string'&&entry.raw.trim()?entry.raw:'';
+}
+function copyRawWithMissingMarkers(raw, diff) {
+    if (!diff || !diff.gaps || !diff.gaps.size) return raw;
+    const rawChars = Array.from(String(raw));
+    const normalizedLengths = rawChars.map(char => Array.from(char.normalize('NFKC')).length);
+    const insertions = new Set();
+    for (const gap of diff.gaps) {
+        let normalizedIndex = 0;
+        let rawIndex = 0;
+        while (rawIndex < rawChars.length && normalizedIndex < gap) {
+            normalizedIndex += normalizedLengths[rawIndex];
+            rawIndex += 1;
+        }
+        insertions.add(rawIndex);
+    }
+    let output = '';
+    for (let index = 0; index <= rawChars.length; index += 1) {
+        if (insertions.has(index)) output += '＿';
+        if (index < rawChars.length) output += rawChars[index];
+    }
+    return output;
+}
 function entriesFor81(si) {
-    const entries = [];
-    const itemRows = rowsFor(si);
-    itemRows.forEach((rows, index) => {
-        rows.forEach(r => {
-            if (r.pending) return;
-            const key = keyFor(r);
-            const entry = saved.get(key);
-            const text = entry?.raw;
-            if (typeof text !== 'string' || !text.trim()) return;
-            const isCorrect = entry?.correct === true;
-            const mark = (si === 1 && entry?.status)
-                ? (entry.status === 'accepted' ? '✅ ' : entry.status === 'incomplete' ? '👣 ' : '🔥 ')
-                : (isCorrect ? '✅ ' : '— ');
-            const prefix = r.kind ? `${r.kind}: ` : '';
-            entries.push(`${index + 1}. ${prefix}${mark}${text}`);
-        });
-    });
+    const entries=[];
+    for(const row of copyRows81[si]){
+        const entry=saved.get(row.key);
+        const raw=savedTranscript(entry);
+        if(!raw)continue;
+        const status=savedStatus(entry);
+        const mark={accepted:'✅',incomplete:'👣',mismatch:'🔥'}[status];
+        const diff=status==='mismatch'?findDiff(raw,entry.refs||[],entry.style,entry.question??row.question):null;
+        const prefix=row.kind?row.kind+': ':'';
+        entries.push(`${row.number}. ${prefix}${mark} ${copyRawWithMissingMarkers(raw,diff)}`);
+    }
     return entries;
 }
 
@@ -2150,9 +2155,9 @@ function updateCopyButtons81() {
         const button = area.querySelector('.p81-copy-button');
         if (!button) return;
         const si = Number(area.dataset.drillIndex);
-        const count = entriesFor81(si).length;
+        const hasOwnResult = copyRows81[si].some(row=>savedTranscript(saved.get(row.key)));
         const busy = Boolean(session || preparing);
-        button.disabled = busy || count === 0;
+        button.disabled = busy || !hasOwnResult;
         button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     });
 }
@@ -2177,6 +2182,7 @@ function mountCopyAreas81() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-button p81-copy-button';
+            button.dataset.keepPlayback='true';
             button.innerHTML = window.FluentIcons.markup('clipboard', 20, 'p81-copy-icon') + '<span>Copy my sentences</span>';
 
             const help = document.createElement('span');
@@ -2190,9 +2196,14 @@ function mountCopyAreas81() {
                 if (!entries.length) return;
                 const now = new Date();
                 const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                const blocks=[];
+                for(let index=0;index<=si;index++){
+                    const rows=index===si?entries:entriesFor81(index);
+                    if(rows.length)blocks.push(headers81[index]+' — '+date+'\n'+rows.join('\n'));
+                }
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(headers81[si] + ' — ' + date + '\n' + entries.join('\n'));
+                    await navigator.clipboard.writeText(blocks.join('\n\n'));
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {

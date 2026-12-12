@@ -80,16 +80,27 @@ function ok(val, label) {
             const { saved, render } = window.practice81State;
             // Drill 1 entries
             saved.set('compare-0-noun:fixed', { raw: '魚が好きです。', correct: true, refs: [] });
-            saved.set('compare-0-action:fixed', { raw: '魚を食べるのが好きです。', correct: false, refs: ['魚を食べるのが好きです。'] });
+            saved.set('compare-0-action:fixed', { raw: '魚食べるのが好きです。', status: 'mismatch', style: 'formal', refs: ['魚を食べるのが好きです。'] });
             // Drill 2 entry
             saved.set('self-0-question:fixed', { raw: 'スポーツが好きですか。', correct: true, refs: [] });
+            saved.set('self-0-response:no', {raw:'いいえ', status:'incomplete'});
+            saved.set('self-0-response:yes', {raw:'はい、好きです。', status:'accepted'});
             render();
         });
         await page.waitForTimeout(100);
 
         eq(await copyButtons.nth(0).isEnabled(), true, 'Drill 1 button enabled with results');
         eq(await copyButtons.nth(1).isEnabled(), true, 'Drill 2 button enabled with results');
-        eq(await copyButtons.nth(2).isDisabled(), true, 'Drill 3 button remains disabled');
+        eq(await copyButtons.nth(2).isDisabled(), true, 'Drill 3 stays disabled with only earlier drill results');
+        await page.evaluate(() => {
+            const {saved,render}=window.practice81State;
+            saved.set('people-0:difficult', {raw:'D3 非選択', status:'accepted'});
+            saved.set('degree-0:cutHair', {raw:'D4 非選択', status:'accepted'});
+            saved.set('comparison-3-strong:strong', {raw:'D5 非選択', status:'accepted'});
+            saved.set('degree-0:beginStudy', {url:'blob:audio-only', raw:'　'});
+            render();
+        });
+        eq(await copyButtons.nth(2).isEnabled(), true, 'Drill 3 enables with only nonselected results');
 
         // 2. Clipboardアイコンが維持される
         const iconInfo = await copyButtons.first().evaluate(btn => {
@@ -116,7 +127,7 @@ function ok(val, label) {
         // 9. コピー内容・順序・判定マーカーが従来どおりである
         const copiedList = await page.evaluate(() => window.copied);
         eq(copiedList.length, 1, 'One copied entry');
-        eq(copiedList[0], 'Practice 8.1 — Drill 1: Nounが、すき ↔ Verbのが、すき — Noun vs. Verb＋の — 2026-11-15\n1. ✅ 魚が好きです。\n1. — 魚を食べるのが好きです。', 'Drill 1 copied text format');
+        eq(copiedList[0], 'Practice 8.1 — Drill 1: Nounが、すき ↔ Verbのが、すき — Noun vs. Verb＋の — 2026-11-15\n1. ✅ 魚が好きです。\n1. 🔥 魚＿食べるのが好きです。', 'Drill 1 copied text format');
 
         // 3. 2秒後に元のラベルへ戻る
         await page.clock.fastForward(1000);
@@ -138,6 +149,16 @@ function ok(val, label) {
         await copyButtons.nth(1).click();
         eq(await copyButtons.nth(1).locator('span').textContent(), 'Copied', 'Drill 2 button becomes Copied');
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'Drill 1 button unaffected');
+        const throughTwo = await page.evaluate(() => window.copied.at(-1));
+        eq(throughTwo.includes(copiedList[0]) && throughTwo.includes('👣 いいえ') &&
+            throughTwo.includes('✅ はい、好きです。') && !throughTwo.includes('D3 非選択'), true,
+            'Drill 2 collects cumulative results from both Yes/No keys without later drills');
+        await copyButtons.nth(4).click();
+        const throughFive = await page.evaluate(() => window.copied.at(-1));
+        eq(throughFive.startsWith(throughTwo) && ['D3 非選択','D4 非選択','D5 非選択'].every(x=>throughFive.includes(x)), true,
+            'Drill 5 collects all prior drill variants including archived choices');
+        eq(throughFive.match(/2026-11-15/g)?.length, 5, 'Each included drill shares the same local date');
+
         await page.clock.fastForward(2100);
         eq(await copyButtons.nth(1).locator('span').textContent(), 'Copy my sentences', 'Drill 2 button reverts');
 
@@ -149,11 +170,20 @@ function ok(val, label) {
         // 10. 録音中のボタン無効化
         await page.evaluate(() => {
             window.denyCopy = false;
+            const getUserMedia=window.DrillAudio.getUserMedia;
+            window.DrillAudio.getUserMedia=(...args)=>new Promise(resolve=>{
+                window.completeCopyMic=()=>resolve(getUserMedia(...args));
+            });
         });
+        await page.locator('label.switch:has(#toggleRecordMode)').click();
         const rec = page.locator('#drill1 .recording-actions button').nth(1);
         await rec.click();
-        eq(await copyButtons.evaluateAll(bs => bs.every(b => b.disabled)), true, 'Copy disabled while preparing/recording');
-        await page.locator('#drill1 .recording-actions button').nth(2).click().catch(() => {});
+        eq(await copyButtons.evaluateAll(bs => bs.every(b => b.disabled)), true, 'Copy disabled while preparing');
+        await page.evaluate(()=>window.completeCopyMic());
+        const stop=page.locator('#drill1 .stop-btn-active');
+        await stop.waitFor();
+        eq(await copyButtons.evaluateAll(bs=>bs.every(b=>b.disabled)), true, 'Copy disabled while recording');
+        await stop.click();
         await page.waitForTimeout(100);
 
         eq(errors, [], 'no runtime errors');

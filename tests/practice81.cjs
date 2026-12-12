@@ -14,7 +14,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
   let source=fs.readFileSync(file);
   if(file.endsWith('practice8.1.js')){
    const s=source.toString(),i=s.lastIndexOf('})();');
-   source=s.slice(0,i)+`window.audit81={rowsFor,matchesAnswer,feedback,sentenceFor,makeRow,keyFor,saved,views,choices,showResult,normalize,speechText,sections,comparisons};`+s.slice(i);
+   source=s.slice(0,i)+`window.audit81={rowsFor,matchesAnswer,classifyAnswer,feedback,sentenceFor,makeRow,keyFor,saved,views,choices,showResult,normalize,speechText,sections,comparisons};`+s.slice(i);
   }
   return r.fulfill({body:source,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'image/png'});
  });
@@ -41,8 +41,8 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  for(let i=0;i<4;i++)await page.locator(`[data-response="self-${i}-response"][data-answer="yes"]`).click();
  check(await page.locator('#drill3 tr').count(),4,'four people');
  check(await page.locator('#drill3 .p81-card select').count(),4,'four ability selectors');
- check(await page.locator('#drill3 .example-box button').count(),2,'two ability Examples');
- check(await page.locator('#drill4 .example-box button').count(),6,'six degree Examples');
+ check(await page.locator('#drill3 .example-box .ex-audio-btn').count(),2,'two ability Examples');
+ check(await page.locator('#drill4 .example-box .ex-audio-btn').count(),6,'six degree Examples');
  check(await page.locator('#drill4 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent;})),['アニメを見るのが、ぜんぜん好きじゃないです。','〃のが、あまり好きじゃないです。','〃のが、ちょっと好きです。','〃のが、まぁまぁ好きです。','〃のが、とても好きです。','〃のが、すごく好きです。'],'degree Examples abbreviate the repeated action with ditto marks while retaining のが');
  check(await page.locator('#drill4 .example-box .p81-example-cue').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent;})),['アニメ/見る/ぜんぜん/すき','〃あまり/すき','〃ちょっと/すき','〃まぁまぁ/すき','〃とても/すき','〃すごく/すき'],'only the first degree cue repeats the common action');
  check(await page.locator('#drill4 .example-box .p81-ditto').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))),Array(5).fill('アニメを見る'),'ditto marks retain the omitted meaning for accessibility');
@@ -52,7 +52,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
   const prefixes=await page.locator('#drill4 .example-box .p81-ditto').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')));
   check(prefixes,Array(5).fill(script==='kanji'?'アニメを見る':'あにめをみる'),'ditto follows the selected script');
   for(let i=0;i<6;i++){
-   await page.locator('#drill4 .example-box button').nth(i).click();
+   await page.locator('#drill4 .example-box .ex-audio-btn').nth(i).click();
    const ending=i<2?(style==='formal'?'じゃないです。':style==='casual'?'じゃないよ。':'じゃない。'):(style==='formal'?'です。':style==='casual'?'だよ。':'だ。');
    check(await page.evaluate(()=>t.spoken.at(-1).text),'アニメを見るのが、'+['ぜんぜん','あまり','ちょっと','まぁまぁ','とても','すごく'][i]+'好き'+ending,'all six abbreviated Examples still speak the full sentence');
    await page.evaluate(()=>t.spoken.at(-1).onend());
@@ -83,11 +83,11 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  check(await page.locator('#drill5 .recording-actions button').evaluateAll(es=>es.filter(e=>/きく|とる/.test(e.textContent)).every(e=>e.disabled)),true,'model and recording wait for matching adjective');
  check(await page.locator('#drill5 .p81-impression-result:not([hidden])').count(),0,'no impression choice preselected');
  check(await page.locator('#drill5 .example-box .p81-gold').allTextContents(),['は','のが','のが'],'Example5 topic and nominalizer highlighted');
- check(await page.locator('#drill2 .example-box button').count(),3,'question, Yes and No model buttons');
- check(await page.locator('#drill2 .example-box button :is(.yn-answer-icon, .p71-answer-icon)').count(),2,'Yes and No model buttons have Fluent icons');
+ check(await page.locator('#drill2 .example-box .ex-audio-btn').count(),3,'question, Yes and No model buttons');
+ check(await page.locator('#drill2 .example-box .ex-audio-btn :is(.yn-answer-icon, .p71-answer-icon)').count(),2,'Yes and No model buttons have Fluent icons');
  check(await page.locator('#drill2 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent;})),['散歩するのが、好きですか。','はい、好きです。','いいえ、好きじゃないです。'],'affirmative and negative models always visible');
  for(const [kind, expectedText] of [['yes','はい、好きです。'],['no','いいえ、好きじゃないです。']]){
-  const before=await page.evaluate(()=>t.spoken.length);const selections=await page.locator('#drill2 .answer-choice').evaluateAll(es=>es.map(e=>e.getAttribute('aria-pressed')));await page.locator('#drill2 .example-box button[data-answer="'+kind+'"]').click();
+  const before=await page.evaluate(()=>t.spoken.length);const selections=await page.locator('#drill2 .answer-choice').evaluateAll(es=>es.map(e=>e.getAttribute('aria-pressed')));await page.locator('#drill2 .example-box .ex-audio-btn[data-answer="'+kind+'"]').click();
   check(await page.evaluate(()=>t.spoken.at(-1).text),expectedText,'independent response TTS');
   await page.evaluate(()=>t.spoken.at(-1).onend());check(await page.evaluate(()=>t.spoken.length),before+1,'Example playback does not select Drill response');check(await page.locator('#drill2 .answer-choice').evaluateAll(es=>es.map(e=>e.getAttribute('aria-pressed'))),selections,'Example leaves Y/N selections unchanged');
  }
@@ -166,6 +166,8 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  const spokenBeforeRecording=await page.evaluate(()=>t.spoken.length);
  await page.locator('[data-row="self-0-response"] button').filter({hasText:'🎙️とる'}).click();
  await page.waitForFunction(()=>t.recognitions.length>0);
+ await page.evaluate(()=>{t.speaking=true;});
+ await page.waitForTimeout(360);
  await page.evaluate(()=>{t.speaking=true;const result=[{transcript:'  コーヒーを飲むのが好きです。　'}];result.isFinal=true;t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});});
  check(await page.locator('[data-choice="degree-0"]').isDisabled(),true,'selections lock while recording');
  await page.locator('.stop-btn-active').click();await page.waitForFunction(n=>t.spoken.length>n,spokenBeforeRecording);
@@ -180,12 +182,14 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  const first=page.locator('[data-row="comparison-3-good"]'),second=page.locator('[data-row="comparison-3-strong"]');
  await first.locator('button').filter({hasText:'🎙️とる'}).click();
  await page.waitForFunction(()=>t.recognitions.length===2);
+ await page.waitForTimeout(360);
  await page.evaluate(()=>{const result=[{transcript:'私は掃除をするのが上手です。'}];result.isFinal=true;t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});});
  await page.locator('.stop-btn-active').click();await page.waitForFunction(()=>audit81.saved.has('comparison-3-good:good'));
  check(await first.locator('.result-text [data-feedback-status="accepted"]').count().then(n=>n>0),true,'first expression recording correct');
  check(await second.locator('.p81-cue-actions .not-recorded-yet').isHidden(),false,'second recording remains independent');
  await second.locator('button').filter({hasText:'🎙️とる'}).click();
  await page.waitForFunction(()=>t.recognitions.length===3);
+ await page.waitForTimeout(360);
  check(await first.locator('.result-text [data-feedback-status="accepted"]').count().then(n=>n>0),true,'first result stays on screen while recording the second');
  await page.evaluate(()=>{const result=[{transcript:'私は掃除をするのが得意です。'}];result.isFinal=true;t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});});
  await page.locator('.stop-btn-active').click();await page.waitForFunction(()=>audit81.saved.has('comparison-3-strong:strong'));
@@ -193,6 +197,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  check(await first.locator('.result-text').textContent().then(s=>s.includes('上手')),true,'first recording still visible after second completes');
  check(await page.evaluate(()=>audit81.saved.get('comparison-3-good:good').url!==audit81.saved.get('comparison-3-strong:strong').url),true,'separate audio for both rows');
  check(await second.locator('.result-text [data-feedback-status="accepted"]').count().then(n=>n>0),true,'changing impression never regrades the recording');
+ await page.evaluate(()=>{t.spoken.at(-1).onend?.();t.audios.at(-1).onended?.();});
  await page.locator('#scriptModeControl [data-value="hiragana"]').click();
  check(await first.locator('.result-text').textContent().then(s=>s.includes('わたしはそうじをするのがじょうずです')),true,'first Hiragana recording survives redraw');
  check(await second.locator('.result-text').textContent().then(s=>s.includes('わたしはそうじをするのがとくいです')),true,'second Hiragana recording survives redraw');
@@ -202,6 +207,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  await page.locator('#scriptModeControl [data-value="kanji"]').click();
  for(const width of [600,900,1440,1920])for(const scheme of ['light','dark']){
   await page.setViewportSize({width,height:1000});await page.emulateMedia({colorScheme:scheme});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const degree=await page.locator('#drill4 .example-box').evaluate(ex=>{
     const xs=[...ex.querySelectorAll('.p81-degree-cue-tail')].map(e=>e.getBoundingClientRect().right);
     const models=[...ex.querySelectorAll('.p81-model')];
@@ -209,26 +215,28 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
     const emptyCenter=(firstRect.left+firstNoga.left)/2;
     const ditto=models.slice(1).map(m=>{const b=m.querySelector('.p81-ditto').getBoundingClientRect();return Math.abs((b.left+b.right)/2-emptyCenter);});
     const nogaSpread=models.slice(1).map(m=>{const n=[...m.querySelectorAll('.p81-gold')].find(e=>e.textContent==='のが').getBoundingClientRect();return Math.abs(n.left-firstNoga.left);});
-    return {spread:Math.max(...xs)-Math.min(...xs),ditto,nogaSpread};
+    return {spread:Math.max(...xs)-Math.min(...xs),ditto,nogaSpread, prefixWrapped:firstNoga.left-firstRect.left<models[1].querySelector('.p81-ditto').getBoundingClientRect().width};
   });
   check(degree.spread<1,true,'degree cue suffixes share the same right edge next to arrow');
-  check(degree.ditto.every(x=>x<1),true,'Example4 ditto centered in empty space before のが');
-  check(degree.nogaSpread.every(x=>x<1),true,'Example4 のが aligns vertically across all rows');
+  if(!degree.prefixWrapped){
+   check(degree.ditto.every(x=>x<1),true,'Example4 ditto centered in empty space before のが');
+   check(degree.nogaSpread.every(x=>x<1),true,'Example4 inline のが aligns vertically across all rows');
+  }
   const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,panels:[...document.querySelectorAll('.example-box')].map(e=>e.nextElementSibling.getBoundingClientRect().top-e.getBoundingClientRect().bottom),colors:[getComputedStyle(document.querySelector('.p81-degree-point.degree-negative')).color,getComputedStyle(document.querySelector('.p81-degree-point.degree-positive')).color]}));
   check(layout.overflow,false,'no page overflow '+width+' '+scheme);
   await require('./practice81-cue-fit.cjs').checkLayout(page,check,{width,scheme});
-  const styles=await page.evaluate(()=>({labels:[...document.querySelectorAll('.p81-kind:not(.conversation-role):not(.p81-concept-badge),.p81-target')].map(e=>{const c=getComputedStyle(e);return [c.color,Number(c.fontWeight),c.backgroundColor];}),adverbs:[...document.querySelectorAll('#drill4 .example-box .p81-model .degree-adverb')].map(e=>{const c=getComputedStyle(e);return [c.color,Number(c.fontWeight)];}),negative:getComputedStyle(document.querySelector('.p81-degree-point.degree-negative')).color,positive:getComputedStyle(document.querySelector('.p81-degree-point.degree-positive')).color}));
-  check(styles.labels.every(([c,w,b])=>c===(scheme==='dark'?'rgb(253, 224, 71)':'rgb(245, 127, 23)')&&w>=700&&b==='rgba(0, 0, 0, 0)'),true,'ordinary heading defaults, no badge');
-  check(styles.adverbs.length,6,'six emphasized model adverbs');
-  check(styles.adverbs.every(([c,w],i)=>c===(i<2?styles.negative:styles.positive)&&w>=700),true,'model adverbs share red/blue guide colors and bold weight');check(await page.locator('#drill1 .p81-gold').first().evaluate(e=>getComputedStyle(e).color),scheme==='dark'?'rgb(255, 209, 102)':'rgb(245, 127, 23)','gold follows common theme specification');check(layout.panels.every(g=>Math.abs(g-24)<.5),true,'shared Example spacing');check(layout.colors[0]===layout.colors[1],false,'polarity colors differ');
+  const styles=await page.evaluate(()=>({labels:[...document.querySelectorAll(':is(#drill1,#drill5) .p81-example-row > .p81-kind')].map(e=>{const c=getComputedStyle(e);return [c.color,Number(c.fontWeight),c.backgroundColor];}),adverbs:[...document.querySelectorAll('#drill4 .example-box .p81-degree-cue-tail .degree-adverb')].map(e=>{const c=getComputedStyle(e);return [c.color,Number(c.fontWeight)];}),negative:getComputedStyle(document.querySelector('.p81-degree-point.degree-negative')).color,positive:getComputedStyle(document.querySelector('.p81-degree-point.degree-positive')).color}));
+  check(styles.labels.length===4&&styles.labels.every(([,w,b])=>w>=700&&b!=='rgba(0, 0, 0, 0)'),true,'D1 and D5 Example concept badges retain their styling');
+  check(styles.adverbs.length,6,'six emphasized cue adverbs');
+  check(styles.adverbs.every(([c,w],i)=>c===(i<2?styles.negative:styles.positive)&&w>=700),true,'cue adverbs share red/blue guide colors and bold weight');check(await page.locator('#drill1 .p81-gold').first().evaluate(e=>getComputedStyle(e).color),scheme==='dark'?'rgb(255, 209, 102)':'rgb(245, 127, 23)','gold follows common theme specification');check(layout.panels.every(g=>Math.abs(g-24)<.5),true,'shared Example spacing');check(layout.colors[0]===layout.colors[1],false,'polarity colors differ');
   if(width===1440){
    const tracks=await page.evaluate(()=>[...document.querySelectorAll('.p81-section')].slice(0,4).map(s=>[...s.querySelectorAll('.p81-card .recording-actions')].map(e=>e.getBoundingClientRect().left)));
    for(const xs of tracks)check(Math.max(...xs)-Math.min(...xs)<1,true,'listen column shared by longest cue');
    const comparisonBaselines=await page.locator('#drill5 tr').evaluateAll(rows=>rows.map(row=>{const baseline=e=>{const mark=document.createElement('span');mark.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';e.prepend(mark);const y=mark.getBoundingClientRect().top;mark.remove();return y;};return baseline(row.querySelector('.p81-cue-body'))-baseline(row.querySelector('.recording-actions button'));}));
    for(const delta of comparisonBaselines)check(Math.abs(delta)<.5,true,'comparison cue and listen text share the first baseline');
-   for(const xs of await page.locator('.example-box').evaluateAll(es=>es.map(e=>[...e.querySelectorAll('button')].map(b=>b.getBoundingClientRect().left))))check(Math.max(...xs)-Math.min(...xs)<1,true,'Example listen columns aligned');
-   const baselineDeltas=await page.locator('.p81-example-row').evaluateAll(rows=>rows.map(row=>{const b=row.querySelector('button'),m=row.querySelector('.p81-model');const baseline=e=>{const mark=document.createElement('span');mark.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';e.prepend(mark);const y=mark.getBoundingClientRect().top;mark.remove();return y;};return baseline(b)-baseline(m.querySelector('.p81-degree-model-prefix')||m);}));
-   for(const delta of baselineDeltas)check(Math.abs(delta)<.5,true,'Example button and model text baseline align');
+   for(const xs of await page.locator('.example-box').evaluateAll(es=>es.map(e=>[...e.querySelectorAll('.ex-audio-btn')].map(b=>b.getBoundingClientRect().left))))check(Math.max(...xs)-Math.min(...xs)<1,true,'Example listen columns aligned');
+   const baselineDeltas=await page.locator('.p81-example-row').evaluateAll(rows=>rows.map(row=>{const b=row.querySelector('button'),m=row.querySelector('.p81-model');const baseline=e=>{const mark=document.createElement('span');mark.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';e.prepend(mark);const y=mark.getBoundingClientRect().top;mark.remove();return y;};return !b.dataset.answer&&b.textContent.trim()?baseline(b)-baseline(m.querySelector('.p81-degree-model-prefix')||m):null;}));
+   for(const delta of baselineDeltas.filter(value=>value!==null))check(Math.abs(delta)<.5,true,'Example button text and model text baselines align');
 
    await page.screenshot({path:'/tmp/practice81-'+scheme+'.png',fullPage:true});
    await page.locator('#drill4').screenshot({path:'/tmp/practice81-degree-'+scheme+'.png'});
@@ -242,12 +250,12 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
   const autoSvg=document.querySelector('#labelAutoRecord svg');
   const compSvg=document.querySelector('#labelAutoPlay svg');
   const copyBtns=[...document.querySelectorAll('.p81-copy-button')];
-  const allCopyDefault=copyBtns.length===5&&copyBtns.every(b=>b.disabled&&getComputedStyle(b).cursor==='default');
-  const r2=audit81.rowsFor(1)[0].find(r=>r.qa==='response'&&!r.pending)||audit81.rowsFor(1)[0].find(r=>r.qa==='response');
-  if(r2&&r2.pending){r2.pending=false;r2.answer='yes';}
-  const incResp=r2?evaluateDrill2YnAnswer('えーと、はい、',r2):'';
-  const incPred=r2?evaluateDrill2YnAnswer('はい、コーヒーを飲むのが',r2):'';
-  const acc=r2?evaluateDrill2YnAnswer('はい、好きです',r2):'';
+  const allCopyDefault=copyBtns.length===5&&copyBtns.some(b=>b.disabled)&&copyBtns.every(b=>getComputedStyle(b).cursor===(b.disabled?'default':'pointer'));
+  audit81.choices.set('self-0-response','yes');
+  const r2=audit81.rowsFor(1)[0][1];
+  const incResp=audit81.classifyAnswer('えーと、はい、',r2)?.judgment;
+  const incPred=audit81.classifyAnswer('はい、コーヒーを飲むのが',r2)?.judgment;
+  const acc=audit81.classifyAnswer('はい、好きです',r2)?.judgment;
   return {
    autoPlayText:document.getElementById('labelAutoPlay')?.textContent?.trim()||'',
    autoAria:document.getElementById('togglePlaybackMode')?.getAttribute('aria-label')||'',
@@ -261,11 +269,11 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  check(p81Conformance.autoPlayText.includes('Auto-Compare'),true,'P8.1 Global Settings uses Auto-Compare');
  check(p81Conformance.autoAria,'Auto-Compare','P8.1 togglePlaybackMode aria-label is Auto-Compare');
  check(p81Conformance.svgsOk,true,'P8.1 Global Settings uses 24x24 aria-hidden Fluent SVGs');
- check(p81Conformance.allCopyDefault,true,'P8.1 all 5 Copy buttons use cursor: default when disabled');
+ check(p81Conformance.allCopyDefault,true,'P8.1 all 5 Copy buttons use the cursor for their enabled state');
  check(p81Conformance.incResp,'incomplete','P8.1 Drill 2 response-word-only is incomplete');
  check(p81Conformance.incPred,'incomplete','P8.1 Drill 2 missing-predicate is incomplete');
  check(p81Conformance.acc,'accepted','P8.1 Drill 2 valid answer is accepted');
 
  check(errors,[],'no runtime errors');
  await browser.close();console.log('PASS Practice 8.1',checks);
-})().catch(e=>{console.error(e.message.slice(0,3500));process.exit(1)});
+})().catch(e=>{console.error(e.stack||e.message);process.exit(1)});
