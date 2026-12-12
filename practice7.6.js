@@ -78,22 +78,22 @@ function W(kanji, reading, cue, romaji, english, lesson) {
  words[kanji] = { kanji, reading, cue, romaji, english, lesson };
  STTDisplay.register(kanji, reading, english);
 }
-W('デパート','でぱーと','デパート','depāto','department store');
+W('デパート','デパート','デパート','depāto','department store');
 W('買い物','かいもの','かいもの','kaimono','shopping');
 W('京都','きょうと','きょうと','Kyōto','Kyoto');
 W('旅行','りょこう','りょ行','ryokō','trip');
 W('海','うみ','うみ','umi','beach');
-W('デート','でーと','デート','dēto','date');
+W('デート','デート','デート','dēto','date');
 W('公園','こうえん','こうえん','kōen','park');
 W('散歩','さんぽ','さんぽ','sanpo','walk');
 W('散歩する','さんぽする','さんぽする','sanpo suru','take a walk',9);
-W('コンビニ','こんびに','コンビニ','konbini','convenience store');
-W('アルバイト','あるばいと','アルバイト','arubaito','part-time job');
+W('コンビニ','コンビニ','コンビニ','konbini','convenience store');
+W('アルバイト','アルバイト','アルバイト','arubaito','part-time job');
 W('あした','あした','あした','ashita','tomorrow');
 W('妹','いもうと','いもうと','imōto','younger sister');
 W('町','まち','まち','machi','town');
 W('ご飯','ごはん','ごはん','gohan','meal');
-W('ラーメン屋','らーめんや','ラーメンや','rāmen-ya','ramen shop');
+W('ラーメン屋','ラーメンや','ラーメンや','rāmen-ya','ramen shop');
 W('昼ご飯','ひるごはん','ひるごはん','hirugohan','lunch');
 W('食べる','たべる','食べる','taberu','eat');
 W('喫茶店','きっさてん','きっさてん','kissaten','café',12);
@@ -102,7 +102,7 @@ W('話す','はなす','はなす','hanasu','talk');
 W('映画館','えいがかん','えいがかん','eigakan','movie theater',15);
 W('映画','えいが','えいが','eiga','movie');
 W('見る','みる','見る','miru','watch');
-W('プール','ぷーる','プール','pūru','pool',15);
+W('プール','プール','プール','pūru','pool',15);
 W('泳ぐ','およぐ','およぐ','oyogu','swim');
 W('図書館','としょかん','としょかん','toshokan','library');
 W('本','ほん','本','hon','book');
@@ -112,12 +112,12 @@ W('する','する','する','suru','do');
 W('日本','にほん','日本','Nihon','Japan');
 W('家族','かぞく','かぞく','kazoku','family');
 W('会う','あう','あう','au','see');
-W('スキー','すきー','スキー','sukī','skiing',9);
-W('カメラ','かめら','カメラ','kamera','camera',8);
+W('スキー','スキー','スキー','sukī','skiing',9);
+W('カメラ','カメラ','カメラ','kamera','camera',8);
 W('買う','かう','かう','kau','buy');
 W('英語','えいご','えいご','eigo','English');
 W('教える','おしえる','おしえる','oshieru','teach');
-W('ゲーム会社','げーむがいしゃ','ゲーム会社','gēmu gaisha','game company');
+W('ゲーム会社','ゲームがいしゃ','ゲーム会社','gēmu gaisha','game company');
 W('働く','はたらく','はたらく','hataraku','work',11);
 W('お父さん','おとうさん','お父さん','otōsan','father');
 W('保育園','ほいくえん','ほいくえん','hoikuen','nursery school','Genki外');
@@ -146,7 +146,7 @@ W('きのうの夜','きのうのよる','きのうのよる','kinō no yoru','l
 W('上司','じょうし','じょうし','jōshi','boss','Genki外');
 W('飲む','のむ','飲む','nomu','drink');
 W('けさ','けさ','けさ','kesa','this morning',8);
-W('スマホ','すまほ','スマホ','sumaho','smartphone');
+W('スマホ','スマホ','スマホ','sumaho','smartphone');
 W('取る','とる','とる','toru','take','Genki外');
 W('行く','いく','行く','iku','go');
 W('来る','くる','来る','kuru','come');
@@ -172,7 +172,7 @@ const conjugationReadings = [
 ];
 const dictionary = [...Object.values(words).map(w=>[w.kanji,w.reading]), ...conjugationReadings]
  .sort(([a],[b])=>b.length-a.length);
-const readingPattern = new RegExp(dictionary.map(([word])=>word).join('|'),'gu');
+const readingPattern = new RegExp(dictionary.filter(([word])=>/\p{Script=Han}/u.test(word)).map(([word])=>word).join('|'),'gu');
 const readingByWord = new Map(dictionary);
 
 const JA_FILLER_PREFIX_RE = new RegExp(
@@ -182,8 +182,9 @@ function leadingFillerLength(text){
  const match=String(text??'').normalize('NFKC').match(JA_FILLER_PREFIX_RE);
  return match?Array.from(match[0]).length:0;
 }
-function displayKana(text){return String(text).replace(readingPattern, word=>readingByWord.get(word));}
-function comparisonKana(text){return DrillAnswer.normalizeJapaneseReadings(displayKana(text));}
+function replaceKanjiReadings(text){return text.replace(readingPattern, word=>readingByWord.get(word));}
+function displayKana(text){return replaceKanjiReadings(String(text));}
+function comparisonKana(text){return DrillAnswer.normalizeJapaneseReadings(replaceKanjiReadings(text));}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text, style, question) {
  const normalized = DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu, ''), 'ja');
@@ -381,9 +382,10 @@ function evaluateAnswer(raw,row){return classifyAnswer(raw,row)?.judgment||null;
 function matchesAnswer(raw,row){return evaluateAnswer(raw,row)==='accepted';}
 function keyFor(row){return row.id;}
 function cues(row,isDrill=false){
+ if(isDrill&&englishCues)return row.cueIds.map(id=>'<span class="target-word">'+escape(words[id].english)+'</span>').join(' / ');
  return row.cueIds.map(id=>{
   const word = words[id];
-  const label = isDrill&&englishCues ? word.english : scriptMode==='kanji' ? word.cue : word.reading;
+  const label = scriptMode==='kanji' ? word.cue : word.reading;
   const text = escape(label);
   const tip = escape(word.romaji+', '+word.english);
   if(hintMode==='off') return '<span class="target-word">'+text+'</span>';

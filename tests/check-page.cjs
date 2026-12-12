@@ -1461,6 +1461,32 @@ async function runPageCheck(browser, port, pageFile) {
     check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
     check(structure.highlights.join() === 'に,しに,会いに,迎えに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
     check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
+    const drillCues = page.locator('#drill1Container .drill-cue-cell');
+    for (const [mode, selector] of [['hover','.tooltip-tip'],['paren','.vocab-inline']]) {
+      await page.locator(`#hintModeControl [data-value="${mode}"]`).click();
+      const initialHints = await drillCues.locator(selector).count();
+      check(initialHints > 0, `P7.6 Japanese cues show ${mode} hints`);
+      await page.locator('.drill-cue-button').click();
+      check(await drillCues.locator('.tooltip-tip, .vocab-inline').count() === 0,
+        `P7.6 English cues omit both hint types in ${mode} mode`);
+      check(await drillCues.locator('.target-word').allTextContents().then(words=>words.includes('Kyoto')),
+        'P7.6 English cues display the approved English vocabulary');
+      await page.locator('.drill-cue-button').click();
+      check(await drillCues.locator(selector).count() === initialHints, `P7.6 Japanese cues restore ${mode} hints`);
+    }
+    await page.locator('#hintModeControl [data-value="hover"]').click();
+
+    const ex2Highlights = page.locator('[data-example="d2-ex-3"] .grammar-highlight');
+    check((await ex2Highlights.allTextContents()).join(',') === '食べ,に', 'P7.6 Ex 2 highlights 食べ and に in Kanji');
+    await page.locator('#scriptModeControl [data-value="hiragana"]').click();
+    check((await ex2Highlights.allTextContents()).join(',') === 'たべ,に', 'P7.6 Ex 2 highlights たべ and に in Hiragana');
+    check(await page.locator('[data-example="d2-ex-1"] .target-word').allTextContents().then(words=>words.includes('ラーメンや')),
+      'P7.6 Example cue preserves ラーメン in Hiragana');
+    check(await page.locator('[data-example="d2-ex-1"] .p00-model-text').textContent() === 'ラーメンやにいきます。',
+      'P7.6 Example model preserves ラーメン in Hiragana');
+    check(await page.locator('[data-row="d2-3-1"] .p81-cue-words .target-word').allTextContents().then(words=>words.includes('プール')),
+      'P7.6 Drill cue preserves プール in Hiragana');
+    await page.locator('#scriptModeControl [data-value="kanji"]').click();
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
     check(await page.evaluate(() => window.__mock.lastUtterance.text) === 'ラーメン屋に、昼ご飯を食べに行きます。', 'P7.6 Ex 2 TTS uses the completed sentence');
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();

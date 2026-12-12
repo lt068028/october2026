@@ -1567,7 +1567,7 @@ const elapsedMs = Date.now() - startedAt;
 // Practice 7.6 — approved models, alternate orders, and saved step results.
 {
   const { internals: p76, state } = loadPageInVm('practice7.6.js',
-    '{ sections, makeRow, models, P76_TRANSLATIONS, rowEnding, words, setStyle: style => { speechStyle = style; } }',
+    '{ sections, makeRow, models, P76_TRANSLATIONS, rowEnding, words, displayKana, setStyle: style => { speechStyle = style; } }',
     'window.practice76State = {', 'practice76State');
   const specs = p76.sections.flatMap(section => [...section.examples, ...section.cards.flat()]);
   check(specs.length === 47 && new Set(specs.map(row => row.id)).size === 47, 'P7.6 has 47 independent model and translation keys');
@@ -1589,6 +1589,15 @@ const elapsedMs = Date.now() - startedAt;
       check(state.findDiff(row.text,row.answerRule.accepted,style,row.question)?.cost === 0, `P7.6 model diff: ${style}/${row.id}`);
     }
   }
+  for (const style of ['formal','informal','casual']) {
+    const row = p76.makeRow(specs.find(spec=>spec.id==='d1-1-1'),style);
+    for (const word of ['いいえ','いいや','いや','ううん']) {
+      check(state.classifyAnswer(word,row)?.judgment === 'incomplete', `P7.6 ${style}: single negative response ${word}`);
+    }
+  }
+  check(p76.displayKana('ラーメン屋、プール、デパート、コンビニ、アルバイト、デート、カメラ、スキー、ゲーム会社、スマホ') ===
+    'ラーメンや、プール、デパート、コンビニ、アルバイト、デート、カメラ、スキー、ゲームがいしゃ、スマホ',
+    'P7.6 display converts kanji while preserving katakana');
   function expect(id, style, raw, judgment) {
     const row = p76.makeRow(specs.find(spec=>spec.id===id), style);
     check(state.classifyAnswer(raw,row)?.judgment === judgment, `P7.6 ${id}/${style}: ${raw} should be ${judgment}`);
@@ -1597,6 +1606,7 @@ const elapsedMs = Date.now() - startedAt;
     }
     return row;
   }
+  expect('d2-3-1','formal','ぷーるにいきます','accepted');
   expect('d1-5-3','formal','妹と、あした、ご飯に、町へ行きます。','accepted');
   expect('d2-1-3','casual','友達と話しに、喫茶店へ行くね。','accepted');
   expect('d2-1-3','casual','喫茶店に友達と話し行く。','mismatch');
