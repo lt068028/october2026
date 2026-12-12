@@ -134,6 +134,9 @@ const PAGE_PROFILES = {
   'practice0.0.html': {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
+  'practice7.6.html': {
+    requiredTranslation: { exampleMin: 9, drillRequired: true }
+  },
   'uebung0.0.html': {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
@@ -864,6 +867,7 @@ async function runPageCheck(browser, port, pageFile) {
 
   const playbackTranslations = {
     'practice0.0.html': 'Questo è un test.',
+    'practice7.6.html': 'Vado al grande magazzino.',
     'practice8.2.html': 'Bevo qualcosa.',
     'practice9.6.html': 'Sono già le otto. Per favore, svegliati.',
     'uebung0.0.html': 'Questo è un test.',
@@ -1436,8 +1440,35 @@ async function runPageCheck(browser, port, pageFile) {
     }
   }
 
-  if (['practice8.2.html', 'practice9.6.html'].includes(pageFile)) {
-    const fixture = pageFile === 'practice8.2.html'
+  if (pageFile === 'practice7.6.html') {
+    const structure = await page.evaluate(() => {
+      const start = document.querySelector('#drill1');
+      const second = document.querySelector('#drill2');
+      const rows = drill => [...drill.querySelectorAll('.drill-row')].map(card => [...card.querySelectorAll('tr[data-row]')].map(row => row.dataset.row.at(-1)).join(''));
+      const highlight = id => document.querySelector(`[data-example="${id}"] .grammar-highlight`)?.textContent;
+      return {
+        rows: [rows(start),rows(second)],
+        drillCounts: [3,4].map(n=>document.querySelectorAll(`#drill${n} .drill-row`).length),
+        examples: document.querySelectorAll('[data-example]').length,
+        highlights: ['d1-ex-3','d3-q','d3-ex','d4-ex'].map(highlight),
+        deleted: document.querySelector('[data-example="d2-ex-3"] .p00-model-text del')?.textContent,
+        lexicon: document.querySelector('.unlearned-vocab-group').textContent,
+        copyButtons: document.querySelectorAll('.p82-copy-button').length
+      };
+    });
+    check(JSON.stringify(structure.rows) === JSON.stringify([Array(5).fill('123'),Array(4).fill('123')]), 'P7.6 D1 and D2 card steps');
+    check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
+    check(structure.highlights.join() === 'に,しに,会いに,迎えに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
+    check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
+    await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
+    check(await page.evaluate(() => window.__mock.lastUtterance.text) === 'ラーメン屋に、昼ご飯を食べに行きます。', 'P7.6 Ex 2 TTS uses the completed sentence');
+    await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
+  }
+
+  if (['practice7.6.html', 'practice8.2.html', 'practice9.6.html'].includes(pageFile)) {
+    const fixture = pageFile === 'practice7.6.html'
+      ? { raw: '京都に行きます。', it: 'Vado a Kyoto.', fr: 'Je vais à Kyoto.', en: 'I will go to Kyoto.' }
+      : pageFile === 'practice8.2.html'
       ? { raw: 'クラスで、何か、話します。', it: 'Parlo di qualcosa a lezione.', fr: 'Je parle de quelque chose en cours.', en: 'I talk about something in class.' }
       : { raw: 'もう八時半です。出かけてください。', it: 'Sono già le otto e mezza. Per favore, esci.',
           fr: 'Il est déjà huit heures et demie. Sors, s’il te plaît.', en: 'It is already eight-thirty. Please go out.' };
@@ -1521,6 +1552,22 @@ async function runPageCheck(browser, port, pageFile) {
     await verifySelection('saved recording', savedAudio, 'en', fixture.en);
     await page.evaluate(() => window.__mock.translationAudio.onended());
     check(!await savedAudio.evaluate(button => button.classList.contains('is-playing')), 'saved-audio controls restore on natural end');
+  }
+
+  if (pageFile === 'practice7.6.html') {
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
+    const menu = await page.evaluate(() => {
+      const card = document.querySelector('a[href="practice7.6.html"]').closest('li');
+      const list = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).mainEntity.itemListElement;
+      return {
+        previous: card.previousElementSibling.querySelector('a').getAttribute('href'),
+        next: card.nextElementSibling.querySelector('a').getAttribute('href'),
+        positions: list.every((item,index)=>item.position===index+1),
+        p76: list[8]?.url
+      };
+    });
+    check(menu.previous === 'practice7.3.html' && menu.next === 'practice8.1.html', 'P7.6 menu card is between P7.3 and P8.1');
+    check(menu.positions && menu.p76?.endsWith('/practice7.6.html'), 'P7.6 JSON-LD is position 9 and positions are contiguous');
   }
 
   check(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join('; ')}`);

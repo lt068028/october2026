@@ -1563,4 +1563,70 @@ for (const style of ['formal', 'informal', 'casual']) {
 }
 
 const elapsedMs = Date.now() - startedAt;
+// Practice 7.6 — approved models, alternate orders, and saved step results.
+{
+  const { internals: p76, state } = loadPageInVm('practice7.6.js',
+    '{ sections, makeRow, models, P76_TRANSLATIONS, rowEnding, words, setStyle: style => { speechStyle = style; } }',
+    'window.practice76State = {', 'practice76State');
+  const specs = p76.sections.flatMap(section => [...section.examples, ...section.cards.flat()]);
+  check(specs.length === 47 && new Set(specs.map(row => row.id)).size === 47, 'P7.6 has 47 independent model and translation keys');
+  check(p76.sections.map(section => section.cards.flat().length).join() === '15,12,4,7', 'P7.6 drill row counts');
+  const cueKanji = new Set('一二三四五六七八九十百千万円時日本人月火水木金土曜上下中半山川元気天私今田女男見行食飲東西南北口出右左分先生大学外国京子小会社父母高校毎語文帰入何来');
+  for (const word of Object.values(p76.words)) {
+    check((word.cue.match(/\p{Script=Han}/gu) || []).every(character=>cueKanji.has(character)), `P7.6 cue kanji: ${word.cue}`);
+  }
+  check(Object.keys(p76.P76_TRANSLATIONS).length === 56, 'P7.6 translation keys cover title, headings, instructions and all 47 model rows');
+  for (const entry of Object.values(p76.P76_TRANSLATIONS)) {
+    check(['en','de','it','fr','es'].every(language => Boolean(entry[language]?.trim())), 'P7.6 translation has all five languages');
+  }
+  for (const style of ['formal','informal','casual']) {
+    for (const spec of specs) {
+      const row = p76.makeRow(spec,style);
+      check(spec.cueIds.every(id => Boolean(p76.words[id]?.english)), `P7.6 cue vocabulary coverage: ${row.id}`);
+      check(row.answerRule.accepted[0] === row.text && typeof p76.P76_TRANSLATIONS[row.id]?.en === 'string', `P7.6 model first and translated: ${style}/${row.id}`);
+      check(state.classifyAnswer(row.text,row)?.judgment === 'accepted', `P7.6 model self-match: ${style}/${row.id} ${row.text}`);
+      check(state.findDiff(row.text,row.answerRule.accepted,style,row.question)?.cost === 0, `P7.6 model diff: ${style}/${row.id}`);
+    }
+  }
+  function expect(id, style, raw, judgment) {
+    const row = p76.makeRow(specs.find(spec=>spec.id===id), style);
+    check(state.classifyAnswer(raw,row)?.judgment === judgment, `P7.6 ${id}/${style}: ${raw} should be ${judgment}`);
+    if (judgment === 'accepted') {
+      check(state.findDiff(raw,row.answerRule.accepted,style,row.question)?.cost === 0, `P7.6 accepted variant diff: ${raw}`);
+    }
+    return row;
+  }
+  expect('d1-5-3','formal','妹と、あした、ご飯に、町へ行きます。','accepted');
+  expect('d2-1-3','casual','友達と話しに、喫茶店へ行くね。','accepted');
+  expect('d2-1-3','casual','喫茶店に友達と話し行く。','mismatch');
+  expect('d2-1-3','informal','喫茶店に友達と話しに行くよ。','mismatch');
+  expect('d3-q','informal','何をしに日本に来たか？','accepted');
+  expect('d3-q','casual','何をしに日本に来たか？','mismatch');
+  for (const particle of ['よ','ね','よね']) {
+    const question = expect('d3-q','casual',`何をしに日本に来た${particle}？`,'mismatch');
+    const difference = state.findDiff(`何をしに日本に来た${particle}？`,question.answerRule.accepted,'casual',true);
+    check([...difference.red].sort((a,b)=>a-b).map(index=>difference.chars[index]).join('') === particle, 'P7.6 question retains invalid particle in diff');
+  }
+  expect('d3-4','formal','ゲーム会社','incomplete');
+  expect('d3-4','formal','ゲーム会社に','mismatch');
+  const company = expect('d3-4','formal','ゲーム会社に、働きに来ました','mismatch');
+  const difference = state.findDiff('ゲーム会社に、働きに来ました',company.answerRule.accepted,'formal',false);
+  check([...difference.red].some(index=>difference.chars[index]==='に'), 'P7.6 game company diff highlights wrong particle');
+  expect('d3-4','formal','日本へ、ゲーム会社で、働きに来ました','accepted');
+  expect('d4-1','formal','近所の人が、さっき、謝りに、家へ来ました。','accepted');
+  expect('d4-7','formal','けさ、スマホを取りに、うちへ帰りました。','accepted');
+  check(p76.rowEnding({motion:'home',past:true,negative:true},'formal') === '帰りませんでした。' &&
+    p76.rowEnding({motion:'come',negative:true,question:true},'casual') === '来ない？', 'P7.6 movement conjugation preserves tense, polarity and question');
+  const firstSteps = state.rowsFor(0)[0];
+  for (const row of [firstSteps[0],firstSteps[2]]) {
+    const raw = row.step === 1 ? row.text : '京都旅行に行きます。';
+    state.saved.set(state.keyFor(row), {raw,style:row.style,judgment:state.classifyAnswer(raw,row).judgment,answerCandidates:row.answerRule.accepted});
+  }
+  const firstCopy = state.entriesFor82(0);
+  check(firstCopy[0].includes('✅ 京都に行きます。') && firstCopy[1].includes('🔥 京都＿旅行に行きます。'), 'P7.6 Copy inserts the missing destination particle in place');
+  p76.setStyle('casual');
+  check(state.entriesFor82(0).join() === firstCopy.join(), 'P7.6 Copy uses recording-time judgment and candidates');
+  check(!state.buildCumulativeCopyText82(2).includes('Drill 2') && state.buildCumulativeCopyText82(2).includes('Drill 1'), 'P7.6 cumulative Copy omits unanswered drills');
+}
+
 console.log(`PASS: unit-japanese-stt (${checks} checks, ${elapsedMs}ms)`);
