@@ -13,7 +13,15 @@
     <link rel="stylesheet" href="style.css?v=20261209-p00-sync">
     <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
     <style>
-        .p76-step-label { display: block; }
+        .p76-example-heading { inline-size: 8.5em; white-space: nowrap; }
+        .site-scale .p76-translated-panel > :is(.info-panel-title, .info-panel-desc) {
+            display: flex;
+            align-items: baseline;
+            gap: .5em;
+            max-inline-size: none;
+        }
+        [data-practice="7.6"] #drill1 > .p76-translated-panel > :is(.info-panel-title, .info-panel-desc) { grid-column: 1 / -1; }
+        .p76-translated-panel .translation-control { flex: none; margin-inline: auto 0; }
     </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice00-page" data-practice="7.6">
@@ -267,7 +275,10 @@
                 </div>
                 <div class="unlearned-group p76-beyond-kanji">
                     <span class="unlearned-group-label">【Kanji】</span>
-                    <ul class="unlearned-list"></ul>
+                    <ul class="unlearned-list">
+                        <li><code>何</code>（なに）【L8 #086】</li>
+                        <li><code>来</code>（くる）【L9 #101】</li>
+                    </ul>
                 </div>
             </div>
         </details>
@@ -294,7 +305,7 @@
     <script src="question-indicator.js?v=20261111-qa-allpages"></script>
     <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
     <script src="feedback-status-icons.js?v=20261201-fire-tooltip"></script>
-    <script src="practice7.6.js?v=20261212-cue-display"></script>
+    <script src="practice7.6.js?v=20261212-example-layout"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261209-p96-toggle-perf"></script>
     <script src="content-layout.js?v=20261209-p00-sync"></script>

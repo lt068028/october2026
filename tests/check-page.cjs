@@ -1451,7 +1451,10 @@ async function runPageCheck(browser, port, pageFile) {
         rows: [rows(start),rows(second)],
         drillCounts: [3,4].map(n=>document.querySelectorAll(`#drill${n} .drill-row`).length),
         examples: document.querySelectorAll('[data-example]').length,
-        highlights: ['d1-ex-3','d3-q','d3-ex','d4-ex'].map(highlight),
+        highlights: ['d3-q','d3-ex','d4-ex'].map(highlight),
+        numberCells: document.querySelectorAll(':is(#drill1,#drill2) .drill-number-cell').length,
+        drillLabels: document.querySelectorAll(':is(#drill1,#drill2) .drill-row .example-label-title').length,
+        kanji: [...document.querySelectorAll('.p76-beyond-kanji li')].map(li=>li.textContent),
         deleted: document.querySelector('[data-example="d2-ex-3"] .p00-model-text del')?.textContent,
         lexicon: document.querySelector('.unlearned-vocab-group').textContent,
         copyButtons: document.querySelectorAll('.p82-copy-button').length
@@ -1459,8 +1462,37 @@ async function runPageCheck(browser, port, pageFile) {
     });
     check(JSON.stringify(structure.rows) === JSON.stringify([Array(5).fill('123'),Array(4).fill('123')]), 'P7.6 D1 and D2 card steps');
     check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
-    check(structure.highlights.join() === 'に,しに,会いに,迎えに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
+    check(structure.highlights.join() === 'しに,会いに,迎えに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
     check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
+    check(structure.numberCells === 0 && structure.drillLabels === 0, 'P7.6 D1 and D2 have no step labels or card numbers');
+    check(structure.kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', 'P7.6 Beyond Kanji lists only 何 and 来');
+    const previousViewport=page.viewportSize();
+    for(const width of [600,800,1440]){
+      await page.setViewportSize({width,height:previousViewport.height});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      const geometry=await page.evaluate(()=>{
+        const exampleGroups=[1,2].map(number=>[...document.querySelectorAll(`#drill${number} [data-example]`)]);
+        const headings=exampleGroups.map(group=>group.map(row=>row.querySelector('.p76-example-heading')?.textContent));
+        const aligned=exampleGroups.every(group=>{
+          const cues=group.map(row=>row.querySelector('.p81-example-cue').getBoundingClientRect().left);
+          const labels=group.map(row=>row.querySelector('.p76-example-heading').getBoundingClientRect());
+          return Math.max(...cues)-Math.min(...cues)<1 && labels.every(label=>Math.abs(label.width-labels[0].width)<1&&label.right<=cues[0]+1);
+        });
+        const colorReference=getComputedStyle(document.querySelector('[data-example="d1-ex-1"] .p00-model-text .grammar-highlight')).color;
+        const headingColor=exampleGroups.flat().filter(row=>row.querySelector('.p76-example-heading').textContent)
+          .every(row=>getComputedStyle(row.querySelector('.p76-example-heading')).color===colorReference);
+        const rightAligned=[...document.querySelectorAll('.p76-translated-panel .translation-control')].map(control=>
+          Math.abs(control.getBoundingClientRect().right-control.parentElement.getBoundingClientRect().right));
+        return {headings,aligned,rightAligned,headingColor};
+      });
+      check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
+        `P7.6 Ex 1/2 headings at ${width}px`);
+      check(geometry.headingColor, `P7.6 Ex 1/2 whole headings use the grammar highlight at ${width}px`);
+      check(geometry.aligned,`P7.6 Ex 1/2 fixed heading columns and cue alignment at ${width}px`);
+      check(geometry.rightAligned.length===8&&geometry.rightAligned.every(gap=>gap<1),
+        `P7.6 D1–4 heading and instruction translations align right at ${width}px`);
+    }
+    await page.setViewportSize(previousViewport);
     const drillCues = page.locator('#drill1Container .drill-cue-cell');
     for (const [mode, selector] of [['hover','.tooltip-tip'],['paren','.vocab-inline']]) {
       await page.locator(`#hintModeControl [data-value="${mode}"]`).click();
@@ -1476,10 +1508,13 @@ async function runPageCheck(browser, port, pageFile) {
     }
     await page.locator('#hintModeControl [data-value="hover"]').click();
 
-    const ex2Highlights = page.locator('[data-example="d2-ex-3"] .grammar-highlight');
-    check((await ex2Highlights.allTextContents()).join(',') === '食べ,に', 'P7.6 Ex 2 highlights 食べ and に in Kanji');
+    const highlightText = () => page.locator('[data-example^="d1-ex-"], [data-example^="d2-ex-"]').evaluateAll(rows=>
+      rows.map(row=>[...row.querySelectorAll('.p00-model-text .grammar-highlight')].map(element=>element.textContent).join(',')));
+    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,食べ,に', 'P7.6 Kanji Ex 1/2 model highlights');
     await page.locator('#scriptModeControl [data-value="hiragana"]').click();
-    check((await ex2Highlights.allTextContents()).join(',') === 'たべ,に', 'P7.6 Ex 2 highlights たべ and に in Hiragana');
+    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,たべ,に', 'P7.6 Hiragana Ex 1/2 model highlights');
+    check(await page.locator('[data-example="d2-ex-3"] .p00-model-text del').textContent() === 'ます',
+      'P7.6 Hiragana Ex 2 preserves the crossed-out ending');
     check(await page.locator('[data-example="d2-ex-1"] .target-word').allTextContents().then(words=>words.includes('ラーメンや')),
       'P7.6 Example cue preserves ラーメン in Hiragana');
     check(await page.locator('[data-example="d2-ex-1"] .p00-model-text').textContent() === 'ラーメンやにいきます。',
@@ -1490,6 +1525,21 @@ async function runPageCheck(browser, port, pageFile) {
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
     check(await page.evaluate(() => window.__mock.lastUtterance.text) === 'ラーメン屋に、昼ご飯を食べに行きます。', 'P7.6 Ex 2 TTS uses the completed sentence');
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
+    const resultTranslationGaps=await page.evaluate(()=>{
+      const state=window.practice76State;
+      const firstRows=[0,1,2,3].map(section=>state.rowsFor(section)[0][0]);
+      for(const row of firstRows){
+        state.saved.set(state.keyFor(row),{raw:row.text,judgment:'accepted',style:row.style,refs:row.answerRule.accepted});
+      }
+      state.render();
+      return firstRows.map(row=>{
+        const result=document.querySelector(`[data-row="${row.id}"] .result-main-row`);
+        const translation=result.querySelector('.translation-control:not([hidden])');
+        return translation?Math.abs(result.getBoundingClientRect().right-translation.getBoundingClientRect().right):Infinity;
+      });
+    });
+    check(resultTranslationGaps.every(gap=>gap<1),'P7.6 D1–4 STT translation controls align with the right result edge');
+
   }
 
   if (['practice7.6.html', 'practice8.1.html', 'practice8.2.html', 'practice9.6.html'].includes(pageFile)) {

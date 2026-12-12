@@ -152,17 +152,6 @@ W('行く','いく','行く','iku','go');
 W('来る','くる','来る','kuru','come');
 W('帰る','かえる','帰る','kaeru','go home');
 
-const beyondKanjiLessons = {
- '伝': 'Genki外', '何': 8, '供': 16, '保': 'Genki外', '借': 15, '働': 12, '僚': 'Genki外', '公': 'Genki外',
- '友': 9, '取': 'Genki外', '司': 'Genki外', '同': 13, '喫': 'Genki外', '図': 18, '園': 'Genki外', '夜': 10,
- '妹': 21, '姉': 19, '家': 9, '屋': 16, '店': 14, '引': 'Genki外', '弟': 21, '所': 11,
- '手': 11, '探': 'Genki外', '教': 16, '散': 'Genki外', '旅': 11, '族': 14, '映': 11, '昼': 13,
- '書': 9, '末': 22, '来': 9, '歩': 17, '泳': 'Genki外', '海': 13, '物': 13, '産': 'Genki外',
- '町': 10, '画': 11, '育': 'Genki外', '英': 14, '茶': 20, '話': 9, '謝': 'Genki外', '買': 10,
- '越': 'Genki外', '迎': 'Genki外', '近': 11, '週': 16, '遊': 'Genki外', '達': 'Genki外', '都': 'Genki外', '飯': 13,
- '館': 18
-};
-
 const conjugationReadings = [
  ['来ました','きました'],['来ません','きません'],['来ます','きます'],['来た','きた'],
  ['来な','こな'],['来る','くる'],['行','い'],['帰','かえ'],['会','あ'],['話','はな'],
@@ -239,7 +228,7 @@ const models = {
  "d4-6": "きのうの夜、上司と、飲みに行きました。",
  "d4-7": "けさ、家に、スマホを取りに、帰りました。",
 };
-const stepLabels = ['1. 行き先', '2. 目的', '3. 結合文'];
+const exampleHeadings = [['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']];
 const move = {
  go: { cue:'行く', formal:['行きます','行きました','行きません','行きませんでした'], plain:['行く','行った','行かない','行かなかった'] },
  come: { cue:'来る', formal:['来ます','来ました','来ません','来ませんでした'], plain:['来る','来た','来ない','来なかった'] },
@@ -1131,19 +1120,25 @@ function createExampleArrowSvg(){
  return svg;
 }
 
+function highlightGrammar(text) {
+ return '<strong class="grammar-highlight">'+escape(text)+'</strong>';
+}
 function exampleModel(row) {
  const text = scriptMode==='kanji'?row.text:row.hira;
  if(row.id==='d2-ex-3'){
   const stem = scriptMode==='kanji'?'食べ':'たべ';
   const target = stem+'に';
   const index = text.indexOf(target);
-  return escape(text.slice(0,index))+' 【たべます → <strong class="grammar-highlight">'+stem+
-   '</strong><del>ます</del><strong class="grammar-highlight">に</strong>】 '+escape(text.slice(index+target.length));
+  const prefix = escape(text.slice(0,index)).replace('に',highlightGrammar('に'));
+  return prefix+' 【たべます → '+highlightGrammar(stem)+'<del>ます</del>'+highlightGrammar('に')+
+   '】 '+escape(text.slice(index+target.length));
  }
- const target = row.id==='d1-ex-3' ? 'に' : scriptMode==='kanji' ? row.highlight : row.highlight&&displayKana(row.highlight);
- if(!target) return escape(text);
- const index = row.id==='d1-ex-3'?text.lastIndexOf(target):text.indexOf(target);
- return escape(text.slice(0,index))+'<strong class="grammar-highlight">'+escape(target)+'</strong>'+escape(text.slice(index+target.length));
+ if(row.id.startsWith('d1-ex-')||row.id==='d2-ex-1'){
+  return escape(text).replaceAll('に',highlightGrammar('に'));
+ }
+ if(row.id==='d2-ex-2')return escape(text).replace(/ます(?=。$)/u,highlightGrammar('ます'));
+ const target = scriptMode==='kanji'?row.highlight:row.highlight&&displayKana(row.highlight);
+ return target?escape(text).replace(escape(target),highlightGrammar(target)):escape(text);
 }
 function addExample(root,si){
  const example=node('div','example-box example-text-layout p81-example');
@@ -1152,8 +1147,12 @@ function addExample(root,si){
   const row=node('div','p81-example-row');
   row.dataset.example=r.id;
   const cue=node('span','p81-example-cue');
-  const label=r.step?stepLabels[r.step-1]:r.kind;
-  if(label) cue.append(node('span','example-label-title',label+' '));
+  if(exampleHeadings[si]){
+   const heading=node('span','example-label-title grammar-highlight p76-example-heading',exampleHeadings[si][r.step-1]);
+   row.append(heading);
+  }else if(r.kind){
+   cue.append(node('span','example-label-title',r.kind+' '));
+  }
   const cueWords=node('span');cueWords.innerHTML=cues(r);cue.append(cueWords);
   const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
@@ -1177,18 +1176,7 @@ function updateUnlearnedLexicon(){
    (typeof word.lesson==='number'?'【L'+word.lesson+'】':'【'+word.lesson+'】')+word.english);
   return item;
  }));
- const kanjiList=document.querySelector('.p76-beyond-kanji .unlearned-list');
- const examples=Object.values(words).filter(word=>Array.from(word.kanji).some(char=>Object.hasOwn(beyondKanjiLessons,char)));
- kanjiList.replaceChildren(...examples.map(word=>{
-  const item=node('li');
-  const levels=[...new Set(Array.from(word.kanji))].filter(char=>Object.hasOwn(beyondKanjiLessons,char)).map(char=>{
-   const lesson=beyondKanjiLessons[char];
-   return char+(typeof lesson==='number'?'【L'+lesson+'】':'【'+lesson+'】');
-  });
-  item.append(node('code','',word.kanji),'（'+word.reading+'） '+levels.join(' '));
-  return item;
- }));
- $('unlearnedCounts').textContent='ことば('+beyond.length+'語)・漢字('+Object.keys(beyondKanjiLessons).length+'字)';
+ $('unlearnedCounts').textContent='ことば('+beyond.length+'語)・漢字(2字)';
 }
 
 function setupUnlearnedAccordion(){
@@ -1222,10 +1210,26 @@ function render(){
  title.replaceChildren(P76_TRANSLATIONS.title.en, ' ', createTranslationControl('title', language=>P76_TRANSLATIONS.title[language]));
  const root=$('drill1Container');views.clear();
  const frag=document.createDocumentFragment();
- sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));heading.append(' ', createTranslationControl('d'+(si+1)+'-heading', language=>P76_TRANSLATIONS['d'+(si+1)+'-heading'][language]));desc.append(' ',createTranslationControl('d'+(si+1)+'-instruction',language=>P76_TRANSLATIONS['d'+(si+1)+'-instruction'][language]));panel.append(heading,desc);group.append(panel);
+ sections.forEach((section,si)=>{
+  const group=node('section','p81-section');
+  group.id='drill'+(si+1);
+  addExample(group,si);
+  const panel=node('div','info-panel info-panel-task1 p76-translated-panel');
+  const headingKey='d'+(si+1)+'-heading';
+  const instructionKey='d'+(si+1)+'-instruction';
+  const title=scriptMode==='kanji'?section.title:displayKana(section.title);
+  const instruction=scriptMode==='kanji'?section.instruction:displayKana(section.instruction);
+  const heading=node('span','info-panel-title');
+  heading.append(node('span','',title),createTranslationControl(headingKey,language=>P76_TRANSLATIONS[headingKey][language]));
+  const desc=node('span','info-panel-desc');
+  const descriptionText=node('span');
+  descriptionText.append(createLightbulbIcon(),document.createTextNode(instruction));
+  desc.append(descriptionText,createTranslationControl(instructionKey,language=>P76_TRANSLATIONS[instructionKey][language]));
+  panel.append(heading,desc);
+  group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;
- tr.dataset.step=r.step||'';if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));if(r.step)cue.append(node('span','example-label-title p76-step-label',stepLabels[r.step-1]+' '));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ tr.dataset.step=r.step||'';if(!ri&&si>=2){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P76_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();renderEnglishCuePanel();sync();
 }
