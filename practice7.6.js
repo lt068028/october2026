@@ -1228,7 +1228,7 @@ function addExample(root,si){
   }else modelText.innerHTML=markup;
   const translation=createTranslationControl(r.id,language=>P76_TRANSLATIONS[r.translationKey][language],true);
   model.append(modelText);
-  if(heading)model.append(node('span','example-label-title grammar-highlight p76-example-heading',heading));
+  if(heading)model.append(node('span','example-label-title p76-example-heading',heading));
   model.append(translation);
   if(si<2)model.append(createStepModelProbe(modelText));
   row.append(cue,arrow,listen,model);
