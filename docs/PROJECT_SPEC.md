@@ -69,6 +69,7 @@
 - 同じ語がWordsとKanjiの両方に掲載されること自体は禁止しないが、それぞれの掲載条件を独立に満たす必要がある。
 - ページ表示内容を対象とし、TTS内部文やSTT結果から項目を追加しない。リスト掲載のためにExample本文をかなへ変更しない。
 - **Wordsの表示形式：** Wordsリストの各語彙は `日本語【L{N}】英語` の形式で表示する。`【L{N}】` は必須とし、Nは当該語彙の導入Lessonを示す。日本語とレベル表記、レベル表記と英語の間に、ダッシュ等の独自の区切り記号や装飾を追加しない。この表示形式はBeyond Wordsの共通形式とし、ページ固有の明確な理由がある場合を除き変更しない。
+- **Kanjiの表示形式：** Kanjiリストの各項目は、課ラベルを前置し（`【L{N}】`、漢字番号なし）、送り仮名付きの語句と読みを `<span class="unlearned-kanji-phrase">` 内にまとめる（例：`<li>【L9】<span class="unlearned-kanji-phrase"><code>来</code>る（<code>く</code>る）</span></li>`）。リスト構造には `unlearned-kanji-group`／`unlearned-kanji-list unlearned-kanji-compact` を用い、漢字部分と読みの該当部分の両方を `<code>` で囲んで共通色（`#0369a1`）を適用する。
 
 - Beyond Wordsの基本英訳は、同じ語句・意味・文脈における共有原則（§7.1）に従う。
 

@@ -1548,13 +1548,21 @@ async function runPageCheck(browser, port, pageFile) {
       'どうりょう','さがす','じょうし','けさ','とる'];
     const checkBeyond = async script => {
       const words = await page.locator('.unlearned-vocab-group .unlearned-list li code').allTextContents();
-      const kanji = await page.locator('.p76-beyond-kanji li').allTextContents();
+      const kanji = await page.locator('.unlearned-kanji-group li').allTextContents();
+      const kanjiMeta = await page.locator('.unlearned-kanji-group li').evaluateAll(items=>items.map(li=>{
+        const phrase=li.querySelector('.unlearned-kanji-phrase');
+        const codes=[...li.querySelectorAll('code')];
+        return {hasPhrase:!!phrase, nowrap:phrase?getComputedStyle(phrase).whiteSpace==='nowrap':false,
+          codeCount:codes.length, colored:codes.every(c=>getComputedStyle(c).color!==getComputedStyle(li).color&&getComputedStyle(c).fontWeight==='700')};
+      }));
       check(words.join('|') === beyondWords.join('|'), `P7.6 ${script} Beyond Words list all 20 approved spellings`);
       const entries = await page.locator('.unlearned-vocab-group .unlearned-list li').allTextContents();
       for (const [word,tag] of [['おととい','L19'],['くうこう','L20'],['むかえる','Genki外'],['とる','L11']]) {
         check(entries.some(entry=>entry.startsWith(word+'【'+tag+'】')), `P7.6 ${script} Beyond ${word} uses ${tag}`);
       }
-      check(kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', `P7.6 ${script} Beyond Kanji lists only 何 and 来`);
+      check(kanji.join('|') === '【L8】何（なに）|【L9】来る（くる）', `P7.6 ${script} Beyond Kanji lists only 何 and 来`);
+      check(kanjiMeta.every(m=>m.hasPhrase&&m.nowrap&&m.codeCount===2&&m.colored),
+        `P7.6 ${script} Beyond Kanji uses unlearned-kanji-phrase and code styling: ${JSON.stringify(kanjiMeta)}`);
     };
     await checkBeyond('Kanji');
     const structure = await page.evaluate(() => {
