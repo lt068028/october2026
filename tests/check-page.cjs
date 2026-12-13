@@ -1698,7 +1698,7 @@ async function runPageCheck(browser, port, pageFile) {
         const coordinates=exampleGroups.map(group=>group.map(row=>({
           cueX:rect(row,'.p81-example-cue .target-word').left,
           arrowX:rect(row,'.p81-arrow').left,
-          modelBelow:row.parentElement.hasAttribute('data-model-below')
+          modelBelow:row.hasAttribute('data-model-below')
         })));
         return {headings,arrows,cueStarts,cueFits,spacing,modelTop,drills,labels,headingColor,coordinates};
       });
@@ -1740,9 +1740,11 @@ async function runPageCheck(browser, port, pageFile) {
           };
           const groups=[...document.querySelectorAll('.p76-steps-example')].map(example=>{
             const below=example.hasAttribute('data-model-below');
+            const belowFlags=[...example.querySelectorAll('.p81-example-row')].map(row=>row.hasAttribute('data-model-below'));
             const gap=parseFloat(getComputedStyle(example).columnGap);
             const tracks=getComputedStyle(example).gridTemplateColumns.split(' ').map(parseFloat);
-            const rows=[...example.querySelectorAll('.p81-example-row')].map(row=>{
+            const rows=[...example.querySelectorAll('.p81-example-row')].map((row,rowIndex)=>{
+              const rowBelow=belowFlags[rowIndex];
               const cue=row.querySelector('.p81-example-cue');
               const cueBounds=box(cue);
               const arrow=box(row.querySelector('.p81-arrow'));
@@ -1761,13 +1763,14 @@ async function runPageCheck(browser, port, pageFile) {
                 arrowX:arrow.left,audioX:audio.left,lastGap:arrow.left-lastRight,
                 occupiedSlack:arrow.left-Math.max(...text.map(rect=>rect.right))-gap,
                 cueFits:text.every(rect=>between(rect,cueBounds)),
-                stageFits:(!below||modelBounds.top>=Math.max(cueBounds.bottom,arrow.bottom,audio.bottom)-1)&&
+                rowBelow,physicallyBelow:modelBounds.top>=Math.max(cueBounds.bottom,arrow.bottom,audio.bottom)-1,
+                stageFits:(rowBelow?modelBounds.top>=Math.max(cueBounds.bottom,arrow.bottom,audio.bottom)-1:modelBounds.top<cueBounds.bottom)&&
                   arrow.bottom>audio.top&&audio.bottom>arrow.top&&arrow.right<=audio.left+1,
                 modelFits:between(body,modelBounds)&&body.right<=fixed.left+1&&body.width+1>=required&&
                   (!label||(fixed.right<=translation.left+1&&Math.abs(translation.right-modelBounds.right)<1))
               };
             });
-            return {below,tracks,rows,aligned:aligned(rows.map(row=>row.arrowX))&&aligned(rows.map(row=>row.audioX)),
+            return {below,belowFlags,tracks,rows,aligned:aligned(rows.map(row=>row.arrowX))&&aligned(rows.map(row=>row.audioX)),
               slack:Math.min(...rows.map(row=>row.occupiedSlack))};
           });
           const form=document.querySelector('[data-example="d2-ex-3"] .p00-model-text .p76-purpose-form');
@@ -1792,9 +1795,10 @@ async function runPageCheck(browser, port, pageFile) {
           fit.form.stem===(script==='kanji'?'食べ':'たべ')&&fit.form.struck&&fit.form.plainEnding&&fit.form.singleUnit,
           `P7.6 Ex 2 purpose form stays intact at ${label}: ${JSON.stringify(fit.form)}`);
         if(script==='kanji'&&hint==='hover'&&width!==800){
-          check(fit.groups.every(group=>group.below===(width===600)), `P7.6 Ex 1/2 use the expected layout at ${label}`);
+          check(fit.groups.every(group=>group.rows.every(row=>row.rowBelow===row.physicallyBelow)), `P7.6 Ex 1/2 row-level stage flags match the real layout at ${label}`);
+          if(width===600)check(fit.groups.every(group=>group.below),`P7.6 Ex 1/2 have at least one row below at ${label}`);
         }
-        stepFit[label]=fit.groups.map(group=>({below:group.below,gaps:group.rows.map(row=>+row.lastGap.toFixed(2))}));
+        stepFit[label]=fit.groups.map(group=>({below:group.belowFlags,gaps:group.rows.map(row=>+row.lastGap.toFixed(2))}));
       }
     }
     metrics.p76StepFit=stepFit;

@@ -1283,8 +1283,11 @@ function widestStepCueLine(example) {
 function positionStepModels(example) {
  example.removeAttribute('data-model-below');
  example.style.removeProperty('--p76-wrapped-cue-width');
- const models=[...example.querySelectorAll('.p81-model')];
- const needsOwnRow=models.some(model=>{
+ const rows=[...example.querySelectorAll('.p81-example-row')];
+ rows.forEach(row=>row.removeAttribute('data-model-below'));
+ // Judge every row on its own so one long sentence does not push fitting rows down.
+ const belowRows=rows.filter(row=>{
+  const model=row.querySelector('.p81-model');
   const fragments=[...model.querySelector('.p76-model-probe').children];
   const bodyWidth=Math.max(...fragments.map(fragment=>fragment.getBoundingClientRect().width));
   const controls=[...model.querySelectorAll(':scope > .p76-example-heading, :scope > .translation-control')];
@@ -1292,7 +1295,9 @@ function positionStepModels(example) {
   const reserved=controls.reduce((width,control)=>width+control.getBoundingClientRect().width+gap,0);
   return bodyWidth+reserved>model.getBoundingClientRect().width+1;
  });
- if(!needsOwnRow)return;
+ if(!belowRows.length)return;
+ belowRows.forEach(row=>row.setAttribute('data-model-below',''));
+ // The example-level flag keeps the cue/arrow/audio tracks shared by all rows.
  example.setAttribute('data-model-below','');
  // When cues wrap, size the shared track to the widest occupied line.
  const cueWidth=example.querySelector('.p81-example-cue').getBoundingClientRect().width;
