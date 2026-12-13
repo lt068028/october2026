@@ -1758,6 +1758,19 @@ const elapsedMs = Date.now() - startedAt;
   expect('コーヒーを飲むのが好きか？',informalQ,'accepted');
   check(informalQ.question&&!p81.rowsFor(1)[0][1].question,'P8.1 question metadata follows qa');
   const row=p81.rowsFor(0)[0][0];
+  for (const filler of ['えーと、',' えっと、あのう。','うーん？']) {
+    check(p81.classifyAnswer(filler,row)===null, `P8.1 filler-only transcript is invalid: ${filler}`);
+  }
+  expect('えーと、本が好きだ。',row,'accepted');
+  for (const mark of ['？','?']) {
+    expect('本が好きだ'+mark,row,'mismatch');
+    const diff=p81.findDiff('本が好きだ'+mark,row.refs,row.style,row.question);
+    check(diff.red.has(diff.chars.length-1),'P8.1 highlights the extra question mark');
+    expect('コーヒーを飲むのが好き'+mark,informalQ,'accepted');
+  }
+  expect('コーヒーを飲むのが好き',informalQ,'accepted');
+  expect('コーヒーを飲むのが好きか',informalQ,'accepted');
+  expect('コーヒーを飲むのが好き',casualQ,'accepted');
   for(const particle of ['よ','ね','よね']){
     const raw=row.text.replace(/。$/u,particle);
     expect(raw,row,'mismatch');
@@ -1766,6 +1779,8 @@ const elapsedMs = Date.now() - startedAt;
   }
   check(p81.normalize('よくねる','informal')==='よくねる'&&p81.normalize('いえ','formal')==='いえ','P8.1 lexical よ／ね and いえ remain unchanged');
   p81.setStyle('formal');
+  const formalQ=p81.rowsFor(1)[0][0];
+  for (const suffix of ['','？','?']) expect('コーヒーを飲むのが好きですか'+suffix,formalQ,'accepted');
   expect('いいや、好きじゃないです',p81.rowsFor(1)[0][1],'accepted');
   state.choices.set('self-0-response','yes');
   expect('はい',p81.rowsFor(1)[0][1],'incomplete');

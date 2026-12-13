@@ -186,6 +186,52 @@ function ok(val, label) {
         await stop.click();
         await page.waitForTimeout(100);
 
+        const preserved = await page.evaluate(() => {
+            const entry = practice81State.saved.get('compare-0-noun:fixed');
+            entry.url = URL.createObjectURL(new Blob(['previous audio']));
+            window.previousFillerTestEntry = entry;
+            return {...entry};
+        });
+        const recordFiller = async id => {
+            const row = page.locator(`[data-row="${id}"]`);
+            await page.evaluate(() => {
+                t.speaking = true;
+                window.completeCopyMic = null;
+            });
+            await row.locator('.recording-actions button').nth(1).click();
+            await page.evaluate(() => window.completeCopyMic());
+            const stop = row.locator('.stop-btn-active');
+            await stop.waitFor();
+            await page.evaluate(() => {
+                const result = [{transcript:'えーと、'}];
+                result.isFinal = true;
+                t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});
+            });
+            await page.waitForTimeout(400); // Allow the audio analyser to mark the recording as heard.
+            await stop.click();
+            await row.locator('.p81-notice').filter({hasText:'No speech recognized.'}).waitFor();
+        };
+        await recordFiller('compare-0-noun');
+        eq(await page.evaluate(() => practice81State.saved.get('compare-0-noun:fixed') === window.previousFillerTestEntry),
+            true,'filler-only recording preserves the prior entry object');
+        eq(await page.evaluate(() => practice81State.saved.get('compare-0-noun:fixed')), preserved,
+            'filler-only recording leaves prior raw, judgment and URL intact');
+        await recordFiller('compare-1-noun');
+        eq(await page.evaluate(() => practice81State.saved.has('compare-1-noun:fixed')), false,
+            'filler-only recording does not create a new saved result');
+        await page.evaluate(() => practice81State.saved.set('compare-2-noun:fixed',
+            {raw:'えーと、あのう。',status:'mismatch',url:'blob:legacy-filler'}));
+        await copyButtons.nth(0).click();
+        eq(await page.evaluate(() => window.copied.at(-1)),copiedList[0],
+            'Copy excludes new and legacy filler-only recognition and retains genuine raw STT');
+
+        await page.evaluate(() => practice81State.saved.set('compare-2-action:fixed',
+            {raw:'えーと、本を読むのが好きです。',status:'accepted'}));
+        await copyButtons.nth(0).click();
+        eq(await page.evaluate(() => window.copied.at(-1)),
+            copiedList[0] + '\n3. ✅ えーと、本を読むのが好きです。',
+            'an actual answer retains its leading filler in raw Copy text');
+
         eq(errors, [], 'no runtime errors');
         console.log('PASS Practice 8.1 Copy contract', checks);
     } finally {

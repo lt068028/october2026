@@ -211,16 +211,50 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
   const degree=await page.locator('#drill4 .example-box').evaluate(ex=>{
     const xs=[...ex.querySelectorAll('.p81-degree-cue-tail')].map(e=>e.getBoundingClientRect().right);
     const models=[...ex.querySelectorAll('.p81-model')];
-    const firstRect=models[0].getBoundingClientRect(),firstNoga=[...models[0].querySelectorAll('.p81-gold')].find(e=>e.textContent==='のが').getBoundingClientRect();
-    const emptyCenter=(firstRect.left+firstNoga.left)/2;
-    const ditto=models.slice(1).map(m=>{const b=m.querySelector('.p81-ditto').getBoundingClientRect();return Math.abs((b.left+b.right)/2-emptyCenter);});
-    const nogaSpread=models.slice(1).map(m=>{const n=[...m.querySelectorAll('.p81-gold')].find(e=>e.textContent==='のが').getBoundingClientRect();return Math.abs(n.left-firstNoga.left);});
-    return {spread:Math.max(...xs)-Math.min(...xs),ditto,nogaSpread, prefixWrapped:firstNoga.left-firstRect.left<models[1].querySelector('.p81-ditto').getBoundingClientRect().width};
+    const rect = element => element.getBoundingClientRect();
+    const centerY = box => (box.top + box.bottom) / 2;
+    const nogaElements = models.map(model=>[...model.querySelectorAll('.p81-gold')].find(el=>el.textContent==='のが'));
+    const noga = nogaElements.map(rect);
+    const first = rect(models[0]);
+    const prefixLines = [];
+    const walker = document.createTreeWalker(models[0],NodeFilter.SHOW_TEXT);
+    for(let text=walker.nextNode(); text && !nogaElements[0].contains(text); text=walker.nextNode()){
+        if(!text.textContent.trim())continue;
+        const range=document.createRange();
+        range.selectNodeContents(text);
+        prefixLines.push(...[...range.getClientRects()].filter(box=>box.width>0&&box.height>0));
+    }
+    const sameLine = (a,b) => Math.abs(centerY(a)-centerY(b)) < Math.min(a.height,b.height)/2;
+    const overlap = (a,b) => a.left<b.right-1 && b.left<a.right-1 && a.top<b.bottom-1 && b.top<a.bottom-1;
+    const prefixWrapped = !sameLine(prefixLines[0],noga[0]);
+    const emptyCenter = (first.left+noga[0].left)/2;
+    const repeats = models.slice(1).map((model,index)=>{
+        const box=rect(model), mark=rect(model.querySelector('.p81-ditto')), next=noga[index+1];
+        const inline = sameLine(mark,next);
+        return {
+            centerDelta:Math.abs((mark.left+mark.right)/2-emptyCenter),
+            nogaXDelta:Math.abs(next.left-noga[0].left),
+            nogaYDelta:Math.abs((next.top-box.top)-(noga[0].top-first.top)),
+            inline,
+            noOverlap:!overlap(mark,next),
+            markOnFirstLine:mark.top>=box.top-1 && mark.top-box.top<mark.height/2,
+            orderOK:inline?next.left>=mark.right-1:next.top>=mark.bottom-1
+        };
+    });
+    const orderedRows=models.slice(1).every((model,i)=>rect(model).top>=rect(models[i]).bottom-1);
+    return {spread:Math.max(...xs)-Math.min(...xs),prefixWrapped,repeats,orderedRows,
+        prefixClear:prefixLines.every(line=>sameLine(line,noga[0]) ? line.right<=noga[0].left+1 : centerY(line)<centerY(noga[0]))};
   });
+  const detail = width+' '+scheme+' '+JSON.stringify(degree);
   check(degree.spread<1,true,'degree cue suffixes share the same right edge next to arrow');
+  check(degree.prefixClear&&degree.orderedRows,true,'Example4 prefix and model rows do not overlap '+detail);
+  for(const metrics of degree.repeats){
+   check(metrics.noOverlap&&metrics.orderOK&&metrics.markOnFirstLine,true,'Example4 ditto and のが keep readable spacing '+detail);
+  }
+  if(width>=1440)check(!degree.prefixWrapped,true,'Example4 wide model prefix is inline '+detail);
   if(!degree.prefixWrapped){
-   check(degree.ditto.every(x=>x<1),true,'Example4 ditto centered in empty space before のが');
-   check(degree.nogaSpread.every(x=>x<1),true,'Example4 inline のが aligns vertically across all rows');
+   check(degree.repeats.every(m=>m.centerDelta<1),true,'Example4 ditto centered in empty space before のが '+detail);
+   check(degree.repeats.every(m=>m.inline&&m.nogaXDelta<1&&m.nogaYDelta<1),true,'Example4 inline のが shares position relative to each model row '+detail);
   }
   const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,panels:[...document.querySelectorAll('.example-box')].map(e=>e.nextElementSibling.getBoundingClientRect().top-e.getBoundingClientRect().bottom),colors:[getComputedStyle(document.querySelector('.p81-degree-point.degree-negative')).color,getComputedStyle(document.querySelector('.p81-degree-point.degree-positive')).color]}));
   check(layout.overflow,false,'no page overflow '+width+' '+scheme);

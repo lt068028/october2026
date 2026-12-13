@@ -252,12 +252,14 @@ function hira(text) {
     return value.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 }
 const finalParticle = /(?:よね|よ|ね)$/u;
+const ignoredAnswerCharacters = /(?!\?)[\p{P}\p{Z}\s]/gu;
 function normalizedSpelling(text) {
     return hira(text).replace(/(?:ではありません|じゃありません|ではないです)/g,'じゃないです');
 }
 function normalize(text, style=speechStyle, question=false) {
     const value=normalizedSpelling(DrillAnswer.stripSpeechFillers(String(text).normalize('NFKC').trimStart(),'ja'))
-        .replace(/[\p{P}\p{Z}\s]/gu,'');
+        .replace(ignoredAnswerCharacters,'');
+    if (!value.replace(/\?/g,'')) return '';
     return style==='informal'||question||/[?？]\s*$/u.test(text)?value:value.replace(finalParticle,'');
 }
 const negativeResponses={formal:['いいえ','いいや'],informal:['いいえ','いや'],casual:['ううん','いや']};
@@ -387,8 +389,12 @@ function makeRow(id,spec,extra={}) {
             return [body,...negativeResponses[r.style].map(word=>word+'、'+body)];
         });
     }
-    if(r.question&&r.style==='informal'){
-        r.refs.push(...r.refs.map(ref=>ref.replace(/？$/u,'か？')));
+    if(r.question){
+        if(r.style==='informal')r.refs.push(...r.refs.map(ref=>ref.replace(/？$/u,'か？')));
+        r.refs.push(...r.refs.flatMap(ref=>{
+            const body=ref.replace(/[。？?]$/u,'');
+            return [body,body+'？'];
+        }));
     }
     r.refs=[...new Set(r.refs)];
     STTDisplay.register(r.text,r.hira);
@@ -872,7 +878,7 @@ function diffTokens(text, style, question) {
         const rest=chars.slice(i).join('');
         const unit=diffUnits.find(word=>rest.startsWith(word))||chars[i];
         const end=i+Array.from(unit).length;
-        for(const c of normalizedSpelling(unit).replace(/[\p{P}\p{Z}\s]/gu,'')) tokens.push({c,start:i,end});
+        for(const c of normalizedSpelling(unit).replace(ignoredAnswerCharacters,'')) tokens.push({c,start:i,end});
         i=end;
     }
     if(style!=='informal'&&!question&&!/[?？]\s*$/u.test(text)){
@@ -1665,10 +1671,11 @@ async function record(key, r) {
             s.raw += s.interim;
         }
 
-        const previous = saved.get(key) || {};
+        const status = s.discard ? null : classifyAnswer(s.raw,r)?.judgment;
+        const previous = saved.get(key);
 
         if (
-            !s.discard &&
+            status &&
             s.heard &&
             s.chunks.length
         ) {
@@ -1678,11 +1685,10 @@ async function record(key, r) {
                 })
             );
 
-            if (previous.url) {
+            if (previous?.url) {
                 URL.revokeObjectURL(previous.url);
             }
 
-            const status=classifyAnswer(s.raw,r)?.judgment||'mismatch';
             saved.set(key, {
                 url, raw:s.raw, modelText:r.text, modelHira:r.hira, refs:[...r.refs],
                 style:r.style, question:r.question, status, correct:status==='accepted',
@@ -1695,12 +1701,12 @@ async function record(key, r) {
         showResult(
             key,
             s.notice ||
-            (!s.raw.trim() ? "No speech recognized." : "")
+            (!status && !normalize(s.raw,r.style,r.question) ? "No speech recognized." : "")
         );
 
         sync();
 
-        if (autoplay && !s.discard && s.raw.trim() && saved.get(key)?.url && saved.get(key)!==previous) {
+        if (autoplay && status && saved.get(key)?.url && saved.get(key)!==previous) {
             const view = views.get(key);
             DrillAudio.playRelay({
                 recordButton: view.rec,
@@ -2112,7 +2118,8 @@ const copyRows81 = [
     })))
 ].map(cards=>cards.flatMap((rows,index)=>rows.map(row=>({...row,key:keyFor(row),number:index+1}))));
 function savedTranscript(entry) {
-    return !entry?.audioOnly&&typeof entry?.raw==='string'&&entry.raw.trim()?entry.raw:'';
+    // Check content independently of the selected or stored speech style.
+    return !entry?.audioOnly&&typeof entry?.raw==='string'&&normalize(entry.raw,'informal',true)?entry.raw:'';
 }
 function copyRawWithMissingMarkers(raw, diff) {
     if (!diff || !diff.gaps || !diff.gaps.size) return raw;
