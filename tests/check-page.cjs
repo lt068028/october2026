@@ -1787,7 +1787,10 @@ async function runPageCheck(browser, port, pageFile) {
           const del=form.querySelector('del');
           const stem=form.querySelector('strong.grammar-highlight');
           const bounds=box(form);
-          return {groups,form:{text:form.textContent,stem:stem.textContent,
+          const d2Ex3Parts=[...document.querySelectorAll('[data-example="d2-ex-3"] .p76-cue-part')].map(p=>({
+            words:p.querySelectorAll('.target-word').length,box:box(p)
+          }));
+          return {groups,d2Ex3Parts,form:{text:form.textContent,stem:stem.textContent,
             struck:getComputedStyle(del).textDecorationLine.includes('line-through'),
             plainEnding:del.nextElementSibling?.matches('strong.grammar-highlight')&&del.nextElementSibling.textContent==='に',
             singleUnit:form.getClientRects().length===1&&getComputedStyle(form).whiteSpace==='nowrap'&&
@@ -1808,6 +1811,9 @@ async function runPageCheck(browser, port, pageFile) {
           check(fit.groups.every(group=>group.rows.every(row=>row.rowBelow===row.physicallyBelow)), `P7.6 Ex 1/2 row-level stage flags match the real layout at ${label}`);
           if(width===600)check(fit.groups.every(group=>group.below),`P7.6 Ex 1/2 have at least one row below at ${label}`);
         }
+        check(fit.d2Ex3Parts.length===2&&fit.d2Ex3Parts.every(p=>p.words===2)&&
+          (Math.abs(fit.d2Ex3Parts[0].box.top-fit.d2Ex3Parts[1].box.top)<6||fit.d2Ex3Parts[1].box.top>=fit.d2Ex3Parts[0].box.bottom-1),
+          `P7.6 Ex 2 row 3 cue stays 1 line or wraps 2:2 at ${label}: ${JSON.stringify(fit.d2Ex3Parts)}`);
         stepFit[label]=fit.groups.map(group=>({below:group.belowFlags,gaps:group.rows.map(row=>+row.lastGap.toFixed(2))}));
       }
     }

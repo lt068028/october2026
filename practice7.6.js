@@ -1207,11 +1207,12 @@ function addExample(root,si){
     cue.append(part);
    });
   }else if(r.id==='d2-ex-3'){
-   for(const cueIds of [r.cueIds.slice(0,1),r.cueIds.slice(1)]){
+   [r.cueIds.slice(0,2),r.cueIds.slice(2)].forEach((cueIds,index)=>{
+    if(index)cue.append(node('span','p76-cue-divider',hintMode==='paren'?' ':' / '));
     const part=node('span','p76-cue-part');
     part.innerHTML=cues({...r,cueIds});
     cue.append(part);
-   }
+   });
   }else{
    const cueWords=node('span');
    cueWords.innerHTML=cues(r);
