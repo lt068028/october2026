@@ -1143,8 +1143,8 @@ function exampleModel(row) {
   const target = stem+'に';
   const index = text.indexOf(target);
   const prefix = escape(text.slice(0,index)).replace('に',highlightGrammar('に'));
-  return prefix+' 【'+highlightGrammar(stem)+'<del>ます</del>'+highlightGrammar('に')+
-   '】 '+escape(text.slice(index+target.length));
+  return prefix+' <span class="p76-purpose-form">【'+highlightGrammar(stem)+'<del>ます</del>に】</span> '+
+   escape(text.slice(index+target.length));
  }
  if(row.id.startsWith('d1-ex-')||row.id==='d2-ex-1'){
   return escape(text).replaceAll('に',highlightGrammar('に'));
@@ -1152,6 +1152,31 @@ function exampleModel(row) {
  if(row.id==='d2-ex-2')return escape(text).replace(/ます(?=。$)/u,highlightGrammar('ます'));
  const target = scriptMode==='kanji'?row.highlight:row.highlight&&displayKana(row.highlight);
  return target?escape(text).replace(escape(target),highlightGrammar(target)):escape(text);
+}
+function createStepModelProbe(modelText) {
+ const probe=node('span','p76-model-probe');
+ probe.setAttribute('aria-hidden','true');
+ let fragment=node('span');
+ const finishFragment=()=>{
+  if(fragment.hasChildNodes())probe.append(fragment);
+  fragment=node('span');
+ };
+ for(const part of modelText.childNodes){
+  if(part.nodeType!==Node.TEXT_NODE){
+   fragment.append(part.cloneNode(true));
+   continue;
+  }
+  for(const piece of part.textContent.split(/([、。！？\s]+)/u)){
+   if(!piece)continue;
+   if(/^\s+$/u.test(piece))finishFragment();
+   else {
+    fragment.append(piece);
+    if(/[、。！？]/u.test(piece))finishFragment();
+   }
+  }
+ }
+ finishFragment();
+ return probe;
 }
 function addExample(root,si){
  const example=node('div','example-box example-text-layout '+(si<2?'p76-steps-example':'p81-example'));
@@ -1205,12 +1230,7 @@ function addExample(root,si){
   model.append(modelText);
   if(heading)model.append(node('span','example-label-title grammar-highlight p76-example-heading',heading));
   model.append(translation);
-  if(si<2){
-   const probe=node('span','p76-model-probe');
-   probe.dataset.phrase=modelText.textContent.split(/[、。！？\s]/u).find(Boolean);
-   probe.setAttribute('aria-hidden','true');
-   model.append(probe);
-  }
+  if(si<2)model.append(createStepModelProbe(modelText));
   row.append(cue,arrow,listen,model);
   example.append(row);
  }
@@ -1244,13 +1264,42 @@ function balanceExampleFour(row) {
  if(exampleLineCount(cue)!==2||exampleLineCount(model)!==2)row.removeAttribute('data-balanced');
 }
 
+function widestStepCueLine(example) {
+ return Math.max(...[...example.querySelectorAll('.p81-example-cue')].map(cue=>{
+  const left=cue.getBoundingClientRect().left;
+  let right=left;
+  const walker=document.createTreeWalker(cue,NodeFilter.SHOW_TEXT);
+  const range=document.createRange();
+  while(walker.nextNode()){
+   const text=walker.currentNode;
+   if(!text.data.trim()||text.parentElement.closest('.tooltip-tip'))continue;
+   range.selectNodeContents(text);
+   for(const box of range.getClientRects())right=Math.max(right,box.right);
+  }
+  return right-left;
+ }));
+}
+
 function positionStepModels(example) {
  example.removeAttribute('data-model-below');
+ example.style.removeProperty('--p76-wrapped-cue-width');
  const models=[...example.querySelectorAll('.p81-model')];
- // Keep short phrases together when there is too little space beside the audio control.
- const needsOwnRow=models.some(model=>model.querySelector('.p00-model-text').getBoundingClientRect().width+1<
-   model.querySelector('.p76-model-probe').getBoundingClientRect().width);
- if(needsOwnRow)example.setAttribute('data-model-below','');
+ const needsOwnRow=models.some(model=>{
+  const fragments=[...model.querySelector('.p76-model-probe').children];
+  const bodyWidth=Math.max(...fragments.map(fragment=>fragment.getBoundingClientRect().width));
+  const controls=[...model.querySelectorAll(':scope > .p76-example-heading, :scope > .translation-control')];
+  const gap=parseFloat(getComputedStyle(model).columnGap)||0;
+  const reserved=controls.reduce((width,control)=>width+control.getBoundingClientRect().width+gap,0);
+  return bodyWidth+reserved>model.getBoundingClientRect().width+1;
+ });
+ if(!needsOwnRow)return;
+ example.setAttribute('data-model-below','');
+ // When cues wrap, size the shared track to the widest occupied line.
+ const cueWidth=example.querySelector('.p81-example-cue').getBoundingClientRect().width;
+ const occupiedWidth=Math.ceil(widestStepCueLine(example));
+ if(occupiedWidth>0&&occupiedWidth<cueWidth){
+  example.style.setProperty('--p76-wrapped-cue-width',occupiedWidth+'px');
+ }
 }
 
 let exampleObserver;

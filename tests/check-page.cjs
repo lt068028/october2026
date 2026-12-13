@@ -1715,6 +1715,91 @@ async function runPageCheck(browser, port, pageFile) {
         `P7.6 Ex labels sit immediately left of the right-aligned translation controls at ${width}px: ${JSON.stringify(geometry.labels)}`);
       metrics.layout[`p76Examples${width}`]=geometry.coordinates;
     }
+    const stepFit = {};
+    for (const script of ['kanji','hiragana']) for (const hint of ['hover','paren']) {
+      await page.locator(`#scriptModeControl [data-value="${script}"]`).click();
+      await page.locator(`#hintModeControl [data-value="${hint}"]`).click();
+      for (const width of [600,800,1440]) {
+        await page.setViewportSize({width,height:previousViewport.height});
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const fit = await page.evaluate(() => {
+          const box = element=>element.getBoundingClientRect();
+          const aligned = xs=>Math.max(...xs)-Math.min(...xs)<1;
+          const between = (inner,outer)=>inner.left>=outer.left-1&&inner.right<=outer.right+1;
+          const cueTextBoxes = cue=>{
+            const boxes=[];
+            const walker=document.createTreeWalker(cue,NodeFilter.SHOW_TEXT);
+            const range=document.createRange();
+            while(walker.nextNode()){
+              const text=walker.currentNode;
+              if(!text.data.trim()||text.parentElement.closest('.tooltip-tip'))continue;
+              range.selectNodeContents(text);
+              boxes.push(...[...range.getClientRects()].filter(rect=>rect.width>0));
+            }
+            return boxes;
+          };
+          const groups=[...document.querySelectorAll('.p76-steps-example')].map(example=>{
+            const below=example.hasAttribute('data-model-below');
+            const gap=parseFloat(getComputedStyle(example).columnGap);
+            const tracks=getComputedStyle(example).gridTemplateColumns.split(' ').map(parseFloat);
+            const rows=[...example.querySelectorAll('.p81-example-row')].map(row=>{
+              const cue=row.querySelector('.p81-example-cue');
+              const cueBounds=box(cue);
+              const arrow=box(row.querySelector('.p81-arrow'));
+              const audio=box(row.querySelector('.ex-audio-btn'));
+              const model=row.querySelector('.p81-model');
+              const modelBounds=box(model);
+              const body=box(model.querySelector('.p00-model-text'));
+              const translation=box(model.querySelector('.translation-control'));
+              const label=model.querySelector('.p76-example-heading');
+              const fixed=label?box(label):translation;
+              const required=Math.max(...[...model.querySelector('.p76-model-probe').children].map(fragment=>box(fragment).width));
+              const text=cueTextBoxes(cue);
+              const last=text.at(-1);
+              const lastRight=Math.max(...text.filter(rect=>rect.bottom>last.top&&rect.top<last.bottom).map(rect=>rect.right));
+              return {
+                arrowX:arrow.left,audioX:audio.left,lastGap:arrow.left-lastRight,
+                occupiedSlack:arrow.left-Math.max(...text.map(rect=>rect.right))-gap,
+                cueFits:text.every(rect=>between(rect,cueBounds)),
+                stageFits:(!below||modelBounds.top>=Math.max(cueBounds.bottom,arrow.bottom,audio.bottom)-1)&&
+                  arrow.bottom>audio.top&&audio.bottom>arrow.top&&arrow.right<=audio.left+1,
+                modelFits:between(body,modelBounds)&&body.right<=fixed.left+1&&body.width+1>=required&&
+                  (!label||(fixed.right<=translation.left+1&&Math.abs(translation.right-modelBounds.right)<1))
+              };
+            });
+            return {below,tracks,rows,aligned:aligned(rows.map(row=>row.arrowX))&&aligned(rows.map(row=>row.audioX)),
+              slack:Math.min(...rows.map(row=>row.occupiedSlack))};
+          });
+          const form=document.querySelector('[data-example="d2-ex-3"] .p00-model-text .p76-purpose-form');
+          const del=form.querySelector('del');
+          const stem=form.querySelector('strong.grammar-highlight');
+          const bounds=box(form);
+          return {groups,form:{text:form.textContent,stem:stem.textContent,
+            struck:getComputedStyle(del).textDecorationLine.includes('line-through'),
+            plainEnding:del.nextSibling?.nodeType===Node.TEXT_NODE&&del.nextSibling.textContent==='に】',
+            singleUnit:form.getClientRects().length===1&&getComputedStyle(form).whiteSpace==='nowrap'&&
+              between(box(stem),bounds)&&between(box(del),bounds)
+          }};
+        });
+        const label=`${script}/${hint}/${width}px`;
+        for(const [index,group] of fit.groups.entries()){
+          check(group.aligned&&group.rows.every(row=>row.cueFits&&row.stageFits&&row.modelFits&&row.lastGap>=-1),
+            `P7.6 Ex ${index+1} fits and aligns at ${label}: ${JSON.stringify(group)}`);
+          if(group.below)check(group.tracks.length===4&&Math.abs(group.slack)<2,
+            `P7.6 Ex ${index+1} reserves extra width after audio at ${label}: ${JSON.stringify(group)}`);
+        }
+        check(fit.form.text===`【${script==='kanji'?'食べ':'たべ'}ますに】`&&
+          fit.form.stem===(script==='kanji'?'食べ':'たべ')&&fit.form.struck&&fit.form.plainEnding&&fit.form.singleUnit,
+          `P7.6 Ex 2 purpose form stays intact at ${label}: ${JSON.stringify(fit.form)}`);
+        if(script==='kanji'&&hint==='hover'&&width!==800){
+          check(fit.groups.every(group=>group.below===(width===600)), `P7.6 Ex 1/2 use the expected layout at ${label}`);
+        }
+        stepFit[label]=fit.groups.map(group=>({below:group.below,gaps:group.rows.map(row=>+row.lastGap.toFixed(2))}));
+      }
+    }
+    metrics.p76StepFit=stepFit;
+    await page.locator('#scriptModeControl [data-value="kanji"]').click();
+    await page.locator('#hintModeControl [data-value="hover"]').click();
     for(const [width,expected] of [[900,[2,2]],[1440,[1,1]]]){
       await page.setViewportSize({width,height:previousViewport.height});
       await page.waitForFunction(balanced=>document.querySelector('[data-example="d4-ex"]').hasAttribute('data-balanced')===balanced,expected[0]===2);
@@ -1786,10 +1871,10 @@ async function runPageCheck(browser, port, pageFile) {
 
     const highlightText = () => page.locator('[data-example^="d1-ex-"], [data-example^="d2-ex-"]').evaluateAll(rows=>
       rows.map(row=>[...row.querySelectorAll('.p00-model-text .grammar-highlight')].map(element=>element.textContent).join(',')));
-    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,食べ,に', 'P7.6 Kanji Ex 1/2 model highlights');
+    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,食べ', 'P7.6 Kanji Ex 1/2 model highlights');
     await page.locator('#scriptModeControl [data-value="hiragana"]').click();
     await checkBeyond('Hiragana');
-    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,たべ,に', 'P7.6 Hiragana Ex 1/2 model highlights');
+    check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,たべ', 'P7.6 Hiragana Ex 1/2 model highlights');
     check(await page.locator('[data-example="d2-ex-3"] .p00-model-text del').textContent() === 'ます',
       'P7.6 Hiragana Ex 2 preserves the crossed-out ending');
     check(await page.locator('[data-example="d2-ex-1"] .target-word').allTextContents().then(words=>words.includes('ラーメンや')),
