@@ -774,7 +774,8 @@ function practice2ShowNotice(resultSpan, message) {
             const punctuation = match[0];
             const body = text.slice(0, match.index);
             if (question) {
-                return style === "informal" ? [text, body + "か？"] : [text];
+                const questionForms = style === "informal" ? [body, body + "か"] : [body];
+                return [text, ...questionForms.flatMap(form => [form, form + "？"])];
             }
             const ending = negativeForms.find(form => body.endsWith(form));
             return ending
@@ -1894,10 +1895,15 @@ function practice2ToHiragana(text) {
     );
 }
 
+const practice2IgnoredPunctuation = /[\s、。,.!！「」『』・]/gu;
+const practice2NanEnding = /なん(?=ですか\??$|か?\??$)/u;
+
 function practice2Normalize(text, style, question) {
-    let value = practice2ToHiragana(text).toLowerCase()
-        .replace(/[\s、。,.!?！？「」『』・]/g, "")
-        .replace(/なん(?=ですか$|か?$)/u, "なに");
+    const withoutFillers = DrillAnswer.stripSpeechFillers(String(text ?? "").trimStart(), 'ja');
+    let value = practice2ToHiragana(withoutFillers).toLowerCase()
+        .replace(practice2IgnoredPunctuation, "")
+        .replace(practice2NanEnding, "なに");
+    if (!value.replace(/\?/g, "")) return "";
     if (style !== 'informal' && !question && !/[?？]\s*$/u.test(text)) {
         value = value.replace(/(?:よね|よ|ね)$/u, '');
     }
@@ -1937,7 +1943,7 @@ function practice2DiffReading(text) {
     return practice2ToHiragana(String(text ?? "") + "\uE000")
         .replace(/\uE000$/, "")
         .toLowerCase()
-        .replace(/[\s、。,.!?！？「」『』・]/g, "");
+        .replace(practice2IgnoredPunctuation, "");
 }
 
 function practice2DiffTokens(text, style, question) {
@@ -1953,7 +1959,7 @@ function practice2DiffTokens(text, style, question) {
         for (const value of practice2DiffReading(unit)) tokens.push({value,start,end});
         start = end;
     }
-    const ending = tokens.map(token=>token.value).join('').match(/なん(?=ですか$|か?$)/u);
+    const ending = tokens.map(token=>token.value).join('').match(practice2NanEnding);
     if (ending) tokens[ending.index+1].value = 'に';
     if (tokens.at(-1)?.value === 'わ') tokens.at(-1).value = 'は';
     if (style !== 'informal' && !question && !/[?？]\s*$/u.test(text)) {
@@ -2370,10 +2376,15 @@ function bindRecorderEvents(
             v.stopBtn.classList.remove("stop-btn-active");
             practice2SyncRecordingUI();
 
-            // 無音・失敗時は前の録音を置き換えない。
+            const hasTranscript = Boolean(session.transcript.trim());
+            const hasAnswer = !session.discard &&
+                Boolean(practice2Normalize(session.transcript, answer.style, answer.question));
+
+            // 音声のみの録音は保持し、無効な非空STTでは既存音声を置き換えない。
             if (
                 !session.discard
                 && session.speechStarted
+                && (!hasTranscript || hasAnswer)
                 && session.chunks.length
             ) {
                 const blob = new Blob(session.chunks, {
@@ -2395,10 +2406,7 @@ function bindRecorderEvents(
 
             session.chunks = [];
 
-            if (
-                !session.discard
-                && practice2Normalize(session.transcript, answer.style, answer.question)
-            ) {
+            if (hasAnswer) {
                 processResult(
                     session.transcript,
                     expectedText,
@@ -2806,7 +2814,7 @@ function entriesFor21(drillNum) {
         const saved = practice2State.savedResults[key];
         if (!saved || saved.audioOnly || saved.unrecognized) return [];
         const raw = (saved.rawTranscript ?? saved.userTranscript ?? '').trim();
-        if (!raw) return [];
+        if (!practice2Normalize(raw,'informal',true)) return [];
         return [number+'. '+label+': '+(marks[practice2SavedStatus(saved)] ?? '')+copyText21(raw,saved)];
     });
 }

@@ -1429,7 +1429,7 @@ for (const style of ['formal', 'informal', 'casual']) {
       'practice2.1.js',
       '2.1',
       'renderAll = function() {',
-      '{ practice2State, answerContext, classifyAnswer, renderDrill1, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+      '{ practice2State, answerContext, classifyAnswer, practice2SavedDiff, renderDrill1, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
     );
     let lastStyle21 = null;
     const evalP21 = (style, key, raw) => {
@@ -1482,6 +1482,10 @@ for (const style of ['formal', 'informal', 'casual']) {
         `P2.1 ${style} retains punctuation and the question attribute`);
       check(unit.classifyAnswer('これは鉛筆か？',question).judgment === (style==='informal'?'accepted':'mismatch'),
         `P2.1 ${style} question particle か`);
+      for (const punctuation of ['','？','?']) {
+        check(unit.classifyAnswer('これは鉛筆'+punctuation,question)?.judgment==='accepted',
+          `P2.1 ${style} accepts optional question mark ${punctuation || '(none)'}`);
+      }
       check(unit.classifyAnswer('これは鉛筆よ？',question).judgment === 'mismatch',
         `P2.1 ${style} question rejects よ`);
     }
@@ -1491,6 +1495,28 @@ for (const style of ['formal', 'informal', 'casual']) {
     const statement = unit.answerContext('p21_d1_s0_A_0', 'これは、本だよ。', 'これは、ほんだよ。');
     check(!statement.question && unit.classifyAnswer('これは本だよ。',statement).judgment === 'accepted',
       'P2.1 D1 Set 1 first row is a statement despite its layout role');
+    evalP21('formal','p21_d1_s1_r_0','いや');
+    const formalQ=unit.answerContext('p21_d1_s1_q_0','これは、何ですか？','これは、なんですか？');
+    for(const punctuation of ['','？','?']) {
+      check(unit.classifyAnswer('これはなんですか'+punctuation,formalQ)?.judgment==='accepted',
+        `P2.1 Formal question accepts optional question mark ${punctuation || '(none)'}`);
+    }
+    unit.setStyle('informal');
+    unit.practice2State.activeSet=0;
+    unit.practice2State.views={};
+    unit.renderDrill1(makeEl('div'));
+    const informalStatement=unit.answerContext('p21_d1_s0_A_0','これは本だ。','これはほんだ。');
+    for (const filler of ['えーと、',' えっと、あのう。','うーん？']) {
+      check(unit.classifyAnswer(filler,informalStatement)===null,`P2.1 filler-only recognition is invalid: ${filler}`);
+    }
+    check(unit.classifyAnswer('えーと、これは本だ。',informalStatement)?.judgment==='accepted',
+      'P2.1 ignores a leading filler on a valid answer');
+    for(const punctuation of ['？','?']) {
+      const raw='これは本だ'+punctuation;
+      check(unit.classifyAnswer(raw,informalStatement)?.judgment==='mismatch','P2.1 statement rejects an extra question mark');
+      const diff=unit.practice2SavedDiff(raw,informalStatement);
+      check(diff.redIndexes.has(diff.chars.length-1),'P2.1 diff marks the extra question mark');
+    }
   }
 
   // (b) P2.2 人物関係 Set 2 (items 1-2) — response-word omission + polarity guard

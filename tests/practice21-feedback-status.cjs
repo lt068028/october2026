@@ -78,6 +78,27 @@ async function answer(p,raw){return p.evaluate(raw=>{isAutoPlay=false;const key=
   eq(scenario==='audio-only'?!!after.url:after.url===before.url,true,scenario+' existing audio retention');
   eq(await q.locator('.feedback-status-undetermined').count(),0,scenario+' does not become hold');
  }
+ const recordTranscript=async raw=>{
+  await p.evaluate(()=>{t.speaking=true;});
+  await p.locator('[data-status-record]').click();
+  await p.waitForFunction(()=>activeRecognitionSession?.speechStarted);
+  await p.evaluate(transcript=>{
+   const result=[{transcript}];result.isFinal=true;
+   t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});
+  },raw);
+  await p.locator('[data-status-stop]').click();
+  await p.waitForFunction(()=>!activeRecognitionSession);
+ };
+ const snapshotRecording=()=>p.evaluate(()=>{
+  const key=Object.keys(practice2State.views)[0];
+  return {saved:practice2State.savedResults[key],url:practice2State.audioUrls[key]};
+ });
+ await recordTranscript('これはペンです。');
+ const valid=await snapshotRecording();
+ eq(valid.saved.status,'accepted','real recording path saves a valid answer');
+ eq(Boolean(valid.url),true,'valid recording has audio');
+ await recordTranscript('えーと、');
+ eq(await snapshotRecording(),valid,'filler-only re-recording preserves the raw transcript, judgment and audio URL');
  eq(await p.evaluate(()=>[FeedbackStatus.resolve({isCorrect:true}),FeedbackStatus.resolve({isCorrect:false}),FeedbackStatus.resolve({judgment:'undetermined'}),FeedbackStatus.resolve({audioOnly:true,isCorrect:false}),FeedbackStatus.resolve({unrecognized:true,isCorrect:false}),FeedbackStatus.resolve({})]),['accepted','mismatch','undetermined',null,null,null],'legacy mapping/error distinction');
  eq(p.errors,[],'no runtime errors');await p.close();console.log(`PASS ${count}; FAIL 0; audio mocked; artifacts ${output}`);
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

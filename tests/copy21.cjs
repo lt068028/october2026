@@ -228,6 +228,44 @@ function ok(val, label) {
         });
         eq(await copyButtons.nth(0).isEnabled(), true, 'Button re-enabled after recording ends');
 
+        await page.evaluate(()=>{
+            practice2State.activeSet=0;
+            isAutoPlay=false;
+            const toggle=document.getElementById('toggleRecordMode');
+            if(toggle.checked)toggle.click();
+            renderAll();
+        });
+        const row=page.locator('[data-speaker-recording-key="p21_d1_s0_A_0"]');
+        const recordTranscript=async raw=>{
+            await page.evaluate(()=>{t.speaking=true;});
+            await row.locator('.recording-actions button').nth(1).click();
+            await page.waitForFunction(()=>activeRecognitionSession?.speechStarted);
+            await page.evaluate(transcript=>{
+                const result=[{transcript}];result.isFinal=true;
+                t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});
+            },raw);
+            await row.locator('.stop-btn-active').click();
+            await page.waitForFunction(()=>!activeRecognitionSession);
+        };
+        await recordTranscript('えーと、これはペンです。');
+        const snapshot=()=>page.evaluate(()=>{
+            const key='p21_d1_s0_A_0';
+            return {saved:practice2State.savedResults[key],url:practice2State.audioUrls[key]};
+        });
+        const valid=await snapshot();
+        eq(valid.saved.status,'accepted','valid recording with a leading filler is accepted');
+        ok(valid.url,'accepted recording stores a URL');
+        await recordTranscript('えーと、');
+        eq(await snapshot(),valid,'filler-only retry keeps the accepted recording and its URL');
+        await page.evaluate(()=>{
+            practice2State.savedResults.p21_d1_s0_A_1={rawTranscript:'えーと、あのう。',status:'mismatch'};
+            practice2SyncRecordingUI();
+        });
+        await copyButtons.nth(0).click();
+        eq(await page.evaluate(()=>window.copied.at(-1)),
+            copied1Set2.replace('これはペンです','えーと、これはペンです。'),
+            'Copy retains valid raw filler and excludes filler-only results from both recording and legacy storage');
+
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy21.cjs passed (${checks} checks)`);
     } finally {
