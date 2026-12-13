@@ -1544,12 +1544,16 @@ async function runPageCheck(browser, port, pageFile) {
 
   if (pageFile === 'practice7.6.html') {
     const beyondWords = ['さんぽする','きっさてん','えいがかん','プール','スキー','カメラ',
-      'はたらく','ほいくえん','むかえる','きんじょ','あやまる','ひっこし','おちゃする',
+      'はたらく','ほいくえん','むかえる','きんじょ','あやまる','ひっこし','おととい','くうこう','おちゃする',
       'どうりょう','さがす','じょうし','けさ','とる'];
     const checkBeyond = async script => {
       const words = await page.locator('.unlearned-vocab-group .unlearned-list li code').allTextContents();
       const kanji = await page.locator('.p76-beyond-kanji li').allTextContents();
-      check(words.join('|') === beyondWords.join('|'), `P7.6 ${script} Beyond Words list all 18 approved spellings`);
+      check(words.join('|') === beyondWords.join('|'), `P7.6 ${script} Beyond Words list all 20 approved spellings`);
+      const entries = await page.locator('.unlearned-vocab-group .unlearned-list li').allTextContents();
+      for (const [word,tag] of [['おととい','L19'],['くうこう','L20'],['むかえる','Genki外'],['とる','L11']]) {
+        check(entries.some(entry=>entry.startsWith(word+'【'+tag+'】')), `P7.6 ${script} Beyond ${word} uses ${tag}`);
+      }
       check(kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', `P7.6 ${script} Beyond Kanji lists only 何 and 来`);
     };
     await checkBeyond('Kanji');
@@ -1579,10 +1583,10 @@ async function runPageCheck(browser, port, pageFile) {
       };
     });
     check(JSON.stringify(structure.rows) === JSON.stringify([Array(5).fill('123'),Array(4).fill('123')]), 'P7.6 D1 and D2 card steps');
-    check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
+    check(structure.drillCounts.join() === '4,8' && structure.examples === 9, 'P7.6 D3 and D4 counts');
     check(structure.highlights.join() === 'しに,会いに,むかえに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
     check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
-    check(structure.numbers.map(numbers=>numbers.join()).join('|') === '1.,2.,3.,4.,5.|1.,2.,3.,4.|1.,2.,3.,4.|1.,2.,3.,4.,5.,6.,7.' &&
+    check(structure.numbers.map(numbers=>numbers.join()).join('|') === '1.,2.,3.,4.,5.|1.,2.,3.,4.|1.,2.,3.,4.|1.,2.,3.,4.,5.,6.,7.,8.' &&
       structure.drillLabels===0,'P7.6 D1–4 cards have one number each and D1/2 omit step labels');
     check(structure.qaPairs.join() === Array(4).fill('Question/Answer').join(),'P7.6 D3 contains four ordered Q/A cards');
     check(structure.drill3Instruction === 'Practice asking and answering the purpose why someone came to Japan in the past tense using the cues.',
@@ -1594,6 +1598,15 @@ async function runPageCheck(browser, port, pageFile) {
       const cues=await page.locator(`[data-row="${id}"] .target-word`).allTextContents();
       check(cues.includes(word)&&!cues.includes(old),`P7.6 ${id} kana cue: ${word}`);
     }
+    const newDrill = page.locator('#drill4 .drill-row').nth(6);
+    check(await newDrill.locator('tr[data-row]').getAttribute('data-row') === 'd4-8',
+      'P7.6 displays the new airport exercise as number 7');
+    check(await page.locator('#drill4 .drill-row').nth(7).locator('tr[data-row]').getAttribute('data-row') === 'd4-7',
+      'P7.6 keeps the smartphone row and its saved key as number 8');
+    check((await newDrill.locator('.drill-cue-cell .target-word').allTextContents()).join('/') === 'おととい/くうこう/あに/むかえる/行く',
+      'P7.6 airport exercise Japanese cues');
+    check((await page.locator('[data-row="d4-2"] .drill-cue-cell .target-word').allTextContents()).includes('あね'),
+      'P7.6 D4-2 uses あね');
     const d15=await page.locator('[data-row^="d1-5-"] .p81-cue-words .target-word').allTextContents();
     check(d15.join('/')==='いもうと/まち/行く/いもうと/ごはん/行く/いもうと/まち/ごはん/行く',
       'P7.6 D1-5 cues include the younger sister in all three steps');
@@ -1616,15 +1629,19 @@ async function runPageCheck(browser, port, pageFile) {
         const arrows=exampleGroups.every(group=>aligned(group.map(row=>rect(row,'.p81-arrow').left))&&
           group.every(row=>rect(row,'.p81-example-cue').right<=rect(row,'.p81-arrow').left+1&&
             rect(row,'.p81-arrow').right<=rect(row,'.ex-audio-btn').left+1));
-        const tails=aligned(exampleGroups[0].map(row=>rect(row,'.p76-cue-tail').left));
-        const box=exampleGroups[1][0].parentElement;
-        const left=box.getBoundingClientRect().left+parseFloat(getComputedStyle(box).borderLeftWidth)+parseFloat(getComputedStyle(box).paddingLeft);
-        const [ex1first,ex1second,ex1last]=exampleGroups[0];
-        const firstStart=rect(ex1first,'.p76-step-cue > span').left;
-        const thirdStart=rect(ex1last,'.p76-step-cue > span').left;
-        const cueStarts=thirdStart>=rect(ex1last,'.p76-step-cue').left-1&&
-          thirdStart<Math.min(firstStart,rect(ex1second,'.p76-step-cue > span').left)-1&&
-          exampleGroups[1].every(row=>Math.abs(rect(row,'.p81-example-cue').left-left)<1);
+        const cueStarts=exampleGroups.every(group=>{
+          const box=group[0].parentElement;
+          const left=box.getBoundingClientRect().left+
+            parseFloat(getComputedStyle(box).borderLeftWidth)+parseFloat(getComputedStyle(box).paddingLeft);
+          return group.every(row=>Math.abs(rect(row,'.p81-example-cue .target-word').left-left)<1);
+        });
+        const cueFits=exampleGroups.flat().every(row=>{
+          const cue=rect(row,'.p81-example-cue');
+          return [...row.querySelectorAll('.p81-example-cue .target-word')].every(word=>{
+            const box=word.getBoundingClientRect();
+            return box.left>=cue.left-1&&box.right<=cue.right+1;
+          });
+        });
         const spacing=exampleGroups[0].map(row=>{
           const cue=row.querySelector('.p76-step-cue');
           const [leading,tail]=cue.children;
@@ -1679,17 +1696,16 @@ async function runPageCheck(browser, port, pageFile) {
             bodyGap:labelBox.left-rect(model,'.p00-model-text').right };
         });
         const coordinates=exampleGroups.map(group=>group.map(row=>({
-          cueX:rect(row,'.p81-example-cue').left,
+          cueX:rect(row,'.p81-example-cue .target-word').left,
           arrowX:rect(row,'.p81-arrow').left,
-          tailX:row.querySelector('.p76-cue-tail')?.getBoundingClientRect().left,
           modelBelow:row.parentElement.hasAttribute('data-model-below')
         })));
-        return {headings,arrows,tails,cueStarts,spacing,modelTop,drills,labels,headingColor,coordinates};
+        return {headings,arrows,cueStarts,cueFits,spacing,modelTop,drills,labels,headingColor,coordinates};
       });
       check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
         `P7.6 Ex 1/2 headings at ${width}px`);
       check(geometry.headingColor, `P7.6 Ex 1/2 whole headings use the grammar highlight at ${width}px`);
-      check(geometry.arrows&&geometry.tails&&geometry.cueStarts,`P7.6 Ex 1/2 cue, suffix and arrow columns at ${width}px: ${JSON.stringify(geometry)}`);
+      check(geometry.arrows&&geometry.cueStarts&&geometry.cueFits,`P7.6 Ex 1/2 left-aligned cues and arrow columns at ${width}px: ${JSON.stringify(geometry)}`);
       check(geometry.spacing.every(({separator,space,gap,wrapped,contained})=>separator===' '&&contained&&
         (wrapped||(space>0&&Math.abs(gap-space)<1))), `P7.6 Ex 1 uses one space or a clean wrap at ${width}px: ${JSON.stringify(geometry.spacing)}`);
       check(geometry.modelTop,`P7.6 Ex translation controls align to the first model line at ${width}px`);

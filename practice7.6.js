@@ -66,6 +66,7 @@ const P76_TRANSLATIONS = {
  "d4-4": {"en": "Last weekend, a colleague came over to hang out.", "de": "Letztes Wochenende kam jemand aus meinem Kollegenkreis zu Besuch.", "it": "Lo scorso fine settimana è passata in visita una persona con cui lavoro.", "fr": "Le week-end dernier, une personne avec qui je travaille est passée.", "es": "El fin de semana pasado, alguien del trabajo vino de visita."},
  "d4-5": {"en": "Last week, I went to look for souvenirs.", "de": "Letzte Woche bin ich Souvenirs suchen gegangen.", "it": "La scorsa settimana sono andato/a a cercare dei souvenir.", "fr": "La semaine dernière, je suis allé(e) chercher des souvenirs.", "es": "La semana pasada fui a buscar recuerdos."},
  "d4-6": {"en": "Last night, I went out for drinks with my boss.", "de": "Gestern Abend bin ich mit meiner Führungskraft etwas trinken gegangen.", "it": "Ieri sera sono andato/a a bere qualcosa con chi mi dirige al lavoro.", "fr": "Hier soir, je suis allé(e) boire un verre avec la personne qui me supervise au travail.", "es": "Anoche fui a tomar algo con la persona que me supervisa en el trabajo."},
+ "d4-8": {"en": "The day before yesterday, I went to the airport to pick up my older brother.", "de": "Vorgestern bin ich zum Flughafen gefahren, um meinen älteren Bruder abzuholen.", "it": "L’altro ieri sono andato/a all’aeroporto a prendere mio fratello maggiore.", "fr": "Avant-hier, je suis allé(e) à l’aéroport chercher mon frère aîné.", "es": "Anteayer fui al aeropuerto a recoger a mi hermano mayor."},
  "d4-7": {"en": "This morning, I went home to get my smartphone.", "de": "Heute Morgen bin ich nach Hause zurückgekehrt, um mein Smartphone zu holen.", "it": "Stamattina sono tornato/a a casa a prendere il mio smartphone.", "fr": "Ce matin, je suis rentré(e) chez moi chercher mon téléphone.", "es": "Esta mañana volví a casa a buscar mi teléfono."},
 };
 let translationLanguage='en';
@@ -121,7 +122,7 @@ W('働く','はたらく','はたらく','hataraku','work',11);
 W('お父さん','おとうさん','お父さん','otōsan','father');
 W('保育園','ほいくえん','ほいくえん','hoikuen','nursery school','Genki外');
 W('子供','こども','子ども','kodomo','child');
-W('迎える','むかえる','むかえる','mukaeru','to welcome',16);
+W('迎える','むかえる','むかえる','mukaeru','to welcome','Genki外');
 W('さっき','さっき','さっき','sakki','earlier');
 W('近所','きんじょ','きんじょ','kinjo','neighborhood',11);
 W('人','ひと','人','hito','person');
@@ -129,10 +130,12 @@ W('うち','うち','うち','uchi','home');
 W('家','いえ','いえ','ie','home');
 W('謝る','あやまる','あやまる','ayamaru','apologize',18);
 W('きのう','きのう','きのう','kinō','yesterday');
-W('お姉さん','おねえさん','おねえさん','onēsan','older sister');
+W('姉','あね','あね','ane','my older sister');
 W('引っ越し','ひっこし','ひっこし','hikkoshi','move',18);
 W('手伝う','てつだう','てつだう','tetsudau','help');
-W('おととい','おととい','おととい','ototoi','the day before yesterday');
+W('おととい','おととい','おととい','ototoi','the day before yesterday',19);
+W('空港','くうこう','くうこう','kūkō','airport',20);
+W('兄','あに','あに','ani','my older brother');
 W('弟','おとうと','おとうと','otōto','younger brother');
 W('お茶する','おちゃする','おちゃする','ocha suru','have tea','Genki外');
 W('先週末','せんしゅうまつ','せんしゅうまつ','senshūmatsu','last weekend');
@@ -146,7 +149,7 @@ W('上司','じょうし','じょうし','jōshi','boss','Genki外');
 W('飲む','のむ','飲む','nomu','drink');
 W('けさ','けさ','けさ','kesa','this morning',8);
 W('スマホ','スマホ','スマホ','sumaho','smartphone');
-W('取る','とる','とる','toru','take','Genki外');
+W('取る','とる','とる','toru','take',11);
 W('行く','いく','行く','iku','go');
 W('来る','くる','来る','kuru','come');
 W('帰る','かえる','帰る','kaeru','go home');
@@ -156,7 +159,7 @@ const conjugationReadings = [
  ['来な','こな'],['来る','くる'],['行','い'],['帰','かえ'],['会','あ'],['話','はな'],
  ['食','た'],['見','み'],['泳','およ'],['借','か'],['買','か'],['教','おし'],['働','はたら'],
  ['迎','むか'],['謝','あやま'],['手伝','てつだ'],['遊','あそ'],['探','さが'],['飲','の'],['取','と'],
- ['お茶','おちゃ'],['夜','よる'],['先','せん'],['週','しゅう']
+ ['お茶','おちゃ'],['夜','よる'],['先','せん'],['週','しゅう'],['一昨日','おととい']
 ];
 const dictionary = [...Object.values(words).map(w=>[w.kanji,w.reading]), ...conjugationReadings]
  .sort(([a],[b])=>b.length-a.length);
@@ -220,11 +223,12 @@ const models = {
  "d3-4": "ゲーム会社で、働きに来ました。",
  "d4-ex": "お父さんが、ほいくえんに、こどもをむかえに来ました。",
  "d4-1": "さっき、近所の人が、うちに、謝りに来ました。",
- "d4-2": "きのう、お姉さんが、引っ越しを、手伝いに来ました。",
+ "d4-2": "きのう、あねが、引っ越しを、手伝いに来ました。",
  "d4-3": "おととい、弟が、お茶をしに来ました。",
  "d4-4": "先週末、同僚が、遊びに来ました。",
  "d4-5": "先週、お土産を、探しに行きました。",
  "d4-6": "きのうの夜、上司と、飲みに行きました。",
+ "d4-8": "おととい、くうこうに、あにをむかえにいきました。",
  "d4-7": "けさ、家に、スマホを取りに、帰りました。",
 };
 const exampleHeadings = [['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']];
@@ -291,8 +295,8 @@ const fourthExample = [
 const fourthCards = [
  pastRow('d4-1','come',[phrase('さっき'),phrase('近所の人が'),{...place('うちに'),alternate:'家に'},phrase('謝りに')],
   ['さっき','近所','人','うち','謝る'],{orders:[[1,0,2,3],[0,1,3,2],[1,0,3,2],[0,2,1,3]]}),
- pastRow('d4-2','come',[phrase('きのう'),phrase('お姉さんが'),phrase('引っ越しを手伝いに')],
-  ['きのう','お姉さん','引っ越し','手伝う'],{orders:[[1,0,2]]}),
+ pastRow('d4-2','come',[phrase('きのう'),phrase('あねが'),phrase('引っ越しを手伝いに')],
+  ['きのう','姉','引っ越し','手伝う'],{orders:[[1,0,2]]}),
  pastRow('d4-3','come',[phrase('おととい'),phrase('弟が'),phrase('お茶をしに')],
   ['おととい','弟','お茶する'],{orders:[[1,0,2]]}),
  pastRow('d4-4','come',[phrase('先週末'),phrase('同僚が'),phrase('遊びに')],
@@ -301,6 +305,9 @@ const fourthCards = [
   ['先週','お土産','探す'],{orders:[[1,0]]}),
  pastRow('d4-6','go',[phrase('きのうの夜'),phrase('上司と'),phrase('飲みに')],
   ['きのうの夜','上司','飲む'],{orders:[[1,0,2]]}),
+ // This inserted card uses a new key so the following card keeps its saved results.
+ pastRow('d4-8','go',[phrase('おととい'),place('くうこうに'),phrase('あにをむかえに')],
+  ['おととい','空港','兄','迎える'],{kanaMotion:true,orders:[[0,2,1],[1,0,2]]}),
  pastRow('d4-7','home',[phrase('けさ'),{...place('家に'),alternate:'うちに'},phrase('スマホを取りに')],
   ['けさ','家','スマホ','取る'],{orders:[[0,2,1],[1,0,2]]})
 ];
@@ -322,8 +329,9 @@ function rowEnding(spec, style) {
  const form = spec.motion
   ? move[spec.motion][style==='formal'?'formal':'plain'][index]
   : verbPurposes[spec.action][style==='formal'?0:1];
- if (spec.question) return form+(style==='formal'?'か。':'？');
- return form+(style==='casual'?'よ。':'。');
+ const displayed = spec.kanaMotion ? displayKana(form) : form;
+ if (spec.question) return displayed+(style==='formal'?'か。':'？');
+ return displayed+(style==='casual'?'よ。':'。');
 }
 function modelFor(spec,style) {
  const model=models[spec.modelKey||spec.id];

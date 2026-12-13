@@ -1595,8 +1595,8 @@ const elapsedMs = Date.now() - startedAt;
     '{ sections, makeRow, models, P76_TRANSLATIONS, rowEnding, words, displayKana, setStyle: style => { speechStyle = style; } }',
     'window.practice76State = {', 'practice76State');
   const specs = p76.sections.flatMap(section => [...section.examples, ...section.cards.flat()]);
-  check(specs.length === 51 && new Set(specs.map(row => row.id)).size === 51, 'P7.6 has 51 independent row keys');
-  check(p76.sections.map(section => section.cards.flat().length).join() === '15,12,8,7', 'P7.6 drill row counts');
+  check(specs.length === 52 && new Set(specs.map(row => row.id)).size === 52, 'P7.6 has 52 independent row keys');
+  check(p76.sections.map(section => section.cards.flat().length).join() === '15,12,8,8', 'P7.6 drill row counts');
   const cueKanji = new Set('一二三四五六七八九十百千万円時日本人月火水木金土曜上下中半山川元気天私今田女男見行食飲東西南北口出右左分先生大学外国京子小会社父母高校毎語文帰入何来');
   for (const word of Object.values(p76.words)) {
     check((word.cue.match(/\p{Script=Han}/gu) || []).every(character=>cueKanji.has(character)), `P7.6 cue kanji: ${word.cue}`);
@@ -1604,7 +1604,7 @@ const elapsedMs = Date.now() - startedAt;
   check(p76.words['さっき'].english === 'earlier', 'P7.6 uses earlier as the D4-1 cue gloss');
   check(p76.P76_TRANSLATIONS['d4-1'].en === 'Earlier, a neighbor came to my house to apologize.',
     'P7.6 D4-1 English translation uses Earlier');
-  check(Object.keys(p76.P76_TRANSLATIONS).length === 56, 'P7.6 translation keys cover title, headings, instructions and 47 distinct models');
+  check(Object.keys(p76.P76_TRANSLATIONS).length === 57, 'P7.6 translation keys cover title, headings, instructions and 48 distinct models');
   for (const entry of Object.values(p76.P76_TRANSLATIONS)) {
     check(['en','de','it','fr','es'].every(language => Boolean(entry[language]?.trim())), 'P7.6 translation has all five languages');
   }
@@ -1687,6 +1687,20 @@ const elapsedMs = Date.now() - startedAt;
   check([...difference.red].some(index=>difference.chars[index]==='に'), 'P7.6 game company diff highlights wrong particle');
   expect('d3-4','formal','日本へ、ゲーム会社で、働きに来ました','accepted');
   expect('d4-1','formal','近所の人が、さっき、謝りに、家へ来ました。','accepted');
+  for (const [style,go,come] of [
+    ['formal','いきました。','来ました。'],
+    ['informal','いった。','来た。'],
+    ['casual','いったよ。','来たよ。']
+  ]) {
+    const airport = expect('d4-8',style,'一昨日、空港へ、兄を迎えに'+go,'accepted');
+    check(airport.text === 'おととい、くうこうに、あにをむかえに'+go, `P7.6 airport model is kana in ${style}`);
+    const sister = expect('d4-2',style,'きのう、姉が、引っ越しを手伝いに'+come,'accepted');
+    check(sister.text.includes('あねが') && !sister.text.includes('お姉さん'), `P7.6 D4-2 model uses あね in ${style}`);
+  }
+  expect('d4-8','formal','おととい、くうこうで、あにをむかえにいきました。','mismatch');
+  expect('d4-2','formal','きのう、おねえさんが、ひっこしをてつだいにきました。','mismatch');
+  check(p76.P76_TRANSLATIONS['d4-8'].en === 'The day before yesterday, I went to the airport to pick up my older brother.',
+    'P7.6 airport English model uses past tense');
   expect('d4-7','formal','けさ、スマホを取りに、うちへ帰りました。','accepted');
   check(p76.rowEnding({motion:'home',past:true,negative:true},'formal') === '帰りませんでした。' &&
     p76.rowEnding({motion:'come',negative:true,question:true},'casual') === '来ない？', 'P7.6 movement conjugation preserves tense, polarity and question');
