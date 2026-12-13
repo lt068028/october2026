@@ -231,7 +231,7 @@ const models = {
  "d4-8": "おととい、くうこうに、あにをむかえにいきました。",
  "d4-7": "けさ、家に、スマホを取りに、帰りました。",
 };
-const exampleHeadings = [['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']];
+const exampleHeadings = [['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','Verb-stem＋に']];
 const move = {
  go: { cue:'行く', formal:['行きます','行きました','行きません','行きませんでした'], plain:['行く','行った','行かない','行かなかった'] },
  come: { cue:'来る', formal:['来ます','来ました','来ません','来ませんでした'], plain:['来る','来た','来ない','来なかった'] },

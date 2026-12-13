@@ -1704,7 +1704,7 @@ async function runPageCheck(browser, port, pageFile) {
         })));
         return {headings,arrows,cueStarts,cueFits,spacing,modelTop,drills,labels,headingColor,coordinates};
       });
-      check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
+      check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','Verb-stem＋に']]),
         `P7.6 Ex 1/2 headings at ${width}px`);
       check(geometry.headingColor, `P7.6 Ex 1/2 whole headings use the grammar highlight at ${width}px`);
       check(geometry.arrows&&geometry.cueStarts&&geometry.cueFits,`P7.6 Ex 1/2 left-aligned cues and arrow columns at ${width}px: ${JSON.stringify(geometry)}`);
@@ -1712,7 +1712,7 @@ async function runPageCheck(browser, port, pageFile) {
         (wrapped||(space>0&&Math.abs(gap-space)<1))), `P7.6 Ex 1 uses one space or a clean wrap at ${width}px: ${JSON.stringify(geometry.spacing)}`);
       check(geometry.modelTop,`P7.6 Ex translation controls align to the first model line at ${width}px`);
       check(geometry.drills.every(Boolean),`P7.6 Dr 1–4 row geometry at ${width}px: ${geometry.drills}`);
-      check(geometry.labels.length===4&&geometry.labels.every(({adjacent,gap,expectedGap,edge,bodyGap})=>
+      check(geometry.labels.length===5&&geometry.labels.every(({adjacent,gap,expectedGap,edge,bodyGap})=>
         adjacent&&Math.abs(gap-expectedGap)<1&&Math.abs(edge)<1&&bodyGap>=-1),
         `P7.6 Ex labels sit immediately left of the right-aligned translation controls at ${width}px: ${JSON.stringify(geometry.labels)}`);
       metrics.layout[`p76Examples${width}`]=geometry.coordinates;
