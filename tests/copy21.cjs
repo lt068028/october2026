@@ -140,7 +140,7 @@ function ok(val, label) {
         const expectedHeader1 = 'Practice 2.1 — Drill 1: Describe the objects — これ・それ・あれ・どれ — 2026-11-15';
         ok(copiedTexts[0].startsWith(expectedHeader1), 'Drill 1 header correct');
         ok(copiedTexts[0].includes('1. A: ✅ これはペンです'), 'Drill 1 A entry correct');
-        ok(copiedTexts[0].includes('1. B: ❌ それは本です'), 'Drill 1 B entry correct with cross mark');
+        ok(copiedTexts[0].includes('1. B: 🔥 それは本です'), 'Drill 1 B entry correct with fire marker');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -166,7 +166,7 @@ function ok(val, label) {
         await copyButtons.nth(1).click();
         const copied2 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader2 = 'Practice 2.1 — Drill 2: What is it? — これ・それ・あれ・どれ — 2026-11-15';
-        ok(copied2.startsWith(expectedHeader2), 'Drill 2 header correct');
+        eq(copied2, copiedTexts[0] + '\n\n' + expectedHeader2 + '\n1. Q: ✅ これはなんですか\n1. A: ✅ それはおにぎりです', 'Drill 2 copies D1 and D2 in order');
         ok(copied2.includes('1. Q: ✅ これはなんですか'), 'Drill 2 Q entry correct');
         ok(copied2.includes('1. A: ✅ それはおにぎりです'), 'Drill 2 A entry correct');
 
@@ -174,7 +174,7 @@ function ok(val, label) {
         await copyButtons.nth(2).click();
         const copied3 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader3 = 'Practice 2.1 — Drill 3: Which one? — これ・それ・あれ・どれ — 2026-11-15';
-        ok(copied3.startsWith(expectedHeader3), 'Drill 3 header correct');
+        eq(copied3, copied2 + '\n\n' + expectedHeader3 + '\n1. Q: ✅ Yさんのじしょはどれですか\n1. A: ✅ これです', 'Drill 3 copies D1 through D3 in order');
         ok(copied3.includes('1. Q: ✅ Yさんのじしょはどれですか'), 'Drill 3 Q entry correct');
         ok(copied3.includes('1. A: ✅ これです'), 'Drill 3 A entry correct');
 
@@ -188,7 +188,8 @@ function ok(val, label) {
             };
             practice2State.savedResults['p21_d1_s1_r_0'] = {
                 rawTranscript: 'いいえ、ほんですよ',
-                isCorrect: true,
+                status: 'incomplete',
+                isCorrect: false,
                 audioOnly: false
             };
             renderAll();
@@ -197,7 +198,23 @@ function ok(val, label) {
         await copyButtons.nth(0).click();
         const copied1Set2 = await page.evaluate(() => window.copied.at(-1));
         ok(copied1Set2.includes('1. Q: ✅ これはじしょですか'), 'Drill 1 Set 2 Q entry correct');
-        ok(copied1Set2.includes('1. A: ✅ いいえ、ほんですよ'), 'Drill 1 Set 2 A entry correct');
+        eq(copied1Set2, copiedTexts[0] + '\n1. Q: ✅ これはじしょですか\n1. A: 👣 いいえ、ほんですよ',
+            'Drill 1 copies both sets in order');
+        await page.evaluate(() => {
+            delete practice2State.savedResults.p21_d2_s0_q_0;
+            delete practice2State.savedResults.p21_d2_s0_r_0;
+            practice2State.savedResults.p21_d3_s1_q_0 = {
+                rawTranscript:'これですx',status:'mismatch',acceptedTexts:['これはですx'],
+                style:'formal',question:false
+            };
+            renderAll();
+        });
+        eq(await copyButtons.nth(1).isDisabled(), true, 'Other drills do not enable empty Drill 2');
+        eq(await copyButtons.nth(1).evaluate(button=>getComputedStyle(button).cursor),'default','Disabled cursor');
+        await copyButtons.nth(2).click();
+        eq(await page.evaluate(()=>window.copied.at(-1)), copied1Set2 + '\n\n' + expectedHeader3 +
+            '\n1. Q: ✅ Yさんのじしょはどれですか\n1. A: ✅ これです\n1. Q: 🔥 これ＿ですx',
+            'Empty Drill 2 omitted and hidden Drill 3 set retains raw text and missing position');
 
         // 録音中（busy）に disabled になること
         await page.evaluate(() => {

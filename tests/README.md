@@ -318,9 +318,9 @@ node tests/relay-zero-gap.cjs
 
 #### Practice 2.1 / 2.2 / 2.3
 - **`node tests/practice21.cjs`**: 2.1 Ex1の6音声モデル、話者・領域交代、下部モデル対応、各画面幅での表示検証。
-- **`node tests/copy21.cjs`**: 2.1 Drill 1〜3のCopy対象、日付付き見出し、Copied表示・復帰、クリップボード失敗時の動作。
+- **`node tests/copy21.cjs`**: 2.1 Drill 1〜3の全セット累積Copy、所属Drillのボタン有効条件、三状態マーカー、raw STT上の不足位置、日付付き見出し、Copied表示・復帰、クリップボード失敗時の動作。
 - **`node tests/practice21-keep-going.cjs`**: 2.1 Mismatch時の「Keep going!」文言およびFireアイコンの表示検証。
-- **`node tests/practice21-feedback-status.cjs`**: 2.1の新規回答がAccepted／Mismatchのみを生成し、認識エラー・音声のみ・キャンセル等を保留へ分類しないこと、および旧Undetermined表示fixtureの互換確認を行うテスト。fixtureの保留表示は現行機能・現行仕様を意味しない。
+- **`node tests/practice21-feedback-status.cjs`**: 2.1のAccepted／Incomplete／Mismatchの保存・表示、認識エラー・音声のみ・キャンセル等で既存判定を維持すること、および旧Undetermined表示fixtureの互換を確認するテスト。fixtureの保留表示は現行機能・現行仕様を意味しない。
 - **`node tests/practice21-feedback-wrap.cjs`**: 2.1 フィードバック表示の折り返し挙動検証。
 - **`node tests/practice21-inline-wrap-geometry.cjs`**: 2.1 インライン折り返しのDOMジオメトリ実測検証。
 - **`node tests/practice21-checkmark-stroke.cjs`**: 2.1 正解チェックマークの外観・ストローク検証。

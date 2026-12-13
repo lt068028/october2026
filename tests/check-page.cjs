@@ -128,7 +128,10 @@ function lesson2Profile(exampleMin, drillCount, exListen, copyClass) {
 }
 
 const PAGE_PROFILES = {
-  'practice2.1.html': lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'),
+  'practice2.1.html': {
+    ...lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'),
+    playbackMode: 'toggle-playing'
+  },
   'practice2.2.html': lesson2Profile(10, 54, '.p22-conversation-line > button', 'p22-copy-button'),
   'practice2.3.html': lesson2Profile(8, 55, '.p23-example-audio > button', 'p23-copy-button'),
   'practice0.0.html': {
@@ -303,7 +306,7 @@ function addBrowserMocks(page) {
         this.speaking = false;
         this.pending = false;
       },
-      pause() { this.paused = true; },
+      pause() { this.paused = true; window.__mock.speechPauses = (window.__mock.speechPauses || 0) + 1; },
       resume() { this.paused = false; },
       speak(u) {
         const at = performance.now();
@@ -328,10 +331,11 @@ function addBrowserMocks(page) {
       a.src = src || '';
       a.play = () => {
         window.__mock.audioPlays += 1;
-        setTimeout(() => { if (typeof a.onended === 'function') a.onended(); }, 15);
+        window.__mock.lastAudio = a;
+        if (!window.__mock.holdAudio) setTimeout(() => a.onended?.(), 15);
         return Promise.resolve();
       };
-      a.pause = () => {};
+      a.pause = () => { window.__mock.audioPauses = (window.__mock.audioPauses || 0) + 1; };
       return a;
     };
 
@@ -661,7 +665,7 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   if (profile.checks.lesson2) {
-    const translation = await page.evaluate(() => {
+    const translation = await page.evaluate(pageFile => {
       const controls = () => [...document.querySelectorAll('.example-box .translation-control')];
       const menu = () => controls()[0].querySelector('.translation-language-menu');
       const trigger = () => controls()[0].querySelector('.translation-trigger');
@@ -682,10 +686,14 @@ async function runPageCheck(browser, port, pageFile) {
       }
       const keys = new Set();
       const missing = new Set();
+      const invalidQuestions = new Set();
       const scan = () => {
         document.querySelectorAll('[data-speaker-recording-key]').forEach(row => {
           const key = row.dataset.speakerRecordingKey;
           keys.add(key);
+          if (pageFile === 'practice2.1.html' && practice2State.views[key]?.question !== /_q_/.test(key)) {
+            invalidQuestions.add(key);
+          }
           if (!row.querySelector('.translation-control[hidden]')) missing.add(key);
         });
       };
@@ -708,16 +716,20 @@ async function runPageCheck(browser, port, pageFile) {
         exampleCount: controls().length,
         drillKeys: [...keys],
         missing: [...missing],
+        invalidQuestions: [...invalidQuestions],
         languageErrors,
         maxToggleMs: Math.max(...timing),
         menuCleared,
         hotspots: document.querySelectorAll('.p21-photo-stage .translation-control, .p2x-stage .translation-control, .p23-city-stage .translation-control').length,
         lastAudio: [...document.querySelectorAll('.p22-conversation-line')].every(line => line.lastElementChild === line.querySelector(':scope > button'))
       };
-    });
+    }, pageFile);
     check(translation.exampleCount === profile.requiredTranslation.exampleMin, `Example count mismatch: ${translation.exampleCount}`);
     check(translation.drillKeys.length === profile.checks.drillCount && translation.missing.length === 0,
       `Drill key coverage: ${JSON.stringify(translation)}`);
+    if (pageFile === 'practice2.1.html') {
+      check(!translation.invalidQuestions.length, `P2.1 question attributes match all scanned drill rows: ${translation.invalidQuestions}`);
+    }
     check(translation.menuCleared && !translation.hotspots && translation.lastAudio, `Translation placement/cleanup: ${JSON.stringify(translation)}`);
     check(translation.languageErrors.length === 0 && translation.maxToggleMs <= 300, `Language toggle: ${JSON.stringify(translation)}`);
     metrics.translation = { exampleCount: translation.exampleCount, drillCount: translation.drillKeys.length, maxToggleMs: translation.maxToggleMs };
@@ -1206,6 +1218,87 @@ async function runPageCheck(browser, port, pageFile) {
         window.DrillAudio.playRelay = origRelay;
       }
     }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html' });
+  }
+
+  if (pageFile === 'practice2.1.html') {
+    const playback = await page.evaluate(() => {
+      const mock = window.__mock;
+      const row = document.querySelector('[data-check-page-role="short-and-empty"]');
+      const key = row.dataset.speakerRecordingKey;
+      const view = practice2State.views[key];
+      const listen = view.listenBtn;
+      const recorded = () => view.resultSpan.querySelector('.play-recording-btn');
+      const control = view.translation;
+      const example = document.querySelector('.p21-which-model-line > button');
+      const exampleControl = example.closest('.p21-which-model-line').querySelector('.translation-control');
+      const speakers = () => [...document.querySelectorAll('.is-speaking')];
+      const stopIcon = button => Boolean(button?.querySelector('svg.fluent-icon-stop[width="24"]:not(.fluent-icon-filled)'));
+      const inspect = (button, translation) => {
+        const {trigger,menu} = translation;
+        const before = [mock.cancels,mock.speechPauses,mock.audioPauses,mock.lastUtterance,mock.lastAudio];
+        const activeSpeakers = speakers();
+        const unchanged = () => [mock.cancels,mock.speechPauses,mock.audioPauses,mock.lastUtterance,mock.lastAudio]
+          .every((value,index)=>value===before[index]) &&
+          speakers().every((value,index)=>value===activeSpeakers[index]) &&
+          speakers().length === activeSpeakers.length;
+        const prior = translation.querySelector('.tooltip-tip').textContent;
+        trigger.click();
+        const open = !menu.hidden && unchanged();
+        menu.querySelector('[data-language="it"]').click();
+        const selected = unchanged() && translation.querySelector('.tooltip-tip').lang==='it' &&
+          translation.querySelector('.tooltip-tip').textContent!==prior;
+        trigger.click();
+        menu.querySelector('[data-language="en"]').click();
+        return open && selected && unchanged() && stopIcon(button);
+      };
+
+      const dimensions = button => {
+        const {width,height} = button.getBoundingClientRect();
+        return [width,height];
+      };
+      const dimensionsMatch = (button,before) => dimensions(button).every((size,index)=>Math.abs(size-before[index])<1);
+      mock.holdAudio = true;
+      const exampleSize = dimensions(example);
+      example.click();
+      const originalUtterance = mock.lastUtterance;
+      const exampleOK = inspect(example,exampleControl);
+      const exampleSameSize = dimensionsMatch(example,exampleSize);
+      const examplePlayingSize = dimensions(example);
+      example.click();
+      const exampleRestored = !stopIcon(example) && !speakers().length;
+      const modelSize = dimensions(listen);
+      listen.click();
+      originalUtterance._emit('end');
+      const modelOK = inspect(listen,control) && speakers().length > 0 && dimensionsMatch(listen,modelSize);
+      mock.lastUtterance._emit('end');
+      const modelRestored = !stopIcon(listen) && !speakers().length;
+      const recordedSize = dimensions(recorded());
+      recorded().click();
+      const savedOK = inspect(recorded(),control) && dimensionsMatch(recorded(),recordedSize);
+      const oldAudioEnd = mock.lastAudio.onended;
+      recorded().click();
+      const savedRestored = !stopIcon(recorded()) && !speakers().length;
+
+      const priorAuto = isAutoPlay;
+      const priorResult = practice2State.savedResults[key];
+      isAutoPlay = true;
+      processResult(priorResult.rawTranscript,priorResult.expectedText,()=>priorResult.modelText,
+        view.resultSpan,view.correctionBox,view.corrListenBtn,view.corrTextSpan,
+        ()=>practice2State.audioUrls[key],0.75,key);
+      oldAudioEnd?.();
+      const relayModelOK = inspect(listen,control);
+      mock.lastUtterance._emit('end');
+      const relayRecordingOK = inspect(recorded(),control);
+      mock.lastAudio.onended?.();
+      const relayRestored = !stopIcon(listen) && !stopIcon(recorded()) && !speakers().length;
+      isAutoPlay = priorAuto;
+      mock.holdAudio = false;
+      return {exampleOK,exampleSameSize,exampleSize,examplePlayingSize,exampleRestored,modelOK,modelRestored,savedOK,savedRestored,relayModelOK,relayRecordingOK,relayRestored};
+    });
+    for (const [name, result] of Object.entries(playback)) {
+      if (typeof result === 'boolean') check(result, `P2.1 translation and playback ${name}: ${JSON.stringify(playback)}`);
+    }
+    metrics.p21Playback = playback;
   }
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');

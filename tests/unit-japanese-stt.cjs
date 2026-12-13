@@ -1429,7 +1429,7 @@ for (const style of ['formal', 'informal', 'casual']) {
       'practice2.1.js',
       '2.1',
       'renderAll = function() {',
-      '{ practice2State, matches, renderDrill1, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+      '{ practice2State, answerContext, classifyAnswer, renderDrill1, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
     );
     let lastStyle21 = null;
     const evalP21 = (style, key, raw) => {
@@ -1442,30 +1442,55 @@ for (const style of ['formal', 'informal', 'casual']) {
         unit.practice2State.replyReferences = {};
         unit.renderDrill1(makeEl('div'));
       }
-      const refs = unit.practice2State.replyReferences[key]();
-      return refs.some(ref => unit.matches(raw, ref, style));
+      const model = {formal:'いいえ、ノートです。',informal:'ノートだ。',casual:'ううん、ノートだよ。'}[style];
+      const context = unit.answerContext(key, model, model);
+      return unit.classifyAnswer(raw, context)?.judgment;
     };
     // Item 0 (p21_d1_s1_r_0): object=ノート (zone A), wrong=鉛筆 (えんぴつ)
     for (const [style, raw, expected] of [
-      ['formal', 'いいえ、鉛筆じゃないですよ。ノートです。', true],
-      ['formal', 'いいえ、鉛筆じゃないですね。ノートです。', true],
-      ['formal', 'いいえ、鉛筆じゃありませんよね。ノートです。', true],
-      ['formal', '鉛筆じゃないですね。ノートです。', true],
-      ['informal', '鉛筆じゃないね。ノートだ。', true],
-      ['informal', 'いいえ、鉛筆じゃないよね。ノートだ。', true],
-      ['casual', 'ううん、鉛筆じゃないよね。ノートだよ。', true],
-      ['casual', '鉛筆じゃないね。ノートだよ。', true],
+      ['formal', 'いいえ、鉛筆じゃないですよ。ノートです。', 'accepted'],
+      ['formal', 'いいえ、鉛筆じゃないですね。ノートです。', 'accepted'],
+      ['formal', 'いいえ、鉛筆じゃありませんよね。ノートです。', 'accepted'],
+      ['formal', '鉛筆じゃないですね。ノートです。', 'accepted'],
+      ['informal', '鉛筆じゃないね。ノートだ。', 'mismatch'],
+      ['informal', 'いいえ、鉛筆じゃないよね。ノートだ。', 'mismatch'],
+      ['casual', 'ううん、鉛筆じゃないよね。ノートだよ。', 'accepted'],
+      ['casual', '鉛筆じゃないね。ノートだよ。', 'accepted'],
+      ['informal', '鉛筆じゃない。ノートだ。', 'accepted'],
+      ['informal', 'いや、鉛筆じゃない。ノートだ。', 'accepted'],
+      ['formal', 'いいや、鉛筆じゃないです。ノートです。', 'accepted'],
+      ['casual', 'いや、鉛筆じゃない。ノートだよ。', 'accepted'],
+      ['casual', 'いいえ、鉛筆じゃない。ノートだよ。', 'mismatch'],
+      ['casual', 'ううんん、鉛筆じゃない。ノートだよ。', 'mismatch'],
+      ...['formal','informal','casual'].flatMap(style=>['いいえ','いいや','いや','ううん']
+        .map(raw=>[style,raw,'incomplete'])),
       // Negative guards
-      ['formal', 'いいえ、鉛筆ですよ。ノートです。', false],
-      ['formal', 'いいえ、鉛筆じゃないですか。ノートです。', false],
-      ['formal', 'いいえ、鉛筆じゃないですよ。鉛筆です。', false],
-      ['formal', 'はい、鉛筆じゃないですよ。ノートです。', false],
-      ['formal', 'いいえ、鉛筆じゃないよ。ノートです。', false],
-      ['casual', 'ううん、鉛筆じゃないよ。ノートです。', false],
+      ['formal', 'いいえ、鉛筆ですよ。ノートです。', 'mismatch'],
+      ['formal', 'いいえ、鉛筆じゃないですか。ノートです。', 'mismatch'],
+      ['formal', 'いいえ、鉛筆じゃないですよ。鉛筆です。', 'mismatch'],
+      ['formal', 'はい、鉛筆じゃないですよ。ノートです。', 'mismatch'],
+      ['formal', 'いいえ、鉛筆じゃないよ。ノートです。', 'mismatch'],
+      ['casual', 'ううん、鉛筆じゃないよ。ノートです。', 'mismatch'],
     ]) {
       const got = evalP21(style, 'p21_d1_s1_r_0', raw);
       check(got === expected, `P2.1 Dr1 Set 2 (${style}) "${raw}" expected ${expected}, got ${got}`);
     }
+    for (const style of ['informal','casual']) {
+      evalP21(style, 'p21_d1_s1_r_0', 'いや');
+      const question = unit.answerContext('p21_d1_s1_q_0', 'これは、鉛筆？', 'これは、えんぴつ？');
+      check(question.question && question.acceptedTexts[0] === 'これは、鉛筆？',
+        `P2.1 ${style} retains punctuation and the question attribute`);
+      check(unit.classifyAnswer('これは鉛筆か？',question).judgment === (style==='informal'?'accepted':'mismatch'),
+        `P2.1 ${style} question particle か`);
+      check(unit.classifyAnswer('これは鉛筆よ？',question).judgment === 'mismatch',
+        `P2.1 ${style} question rejects よ`);
+    }
+    unit.practice2State.activeSet = 0;
+    unit.practice2State.views = {};
+    unit.renderDrill1(makeEl('div'));
+    const statement = unit.answerContext('p21_d1_s0_A_0', 'これは、本だよ。', 'これは、ほんだよ。');
+    check(!statement.question && unit.classifyAnswer('これは本だよ。',statement).judgment === 'accepted',
+      'P2.1 D1 Set 1 first row is a statement despite its layout role');
   }
 
   // (b) P2.2 人物関係 Set 2 (items 1-2) — response-word omission + polarity guard

@@ -137,9 +137,8 @@
 
 ### 9.1 判定ステータス
 
-- 既存の許容解答・正規化・照合式と `isCorrect` を保持する。
-- 新規保存では、`isCorrect: true`の場合に`judgment: 'accepted'`、`false`の場合に`judgment: 'mismatch'`を付加する。判定状態はAccepted／Mismatchの2種類とし、第3の状態を生成しない。
-- 短い回答、部分一致、未知語、許容解答との不一致、複雑な日本語、推測した信頼度を理由にMismatchを別状態へ再分類しない。
+- **Practice 2.1** は [PROJECT_SPEC.md §6.4.1–2](PROJECT_SPEC.md#641-正答の共通原則と短答別表現の判断) の共通三段階判定（Accepted／Incomplete／Mismatch）に従う。録音時点の文体・疑問属性・最終候補・raw STT・判定を保存する。既存データとの互換用に `judgment` と `isCorrect` も保持する。
+- **Practice 2.2／2.3** は、後続の三段階化まで暫定的に従来の許容解答・正規化・照合式および二値契約を維持する。現在は `isCorrect: true` を `judgment: 'accepted'`、`false` を `judgment: 'mismatch'` とし、短い回答や部分一致を理由に別の状態へ分類しない。
 
 ### 9.2 保存・復元・エラー
 

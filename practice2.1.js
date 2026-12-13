@@ -65,11 +65,18 @@ const practice2TranslationLanguages = ['en', 'de', 'it', 'fr', 'es'];
 
 function practice2TranslationControl(key, visible = true) {
     const translations = practice2Translations?.[key];
-    return translations && practice2Translation?.createControl(
+    const control = translations && practice2Translation?.createControl(
         key,
         language => translations[practice2TranslationLanguages.indexOf(language)],
         visible
     );
+    if (control) {
+        control.dataset.keepPlayback = 'true';
+        control.querySelectorAll('.translation-language-option').forEach(button => {
+            button.dataset.keepPlayback = 'true';
+        });
+    }
+    return control;
 }
 
 function practice2TranslatedModel(key, model) {
@@ -303,36 +310,55 @@ function practice2SyncPhotoSpeaker() {
     });
 }
 
-function setPlayingStateMultiple(buttons, text) {
-    stopAllPlayback();
+const practice2PlaybackOriginal = new Map();
+const practice2PlaybackLocked = new Set();
+
+function markPlayingButtons(buttons, relay = false, dimensions = buttons.map(button=>button.getBoundingClientRect())) {
     activePlayButtons = buttons;
-
-    buttons.forEach(btn => {
-        if (!btn) return;
-
-        if (!btn.dataset.originalHtml) {
-            btn.dataset.originalHtml = btn.innerHTML;
+    for (const button of document.querySelectorAll('button[data-audio-role="listen"], button[data-audio-role="play"]')) {
+        if (!buttons.includes(button) && !button.disabled) {
+            button.disabled = true;
+            practice2PlaybackLocked.add(button);
         }
-
-        btn.disabled = true;
-        btn.textContent = text;
+    }
+    buttons.forEach((button,index) => {
+        const {width,height} = dimensions[index];
+        practice2PlaybackOriginal.set(button, {
+            children: [...button.childNodes], label: button.getAttribute('aria-label')
+        });
+        button.replaceChildren(window.FluentIcons.create('stop', 24, '', 'regular'));
+        button.style.setProperty('--p21-play-width',width+'px');
+        button.style.setProperty('--p21-play-height',height+'px');
+        button.classList.add('is-playing');
+        button.setAttribute('aria-label','Stop playback');
+        if (relay) {
+            const tip = document.createElement('span');
+            tip.className = 'custom-tip-box';
+            tip.setAttribute('role','tooltip');
+            tip.textContent = 'Auto-Compare: ON';
+            button.append(tip);
+        }
     });
     practice2SyncPhotoSpeaker();
 }
 
+function setPlayingStateMultiple(buttons, dimensions) {
+    stopAllPlayback();
+    markPlayingButtons(buttons, false, dimensions);
+}
+
 function restorePlayButtons() {
-    activePlayButtons.forEach(btn => {
-        if (!btn) return;
-
-        btn.disabled = false;
-
-        if (btn.dataset.originalHtml) {
-            btn.innerHTML = btn.dataset.originalHtml;
-        } else {
-            btn.innerHTML = "Play";
-        }
-    });
-
+    for (const [button, {children,label}] of practice2PlaybackOriginal) {
+        button.replaceChildren(...children);
+        button.classList.remove('is-playing');
+        button.style.removeProperty('--p21-play-width');
+        button.style.removeProperty('--p21-play-height');
+        if (label === null) button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label',label);
+    }
+    practice2PlaybackOriginal.clear();
+    practice2PlaybackLocked.forEach(button=>{button.disabled=false;});
+    practice2PlaybackLocked.clear();
     activePlayButtons = [];
     practice2SyncPhotoSpeaker();
 }
@@ -418,21 +444,8 @@ function speakText(text, rate = 0.75, onEndCallback) {
 
     utterance.onend = finish;
 
-    utterance.onerror = event => {
-        if (
-            event.error === "canceled"
-            || event.error === "interrupted"
-        ) {
-            completed = true;
-
-            if (currentUtteranceRef === utterance) {
-                currentUtteranceRef = null;
-            }
-
-            return;
-        }
-
-        finish();
+    utterance.onerror = () => {
+        if (!completed && currentUtteranceRef === utterance) stopAllPlayback();
     };
 
     try {
@@ -608,6 +621,7 @@ function updateToggleLabelStyle(labelEl, isActive) {
 
 
 let renderAll;
+let processResult, practice2ShowResult, preparePractice2Answer;
 function practice2SyncRecordingUI() {
     const blocked = Boolean(
         activeRecognitionSession
@@ -753,88 +767,47 @@ function practice2ShowNotice(resultSpan, message) {
         return `${subject}${topic}${predicate}${ending}`;
     };
 
-    const response = (predicate, yes) => {
-        const prefix = speechStyle === "casual"
-            ? (yes ? "うん、" : "ううん、")
-            : (yes ? "はい、" : "いいえ、");
-
-        const ending = yes
-            ? {
-                formal: "です。",
-                informal: "だ。",
-                casual: "だよ。"
-            }[speechStyle]
-            : {
-                formal: "じゃないです。",
-                informal: "じゃない。",
-                casual: "じゃないよ。"
-            }[speechStyle];
-
-        return prefix + predicate + ending;
-    };
-
-    // 比較専用。表示文・録音データは変更しない。
-    const normalize = text =>
-        practice2Normalize(text)
-            .replace(/なん(?=ですか$|$)/, "なに");
-
-    function references(text, style) {
-        const value = normalize(text);
-
-        const ending = negativeForms.find(form =>
-            value.endsWith(form)
-        );
-
-        let values = ending
-            ? negativeForms
-                .slice(0, style === "formal" ? 4 : 6)
-                .map(form =>
-                    value.slice(0, -ending.length) + form
-                )
-            : [value];
-
-        if (style === "casual") {
-            values = values.flatMap(value => [
-                value,
-                value
-                    .replace(/^ううん/, "いいえ")
-                    .replace(/^うん/, "はい")
-            ]);
-
-            const subjects = ['これ','それ','あれ',
-                ...Practice21.items.flatMap(o=>['あなたの'+o.hira,'あなたの'+o.kanji])];
-
-            values = values.flatMap(value => {
-                const subject = subjects
-                    .map(normalize)
-                    .find(subject => value.startsWith(subject));
-
-                if (!subject) return [value];
-
-                const rest = value
-                    .slice(subject.length)
-                    .replace(/^は/, "");
-
-                return [
-                    subject + rest,
-                    subject + "は" + rest
-                ];
-            });
-        }
-
-        return [...new Set(values)];
+    function references(model, expected, alternatives, style, question) {
+        const values = [model, expected, ...alternatives].filter(Boolean);
+        const expanded = values.flatMap(text => {
+            const match = text.match(/([。！？?]?)$/u);
+            const punctuation = match[0];
+            const body = text.slice(0, match.index);
+            if (question) {
+                return style === "informal" ? [text, body + "か？"] : [text];
+            }
+            const ending = negativeForms.find(form => body.endsWith(form));
+            return ending
+                ? [text, ...negativeForms.slice(0, style === "formal" ? 4 : 6)
+                    .map(form => body.slice(0, -ending.length) + form + punctuation)]
+                : [text];
+        });
+        if (style !== "casual") return [...new Set(expanded)];
+        const subjects = ['これ', 'それ', 'あれ',
+            ...Practice21.items.flatMap(o => ['あなたの' + o.hira, 'あなたの' + o.kanji])];
+        return [...new Set(expanded.flatMap(text => {
+            const subject = subjects.find(value => text.startsWith(value));
+            if (!subject) return [text];
+            const rest = text.slice(subject.length).replace(/^は?[、,]?/u, '');
+            return [text, subject + rest, subject + 'は、' + rest];
+        }))];
     }
 
-    const matches = (actual, expected, style) => {
-        const value = normalize(actual);
+    function answerContext(key, model, expected) {
+        const style = speechStyle;
+        const question = practice2State.views[key]?.question ?? false;
+        const alternatives = practice2State.replyReferences?.[key]?.() || [];
+        return {style, question, acceptedTexts: references(model, expected, alternatives, style, question)};
+    }
 
-        return DrillAnswer.formAllowed(actual, style) && value.length > 0
-            && references(expected, style).includes(value);
-    };
+    function classifyAnswer(raw, {style, question, acceptedTexts}) {
+        return DrillAnswer.classifyThreeStage(raw, acceptedTexts,
+            text => practice2Normalize(text, style, question), undefined, {japanese:{style, question}});
+    }
 
     // 保存時だけ判定する。
     // 設定変更時に、保存済み録音の判定をやり直さない。
-    processResult = function(
+    function saveResult(
         rawTranscript,
         expectedText,
         getModel,
@@ -844,22 +817,22 @@ function practice2ShowNotice(resultSpan, message) {
         corrTextSpan,
         getUrl,
         rate,
-        key
+        key,
+        context
     ) {
         const modelText = getModel();
 
-        const acceptedTexts=[...new Set([expectedText,modelText,...(practice2State.replyReferences?.[key]?.()||[])])];
+        const answer = context || answerContext(key, modelText, expectedText);
+        const status = classifyAnswer(rawTranscript, answer)?.judgment;
+        if (!status) return;
         const saved = {
-            acceptedTexts,
+            ...answer, status,
             rawTranscript: String(rawTranscript ?? ""),
-            expectedText,
-            modelText,
-            speechStyle,
-            isCorrect:
-                acceptedTexts.some(text=>matches(rawTranscript,text,speechStyle))
+            expectedText, modelText,
+            speechStyle: answer.style,
+            judgment: status,
+            isCorrect: status === 'accepted'
         };
-
-        saved.judgment = FeedbackStatus.resolve(saved);
         practice2State.savedResults[key] = saved;
 
         practice2ShowResult(
@@ -876,23 +849,27 @@ function practice2ShowNotice(resultSpan, message) {
         );
 
         if (isAutoPlay) {
+            const view = practice2State.views[key];
+            const buttons = [view.listenBtn, resultSpan.querySelector('.play-recording-btn')].filter(Boolean);
             DrillAudio.playRelay({
-                recordButton: practice2State.views[key].recordBtn,
-                result: resultSpan,
-                speak: done => speakText(practice2SpeechText(modelText), rate, done),
+                recordButton: view.recordBtn, result: resultSpan, keepButtons: true,
+                speak: done => {
+                    markPlayingButtons(buttons, true);
+                    speakText(modelText, rate, done);
+                },
                 url: getUrl
             });
         }
-    };
+    }
 
-    practice2ShowResult = function(view, saved, key, rate) {
+    function showResult(view, saved, key, rate) {
         view.resultSpan.classList.remove("not-recorded-yet");
         const displayed = STTDisplay.format(saved.rawTranscript, {mode:scriptMode, anchor:view.resultSpan, context:[saved.expectedText,saved.modelText].filter(Boolean).join(' ')});
 
         view.resultSpan.replaceChildren();
         view.resultSpan.style.color = "var(--text-primary)";
 
-        const status = FeedbackStatus.resolve(saved);
+        const status = practice2SavedStatus(saved);
         if (status === 'accepted' || status === 'undetermined') {
             if (status === 'accepted') {
                 const group = document.createElement('span');
@@ -905,38 +882,10 @@ function practice2ShowNotice(resultSpan, message) {
             } else {
                 view.resultSpan.append(document.createTextNode(displayed), FeedbackStatus.create(status), document.createTextNode(' '));
             }
-        } else {
-            const candidates = [
-                saved.expectedText,
-                saved.modelText,
-                ...(saved.acceptedTexts||[])
-            ]
-                .filter(Boolean)
-                .flatMap(text =>
-                    references(
-                        text,
-                        saved.speechStyle || "formal"
-                    )
-                )
-                .flatMap(text => [
-                    text,
-                    text.replace(/なに(?=ですか$|$)/, "なん")
-                ]);
-
-            let best = null;
-
-            for (const reference of candidates) {
-                const diff = practice2FindDiff(
-                    displayed,
-                    reference
-                );
-
-                if (!best || diff.cost < best.cost) {
-                    best = diff;
-                }
-            }
-
-            best = STTDisplay.projectDiff(best, displayed);
+        } else if (status === 'incomplete') {
+            appendPractice2Incomplete(view.resultSpan, displayed);
+        } else if (status === 'mismatch') {
+            const best = STTDisplay.projectDiff(practice2SavedDiff(displayed, saved), displayed);
             if (!best) {
                 view.resultSpan.append(
                     document.createTextNode(displayed)
@@ -970,6 +919,8 @@ function practice2ShowNotice(resultSpan, message) {
             );
         }
 
+        if (!status) view.resultSpan.append(document.createTextNode(displayed));
+
         if (practice2State.audioUrls[key]) {
             appendPersistedPlayButton(
                 view.resultSpan,
@@ -987,31 +938,36 @@ function practice2ShowNotice(resultSpan, message) {
         FeedbackStatus.setMismatch(view.corrTextSpan, {layout: 'inline', status});
         practice21UpdateRetryWrap(view);
         requestAnimationFrame(() => practice21UpdateRetryWrap(view));
-    };
+    }
+
+    processResult = saveResult;
+    practice2ShowResult = showResult;
+    preparePractice2Answer = answerContext;
 
     function listen(getText, label = "🔊きく", onPlay) {
         const element = button(
             label,
             "Listen to the model sentence.",
             () => {
+                if (activePlayButtons.includes(element)) { stopAllPlayback(); return; }
+                const dimensions = [element.getBoundingClientRect()];
                 const text = getText();
                 if (!text) return;
 
-                setPlayingStateMultiple(
-                    [element],
-                    "Playing..."
-                );
+                setPlayingStateMultiple([element], dimensions);
 
                 onPlay?.();
                 practice2SyncPhotoSpeaker();
                 speakText(
-                    practice2SpeechText(text),
+                    text,
                     0.75,
                     () => stopAllPlayback()
                 );
             }
         );
 
+        element.dataset.keepPlayback = 'true';
+        element.dataset.audioRole = 'listen';
         return element;
     }
 
@@ -1269,7 +1225,9 @@ function practice2ShowNotice(resultSpan, message) {
             getText,
             getText,
             0.75,
-            key
+            key,
+            isInterrogative,
+            listenBtn
         );
 
         return {
@@ -1494,23 +1452,26 @@ function practice2ShowNotice(resultSpan, message) {
                 const current=card(drill,String(i+1));
                 current.body.closest('.drill-row').classList.add('p21-dialogue-practice');
                 const questionCue=`<strong>X · Q:</strong> ${pro('A',o)}/${formatWord(wrong[i].hira,wrong[i].kanji,wrong[i].romaji,wrong[i].meaning)}`;
-                const prefix=speechStyle==='casual'?'ううん':'いいえ';
+                const prefix={formal:'いいえ',informal:'',casual:'ううん'}[speechStyle];
                 const ending={formal:'です',informal:'だ',casual:'だよ'}[speechStyle];
-                const answerCue=`<strong>Y · A:</strong> ${prefix}/${formatWord(o.hira,o.kanji,o.romaji,o.meaning)}`;
+                const answerCue=`<strong>Y · A:</strong> ${prefix?prefix+'/':''}${formatWord(o.hira,o.kanji,o.romaji,o.meaning)}`;
                 const q=recordingRow(current,'q',questionCue,`p21_d1_s1_q_${i}`,()=>question(pro('A',o),noun(wrong[i])),true,true);
                 const key=`p21_d1_s1_r_${i}`;
-                const answer=()=>`${prefix}、${noun(o)}${ending}。`;
+                const answer=()=>`${prefix?prefix+'、':''}${noun(o)}${ending}。`;
                 practice2State.replyReferences[key]=()=>{
                     const topic=pro('B',o)+'は、',yes=noun(o)+ending+'。';
-                    const negatives=negativeForms.slice(0,speechStyle==='formal'?4:6).flatMap(form=>['','よ','ね','よね'].map(p=>form+p));
-                    return [answer(),`${prefix}、${topic}${yes}`,...negatives.flatMap(negative=>{
+                    const particles=speechStyle==='informal'?['']:['','よ','ね','よね'];
+                    const negatives=negativeForms.slice(0,speechStyle==='formal'?4:6).flatMap(form=>particles.map(p=>form+p));
+                    const bodies=[yes,topic+yes,...negatives.flatMap(negative=>{
                         const no=noun(wrong[i])+negative+'。';
-                        return [`${prefix}、${topic}${no}${yes}`,`${prefix}、${no}${topic}${yes}`,`${prefix}、${no}${yes}`,`${prefix}、${topic}${no}${topic}${yes}`];
-                    })].flatMap(text=>[text,text.replace(/^(?:いいえ|ううん)、/,'')]);
+                        return [topic+no+yes,no+topic+yes,no+yes,topic+no+topic+yes];
+                    })];
+                    const responseWords={formal:['','いいえ','いいや'],informal:['','いいえ','いや'],casual:['','ううん','いや']}[speechStyle];
+                    return bodies.flatMap(body=>responseWords.map(word=>word?word+'、'+body:body));
                 };
                 const r=recordingRow(current,'a',answerCue,key,answer,true,false);
                 englishCue(q,[englishObject(pro('A',o),o.zone),wrong[i].meaning]);englishCue(r,['no',o.meaning]);
-                r.actions.append(node('span','p21-response-lead',`${prefix}…`));
+                if(prefix)r.actions.append(node('span','p21-response-lead',`${prefix}…`));
                 for(const [view,speaker] of [[q,'A'],[r,'B']]) {
                     view.row.dataset.drillSpeaker=speaker;view.row.dataset.zone=o.zone;view.row.dataset.targetPolicy='answer';
                     for(const control of [view.listenBtn,view.recordBtn])for(const event of ['click','focus'])control.addEventListener(event,()=>showSpeaker(speaker));
@@ -1855,7 +1816,7 @@ function practice2ShowNotice(resultSpan, message) {
 
     practice2SyncRecordingUI = function() {
         originalSync();
-        practice2Translation?.closeMenus();
+        if (busy()) practice2Translation?.closeMenus();
         for (const [key, view] of Object.entries(practice2State.views || {})) {
             if (!view.translation) continue;
             const saved = practice2State.savedResults[key];
@@ -1933,11 +1894,14 @@ function practice2ToHiragana(text) {
     );
 }
 
-function practice2Normalize(text) {
-    return practice2ToHiragana(text)
-        .toLowerCase()
+function practice2Normalize(text, style, question) {
+    let value = practice2ToHiragana(text).toLowerCase()
         .replace(/[\s、。,.!?！？「」『』・]/g, "")
-        .replace(/(?:よね|よ|ね)$/, "").replace(/^ううんん?/, "ううん");
+        .replace(/なん(?=ですか$|か?$)/u, "なに");
+    if (style !== 'informal' && !question && !/[?？]\s*$/u.test(text)) {
+        value = value.replace(/(?:よね|よ|ね)$/u, '');
+    }
+    return value;
 }
 
 // 読み上げ専用。表示・判定用の文は変更しない。
@@ -1976,199 +1940,61 @@ function practice2DiffReading(text) {
         .replace(/[\s、。,.!?！？「」『』・]/g, "");
 }
 
-function practice2DiffTokens(text) {
-    const chars = Array.from(
-        String(text ?? "").normalize("NFKC")
-    );
-
-    const tokens = chars
-        .map((char, index) => ({char, index}))
-        .filter(token =>
-            practice2DiffReading(token.char) !== ""
-        );
-
-    // 元の正規化処理にある文末の「わ→は」を維持する。
-    if (
-        tokens.length
-        && tokens[tokens.length - 1].char === "わ"
-    ) {
-        tokens[tokens.length - 1] = {
-            ...tokens[tokens.length - 1],
-            char: "は"
-        };
+function practice2DiffTokens(text, style, question) {
+    const chars = Array.from(String(text ?? "").normalize("NFKC"));
+    const words = [...Practice21.items.map(item=>item.kanji), '鞄', '何', 'Tシャツ', 'tシャツ']
+        .sort((a,b)=>b.length-a.length);
+    const tokens = [];
+    for (let start=0; start<chars.length;) {
+        const tail = chars.slice(start).join('');
+        const speakerName = !/[A-Za-z]/u.test(chars[start-1] ?? '') && tail.match(/^[XYZ]さん/iu)?.[0];
+        const unit = speakerName || words.find(word=>tail.startsWith(word)) || chars[start];
+        const end = start + Array.from(unit).length;
+        for (const value of practice2DiffReading(unit)) tokens.push({value,start,end});
+        start = end;
     }
-
-    // 終助詞は表示に残し、比較対象からだけ外す。
-    const joined = tokens
-        .map(token => token.char)
-        .join("");
-
-    const suffix = joined.match(/(?:よね|よ|ね)$/);
-
-    if (suffix) {
-        tokens.splice(
-            tokens.length - suffix[0].length
-        );
+    const ending = tokens.map(token=>token.value).join('').match(/なん(?=ですか$|か?$)/u);
+    if (ending) tokens[ending.index+1].value = 'に';
+    if (tokens.at(-1)?.value === 'わ') tokens.at(-1).value = 'は';
+    if (style !== 'informal' && !question && !/[?？]\s*$/u.test(text)) {
+        const particle = tokens.map(token=>token.value).join('').match(/(?:よね|よ|ね)$/u);
+        if (particle) tokens.splice(particle.index);
     }
-
-    return {chars, tokens};
+    return {chars,tokens};
 }
 
-function practice2FindDiff(actual, reference) {
-    const a = practice2DiffTokens(actual);
-    const b = practice2DiffTokens(reference);
+function practice2SavedStatus(saved) {
+    if (!saved || saved.audioOnly || saved.unrecognized) return null;
+    return saved.status ?? FeedbackStatus.resolve(saved);
+}
 
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    function spans(tokens) {
-        return tokens.map((_, start) => {
-            const readings = new Map();
-            let text = "";
-
-            for (
-                let end = start + 1;
-                end <= tokens.length;
-                end++
-            ) {
-                text += tokens[end - 1].char;
-
-                const reading =
-                    practice2DiffReading(text);
-
-                if (!reading) continue;
-
-                if (!readings.has(reading)) {
-                    readings.set(reading, []);
-                }
-
-                readings.get(reading).push(end);
-            }
-
-            return readings;
-        });
-    }
-
-    const aSpans = spans(a.tokens);
-    const bSpans = spans(b.tokens);
-
-    const costs = Array.from(
-        {length: n + 1},
-        () => Array(m + 1).fill(Infinity)
-    );
-
-    const steps = Array.from(
-        {length: n + 1},
-        () => Array(m + 1).fill(null)
-    );
-
-    costs[0][0] = 0;
-
-    function update(i, j, nextI, nextJ, extra, red) {
-        const cost = costs[i][j] + extra;
-
-        if (cost < costs[nextI][nextJ]) {
-            costs[nextI][nextJ] = cost;
-            steps[nextI][nextJ] = {i, j, red};
-        }
-    }
-
-    for (let i = 0; i <= n; i++) {
-        for (let j = 0; j <= m; j++) {
-            if (!Number.isFinite(costs[i][j])) {
-                continue;
-            }
-
-            if (i < n && j < m) {
-                const same =
-                    a.tokens[i].char === b.tokens[j].char;
-
-                update(
-                    i,
-                    j,
-                    i + 1,
-                    j + 1,
-                    same ? 0 : 1,
-                    !same
-                );
-
-                // 漢字と読みなど、登録済み表記差は一致扱い。
-                for (
-                    const [reading, endsA]
-                    of aSpans[i]
-                ) {
-                    const endsB =
-                        bSpans[j].get(reading);
-
-                    if (!endsB) continue;
-
-                    for (const endA of endsA) {
-                        for (const endB of endsB) {
-                            update(
-                                i,
-                                j,
-                                endA,
-                                endB,
-                                0,
-                                false
-                            );
-                        }
-                    }
-                }
-            }
-
-            // 抽出文に余分な文字がある場合は、その文字を着色。
-            if (i < n) {
-                update(i, j, i + 1, j, 1, true);
-            }
-
-            // 不足文字は存在しないため、代わりの文字を着色しない。
-            if (j < m) {
-                update(i, j, i, j + 1, 1, false);
-            }
-        }
-    }
-
+function practice2SavedDiff(text, saved) {
+    const style = saved.style ?? saved.speechStyle;
+    const refs = saved.acceptedTexts?.length ? saved.acceptedTexts : [saved.modelText,saved.expectedText].filter(Boolean);
+    const {chars,tokens} = practice2DiffTokens(text, style, saved.question);
+    const best = DrillAnswer.computeMismatchDiff(tokens, refs.map(ref=>practice2DiffTokens(ref,style,saved.question).tokens));
+    if (!best) return null;
     const redIndexes = new Set();
-    const gaps = new Set();
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        const step = steps[i][j];
-
-        if (!step) break;
-
-        if (step.red) {
-            for (let k = step.i; k < i; k++) {
-                redIndexes.add(a.tokens[k].index);
-            }
-        }
-
-        // 正解側だけに文字がある場合、その位置に不足印を置く。
-        // 連続した不足は同じ位置の「＿」一つにまとめる。
-        if (step.i === i && step.j < j) {
-            const position = i < a.tokens.length
-                ? a.tokens[i].index
-                : a.tokens.length
-                    ? a.tokens[a.tokens.length - 1].index + 1
-                    : 0;
-
-            gaps.add(position);
-        }
-
-        i = step.i;
-        j = step.j;
+    for (const index of best.redTokenIndexes) {
+        const {start,end} = tokens[index];
+        for (let i=start; i<end; i++) redIndexes.add(i);
     }
+    const gaps = new Set([...best.missingTokenIndexes].map(index=>tokens[index]?.start ?? tokens.at(-1)?.end ?? 0));
+    return {chars,redIndexes,gaps};
+}
 
-
-    return {
-        cost: costs[n][m],
-        chars: a.chars,
-        redIndexes,
-        gaps
-    };
+function appendPractice2Incomplete(container, text) {
+    const badge = document.createElement('span');
+    badge.className = 'p82-incomplete-mark p21-incomplete-mark';
+    badge.setAttribute('role','img');
+    badge.setAttribute('aria-label','Incomplete');
+    const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
+    icon.classList.remove('p82-trio-icon','p82-trio-incomplete');
+    icon.setAttribute('width','25');
+    icon.setAttribute('height','25');
+    icon.setAttribute('aria-hidden','true');
+    badge.append(icon);
+    container.append(badge,document.createTextNode(text));
 }
 
 // Keep feedback in the result region; the model-play control stays in recording actions.
@@ -2304,140 +2130,6 @@ function practice21UpdateRetryWrap(view) {
     }
 }
 
-function practice2ShowResult(view, saved, rowKey, playRate) {
-    view.resultSpan.classList.remove("not-recorded-yet");
-    const displayed = STTDisplay.format(saved.rawTranscript, {mode:scriptMode, anchor:view.resultSpan, context:[saved.expectedText,saved.modelText].filter(Boolean).join(' ')});
-
-    view.resultSpan.textContent = "";
-    view.resultSpan.style.color = "var(--text-primary)";
-
-    const status = FeedbackStatus.resolve(saved);
-    if (status === 'accepted' || status === 'undetermined') {
-        if (status === 'accepted') {
-            const group = document.createElement('span');
-            group.className = 'p21-accepted-result';
-            const text = document.createElement('span');
-            text.className = 'p21-accepted-text';
-            text.textContent = displayed;
-            group.append(FeedbackStatus.create(status), text);
-            view.resultSpan.append(group, document.createTextNode(' '));
-        } else {
-            view.resultSpan.append(document.createTextNode(displayed), FeedbackStatus.create(status), document.createTextNode(' '));
-        }
-    } else {
-        const references = [...new Set(
-            [saved.expectedText, saved.modelText]
-                .filter(text =>
-                    typeof text === "string"
-                    && text.length > 0
-                )
-                .flatMap(text => [
-                    text,
-                    practice2ToHiragana(text)
-                ])
-        )];
-
-        let best = null;
-
-        for (const reference of references) {
-            const diff = practice2FindDiff(
-                displayed,
-                reference
-            );
-
-            if (!best || diff.cost < best.cost) {
-                best = diff;
-            }
-        }
-
-        best = STTDisplay.projectDiff(best, displayed);
-        if (!best) {
-            view.resultSpan.appendChild(
-                document.createTextNode(displayed)
-            );
-
-        } else {
-            const appendRed = text => {
-                const span = document.createElement("span");
-
-                span.textContent = text;
-                span.style.color = "var(--error-text)";
-
-                view.resultSpan.appendChild(span);
-            };
-
-            // 末尾の不足も含めて表示する。
-            for (
-                let index = 0;
-                index <= best.chars.length;
-                index++
-            ) {
-                if (best.gaps.has(index)) {
-                    appendRed("＿");
-                }
-
-                if (index === best.chars.length) {
-                    break;
-                }
-
-                const char = best.chars[index];
-
-                if (best.redIndexes.has(index)) {
-                    appendRed(char);
-                } else {
-                    view.resultSpan.appendChild(
-                        document.createTextNode(char)
-                    );
-                }
-            }
-        }
-
-        view.resultSpan.appendChild(
-            document.createTextNode(" ")
-        );
-    }
-
-    if (practice2State.audioUrls[rowKey]) {
-        appendPersistedPlayButton(
-            view.resultSpan,
-            rowKey,
-            playRate
-        );
-    }
-
-    view.correctionBox.style.display =
-        status === 'mismatch' ? "inline" : "none";
-
-    FeedbackStatus.setMismatch(view.corrTextSpan, {layout: 'inline', status});
-    practice21UpdateRetryWrap(view);
-    requestAnimationFrame(() => practice21UpdateRetryWrap(view));
-    if (!saved.isCorrect) {
-
-        view.corrListenBtn.style.display =
-            "inline-block";
-
-        view.corrListenBtn.onclick = () => {
-            if (
-                activeRecognitionSession
-                || practice2State.startingRow
-            ) {
-                return;
-            }
-
-            setPlayingStateMultiple(
-                [view.corrListenBtn],
-                "Playing..."
-            );
-
-            speakText(
-                practice2SpeechText(saved.modelText),
-                0.75,
-                () => stopAllPlayback()
-            );
-        };
-    }
-}
-
 function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
     if (resultSpan.querySelector(".play-recording-btn")) return;
 
@@ -2446,24 +2138,30 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
     button.className =
         "example-button play-recording-btn custom-tip-wrap";
     button.style.marginLeft = "8px";
-    button.innerHTML =
-        '▶️<span class="custom-tip-box">Play your recorded voice</span>';
+    button.innerHTML = window.FluentIcons.markup('playCircle', 24, '', 'regular') +
+        '<span class="custom-tip-box">Play your recorded voice</span>';
+    button.dataset.keepPlayback = 'true';
+    button.dataset.audioRole = 'play';
 
     button.onclick = () => {
         if (activeRecognitionSession ||
             practice2State.startingRow) return;
 
+        if (activePlayButtons.includes(button)) { stopAllPlayback(); return; }
         const url = practice2State.audioUrls[rowKey];
         if (!url) return;
 
-        stopAllPlayback();
-        setPlayingStateMultiple([button], "Playing...");
+        setPlayingStateMultiple([button]);
 
         const audio = new Audio(url);
         currentPlayingAudio = audio;
         audio.playbackRate = 1.0;
-        audio.onended = () => stopAllPlayback();
-        DrillAudio.play(audio, () => stopAllPlayback());
+        const finish = () => {
+            if (currentPlayingAudio === audio) stopAllPlayback();
+        };
+        audio.onended = finish;
+        audio.onerror = finish;
+        DrillAudio.play(audio, finish);
     };
 
     resultSpan.appendChild(button);
@@ -2479,7 +2177,9 @@ function bindRecorderEvents(
     getExpectedTextFn,
     getExpectedKanjiFn,
     playRate,
-    rowKey
+    rowKey,
+    question = false,
+    listenBtn
 ) {
     if (!rowKey) {
         practice2State.generatedKeyIndex ??= 0;
@@ -2489,6 +2189,7 @@ function bindRecorderEvents(
     practice2State.views ??= {};
 
     const view = {
+        question, listenBtn,
         recordBtn,
         stopBtn,
         resultSpan,
@@ -2569,6 +2270,7 @@ function bindRecorderEvents(
         // 録音開始時点の選択と設定を固定する。
         const expectedText = getExpectedTextFn();
         const modelText = getExpectedKanjiFn();
+        const answer = preparePractice2Answer(rowKey, modelText, expectedText);
         const manual = isManualStop;
 
         stopAllPlayback();
@@ -2695,7 +2397,7 @@ function bindRecorderEvents(
 
             if (
                 !session.discard
-                && session.transcript.trim()
+                && practice2Normalize(session.transcript, answer.style, answer.question)
             ) {
                 processResult(
                     session.transcript,
@@ -2707,7 +2409,8 @@ function bindRecorderEvents(
                     v.corrTextSpan,
                     () => practice2State.audioUrls[rowKey],
                     playRate,
-                    rowKey
+                    rowKey,
+                    answer
                 );
 
                 // 文の一致・不一致とは別の色で停止理由を表示する。
@@ -3042,58 +2745,6 @@ function bindRecorderEvents(
     });
 }
 
-function processResult(
-    rawTranscript,
-    expectedText,
-    getExpectedKanjiFn,
-    resultSpan,
-    correctionBox,
-    corrListenBtn,
-    corrTextSpan,
-    getUrlFn,
-    playRate,
-    rowKey
-) {
-    const transcript = String(rawTranscript ?? "");
-    const modelText = getExpectedKanjiFn();
-    const normalized = practice2Normalize(transcript);
-
-    const isCorrect = normalized.length > 0 && (
-        normalized === practice2Normalize(expectedText) ||
-        normalized === practice2Normalize(modelText)
-    );
-
-    const saved = {
-        rawTranscript: transcript,
-        expectedText,
-        modelText,
-        isCorrect
-    };
-    saved.judgment = FeedbackStatus.resolve(saved);
-    practice2State.savedResults[rowKey] = saved;
-
-    practice2ShowResult(
-        {
-            stopBtn: practice2State.views[rowKey].stopBtn,
-            resultSpan, correctionBox,
-            corrListenBtn, corrTextSpan
-        },
-        saved,
-        rowKey,
-        playRate
-    );
-
-    if (isAutoPlay) {
-        DrillAudio.playRelay({
-            recordButton: practice2State.views[rowKey].recordBtn,
-            result: resultSpan,
-            speak: done => speakText(practice2SpeechText(modelText), playRate, done),
-            url: getUrlFn
-        });
-    }
-}
-
-
 // Keep lifecycle and Voice locks aligned with this page's existing recorder.
 DrillAudio.configure({
     busy: () => Boolean(activeRecognitionSession || practice2State.startingRow),
@@ -3119,93 +2770,45 @@ const headers21 = {
     3: 'Practice 2.1 — Drill 3: Which one? — これ・それ・あれ・どれ'
 };
 
-function entriesFor21(drillNum) {
-    const entries = [];
-    if (drillNum === 1) {
-        const setIndex = practice2State.activeSet || 0;
-        if (setIndex === 0) {
-            ['A', 'B'].forEach(speaker => {
-                [0, 1, 2].forEach(i => {
-                    const key = `p21_d1_s0_${speaker}_${i}`;
-                    const res = practice2State.savedResults[key];
-                    if (!res || res.audioOnly) return;
-                    const text = (res.rawTranscript || res.userTranscript || '').trim();
-                    if (!text) return;
-                    const mark = res.isCorrect ? '✅ ' : '❌ ';
-                    entries.push(`${i + 1}. ${speaker}: ${mark}${text}`);
-                });
-            });
-        } else {
-            [0, 1, 2].forEach(i => {
-                const qKey = `p21_d1_s1_q_${i}`;
-                const aKey = `p21_d1_s1_r_${i}`;
-                const qRes = practice2State.savedResults[qKey];
-                const aRes = practice2State.savedResults[aKey];
-
-                if (qRes && !qRes.audioOnly) {
-                    const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                    if (text) {
-                        const mark = qRes.isCorrect ? '✅ ' : '❌ ';
-                        entries.push(`${i + 1}. Q: ${mark}${text}`);
-                    }
-                }
-                if (aRes && !aRes.audioOnly) {
-                    const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                    if (text) {
-                        const mark = aRes.isCorrect ? '✅ ' : '❌ ';
-                        entries.push(`${i + 1}. A: ${mark}${text}`);
-                    }
-                }
-            });
-        }
-    } else if (drillNum === 2) {
-        const s2 = practice2State.namingSet || 0;
-        [0, 1, 2].forEach(i => {
-            const qKey = `p21_d2_s${s2}_q_${i}`;
-            const aKey = `p21_d2_s${s2}_r_${i}`;
-            const qRes = practice2State.savedResults[qKey];
-            const aRes = practice2State.savedResults[aKey];
-
-            if (qRes && !qRes.audioOnly) {
-                const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                if (text) {
-                    const mark = qRes.isCorrect ? '✅ ' : '❌ ';
-                    entries.push(`${i + 1}. Q: ${mark}${text}`);
-                }
-            }
-            if (aRes && !aRes.audioOnly) {
-                const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                if (text) {
-                    const mark = aRes.isCorrect ? '✅ ' : '❌ ';
-                    entries.push(`${i + 1}. A: ${mark}${text}`);
-                }
-            }
-        });
-    } else if (drillNum === 3) {
-        const s3 = practice2State.choosingSet || 0;
-        [0, 1].forEach(i => {
-            const qKey = `p21_d3_s${s3}_q_${i}`;
-            const aKey = `p21_d3_s${s3}_r_${i}`;
-            const qRes = practice2State.savedResults[qKey];
-            const aRes = practice2State.savedResults[aKey];
-
-            if (qRes && !qRes.audioOnly) {
-                const text = (qRes.rawTranscript || qRes.userTranscript || '').trim();
-                if (text) {
-                    const mark = qRes.isCorrect ? '✅ ' : '❌ ';
-                    entries.push(`${i + 1}. Q: ${mark}${text}`);
-                }
-            }
-            if (aRes && !aRes.audioOnly) {
-                const text = (aRes.rawTranscript || aRes.userTranscript || '').trim();
-                if (text) {
-                    const mark = aRes.isCorrect ? '✅ ' : '❌ ';
-                    entries.push(`${i + 1}. A: ${mark}${text}`);
-                }
-            }
-        });
+function copyRows21(drill) {
+    const indices = count => Array.from({length:count}, (_, i)=>i);
+    const pairs = (prefix,count) => indices(count).flatMap(i=>[
+        {key:prefix+'_q_'+i,number:i+1,label:'Q'},
+        {key:prefix+'_r_'+i,number:i+1,label:'A'}
+    ]);
+    if (drill === 1) {
+        return ['A','B'].flatMap(label=>indices(3).map(i=>({
+            key:'p21_d1_s0_'+label+'_'+i,number:i+1,label
+        }))).concat(pairs('p21_d1_s1',3));
     }
-    return entries;
+    return [0,1].flatMap(set=>pairs('p21_d'+drill+'_s'+set,drill===2?3:2));
+}
+
+function copyText21(raw, saved) {
+    if (practice2SavedStatus(saved) !== 'mismatch') return raw;
+    const diff = practice2SavedDiff(raw,saved);
+    if (!diff?.gaps.size) return raw;
+    const gaps = [...diff.gaps];
+    let offset = 0;
+    let result = '';
+    for (const {segment} of new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(raw)) {
+        const end = offset + Array.from(segment.normalize('NFKC')).length;
+        if (gaps.some(gap=>gap>=offset && gap<end)) result += '＿';
+        result += segment;
+        offset = end;
+    }
+    return result + (diff.gaps.has(offset) ? '＿' : '');
+}
+
+function entriesFor21(drillNum) {
+    const marks = {accepted:'✅ ',incomplete:'👣 ',mismatch:'🔥 '};
+    return copyRows21(drillNum).flatMap(({key,number,label})=>{
+        const saved = practice2State.savedResults[key];
+        if (!saved || saved.audioOnly || saved.unrecognized) return [];
+        const raw = (saved.rawTranscript ?? saved.userTranscript ?? '').trim();
+        if (!raw) return [];
+        return [number+'. '+label+': '+(marks[practice2SavedStatus(saved)] ?? '')+copyText21(raw,saved)];
+    });
 }
 
 function updateCopyButtons21() {
@@ -3216,7 +2819,7 @@ function updateCopyButtons21() {
         const count = entriesFor21(drillNum).length;
         const isBusy = Boolean(typeof busy === 'function' ? busy() : (activeRecognitionSession || practice2State.startingRow));
         button.disabled = isBusy || count === 0;
-        button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+        button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     });
 }
 
@@ -3235,6 +2838,7 @@ function mountCopyAreas21() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-button p21-copy-button';
+            button.dataset.keepPlayback = 'true';
             button.innerHTML = window.FluentIcons.markup('clipboard', 20, 'p21-copy-icon') + '<span>Copy my sentences</span>';
 
             const help = document.createElement('span');
@@ -3251,7 +2855,12 @@ function mountCopyAreas21() {
                 const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(headers21[drillNum] + ' — ' + date + '\n' + entries.join('\n'));
+                    const sections = [];
+                    for (let drill=1; drill<=drillNum; drill++) {
+                        const rows = drill===drillNum ? entries : entriesFor21(drill);
+                        if (rows.length) sections.push(headers21[drill] + ' — ' + date + '\n' + rows.join('\n'));
+                    }
+                    await navigator.clipboard.writeText(sections.join('\n\n'));
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {
