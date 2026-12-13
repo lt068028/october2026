@@ -1347,8 +1347,12 @@ async function runPageCheck(browser, port, pageFile) {
           }
         }
 
+        const longTranslation=longActs?.querySelector('.translation-control:not([hidden])');
+        const translationRightGap=longTranslation&&longMain
+          ? Math.abs(longTranslation.getBoundingClientRect().right-longMain.getBoundingClientRect().right) : null;
         const wrappedInfo = {
           lineCount: lines.length,
+          translationRightGap,
           line1Left: +line1StartLeft.toFixed(1),
           mainLeft: longMain ? +longMain.getBoundingClientRect().left.toFixed(1) : -1,
           line1OffsetFromMain: longMain ? +Math.abs(line1StartLeft - longMain.getBoundingClientRect().left).toFixed(1) : -1,
@@ -1408,6 +1412,10 @@ async function runPageCheck(browser, port, pageFile) {
 
       check(meas.overflow <= 0, `${scheme}/${width}px overflow=${meas.overflow}`);
       check(meas.exIntersections.length === 0, `${scheme}/${width}px Example text intersected .translation-control: ${JSON.stringify(meas.exIntersections)}`);
+      if(pageFile==='practice7.6.html'&&width<=800){
+        check(meas.wrappedInfo.lineCount>=2&&meas.wrappedInfo.translationRightGap!==null&&meas.wrappedInfo.translationRightGap<1,
+          `P7.6 ${scheme}/${width}px long STT translation aligns right: ${meas.wrappedInfo.translationRightGap}`);
+      }
       if (profile.checks.lesson2) {
         check(meas.nonTextIntersections.length === 0, `${scheme}/${width}px Translation overlapped controls: ${JSON.stringify(meas.nonTextIntersections)}`);
         check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px long recording result must wrap`);
@@ -1472,26 +1480,103 @@ async function runPageCheck(browser, port, pageFile) {
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const geometry=await page.evaluate(()=>{
         const exampleGroups=[1,2].map(number=>[...document.querySelectorAll(`#drill${number} [data-example]`)]);
-        const headings=exampleGroups.map(group=>group.map(row=>row.querySelector('.p76-example-heading')?.textContent));
-        const aligned=exampleGroups.every(group=>{
-          const cues=group.map(row=>row.querySelector('.p81-example-cue').getBoundingClientRect().left);
-          const labels=group.map(row=>row.querySelector('.p76-example-heading').getBoundingClientRect());
-          return Math.max(...cues)-Math.min(...cues)<1 && labels.every(label=>Math.abs(label.width-labels[0].width)<1&&label.right<=cues[0]+1);
-        });
+        const rect=(root,selector)=>root.querySelector(selector).getBoundingClientRect();
+        const aligned=values=>Math.max(...values)-Math.min(...values)<1;
+        const headings=exampleGroups.map(group=>group.map(row=>row.querySelector('.p76-example-heading')?.textContent??''));
+        const arrows=exampleGroups.every(group=>aligned(group.map(row=>rect(row,'.p81-arrow').left))&&
+          group.every(row=>rect(row,'.p81-example-cue').right<=rect(row,'.p81-arrow').left+1&&
+            rect(row,'.p81-arrow').right<=rect(row,'.ex-audio-btn').left+1));
+        const tails=aligned(exampleGroups[0].map(row=>rect(row,'.p76-cue-tail').left));
+        const ex2last=exampleGroups[1][2];
+        const box=ex2last.parentElement;
+        const left=box.getBoundingClientRect().left+parseFloat(getComputedStyle(box).borderLeftWidth)+parseFloat(getComputedStyle(box).paddingLeft);
+        const cueStarts=aligned(exampleGroups[0].map(row=>rect(row,'.p81-example-cue').left))&&
+          Math.abs(rect(ex2last,'.p81-example-cue').left-left)<1;
         const colorReference=getComputedStyle(document.querySelector('[data-example="d1-ex-1"] .p00-model-text .grammar-highlight')).color;
-        const headingColor=exampleGroups.flat().filter(row=>row.querySelector('.p76-example-heading').textContent)
-          .every(row=>getComputedStyle(row.querySelector('.p76-example-heading')).color===colorReference);
+        const headingColor=exampleGroups.flat().flatMap(row=>[...row.querySelectorAll('.p76-example-heading')])
+          .filter(label=>label.textContent).every(label=>getComputedStyle(label).color===colorReference);
+        const modelTop=[...document.querySelectorAll('[data-example] .p81-model')].every(model=>
+          Math.abs(rect(model,'.translation-control').top-rect(model,'.p00-model-text').top)<1&&
+          rect(model,'.p00-model-text').right<=rect(model,'.translation-control').left+1);
+        const drills=[1,2,3,4].map(number=>{
+          const tables=[...document.querySelectorAll(`#drill${number} table.recording-table`)];
+          return tables.every(table=>{
+            const outer=table.closest('.drill-row').getBoundingClientRect();
+            let lastBottom=outer.top;
+            return [...table.querySelectorAll('tr[data-row]')].every(row=>{
+              const cue=rect(row,'.drill-cue-cell'), controls=rect(row,'.p81-controls');
+              const actions=rect(row,'.recording-actions'), result=rect(row,'.recording-result');
+              const top=Math.min(cue.top,controls.top), bottom=Math.max(cue.bottom,controls.bottom);
+              const fits=[cue,controls,actions,result].every(box=>box.left>=outer.left-1&&box.right<=outer.right+1&&box.width>0);
+              const ordered=top>=lastBottom-1;
+              lastBottom=bottom;
+              const separated=table.dataset.contentLayout==='stacked'?cue.bottom<=controls.top+1:
+                cue.right<=controls.left+1&&Math.abs(cue.top-controls.top)<6;
+              return fits&&ordered&&separated;
+            });
+          });
+        });
         const rightAligned=[...document.querySelectorAll('.p76-translated-panel .translation-control')].map(control=>
           Math.abs(control.getBoundingClientRect().right-control.parentElement.getBoundingClientRect().right));
-        return {headings,aligned,rightAligned,headingColor};
+        return {headings,arrows,tails,cueStarts,modelTop,drills,rightAligned,headingColor};
       });
       check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
         `P7.6 Ex 1/2 headings at ${width}px`);
       check(geometry.headingColor, `P7.6 Ex 1/2 whole headings use the grammar highlight at ${width}px`);
-      check(geometry.aligned,`P7.6 Ex 1/2 fixed heading columns and cue alignment at ${width}px`);
+      check(geometry.arrows&&geometry.tails&&geometry.cueStarts,`P7.6 Ex 1/2 cue, suffix and arrow columns at ${width}px: ${JSON.stringify(geometry)}`);
+      check(geometry.modelTop,`P7.6 Ex translation controls align to the first model line at ${width}px`);
+      check(geometry.drills.every(Boolean),`P7.6 Dr 1–4 row geometry at ${width}px: ${geometry.drills}`);
       check(geometry.rightAligned.length===8&&geometry.rightAligned.every(gap=>gap<1),
         `P7.6 D1–4 heading and instruction translations align right at ${width}px`);
     }
+    for(const [width,expected] of [[900,[2,2]],[1440,[1,1]]]){
+      await page.setViewportSize({width,height:previousViewport.height});
+      await page.waitForFunction(balanced=>document.querySelector('[data-example="d4-ex"]').hasAttribute('data-balanced')===balanced,expected[0]===2);
+      const lines=await page.locator('[data-example="d4-ex"]').evaluate(row=>{
+        function count(selector){
+          const walker=document.createTreeWalker(row.querySelector(selector),NodeFilter.SHOW_TEXT);
+          const lines=[];
+          while(walker.nextNode()){
+            const text=walker.currentNode;
+            if(!text.data.trim()||text.parentElement.closest('.tooltip-tip'))continue;
+            const range=document.createRange();
+            range.selectNodeContents(text);
+            for(const rect of range.getClientRects())if(rect.width>0&&!lines.some(top=>Math.abs(top-rect.top)<6))lines.push(rect.top);
+          }
+          return lines.length;
+        }
+        return [count('.p81-example-cue'),count('.p00-model-text')];
+      });
+      check(lines.join()===expected.join(),`P7.6 Ex 4 measured rows at ${width}px: ${lines}`);
+    }
+    // Narrow two cards to exercise the shared Stacked branch at a supported viewport.
+    await page.setViewportSize({width:600,height:previousViewport.height});
+    const stepTables=page.locator(':is(#drill1, #drill2) .p81-card:nth-child(1 of .p81-card) table.recording-table');
+    const stackCards=()=>stepTables.evaluateAll(tables=>{
+      for(const table of tables)table.closest('.p81-card').style.maxWidth='160px';
+    });
+    const verifyStacked=async()=>{
+      await stackCards();
+      await page.waitForFunction(()=>[...document.querySelectorAll(':is(#drill1, #drill2) .p81-card:nth-child(1 of .p81-card) table.recording-table')].every(table=>table.dataset.contentLayout==='stacked'));
+      const ordered=await stepTables.evaluateAll(tables=>tables.length===2&&tables.every(table=>{
+        const bounds=table.closest('.p81-card').getBoundingClientRect();
+        let previousBottom=bounds.top;
+        return [...table.querySelectorAll('tr[data-row]')].every(row=>{
+          const cue=row.querySelector('.drill-cue-cell').getBoundingClientRect();
+          const controls=row.querySelector('.p81-controls').getBoundingClientRect();
+          const success=cue.top>=previousBottom-1&&controls.top>=cue.bottom-1&&[cue,controls].every(box=>
+            box.left>=bounds.left-1&&box.right<=bounds.right+1&&box.width>0);
+          previousBottom=controls.bottom;
+          return success;
+        });
+      }));
+      check(ordered,'P7.6 Stacked D1/2 places each cue before its own controls within the card');
+    };
+    await verifyStacked();
+    await page.locator('#hintModeControl [data-value="off"]').click();
+    await verifyStacked();
+    await page.locator('#hintModeControl [data-value="hover"]').click();
+    check(await page.locator('.drill-cue-title').textContent()==='Drill 5: Practice with English cues','P7.6 English Cues uses Drill 5');
     await page.setViewportSize(previousViewport);
     const drillCues = page.locator('#drill1Container .drill-cue-cell');
     for (const [mode, selector] of [['hover','.tooltip-tip'],['paren','.vocab-inline']]) {

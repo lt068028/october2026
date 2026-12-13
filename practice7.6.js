@@ -1141,31 +1141,121 @@ function exampleModel(row) {
  return target?escape(text).replace(escape(target),highlightGrammar(target)):escape(text);
 }
 function addExample(root,si){
- const example=node('div','example-box example-text-layout p81-example');
+ const example=node('div','example-box example-text-layout '+(si<2?'p76-steps-example':'p81-example'));
  for(const spec of sections[si].examples){
   const r=makeRow(spec);
   const row=node('div','p81-example-row');
   row.dataset.example=r.id;
   const cue=node('span','p81-example-cue');
-  if(exampleHeadings[si]){
+  if(exampleHeadings[si]&&r.id!=='d2-ex-3'){
    const heading=node('span','example-label-title grammar-highlight p76-example-heading',exampleHeadings[si][r.step-1]);
    row.append(heading);
   }else if(r.kind){
    cue.append(node('span','example-label-title',r.kind+' '));
   }
-  const cueWords=node('span');cueWords.innerHTML=cues(r);cue.append(cueWords);
+  if(si===0){
+   cue.classList.add('p76-step-cue');
+   const leading=node('span');
+   leading.innerHTML=cues({...r,cueIds:r.cueIds.slice(0,-1)});
+   const tail=node('span','p76-cue-tail');
+   tail.innerHTML=(hintMode==='paren'?'':'/ ')+cues({...r,cueIds:r.cueIds.slice(-1)});
+   cue.append(leading,tail);
+  }else if(r.id==='d4-ex'){
+   const groups=[r.cueIds.slice(0,2),r.cueIds.slice(2)];
+   groups.forEach((cueIds,index)=>{
+    if(index&&hintMode!=='paren')cue.append(node('span','p76-cue-divider',' / '));
+    const part=node('span','p76-cue-part');
+    part.innerHTML=cues({...r,cueIds});
+    cue.append(part);
+   });
+  }else{
+   const cueWords=node('span');
+   cueWords.innerHTML=cues(r);
+   cue.append(cueWords);
+  }
   const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
   const model=node('span','p81-model');
-  const modelText=node('span','p00-model-text');modelText.innerHTML=exampleModel(r);
+  const modelText=node('span','p00-model-text');
+  const markup=exampleModel(r);
+  if(r.id==='d4-ex'){
+   const split=markup.indexOf('、',markup.indexOf('、')+1)+1;
+   for(const fragment of [markup.slice(0,split),markup.slice(split)]){
+    const part=node('span','p76-model-part');
+    part.innerHTML=fragment;
+    modelText.append(part);
+   }
+  }else modelText.innerHTML=markup;
   const translation=createTranslationControl(r.id,language=>P76_TRANSLATIONS[r.translationKey][language],true);
   model.append(modelText,translation);
+  if(si<2){
+   const probe=node('span','p76-model-probe');
+   probe.dataset.phrase=modelText.textContent.split(/[、。！？\s]/u).find(Boolean);
+   probe.setAttribute('aria-hidden','true');
+   model.append(probe);
+  }
   row.append(cue,arrow,listen,model);
   example.append(row);
  }
  root.append(example);
+}
+function exampleLineCount(element) {
+ const lines=[];
+ const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const text=walker.currentNode;
+  if(!text.data.trim()||text.parentElement.closest('.tooltip-tip, .custom-tip-box'))continue;
+  const range=document.createRange();
+  range.selectNodeContents(text);
+  for(const {top,width} of range.getClientRects()){
+   if(width>0&&!lines.some(line=>Math.abs(line-top)<6))lines.push(top);
+  }
+ }
+ return lines.length;
+}
+function balanceExampleFour(row) {
+ row.removeAttribute('data-balanced');
+ const cue=row.querySelector('.p81-example-cue');
+ const model=row.querySelector('.p00-model-text');
+ if(exampleLineCount(cue)!==1||exampleLineCount(model)!==3)return;
+ const parts=[...cue.querySelectorAll('.p76-cue-part')];
+ parts.forEach(part=>part.classList.add('p76-measure-width'));
+ const width=Math.ceil(Math.max(...parts.map(part=>part.getBoundingClientRect().width)));
+ parts.forEach(part=>part.classList.remove('p76-measure-width'));
+ row.style.setProperty('--p76-balanced-cue',width+'px');
+ row.setAttribute('data-balanced','');
+ if(exampleLineCount(cue)!==2||exampleLineCount(model)!==2)row.removeAttribute('data-balanced');
+}
+
+function positionStepModels(example) {
+ example.removeAttribute('data-model-below');
+ const models=[...example.querySelectorAll('.p81-model')];
+ // Keep short phrases together when there is too little space beside the audio control.
+ const needsOwnRow=models.some(model=>model.querySelector('.p00-model-text').getBoundingClientRect().width+1<
+   model.querySelector('.p76-model-probe').getBoundingClientRect().width);
+ if(needsOwnRow)example.setAttribute('data-model-below','');
+}
+
+let exampleObserver;
+const measuredExampleWidths=new WeakMap();
+function observeExamples(root) {
+ if(typeof ResizeObserver==='undefined')return;
+ if(!exampleObserver)exampleObserver=new ResizeObserver(entries=>{
+  for(const {target,contentRect:{width}} of entries){
+   if(width===measuredExampleWidths.get(target))continue;
+   measuredExampleWidths.set(target,width);
+   requestAnimationFrame(()=>{
+    if(!target.isConnected)return;
+    const row=target.querySelector('[data-example="d4-ex"]');
+    if(row)balanceExampleFour(row);
+    else positionStepModels(target);
+   });
+  }
+ });
+ exampleObserver.disconnect();
+ for(const example of root.querySelectorAll('.p76-steps-example, #drill4 .example-box'))exampleObserver.observe(example);
 }
 function updateUnlearnedLexicon(){
  const list=document.querySelector('.unlearned-vocab-group .unlearned-list');
@@ -1231,7 +1321,7 @@ function render(){
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;
  tr.dataset.step=r.step||'';if(!ri&&si>=2){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P76_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();renderEnglishCuePanel();sync();
+ });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);observeExamples(root);ConversationDisplay.format();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
  const container=$('drill5Container');
@@ -1240,7 +1330,7 @@ function renderEnglishCuePanel(){
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
  const cueDesc=node('span','info-panel-desc drill-cue-description');
  cueDesc.append(createLightbulbIcon(),document.createTextNode('Use English cues for all drills.'));
- copy.append(node('span','info-panel-title drill-cue-title','Drill X: Practice with English cues'),cueDesc);
+ copy.append(node('span','info-panel-title drill-cue-title','Drill 5: Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));
