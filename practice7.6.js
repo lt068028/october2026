@@ -1206,6 +1206,12 @@ function addExample(root,si){
     part.innerHTML=cues({...r,cueIds});
     cue.append(part);
    });
+  }else if(r.id==='d2-ex-3'){
+   for(const cueIds of [r.cueIds.slice(0,1),r.cueIds.slice(1)]){
+    const part=node('span','p76-cue-part');
+    part.innerHTML=cues({...r,cueIds});
+    cue.append(part);
+   }
   }else{
    const cueWords=node('span');
    cueWords.innerHTML=cues(r);
