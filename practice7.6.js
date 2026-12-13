@@ -60,7 +60,7 @@ const P76_TRANSLATIONS = {
  "d3-3": {"en": "I came to teach English.", "de": "Ich bin gekommen, um Englisch zu unterrichten.", "it": "Sono venuto/a a insegnare inglese.", "fr": "Je suis venu(e) enseigner l'anglais.", "es": "Vine a enseñar inglés."},
  "d3-4": {"en": "I came to work at a game company.", "de": "Ich bin gekommen, um bei einer Spielefirma zu arbeiten.", "it": "Sono venuto/a a lavorare in un'azienda di videogiochi.", "fr": "Je suis venu(e) travailler dans une entreprise de jeux vidéo.", "es": "Vine a trabajar en una empresa de videojuegos."},
  "d4-ex": {"en": "The father came to the nursery school to pick up his child.", "de": "Der Vater kam zur Kita, um das Kind abzuholen.", "it": "Il padre è venuto all’asilo a prendere suo figlio o sua figlia.", "fr": "Le père est venu chercher l'enfant à la crèche.", "es": "El padre vino a la guardería a recoger a su hijo o a su hija."},
- "d4-1": {"en": "A neighbor came to my house to apologize a little while ago.", "de": "Vorhin kam jemand aus der Nachbarschaft zu mir nach Hause, um sich zu entschuldigen.", "it": "Poco fa una persona del vicinato è venuta a casa mia a scusarsi.", "fr": "Il y a un instant, une personne du voisinage est venue s’excuser chez moi.", "es": "Hace un rato, alguien del vecindario vino a mi casa a disculparse."},
+ "d4-1": {"en": "Earlier, a neighbor came to my house to apologize.", "de": "Vorhin kam jemand aus der Nachbarschaft zu mir nach Hause, um sich zu entschuldigen.", "it": "Poco fa una persona del vicinato è venuta a casa mia a scusarsi.", "fr": "Il y a un instant, une personne du voisinage est venue s’excuser chez moi.", "es": "Hace un rato, alguien del vecindario vino a mi casa a disculparse."},
  "d4-2": {"en": "Yesterday, my older sister came to help with the move.", "de": "Gestern kam meine ältere Schwester, um beim Umzug zu helfen.", "it": "Ieri mia sorella maggiore è venuta ad aiutare con il trasloco.", "fr": "Hier, ma grande sœur est venue aider pour le déménagement.", "es": "Ayer mi hermana mayor vino a ayudar con la mudanza."},
  "d4-3": {"en": "The day before yesterday, my younger brother came over for tea.", "de": "Vorgestern kam mein jüngerer Bruder auf einen Tee vorbei.", "it": "Ieri l’altro, mio fratello minore è venuto a prendere un tè.", "fr": "Avant-hier, mon petit frère est venu prendre le thé.", "es": "Anteayer mi hermano menor vino a tomar el té."},
  "d4-4": {"en": "Last weekend, a colleague came over to hang out.", "de": "Letztes Wochenende kam jemand aus meinem Kollegenkreis zu Besuch.", "it": "Lo scorso fine settimana è passata in visita una persona con cui lavoro.", "fr": "Le week-end dernier, une personne avec qui je travaille est passée.", "es": "El fin de semana pasado, alguien del trabajo vino de visita."},
@@ -122,7 +122,7 @@ W('お父さん','おとうさん','お父さん','otōsan','father');
 W('保育園','ほいくえん','ほいくえん','hoikuen','nursery school','Genki外');
 W('子供','こども','子ども','kodomo','child');
 W('迎える','むかえる','むかえる','mukaeru','to welcome',16);
-W('さっき','さっき','さっき','sakki','a little while ago');
+W('さっき','さっき','さっき','sakki','earlier');
 W('近所','きんじょ','きんじょ','kinjo','neighborhood',11);
 W('人','ひと','人','hito','person');
 W('うち','うち','うち','uchi','home');
@@ -1152,10 +1152,8 @@ function addExample(root,si){
   const row=node('div','p81-example-row');
   row.dataset.example=r.id;
   const cue=node('span','p81-example-cue');
-  if(exampleHeadings[si]&&r.id!=='d2-ex-3'){
-   const heading=node('span','example-label-title grammar-highlight p76-example-heading',exampleHeadings[si][r.step-1]);
-   row.append(heading);
-  }else if(r.kind){
+  const heading=exampleHeadings[si]?.[r.step-1];
+  if(r.kind){
    cue.append(node('span','example-label-title',r.kind+' '));
   }
   if(si===0){
@@ -1196,7 +1194,9 @@ function addExample(root,si){
    }
   }else modelText.innerHTML=markup;
   const translation=createTranslationControl(r.id,language=>P76_TRANSLATIONS[r.translationKey][language],true);
-  model.append(modelText,translation);
+  model.append(modelText);
+  if(heading)model.append(node('span','example-label-title grammar-highlight p76-example-heading',heading));
+  model.append(translation);
   if(si<2){
    const probe=node('span','p76-model-probe');
    probe.dataset.phrase=modelText.textContent.split(/[、。！？\s]/u).find(Boolean);
@@ -1269,7 +1269,7 @@ function updateUnlearnedLexicon(){
  const beyond=Object.values(words).filter(word=>word.lesson!==undefined);
  list.replaceChildren(...beyond.map(word=>{
   const item=node('li');
-  item.append(node('code','',scriptMode==='kanji'?word.kanji:word.reading),
+  item.append(node('code','',scriptMode==='kanji'?word.cue:word.reading),
    (typeof word.lesson==='number'?'【L'+word.lesson+'】':'【'+word.lesson+'】')+word.english);
   return item;
  }));
@@ -1311,22 +1311,17 @@ function render(){
   const group=node('section','p81-section');
   group.id='drill'+(si+1);
   addExample(group,si);
-  const panel=node('div','info-panel info-panel-task1 p76-translated-panel');
-  const headingKey='d'+(si+1)+'-heading';
-  const instructionKey='d'+(si+1)+'-instruction';
+  const panel=node('div','info-panel info-panel-task1');
   const title=scriptMode==='kanji'?section.title:displayKana(section.title);
   const instruction=scriptMode==='kanji'?section.instruction:displayKana(section.instruction);
-  const heading=node('span','info-panel-title');
-  heading.append(node('span','',title),createTranslationControl(headingKey,language=>P76_TRANSLATIONS[headingKey][language]));
+  const heading=node('span','info-panel-title',title);
   const desc=node('span','info-panel-desc');
-  const descriptionText=node('span');
-  descriptionText.append(createLightbulbIcon(),document.createTextNode(instruction));
-  desc.append(descriptionText,createTranslationControl(instructionKey,language=>P76_TRANSLATIONS[instructionKey][language]));
+  desc.append(createLightbulbIcon(),document.createTextNode(instruction));
   panel.append(heading,desc);
   group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;
- tr.dataset.step=r.step||'';if(!ri){const n=node('td','drill-number-cell',String(index+1));n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ tr.dataset.step=r.step||'';if(!ri){const n=node('td','drill-number-cell',(index + 1) + '.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P76_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);observeExamples(root);ConversationDisplay.format();renderEnglishCuePanel();sync();
 }

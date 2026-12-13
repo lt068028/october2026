@@ -34,8 +34,7 @@
 
         body[data-practice="7.6"] .p76-steps-example {
             display: grid;
-            --p76-heading-width: 8.5em;
-            grid-template-columns: var(--p76-heading-width) minmax(0, max-content) max-content max-content minmax(0, 1fr);
+            grid-template-columns: minmax(0, max-content) max-content max-content minmax(0, 1fr);
             column-gap: 4px;
             row-gap: var(--example-row-gap);
         }
@@ -47,19 +46,11 @@
             align-items: baseline;
             row-gap: var(--example-wrap-gap);
         }
-        .p76-steps-example .p76-example-heading { grid-column: 1; grid-row: 1; }
         .p76-steps-example :is(.p81-example-cue, .p81-arrow, .ex-audio-btn, .p81-model) { grid-row: 1; }
-        .p76-steps-example .p81-example-cue { grid-column: 2; }
-        .p76-steps-example .p81-arrow { grid-column: 3; inline-size: max-content; }
-        .p76-steps-example .ex-audio-btn { grid-column: 4; }
-        .p76-steps-example .p81-model { grid-column: 5; }
-        body[data-practice="7.6"] #drill2 [data-example="d2-ex-3"] .p81-example-cue { grid-column: 1 / 3; }
-        body[data-practice="7.6"] #drill1 [data-example="d1-ex-3"] .p81-example-cue {
-            grid-column: 1 / 3;
-            padding-inline-start: calc(var(--p76-heading-width) * .8);
-            box-sizing: border-box;
-        }
-        body[data-practice="7.6"] #drill1 [data-example="d1-ex-3"] .p76-example-heading { display: none; }
+        body[data-practice="7.6"] :is(#drill1, #drill2) .p76-steps-example .p81-example-cue { grid-column: 1; }
+        body[data-practice="7.6"] :is(#drill1, #drill2) .p76-steps-example .p81-arrow { grid-column: 2; inline-size: max-content; }
+        body[data-practice="7.6"] :is(#drill1, #drill2) .p76-steps-example .ex-audio-btn { grid-column: 3; }
+        body[data-practice="7.6"] :is(#drill1, #drill2) .p76-steps-example .p81-model { grid-column: 4; }
         .p76-step-cue { display: block; text-align: right; }
         .p76-cue-tail { display: inline-block; white-space: nowrap; }
         .p76-steps-example .p81-example-cue .target-word { display: inline-block; white-space: nowrap; }
@@ -69,7 +60,7 @@
         body[data-practice="7.6"] :is(#drill1, #drill2, #drill3, #drill4) .p81-example-row .p81-model:has(> .translation-control) { align-items: flex-start; }
         body[data-practice="7.6"] :is(#drill1, #drill2, #drill3, #drill4) .p81-example-row .p81-model > .translation-control { align-self: flex-start; flex: none; }
         body[data-practice="7.6"] .p76-steps-example[data-model-below] {
-            grid-template-columns: var(--p76-heading-width) minmax(0, 1fr) max-content max-content;
+            grid-template-columns: minmax(0, 1fr) max-content max-content;
         }
         body[data-practice="7.6"] :is(#drill1, #drill2) .p76-steps-example[data-model-below] .p81-model {
             grid-column: 1 / -1;
@@ -82,15 +73,10 @@
         [data-example="d4-ex"][data-balanced] :is(.p76-cue-part, .p76-model-part) { display: block; }
         [data-example="d4-ex"][data-balanced] .p76-cue-divider { display: none; }
         .p76-measure-width { display: inline-block !important; inline-size: max-content; white-space: nowrap; }
-        .p76-example-heading { inline-size: 8.5em; white-space: nowrap; }
-        .site-scale .p76-translated-panel > :is(.info-panel-title, .info-panel-desc) {
-            display: flex;
-            align-items: baseline;
-            gap: .5em;
-            max-inline-size: none;
+        .p76-example-heading { flex: none; white-space: nowrap; }
+        [data-practice="7.6"] #drill1 > .info-panel > :is(.info-panel-title, .info-panel-desc) {
+            grid-column: 1 / -1;
         }
-        [data-practice="7.6"] #drill1 > .p76-translated-panel > :is(.info-panel-title, .info-panel-desc) { grid-column: 1 / -1; }
-        .p76-translated-panel .translation-control { flex: none; margin-inline: auto 0; }
     </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice00-page" data-practice="7.6">
@@ -374,7 +360,7 @@
     <script src="question-indicator.js?v=20261111-qa-allpages"></script>
     <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
     <script src="feedback-status-icons.js?v=20261201-fire-tooltip"></script>
-    <script src="practice7.6.js?v=20261213-cue-alignment"></script>
+    <script src="practice7.6.js?v=20261213-example-labels"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261209-p96-toggle-perf"></script>
     <script src="content-layout.js?v=20261209-p00-sync"></script>

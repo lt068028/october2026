@@ -1450,6 +1450,16 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   if (pageFile === 'practice7.6.html') {
+    const beyondWords = ['さんぽする','きっさてん','えいがかん','プール','スキー','カメラ',
+      'はたらく','ほいくえん','むかえる','きんじょ','あやまる','ひっこし','おちゃする',
+      'どうりょう','さがす','じょうし','けさ','とる'];
+    const checkBeyond = async script => {
+      const words = await page.locator('.unlearned-vocab-group .unlearned-list li code').allTextContents();
+      const kanji = await page.locator('.p76-beyond-kanji li').allTextContents();
+      check(words.join('|') === beyondWords.join('|'), `P7.6 ${script} Beyond Words list all 18 approved spellings`);
+      check(kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', `P7.6 ${script} Beyond Kanji lists only 何 and 来`);
+    };
+    await checkBeyond('Kanji');
     const structure = await page.evaluate(() => {
       const start = document.querySelector('#drill1');
       const second = document.querySelector('#drill2');
@@ -1463,9 +1473,13 @@ async function runPageCheck(browser, port, pageFile) {
         numbers: [1,2,3,4].map(n=>[...document.querySelectorAll(`#drill${n} .drill-number-cell`)].map(cell=>cell.textContent)),
         qaPairs: [...document.querySelectorAll('#drill3 .drill-row')].map(card=>
           [...card.querySelectorAll('.p81-kind [role="img"]')].map(kind=>kind.getAttribute('aria-label')).join('/')),
-        drill3Instruction: document.querySelector('#drill3 .info-panel-desc > span').textContent,
+        drill3Instruction: document.querySelector('#drill3 .info-panel-desc').textContent,
         drillLabels: document.querySelectorAll(':is(#drill1,#drill2) .drill-row .example-label-title').length,
-        kanji: [...document.querySelectorAll('.p76-beyond-kanji li')].map(li=>li.textContent),
+        panels: [1,2,3,4].map(n=>{
+          const panel=document.querySelector(`#drill${n} > .info-panel`);
+          return Boolean(panel.querySelector('.info-panel-title')?.textContent.trim() &&
+            panel.querySelector('.info-panel-desc .p82-lightbulb-icon') && !panel.querySelector('.translation-control'));
+        }),
         deleted: document.querySelector('[data-example="d2-ex-3"] .p00-model-text del')?.textContent,
         lexicon: document.querySelector('.unlearned-vocab-group').textContent,
         copyButtons: document.querySelectorAll('.p82-copy-button').length
@@ -1475,7 +1489,7 @@ async function runPageCheck(browser, port, pageFile) {
     check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
     check(structure.highlights.join() === 'しに,会いに,むかえに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
     check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
-    check(structure.numbers.map(numbers=>numbers.join()).join('|') === '1,2,3,4,5|1,2,3,4|1,2,3,4|1,2,3,4,5,6,7' &&
+    check(structure.numbers.map(numbers=>numbers.join()).join('|') === '1.,2.,3.,4.,5.|1.,2.,3.,4.|1.,2.,3.,4.|1.,2.,3.,4.,5.,6.,7.' &&
       structure.drillLabels===0,'P7.6 D1–4 cards have one number each and D1/2 omit step labels');
     check(structure.qaPairs.join() === Array(4).fill('Question/Answer').join(),'P7.6 D3 contains four ordered Q/A cards');
     check(structure.drill3Instruction === 'Practice asking and answering the purpose why someone came to Japan in the past tense using the cues.',
@@ -1496,7 +1510,7 @@ async function runPageCheck(browser, port, pageFile) {
     const exampleModels=await page.locator('[data-example] .p00-model-text').allTextContents();
     check(exampleModels.join('|')==='デパートに行きます。|かいものに行きます。|デパートに、かいものに行きます。|ラーメンやに行きます。|ひるごはんを食べます。|ラーメンやに、ひるごはんを 【食べますに】 行きます。|何をしに、日本に来ましたか。|かぞくに、会いに来ました。|お父さんが、ほいくえんに、こどもをむかえに来ました。',
       'P7.6 Examples use approved kana in Kanji mode and omit the Ex 2 transformation lead-in');
-    check(structure.kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', 'P7.6 Beyond Kanji lists only 何 and 来');
+    check(structure.panels.every(Boolean), 'P7.6 all four instruction panels have a title and lightbulb and omit translation controls');
     const previousViewport=page.viewportSize();
     for(const width of [600,800,1440]){
       await page.setViewportSize({width,height:previousViewport.height});
@@ -1510,15 +1524,14 @@ async function runPageCheck(browser, port, pageFile) {
           group.every(row=>rect(row,'.p81-example-cue').right<=rect(row,'.p81-arrow').left+1&&
             rect(row,'.p81-arrow').right<=rect(row,'.ex-audio-btn').left+1));
         const tails=aligned(exampleGroups[0].map(row=>rect(row,'.p76-cue-tail').left));
-        const ex2last=exampleGroups[1][2];
-        const box=ex2last.parentElement;
+        const box=exampleGroups[1][0].parentElement;
         const left=box.getBoundingClientRect().left+parseFloat(getComputedStyle(box).borderLeftWidth)+parseFloat(getComputedStyle(box).paddingLeft);
         const [ex1first,ex1second,ex1last]=exampleGroups[0];
         const firstStart=rect(ex1first,'.p76-step-cue > span').left;
         const thirdStart=rect(ex1last,'.p76-step-cue > span').left;
-        const cueStarts=thirdStart>rect(ex1first,'.p76-example-heading').left+1&&
+        const cueStarts=thirdStart>=rect(ex1last,'.p76-step-cue').left-1&&
           thirdStart<Math.min(firstStart,rect(ex1second,'.p76-step-cue > span').left)-1&&
-          Math.abs(rect(ex2last,'.p81-example-cue').left-left)<1;
+          exampleGroups[1].every(row=>Math.abs(rect(row,'.p81-example-cue').left-left)<1);
         const spacing=exampleGroups[0].map(row=>{
           const cue=row.querySelector('.p76-step-cue');
           const [leading,tail]=cue.children;
@@ -1561,9 +1574,24 @@ async function runPageCheck(browser, port, pageFile) {
             });
           });
         });
-        const rightAligned=[...document.querySelectorAll('.p76-translated-panel .translation-control')].map(control=>
-          Math.abs(control.getBoundingClientRect().right-control.parentElement.getBoundingClientRect().right));
-        return {headings,arrows,tails,cueStarts,spacing,modelTop,drills,rightAligned,headingColor};
+        const labels=exampleGroups.flat().filter(row=>row.querySelector('.p76-example-heading')).map(row=>{
+          const model=row.querySelector('.p81-model');
+          const label=model.querySelector('.p76-example-heading');
+          const control=model.querySelector('.translation-control');
+          const labelBox=label.getBoundingClientRect(), controlBox=control.getBoundingClientRect();
+          return { adjacent:label.nextElementSibling===control,
+            gap:controlBox.left-labelBox.right,
+            expectedGap:parseFloat(getComputedStyle(model).columnGap),
+            edge:model.getBoundingClientRect().right-controlBox.right,
+            bodyGap:labelBox.left-rect(model,'.p00-model-text').right };
+        });
+        const coordinates=exampleGroups.map(group=>group.map(row=>({
+          cueX:rect(row,'.p81-example-cue').left,
+          arrowX:rect(row,'.p81-arrow').left,
+          tailX:row.querySelector('.p76-cue-tail')?.getBoundingClientRect().left,
+          modelBelow:row.parentElement.hasAttribute('data-model-below')
+        })));
+        return {headings,arrows,tails,cueStarts,spacing,modelTop,drills,labels,headingColor,coordinates};
       });
       check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
         `P7.6 Ex 1/2 headings at ${width}px`);
@@ -1573,8 +1601,10 @@ async function runPageCheck(browser, port, pageFile) {
         (wrapped||(space>0&&Math.abs(gap-space)<1))), `P7.6 Ex 1 uses one space or a clean wrap at ${width}px: ${JSON.stringify(geometry.spacing)}`);
       check(geometry.modelTop,`P7.6 Ex translation controls align to the first model line at ${width}px`);
       check(geometry.drills.every(Boolean),`P7.6 Dr 1–4 row geometry at ${width}px: ${geometry.drills}`);
-      check(geometry.rightAligned.length===8&&geometry.rightAligned.every(gap=>gap<1),
-        `P7.6 D1–4 heading and instruction translations align right at ${width}px`);
+      check(geometry.labels.length===4&&geometry.labels.every(({adjacent,gap,expectedGap,edge,bodyGap})=>
+        adjacent&&Math.abs(gap-expectedGap)<1&&Math.abs(edge)<1&&bodyGap>=-1),
+        `P7.6 Ex labels sit immediately left of the right-aligned translation controls at ${width}px: ${JSON.stringify(geometry.labels)}`);
+      metrics.layout[`p76Examples${width}`]=geometry.coordinates;
     }
     for(const [width,expected] of [[900,[2,2]],[1440,[1,1]]]){
       await page.setViewportSize({width,height:previousViewport.height});
@@ -1626,6 +1656,9 @@ async function runPageCheck(browser, port, pageFile) {
     check(await page.locator('.drill-cue-title').textContent()==='Drill 5: Practice with English cues','P7.6 English Cues uses Drill 5');
     await page.setViewportSize(previousViewport);
     const drillCues = page.locator('#drill1Container .drill-cue-cell');
+    const earlierCue = page.locator('[data-row="d4-1"] .drill-cue-cell');
+    check((await earlierCue.locator('.tooltip-tip').allTextContents()).includes('sakki, earlier'),
+      'P7.6 D4-1 Japanese cue tooltip uses earlier');
     for (const [mode, selector] of [['hover','.tooltip-tip'],['paren','.vocab-inline']]) {
       await page.locator(`#hintModeControl [data-value="${mode}"]`).click();
       const initialHints = await drillCues.locator(selector).count();
@@ -1635,6 +1668,8 @@ async function runPageCheck(browser, port, pageFile) {
         `P7.6 English cues omit both hint types in ${mode} mode`);
       check(await drillCues.locator('.target-word').allTextContents().then(words=>words.includes('Kyoto')),
         'P7.6 English cues display the approved English vocabulary');
+      check((await earlierCue.locator('.target-word').allTextContents()).includes('earlier'),
+        'P7.6 D4-1 English cue uses earlier');
       await page.locator('.drill-cue-button').click();
       check(await drillCues.locator(selector).count() === initialHints, `P7.6 Japanese cues restore ${mode} hints`);
     }
@@ -1644,6 +1679,7 @@ async function runPageCheck(browser, port, pageFile) {
       rows.map(row=>[...row.querySelectorAll('.p00-model-text .grammar-highlight')].map(element=>element.textContent).join(',')));
     check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,食べ,に', 'P7.6 Kanji Ex 1/2 model highlights');
     await page.locator('#scriptModeControl [data-value="hiragana"]').click();
+    await checkBeyond('Hiragana');
     check((await highlightText()).join('|') === 'に|に|に,に|に|ます|に,たべ,に', 'P7.6 Hiragana Ex 1/2 model highlights');
     check(await page.locator('[data-example="d2-ex-3"] .p00-model-text del').textContent() === 'ます',
       'P7.6 Hiragana Ex 2 preserves the crossed-out ending');
@@ -1675,6 +1711,8 @@ async function runPageCheck(browser, port, pageFile) {
         return translation?Math.abs(result.getBoundingClientRect().right-translation.getBoundingClientRect().right):Infinity;
       });
     });
+    check(await page.locator('[data-row="d4-1"] .translation-tooltip .tooltip-tip').textContent() ===
+      'Earlier, a neighbor came to my house to apologize.', 'P7.6 D4-1 translation uses Earlier');
     check(resultTranslationGaps.every(gap=>gap<1),'P7.6 D1–4 STT translation controls align with the right result edge');
     const qaTables=page.locator('#drill3 table.recording-table');
     const measureQa=async(layout,withResults)=>{

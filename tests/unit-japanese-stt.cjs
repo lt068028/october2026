@@ -1576,6 +1576,9 @@ const elapsedMs = Date.now() - startedAt;
   for (const word of Object.values(p76.words)) {
     check((word.cue.match(/\p{Script=Han}/gu) || []).every(character=>cueKanji.has(character)), `P7.6 cue kanji: ${word.cue}`);
   }
+  check(p76.words['さっき'].english === 'earlier', 'P7.6 uses earlier as the D4-1 cue gloss');
+  check(p76.P76_TRANSLATIONS['d4-1'].en === 'Earlier, a neighbor came to my house to apologize.',
+    'P7.6 D4-1 English translation uses Earlier');
   check(Object.keys(p76.P76_TRANSLATIONS).length === 56, 'P7.6 translation keys cover title, headings, instructions and 47 distinct models');
   for (const entry of Object.values(p76.P76_TRANSLATIONS)) {
     check(['en','de','it','fr','es'].every(language => Boolean(entry[language]?.trim())), 'P7.6 translation has all five languages');
