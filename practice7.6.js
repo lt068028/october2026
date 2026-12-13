@@ -1271,7 +1271,7 @@ function balanceExampleFour(row) {
 }
 
 function widestStepCueLine(example) {
- return Math.max(...[...example.querySelectorAll('.p81-example-row:not([data-example="d2-ex-3"]) .p81-example-cue')].map(cue=>{
+ return Math.max(...[...example.querySelectorAll('.p81-example-row .p81-example-cue')].map(cue=>{
   const left=cue.getBoundingClientRect().left;
   let right=left;
   const walker=document.createTreeWalker(cue,NodeFilter.SHOW_TEXT);
