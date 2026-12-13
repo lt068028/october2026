@@ -77,7 +77,17 @@
         [data-example="d4-ex"][data-balanced] :is(.p76-cue-part, .p76-model-part) { display: block; }
         [data-example="d4-ex"][data-balanced] .p76-cue-divider { display: none; }
         .p76-measure-width { display: inline-block !important; inline-size: max-content; white-space: nowrap; }
-        .p76-example-heading { flex: none; white-space: nowrap; }
+        .p76-example-heading {
+            flex: none; display: inline-block; box-sizing: border-box; white-space: nowrap;
+            font-family: 'Lato', sans-serif; font-size: .9em; font-weight: 700; line-height: 1.2;
+            padding: 6px 10px; color: var(--text-primary, #1e293b);
+            background: var(--surface-bg-subtle, rgba(0, 0, 0, 0.04));
+            border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px;
+        }
+        /* Same dark-mode treatment as the approved Practice 8.1 concept labels. */
+        @media (prefers-color-scheme: dark) {
+            .p76-example-heading { color: #ffffff; background: #304663; border: 1px solid #7998c3; }
+        }
         [data-practice="7.6"] #drill1 > .info-panel > :is(.info-panel-title, .info-panel-desc) {
             grid-column: 1 / -1;
         }
@@ -364,7 +374,7 @@
     <script src="question-indicator.js?v=20261111-qa-allpages"></script>
     <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
     <script src="feedback-status-icons.js?v=20261201-fire-tooltip"></script>
-    <script src="practice7.6.js?v=20261213-label-p81-style"></script>
+    <script src="practice7.6.js?v=20261213-label-p81-badge"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261209-p96-toggle-perf"></script>
     <script src="content-layout.js?v=20261209-p00-sync"></script>

@@ -1660,12 +1660,11 @@ async function runPageCheck(browser, port, pageFile) {
             wrapped:slash.top>=lastWord.bottom-1,
             contained:[lastWord,slash].every(box=>box.left>=cue.getBoundingClientRect().left-1&&box.right<=cue.getBoundingClientRect().right+1)};
         });
-        const labelProbe=document.createElement('span');labelProbe.className='example-label-title';document.body.append(labelProbe);
-        const labelReference=getComputedStyle(labelProbe);
         const headingColor=exampleGroups.flat().flatMap(row=>[...row.querySelectorAll('.p76-example-heading')])
           .filter(label=>label.textContent).every(label=>{const style=getComputedStyle(label);
-            return style.color===labelReference.color&&style.fontWeight===labelReference.fontWeight&&!label.classList.contains('grammar-highlight');});
-        labelProbe.remove();
+            return style.fontWeight==='700'&&style.borderRadius==='8px'&&style.paddingTop==='6px'&&style.paddingLeft==='10px'&&
+              style.borderTopWidth==='1px'&&style.backgroundColor!=='rgba(0, 0, 0, 0)'&&style.fontFamily.includes('Lato')&&
+              !label.classList.contains('grammar-highlight');});
         const modelTop=[...document.querySelectorAll('[data-example] .p81-model')].every(model=>
           Math.abs(rect(model,'.translation-control').top-rect(model,'.p00-model-text').top)<1&&
           rect(model,'.p00-model-text').right<=rect(model,'.translation-control').left+1);
