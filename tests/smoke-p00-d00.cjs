@@ -62,13 +62,15 @@ function startStaticServer() {
         res.end('Forbidden');
         return;
       }
-      if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
-        res.writeHead(404);
-        res.end('Not found');
-        return;
-      }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(target)] || 'application/octet-stream' });
-      fs.createReadStream(target).pipe(res);
+      fs.readFile(target, (error, contents) => {
+        if (error) {
+          res.writeHead(404);
+          res.end('Not found');
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(target)] || 'application/octet-stream' });
+        res.end(contents);
+      });
     });
     server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
   });
@@ -246,7 +248,7 @@ async function runP00Smoke(browser, port) {
   page.on('pageerror', err => pageErrors.push(err.message));
   await addCommonMocks(page);
 
-  await page.goto(`http://127.0.0.1:${port}/practice0.0.html`, { waitUntil: 'networkidle' });
+  await page.goto(`http://127.0.0.1:${port}/practice0.0.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelectorAll('#drill1Container .drill-row').length > 0, null, { timeout: 5000 });
 
   // 1. Initial render, defaults, common SVGs, Beyond count
@@ -515,7 +517,7 @@ async function runD00Smoke(browser, port) {
   page.on('pageerror', err => pageErrors.push(err.message));
   await addCommonMocks(page);
 
-  await page.goto(`http://127.0.0.1:${port}/uebung0.0.html`, { waitUntil: 'networkidle' });
+  await page.goto(`http://127.0.0.1:${port}/uebung0.0.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => document.querySelectorAll('#drillsContainer .drill-row').length > 0, null, { timeout: 5000 });
 
   // 1. Initial render, mock voices suppressing #germanTtsNotice, common SVGs
@@ -600,7 +602,8 @@ async function runD00Smoke(browser, port) {
 
   // 4. 3-stage rendering (Accepted + cross-region .uebung-regional-note, Incomplete ellipsis dedup, Mismatch) & Empty STT protection
   const recLogic = await page.evaluate(async ({ expectedDeModel, regionalRowIndex, regionalAtModel }) => {
-    const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+    // The mock queues completion as a microtask before the click returns.
+    const flush = () => Promise.resolve();
     let relayCalls = 0;
     let nextScenario = null;
     window.DrillAudio.playRelay = () => { relayCalls++; };
@@ -749,19 +752,21 @@ async function runD00Smoke(browser, port) {
   const playwright = resolvePlaywright();
   const executablePath = resolveChromiumExecutable(playwright);
   const { server, port } = await startStaticServer();
-  const browser = await playwright.chromium.launch({
-    executablePath,
-    headless: true,
-    args: ['--no-sandbox']
-  });
-
+  let browser;
   try {
-    const p00Checks = await runP00Smoke(browser, port);
-    const d00Checks = await runD00Smoke(browser, port);
+    browser = await playwright.chromium.launch({
+      executablePath,
+      headless: true,
+      args: ['--no-sandbox']
+    });
+    const [p00Checks, d00Checks] = await Promise.all([
+      runP00Smoke(browser, port),
+      runD00Smoke(browser, port)
+    ]);
     const elapsed = ((Date.now() - started) / 1000).toFixed(1);
     console.log(`PASS: smoke-p00-d00 (P0.0=${p00Checks} checks, D0.0=${d00Checks} checks, ${elapsed}s)`);
   } finally {
-    await browser.close();
+    await browser?.close();
     server.close();
   }
 })().catch(err => {
