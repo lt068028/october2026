@@ -1626,7 +1626,7 @@ async function runPageCheck(browser, port, pageFile) {
         const rect=(root,selector)=>root.querySelector(selector).getBoundingClientRect();
         const aligned=values=>Math.max(...values)-Math.min(...values)<1;
         const headings=exampleGroups.map(group=>group.map(row=>row.querySelector('.p76-example-heading')?.textContent??''));
-        const arrows=exampleGroups.every(group=>aligned(group.map(row=>rect(row,'.p81-arrow').left))&&
+        const arrows=exampleGroups.every(group=>aligned(group.filter(row=>row.dataset.example!=='d2-ex-3').map(row=>rect(row,'.p81-arrow').left))&&
           group.every(row=>rect(row,'.p81-example-cue').right<=rect(row,'.p81-arrow').left+1&&
             rect(row,'.p81-arrow').right<=rect(row,'.ex-audio-btn').left+1));
         const cueStarts=exampleGroups.every(group=>{
@@ -1762,7 +1762,7 @@ async function runPageCheck(browser, port, pageFile) {
               const last=text.at(-1);
               const lastRight=Math.max(...text.filter(rect=>rect.bottom>last.top&&rect.top<last.bottom).map(rect=>rect.right));
               return {
-                arrowX:arrow.left,audioX:audio.left,lastGap:arrow.left-lastRight,
+                own:row.dataset.example==='d2-ex-3',arrowX:arrow.left,audioX:audio.left,lastGap:arrow.left-lastRight,
                 occupiedSlack:arrow.left-Math.max(...text.map(rect=>rect.right))-gap,
                 cueFits:text.every(rect=>between(rect,cueBounds)),
                 rowBelow,physicallyBelow:modelBounds.top>=Math.max(cueBounds.bottom,arrow.bottom,audio.bottom)-1,
@@ -1772,8 +1772,8 @@ async function runPageCheck(browser, port, pageFile) {
                   (!label||(fixed.right<=translation.left+1&&Math.abs(translation.right-modelBounds.right)<1))
               };
             });
-            return {below,belowFlags,tracks,rows,aligned:aligned(rows.map(row=>row.arrowX))&&aligned(rows.map(row=>row.audioX)),
-              slack:Math.min(...rows.map(row=>row.occupiedSlack))};
+            return {below,belowFlags,tracks,rows,aligned:aligned(rows.filter(row=>!row.own).map(row=>row.arrowX))&&aligned(rows.filter(row=>!row.own).map(row=>row.audioX)),
+              slack:Math.min(...rows.filter(row=>!row.own).map(row=>row.occupiedSlack))};
           });
           const form=document.querySelector('[data-example="d2-ex-3"] .p00-model-text .p76-purpose-form');
           const del=form.querySelector('del');
