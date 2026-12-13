@@ -1143,7 +1143,7 @@ function exampleModel(row) {
   const target = stem+'に';
   const index = text.indexOf(target);
   const prefix = escape(text.slice(0,index)).replace('に',highlightGrammar('に'));
-  return prefix+' <span class="p76-purpose-form">【'+highlightGrammar(stem)+'<del>ます</del>に】</span> '+
+  return prefix+' <span class="p76-purpose-form">'+highlightGrammar(stem)+'<del>ます</del> + '+highlightGrammar('に')+'</span> '+
    escape(text.slice(index+target.length));
  }
  if(row.id.startsWith('d1-ex-')||row.id==='d2-ex-1'){

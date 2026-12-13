@@ -1614,7 +1614,7 @@ async function runPageCheck(browser, port, pageFile) {
       cells.map(cell=>cell.querySelector('.target-word').textContent));
     check(activityCues.join()==='きっさてん,えいがかん,プール,としょかん','P7.6 D2 Step 2 cues start with the activity place');
     const exampleModels=await page.locator('[data-example] .p00-model-text').allTextContents();
-    check(exampleModels.join('|')==='デパートに行きます。|かいものに行きます。|デパートに、かいものに行きます。|ラーメンやに行きます。|ひるごはんを食べます。|ラーメンやに、ひるごはんを 【食べますに】 行きます。|何をしに、日本に来ましたか。|かぞくに、会いに来ました。|お父さんが、ほいくえんに、こどもをむかえに来ました。',
+    check(exampleModels.join('|')==='デパートに行きます。|かいものに行きます。|デパートに、かいものに行きます。|ラーメンやに行きます。|ひるごはんを食べます。|ラーメンやに、ひるごはんを 食べます + に 行きます。|何をしに、日本に来ましたか。|かぞくに、会いに来ました。|お父さんが、ほいくえんに、こどもをむかえに来ました。',
       'P7.6 Examples use approved kana in Kanji mode and omit the Ex 2 transformation lead-in');
     check(structure.panels.every(Boolean), 'P7.6 all four instruction panels have a title and lightbulb and omit translation controls');
     const previousViewport=page.viewportSize();
@@ -1776,7 +1776,7 @@ async function runPageCheck(browser, port, pageFile) {
           const bounds=box(form);
           return {groups,form:{text:form.textContent,stem:stem.textContent,
             struck:getComputedStyle(del).textDecorationLine.includes('line-through'),
-            plainEnding:del.nextSibling?.nodeType===Node.TEXT_NODE&&del.nextSibling.textContent==='に】',
+            plainEnding:del.nextSibling?.nodeType===Node.TEXT_NODE&&del.nextSibling.textContent===' + ',
             singleUnit:form.getClientRects().length===1&&getComputedStyle(form).whiteSpace==='nowrap'&&
               between(box(stem),bounds)&&between(box(del),bounds)
           }};
@@ -1788,7 +1788,7 @@ async function runPageCheck(browser, port, pageFile) {
           if(group.below)check(group.tracks.length===4&&Math.abs(group.slack)<2,
             `P7.6 Ex ${index+1} reserves extra width after audio at ${label}: ${JSON.stringify(group)}`);
         }
-        check(fit.form.text===`【${script==='kanji'?'食べ':'たべ'}ますに】`&&
+        check(fit.form.text===`${script==='kanji'?'食べ':'たべ'}ます + に`&&
           fit.form.stem===(script==='kanji'?'食べ':'たべ')&&fit.form.struck&&fit.form.plainEnding&&fit.form.singleUnit,
           `P7.6 Ex 2 purpose form stays intact at ${label}: ${JSON.stringify(fit.form)}`);
         if(script==='kanji'&&hint==='hover'&&width!==800){
