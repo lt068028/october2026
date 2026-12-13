@@ -81,7 +81,7 @@ function W(kanji, reading, cue, romaji, english, lesson) {
 W('デパート','デパート','デパート','depāto','department store');
 W('買い物','かいもの','かいもの','kaimono','shopping');
 W('京都','きょうと','きょうと','Kyōto','Kyoto');
-W('旅行','りょこう','りょ行','ryokō','trip');
+W('旅行','りょこう','りょこう','ryokō','trip');
 W('海','うみ','うみ','umi','beach');
 W('デート','デート','デート','dēto','date');
 W('公園','こうえん','こうえん','kōen','park');
@@ -135,10 +135,10 @@ W('手伝う','てつだう','てつだう','tetsudau','help');
 W('おととい','おととい','おととい','ototoi','the day before yesterday');
 W('弟','おとうと','おとうと','otōto','younger brother');
 W('お茶する','おちゃする','おちゃする','ocha suru','have tea','Genki外');
-W('先週末','せんしゅうまつ','先しゅうまつ','senshūmatsu','last weekend');
+W('先週末','せんしゅうまつ','せんしゅうまつ','senshūmatsu','last weekend');
 W('同僚','どうりょう','どうりょう','dōryō','colleague',21);
 W('遊ぶ','あそぶ','あそぶ','asobu','hang out');
-W('先週','せんしゅう','先しゅう','senshū','last week');
+W('先週','せんしゅう','せんしゅう','senshū','last week');
 W('お土産','おみやげ','おみやげ','omiyage','souvenirs');
 W('探す','さがす','さがす','sagasu','look for',15);
 W('きのうの夜','きのうのよる','きのうのよる','kinō no yoru','last night');
@@ -1164,7 +1164,9 @@ function addExample(root,si){
    leading.innerHTML=cues({...r,cueIds:r.cueIds.slice(0,-1)});
    const tail=node('span','p76-cue-tail');
    tail.innerHTML=(hintMode==='paren'?'':'/ ')+cues({...r,cueIds:r.cueIds.slice(-1)});
-   cue.append(leading,tail);
+   cue.append(leading);
+   if(hintMode!=='paren')cue.append(' ');
+   cue.append(tail);
   }else if(r.id==='d4-ex'){
    const groups=[r.cueIds.slice(0,2),r.cueIds.slice(2)];
    groups.forEach((cueIds,index)=>{

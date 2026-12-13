@@ -23,6 +23,15 @@
         body[data-practice="7.6"] :is(#drill1, #drill2) table.p81-table[data-content-layout="stacked"]
             > tbody > tr > td[data-content-cell="controls"] { grid-column: 2; grid-row: auto; }
 
+        /* D3 has spoken answers, so the inherited drill-specific Yes/No layout does not apply. */
+        body.site-scale.practice81-page.practice82-page[data-practice="7.6"] #drill3 .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(n) > .drill-cue-cell {
+            display: block;
+            padding-block: 5px 0;
+        }
+        body.site-scale.practice81-page.practice82-page[data-practice="7.6"] #drill3 .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(n) > .p81-controls {
+            padding-block: 0;
+        }
+
         body[data-practice="7.6"] .p76-steps-example {
             display: grid;
             --p76-heading-width: 8.5em;
@@ -51,8 +60,8 @@
             box-sizing: border-box;
         }
         body[data-practice="7.6"] #drill1 [data-example="d1-ex-3"] .p76-example-heading { display: none; }
-        .p76-step-cue { display: flex; gap: .25em; justify-content: space-between; align-items: baseline; }
-        .p76-cue-tail { flex: none; white-space: nowrap; }
+        .p76-step-cue { display: block; text-align: right; }
+        .p76-cue-tail { display: inline-block; white-space: nowrap; }
         .p76-steps-example .p81-example-cue .target-word { display: inline-block; white-space: nowrap; }
         .p76-steps-example .p81-example-cue .display-cue-unit { display: inline-block; }
         .p76-model-probe { position: absolute; visibility: hidden; white-space: nowrap; }
@@ -365,7 +374,7 @@
     <script src="question-indicator.js?v=20261111-qa-allpages"></script>
     <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
     <script src="feedback-status-icons.js?v=20261201-fire-tooltip"></script>
-    <script src="practice7.6.js?v=20261213-revised-lessons"></script>
+    <script src="practice7.6.js?v=20261213-cue-alignment"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261209-p96-toggle-perf"></script>
     <script src="content-layout.js?v=20261209-p00-sync"></script>

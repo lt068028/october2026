@@ -1480,6 +1480,13 @@ async function runPageCheck(browser, port, pageFile) {
     check(structure.qaPairs.join() === Array(4).fill('Question/Answer').join(),'P7.6 D3 contains four ordered Q/A cards');
     check(structure.drill3Instruction === 'Practice asking and answering the purpose why someone came to Japan in the past tense using the cues.',
       'P7.6 D3 instruction describes asking and answering the purpose');
+    for(const [id,word,old] of [
+      ['d1-1-2','りょこう','りょ行'],['d1-1-3','りょこう','りょ行'],
+      ['d4-4','せんしゅうまつ','先しゅうまつ'],['d4-5','せんしゅう','先しゅう']
+    ]){
+      const cues=await page.locator(`[data-row="${id}"] .target-word`).allTextContents();
+      check(cues.includes(word)&&!cues.includes(old),`P7.6 ${id} kana cue: ${word}`);
+    }
     const d15=await page.locator('[data-row^="d1-5-"] .p81-cue-words .target-word').allTextContents();
     check(d15.join('/')==='いもうと/まち/行く/いもうと/ごはん/行く/いもうと/まち/ごはん/行く',
       'P7.6 D1-5 cues include the younger sister in all three steps');
@@ -1509,9 +1516,27 @@ async function runPageCheck(browser, port, pageFile) {
         const [ex1first,ex1second,ex1last]=exampleGroups[0];
         const firstStart=rect(ex1first,'.p76-step-cue > span').left;
         const thirdStart=rect(ex1last,'.p76-step-cue > span').left;
-        const cueStarts=aligned([firstStart,rect(ex1second,'.p76-step-cue > span').left])&&
-          thirdStart>rect(ex1first,'.p76-example-heading').left+1&&thirdStart<firstStart-1&&
+        const cueStarts=thirdStart>rect(ex1first,'.p76-example-heading').left+1&&
+          thirdStart<Math.min(firstStart,rect(ex1second,'.p76-step-cue > span').left)-1&&
           Math.abs(rect(ex2last,'.p81-example-cue').left-left)<1;
+        const spacing=exampleGroups[0].map(row=>{
+          const cue=row.querySelector('.p76-step-cue');
+          const [leading,tail]=cue.children;
+          const word=leading.querySelectorAll('.target-word');
+          const wordRange=document.createRange();
+          wordRange.selectNodeContents(word[word.length-1]);
+          const slashRange=document.createRange();
+          slashRange.setStart(tail.firstChild,0);
+          slashRange.setEnd(tail.firstChild,1);
+          const spaceRange=document.createRange();
+          spaceRange.selectNodeContents(leading.nextSibling);
+          const lastWord=[...wordRange.getClientRects()].at(-1);
+          const slash=slashRange.getClientRects()[0];
+          const space=spaceRange.getBoundingClientRect();
+          return {separator:leading.nextSibling.textContent,space:space.width,gap:slash.left-lastWord.right,
+            wrapped:slash.top>=lastWord.bottom-1,
+            contained:[lastWord,slash].every(box=>box.left>=cue.getBoundingClientRect().left-1&&box.right<=cue.getBoundingClientRect().right+1)};
+        });
         const colorReference=getComputedStyle(document.querySelector('[data-example="d1-ex-1"] .p00-model-text .grammar-highlight')).color;
         const headingColor=exampleGroups.flat().flatMap(row=>[...row.querySelectorAll('.p76-example-heading')])
           .filter(label=>label.textContent).every(label=>getComputedStyle(label).color===colorReference);
@@ -1538,12 +1563,14 @@ async function runPageCheck(browser, port, pageFile) {
         });
         const rightAligned=[...document.querySelectorAll('.p76-translated-panel .translation-control')].map(control=>
           Math.abs(control.getBoundingClientRect().right-control.parentElement.getBoundingClientRect().right));
-        return {headings,arrows,tails,cueStarts,modelTop,drills,rightAligned,headingColor};
+        return {headings,arrows,tails,cueStarts,spacing,modelTop,drills,rightAligned,headingColor};
       });
       check(JSON.stringify(geometry.headings)===JSON.stringify([['に-Destination','に-Purpose',''],['に-Destination','Verb-stem','']]),
         `P7.6 Ex 1/2 headings at ${width}px`);
       check(geometry.headingColor, `P7.6 Ex 1/2 whole headings use the grammar highlight at ${width}px`);
       check(geometry.arrows&&geometry.tails&&geometry.cueStarts,`P7.6 Ex 1/2 cue, suffix and arrow columns at ${width}px: ${JSON.stringify(geometry)}`);
+      check(geometry.spacing.every(({separator,space,gap,wrapped,contained})=>separator===' '&&contained&&
+        (wrapped||(space>0&&Math.abs(gap-space)<1))), `P7.6 Ex 1 uses one space or a clean wrap at ${width}px: ${JSON.stringify(geometry.spacing)}`);
       check(geometry.modelTop,`P7.6 Ex translation controls align to the first model line at ${width}px`);
       check(geometry.drills.every(Boolean),`P7.6 Dr 1–4 row geometry at ${width}px: ${geometry.drills}`);
       check(geometry.rightAligned.length===8&&geometry.rightAligned.every(gap=>gap<1),
@@ -1649,6 +1676,51 @@ async function runPageCheck(browser, port, pageFile) {
       });
     });
     check(resultTranslationGaps.every(gap=>gap<1),'P7.6 D1–4 STT translation controls align with the right result edge');
+    const qaTables=page.locator('#drill3 table.recording-table');
+    const measureQa=async(layout,withResults)=>{
+      const measurement=await qaTables.evaluateAll(tables=>tables.map(table=>{
+        const selectors=['.drill-cue-cell','.p81-controls','.recording-actions','.drill-record-btn'];
+        return {layout:table.dataset.contentLayout,rows:[...table.querySelectorAll('tr[data-row]')].map(row=>{
+          const elements=selectors.map(selector=>row.querySelector(selector));
+          const result=row.querySelector('.result-main-row');
+          const translation=result.querySelector('.translation-control:not([hidden])');
+          const padding=elements.slice(0,2).map(element=>{
+            const style=getComputedStyle(element);
+            return [style.paddingTop,style.paddingBottom].join('/');
+          });
+          return {x:elements.map(element=>element.getBoundingClientRect().left),padding,
+            display:getComputedStyle(elements[0]).display,
+            resultGap:translation?result.getBoundingClientRect().right-translation.getBoundingClientRect().right:null};
+        })};
+      }));
+      check(measurement.length===4&&measurement.every(card=>{
+        const [question,answer]=card.rows;
+        return card.layout===layout&&card.rows.length===2&&question.x.every((left,index)=>Math.abs(left-answer.x[index])<1)&&
+          question.padding.join()===answer.padding.join()&&answer.display==='block'&&
+          (!withResults||card.rows.every(row=>row.resultGap!==null&&Math.abs(row.resultGap)<1));
+      }),`P7.6 D3 Q/A ${layout} alignment: ${JSON.stringify(measurement)}`);
+      return measurement.map(card=>card.rows.map(row=>+row.x[3].toFixed(2)));
+    };
+    const nextLayout=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    await page.setViewportSize({width:1440,height:previousViewport.height});
+    await nextLayout();
+    const inline=await measureQa('inline',false);
+    await page.locator('#hintModeControl [data-value="paren"]').click();
+    await page.evaluate(()=>{
+      const state=window.practice76State;
+      for(const row of state.rowsFor(2).flat()){
+        state.saved.set(state.keyFor(row),{raw:row.text,url:'blob:layout-test',judgment:'accepted',style:row.style});
+      }
+      state.render();
+    });
+    await nextLayout();
+    const recorded=await measureQa('inline',true);
+    await page.setViewportSize({width:600,height:previousViewport.height});
+    await qaTables.evaluateAll(tables=>tables.forEach(table=>table.closest('.drill-row').style.maxWidth='220px'));
+    await page.waitForFunction(()=>[...document.querySelectorAll('#drill3 table.recording-table')].every(table=>table.dataset.contentLayout==='stacked'));
+    const stacked=await measureQa('stacked',true);
+    metrics.drill3RecordButtonLeft={inline,recorded,stacked};
+
 
   }
 
