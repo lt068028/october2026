@@ -1460,7 +1460,10 @@ async function runPageCheck(browser, port, pageFile) {
         drillCounts: [3,4].map(n=>document.querySelectorAll(`#drill${n} .drill-row`).length),
         examples: document.querySelectorAll('[data-example]').length,
         highlights: ['d3-q','d3-ex','d4-ex'].map(highlight),
-        numberCells: document.querySelectorAll(':is(#drill1,#drill2) .drill-number-cell').length,
+        numbers: [1,2,3,4].map(n=>[...document.querySelectorAll(`#drill${n} .drill-number-cell`)].map(cell=>cell.textContent)),
+        qaPairs: [...document.querySelectorAll('#drill3 .drill-row')].map(card=>
+          [...card.querySelectorAll('.p81-kind [role="img"]')].map(kind=>kind.getAttribute('aria-label')).join('/')),
+        drill3Instruction: document.querySelector('#drill3 .info-panel-desc > span').textContent,
         drillLabels: document.querySelectorAll(':is(#drill1,#drill2) .drill-row .example-label-title').length,
         kanji: [...document.querySelectorAll('.p76-beyond-kanji li')].map(li=>li.textContent),
         deleted: document.querySelector('[data-example="d2-ex-3"] .p00-model-text del')?.textContent,
@@ -1470,9 +1473,22 @@ async function runPageCheck(browser, port, pageFile) {
     });
     check(JSON.stringify(structure.rows) === JSON.stringify([Array(5).fill('123'),Array(4).fill('123')]), 'P7.6 D1 and D2 card steps');
     check(structure.drillCounts.join() === '4,7' && structure.examples === 9, 'P7.6 D3 and D4 counts');
-    check(structure.highlights.join() === 'しに,会いに,迎えに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
+    check(structure.highlights.join() === 'しに,会いに,むかえに' && structure.deleted === 'ます', 'P7.6 Example highlight scope');
     check(structure.lexicon.includes('nursery school') && !structure.lexicon.includes('きのうの夜') && structure.copyButtons === 4, 'P7.6 vocabulary and Copy controls');
-    check(structure.numberCells === 0 && structure.drillLabels === 0, 'P7.6 D1 and D2 have no step labels or card numbers');
+    check(structure.numbers.map(numbers=>numbers.join()).join('|') === '1,2,3,4,5|1,2,3,4|1,2,3,4|1,2,3,4,5,6,7' &&
+      structure.drillLabels===0,'P7.6 D1–4 cards have one number each and D1/2 omit step labels');
+    check(structure.qaPairs.join() === Array(4).fill('Question/Answer').join(),'P7.6 D3 contains four ordered Q/A cards');
+    check(structure.drill3Instruction === 'Practice asking and answering the purpose why someone came to Japan in the past tense using the cues.',
+      'P7.6 D3 instruction describes asking and answering the purpose');
+    const d15=await page.locator('[data-row^="d1-5-"] .p81-cue-words .target-word').allTextContents();
+    check(d15.join('/')==='いもうと/まち/行く/いもうと/ごはん/行く/いもうと/まち/ごはん/行く',
+      'P7.6 D1-5 cues include the younger sister in all three steps');
+    const activityCues=await page.locator('[data-row^="d2-"][data-step="2"] .p81-cue-words').evaluateAll(cells=>
+      cells.map(cell=>cell.querySelector('.target-word').textContent));
+    check(activityCues.join()==='きっさてん,えいがかん,プール,としょかん','P7.6 D2 Step 2 cues start with the activity place');
+    const exampleModels=await page.locator('[data-example] .p00-model-text').allTextContents();
+    check(exampleModels.join('|')==='デパートに行きます。|かいものに行きます。|デパートに、かいものに行きます。|ラーメンやに行きます。|ひるごはんを食べます。|ラーメンやに、ひるごはんを 【食べますに】 行きます。|何をしに、日本に来ましたか。|かぞくに、会いに来ました。|お父さんが、ほいくえんに、こどもをむかえに来ました。',
+      'P7.6 Examples use approved kana in Kanji mode and omit the Ex 2 transformation lead-in');
     check(structure.kanji.join('|') === '何（なに）【L8 #086】|来（くる）【L9 #101】', 'P7.6 Beyond Kanji lists only 何 and 来');
     const previousViewport=page.viewportSize();
     for(const width of [600,800,1440]){
@@ -1490,7 +1506,11 @@ async function runPageCheck(browser, port, pageFile) {
         const ex2last=exampleGroups[1][2];
         const box=ex2last.parentElement;
         const left=box.getBoundingClientRect().left+parseFloat(getComputedStyle(box).borderLeftWidth)+parseFloat(getComputedStyle(box).paddingLeft);
-        const cueStarts=aligned(exampleGroups[0].map(row=>rect(row,'.p81-example-cue').left))&&
+        const [ex1first,ex1second,ex1last]=exampleGroups[0];
+        const firstStart=rect(ex1first,'.p76-step-cue > span').left;
+        const thirdStart=rect(ex1last,'.p76-step-cue > span').left;
+        const cueStarts=aligned([firstStart,rect(ex1second,'.p76-step-cue > span').left])&&
+          thirdStart>rect(ex1first,'.p76-example-heading').left+1&&thirdStart<firstStart-1&&
           Math.abs(rect(ex2last,'.p81-example-cue').left-left)<1;
         const colorReference=getComputedStyle(document.querySelector('[data-example="d1-ex-1"] .p00-model-text .grammar-highlight')).color;
         const headingColor=exampleGroups.flat().flatMap(row=>[...row.querySelectorAll('.p76-example-heading')])
@@ -1608,8 +1628,13 @@ async function runPageCheck(browser, port, pageFile) {
       'P7.6 Drill cue preserves プール in Hiragana');
     await page.locator('#scriptModeControl [data-value="kanji"]').click();
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
-    check(await page.evaluate(() => window.__mock.lastUtterance.text) === 'ラーメン屋に、昼ご飯を食べに行きます。', 'P7.6 Ex 2 TTS uses the completed sentence');
+    check(await page.evaluate(() => window.__mock.lastUtterance.text) === 'ラーメンやに、ひるごはんを食べに行きます。', 'P7.6 Ex 2 TTS uses the completed sentence');
     await page.locator('[data-example="d2-ex-3"] .ex-audio-btn').click();
+    const drillQuestion=page.locator('[data-row="d3-4-q"] .drill-listen-btn');
+    await drillQuestion.click();
+    check(await page.evaluate(()=>window.__mock.lastUtterance.text)==='何をしに、日本に来ましたか。',
+      'P7.6 D3 shared question is playable through the per-card row');
+    await drillQuestion.click();
     const resultTranslationGaps=await page.evaluate(()=>{
       const state=window.practice76State;
       const firstRows=[0,1,2,3].map(section=>state.rowsFor(section)[0][0]);

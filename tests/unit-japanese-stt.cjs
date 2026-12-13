@@ -1570,13 +1570,13 @@ const elapsedMs = Date.now() - startedAt;
     '{ sections, makeRow, models, P76_TRANSLATIONS, rowEnding, words, displayKana, setStyle: style => { speechStyle = style; } }',
     'window.practice76State = {', 'practice76State');
   const specs = p76.sections.flatMap(section => [...section.examples, ...section.cards.flat()]);
-  check(specs.length === 47 && new Set(specs.map(row => row.id)).size === 47, 'P7.6 has 47 independent model and translation keys');
-  check(p76.sections.map(section => section.cards.flat().length).join() === '15,12,4,7', 'P7.6 drill row counts');
+  check(specs.length === 51 && new Set(specs.map(row => row.id)).size === 51, 'P7.6 has 51 independent row keys');
+  check(p76.sections.map(section => section.cards.flat().length).join() === '15,12,8,7', 'P7.6 drill row counts');
   const cueKanji = new Set('一二三四五六七八九十百千万円時日本人月火水木金土曜上下中半山川元気天私今田女男見行食飲東西南北口出右左分先生大学外国京子小会社父母高校毎語文帰入何来');
   for (const word of Object.values(p76.words)) {
     check((word.cue.match(/\p{Script=Han}/gu) || []).every(character=>cueKanji.has(character)), `P7.6 cue kanji: ${word.cue}`);
   }
-  check(Object.keys(p76.P76_TRANSLATIONS).length === 56, 'P7.6 translation keys cover title, headings, instructions and all 47 model rows');
+  check(Object.keys(p76.P76_TRANSLATIONS).length === 56, 'P7.6 translation keys cover title, headings, instructions and 47 distinct models');
   for (const entry of Object.values(p76.P76_TRANSLATIONS)) {
     check(['en','de','it','fr','es'].every(language => Boolean(entry[language]?.trim())), 'P7.6 translation has all five languages');
   }
@@ -1584,7 +1584,7 @@ const elapsedMs = Date.now() - startedAt;
     for (const spec of specs) {
       const row = p76.makeRow(spec,style);
       check(spec.cueIds.every(id => Boolean(p76.words[id]?.english)), `P7.6 cue vocabulary coverage: ${row.id}`);
-      check(row.answerRule.accepted[0] === row.text && typeof p76.P76_TRANSLATIONS[row.id]?.en === 'string', `P7.6 model first and translated: ${style}/${row.id}`);
+      check(row.answerRule.accepted[0] === row.text && typeof p76.P76_TRANSLATIONS[row.translationKey]?.en === 'string', `P7.6 model first and translated: ${style}/${row.id}`);
       check(state.classifyAnswer(row.text,row)?.judgment === 'accepted', `P7.6 model self-match: ${style}/${row.id} ${row.text}`);
       check(state.findDiff(row.text,row.answerRule.accepted,style,row.question)?.cost === 0, `P7.6 model diff: ${style}/${row.id}`);
     }
@@ -1607,7 +1607,41 @@ const elapsedMs = Date.now() - startedAt;
     return row;
   }
   expect('d2-3-1','formal','ぷーるにいきます','accepted');
-  expect('d1-5-3','formal','妹と、あした、ご飯に、町へ行きます。','accepted');
+  expect('d1-5-3','formal','妹と、ご飯に、町へ行きます。','accepted');
+  expect('d1-5-3','formal','妹と、あした、ご飯に、町へ行きます。','mismatch');
+  expect('d1-5-2','formal','妹と、ご飯に行きます。','accepted');
+  for (const [id,place,formal,plain] of [
+    ['d2-1-2','喫茶店','友達と話します','友達と話す'],
+    ['d2-2-2','映画館','映画を見ます','映画を見る'],
+    ['d2-3-2','プール','泳ぎます','泳ぐ'],
+    ['d2-4-2','図書館','本を借ります','本を借りる']
+  ]) {
+    for(const [style,body] of [['formal',formal],['informal',plain],['casual',plain+'よ']]){
+      expect(id,style,place+'で、'+body+'。','accepted');
+      expect(id,style,place+'に、'+body+'。','mismatch');
+    }
+  }
+  for(const [id,raw] of [
+    ['d1-ex-2','買い物に行きます。'],['d2-ex-3','ラーメン屋に、昼ご飯を食べに行きます。'],
+    ['d3-ex','家族に、会いに来ました。'],['d4-ex','お父さんが、保育園に、子供を迎えに来ました。']
+  ])expect(id,'formal',raw,'accepted');
+  for(const section of p76.sections){
+    for(const spec of section.examples){
+      const row=p76.makeRow(spec,'formal');
+      check((row.text.match(/\p{Script=Han}/gu)||[]).every(character=>cueKanji.has(character)),`P7.6 Example model kanji: ${row.id}`);
+    }
+  }
+  for(const [question,answer] of p76.sections[2].cards){
+    check(question.kind==='Q'&&question.question&&question.modelKey==='d3-q'&&answer.kind==='A'&&!answer.question,
+      `P7.6 D3 question and answer pair: ${answer.id}`);
+    expect(question.id,'formal','何をしに、日本に来ましたか。','accepted');
+    expect(question.id,'informal','何をしに、日本に来たか？','accepted');
+    expect(question.id,'casual','何をしに、日本に来たか？','mismatch');
+  }
+  for(const id of ['d1-5-1','d1-5-2','d1-5-3']){
+    check(Object.values(p76.P76_TRANSLATIONS[id]).every(text=>!/tomorrow|morgen|domani|demain|mañana/iu.test(text)),
+      `P7.6 D1-5 removes tomorrow from all languages: ${id}`);
+  }
   expect('d2-1-3','casual','友達と話しに、喫茶店へ行くね。','accepted');
   expect('d2-1-3','casual','喫茶店に友達と話し行く。','mismatch');
   expect('d2-1-3','informal','喫茶店に友達と話しに行くよ。','mismatch');

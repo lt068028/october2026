@@ -17,7 +17,7 @@ const P76_TRANSLATIONS = {
  "d2-heading": {"en": "[Place] に [V-stem] に 行きます", "de": "[Ort] に [Verbstamm] に 行きます", "it": "[Luogo] に [radice del verbo] に 行きます", "fr": "[Lieu] に [radical du verbe] に 行きます", "es": "[Lugar] に [raíz verbal] に 行きます"},
  "d2-instruction": {"en": "Merge the two sentences using [Place] に [V-stem] に 行きます. Use V-stem + に instead of a noun to show the purpose.", "de": "Verwenden Sie anstelle eines Nomens einen Verbstamm mit に, um zu sagen, was man am Zielort tun möchte.", "it": "Usa la radice del verbo seguita da に al posto di un nome per indicare che cosa si va a fare.", "fr": "Remplacez le nom par le radical du verbe suivi de に pour dire ce qu’on va faire à cet endroit.", "es": "Usa la raíz verbal seguida de に en lugar de un sustantivo para indicar qué se va a hacer en ese lugar."},
  "d3-heading": {"en": "Question & Answer with 来る", "de": "Frage und Antwort mit 来る", "it": "Domanda e risposta con 来る", "fr": "Question et réponse avec 来る", "es": "Pregunta y respuesta con 来る"},
- "d3-instruction": {"en": "Practice answering the question \"何をしに、日本に来ましたか。\" in the past tense using the cues.", "de": "Üben Sie, die Frage „何をしに、日本に来ましたか。“ mithilfe der Vorgaben in der Vergangenheitsform zu beantworten.", "it": "Esercitati a rispondere al passato alla domanda «何をしに、日本に来ましたか。» usando i suggerimenti.", "fr": "Entraînez-vous à répondre au passé à la question « 何をしに、日本に来ましたか。 » en vous aidant des indices.", "es": "Practica cómo responder en pasado a la pregunta «何をしに、日本に来ましたか。» con ayuda de las pistas."},
+ "d3-instruction": {"en": "Practice asking and answering the purpose why someone came to Japan in the past tense using the cues.", "de": "Üben Sie mit den Vorgaben in der Vergangenheitsform, nach dem Zweck der Reise nach Japan zu fragen und darauf zu antworten.", "it": "Esercitati al passato a chiedere e rispondere sullo scopo per cui qualcuno è venuto in Giappone usando i suggerimenti.", "fr": "Entraînez-vous au passé à poser des questions et à répondre sur le but d’un voyage au Japon à l’aide des indices.", "es": "Practica en pasado cómo preguntar y responder sobre el propósito por el que alguien vino a Japón usando las pistas."},
  "d4-heading": {"en": "Common Phrases — ～に 来る / 行く / 帰る", "de": "Alltagsausdrücke mit ～に来る・行く・帰る", "it": "Espressioni di uso quotidiano con ～に来る・行く・帰る", "fr": "Expressions courantes avec ～に来る・行く・帰る", "es": "Expresiones cotidianas con ～に来る・行く・帰る"},
  "d4-instruction": {"en": "Practice common everyday phrases in the past tense.", "de": "Üben Sie gebräuchliche Ausdrücke aus dem Alltag in der Vergangenheitsform.", "it": "Esercitati a usare al passato alcune espressioni della vita quotidiana.", "fr": "Entraînez-vous à employer au passé des expressions de la vie quotidienne.", "es": "Practica el uso en pasado de expresiones habituales de la vida cotidiana."},
  "d1-ex-1": {"en": "I will go to the department store.", "de": "Ich gehe ins Kaufhaus.", "it": "Vado al grande magazzino.", "fr": "Je vais au grand magasin.", "es": "Voy a los grandes almacenes."},
@@ -35,23 +35,23 @@ const P76_TRANSLATIONS = {
  "d1-4-1": {"en": "I will go to the convenience store.", "de": "Ich gehe in den Konbini.", "it": "Vado al minimarket.", "fr": "Je vais à la supérette.", "es": "Voy a la tienda de conveniencia."},
  "d1-4-2": {"en": "I will go to my part-time job.", "de": "Ich gehe zu meinem Nebenjob.", "it": "Vado al mio lavoro part-time.", "fr": "Je vais à mon travail à temps partiel.", "es": "Voy a mi trabajo a tiempo parcial."},
  "d1-4-3": {"en": "I will go to the convenience store for my part-time job.", "de": "Ich gehe in den Konbini, um dort zu arbeiten.", "it": "Vado al minimarket per il mio lavoro part-time.", "fr": "Je vais à la supérette pour mon travail à temps partiel.", "es": "Voy a la tienda de conveniencia, donde trabajo a tiempo parcial."},
- "d1-5-1": {"en": "Tomorrow, I will go to town with my younger sister.", "de": "Morgen gehe ich mit meiner jüngeren Schwester in die Stadt.", "it": "Domani vado in città con mia sorella minore.", "fr": "Demain, je vais en ville avec ma petite sœur.", "es": "Mañana voy a la ciudad con mi hermana menor."},
- "d1-5-2": {"en": "I will go out for a meal.", "de": "Ich gehe essen.", "it": "Vado a mangiare.", "fr": "Je vais manger.", "es": "Voy a comer fuera."},
- "d1-5-3": {"en": "Tomorrow, I will go to town with my younger sister to have a meal.", "de": "Morgen gehe ich mit meiner jüngeren Schwester in die Stadt essen.", "it": "Domani vado in città a mangiare con mia sorella minore.", "fr": "Demain, je vais en ville manger avec ma petite sœur.", "es": "Mañana voy a la ciudad a comer con mi hermana menor."},
+ "d1-5-1": {"en": "I will go to town with my younger sister.", "de": "Ich gehe mit meiner jüngeren Schwester in die Stadt.", "it": "Vado in città con mia sorella minore.", "fr": "Je vais en ville avec ma petite sœur.", "es": "Voy a la ciudad con mi hermana menor."},
+ "d1-5-2": {"en": "I will go out for a meal with my younger sister.", "de": "Ich gehe mit meiner jüngeren Schwester essen.", "it": "Vado a mangiare con mia sorella minore.", "fr": "Je vais manger avec ma petite sœur.", "es": "Voy a comer fuera con mi hermana menor."},
+ "d1-5-3": {"en": "I will go to town with my younger sister to have a meal.", "de": "Ich gehe mit meiner jüngeren Schwester in die Stadt essen.", "it": "Vado in città a mangiare con mia sorella minore.", "fr": "Je vais en ville manger avec ma petite sœur.", "es": "Voy a la ciudad a comer con mi hermana menor."},
  "d2-ex-1": {"en": "I will go to a ramen shop.", "de": "Ich gehe in ein Ramen-Lokal.", "it": "Vado in un ristorante di ramen.", "fr": "Je vais dans un restaurant de ramen.", "es": "Voy a un restaurante de ramen."},
  "d2-ex-2": {"en": "I will eat lunch.", "de": "Ich esse zu Mittag.", "it": "Pranzo.", "fr": "Je déjeune.", "es": "Almuerzo."},
  "d2-ex-3": {"en": "I will go to a ramen shop to eat lunch.", "de": "Ich gehe in ein Ramen-Lokal, um dort zu Mittag zu essen.", "it": "Vado in un ristorante di ramen a pranzare.", "fr": "Je vais dans un restaurant de ramen pour déjeuner.", "es": "Voy a un restaurante de ramen a almorzar."},
  "d2-1-1": {"en": "I will go to a café.", "de": "Ich gehe ins Café.", "it": "Vado al bar.", "fr": "Je vais au café.", "es": "Voy a la cafetería."},
- "d2-1-2": {"en": "I will talk with a friend.", "de": "Ich rede mit einer befreundeten Person.", "it": "Parlo con una persona amica.", "fr": "Je parle avec un ami ou une amie.", "es": "Hablo con una amistad."},
+ "d2-1-2": {"en": "I will talk with a friend at a café.", "de": "Ich rede in einem Café mit einer befreundeten Person.", "it": "Parlo con una persona amica al bar.", "fr": "Je parle avec un ami ou une amie dans un café.", "es": "Hablo con una amistad en una cafetería."},
  "d2-1-3": {"en": "I will go to a café to talk with a friend.", "de": "Ich gehe ins Café, um mit einer befreundeten Person zu reden.", "it": "Vado al bar a parlare con una persona amica.", "fr": "Je vais au café parler avec un ami ou une amie.", "es": "Voy a la cafetería a hablar con una amistad."},
  "d2-2-1": {"en": "I will go to the movie theater.", "de": "Ich gehe ins Kino.", "it": "Vado al cinema.", "fr": "Je vais au cinéma.", "es": "Voy al cine."},
- "d2-2-2": {"en": "I will watch a movie.", "de": "Ich sehe mir einen Film an.", "it": "Guardo un film.", "fr": "Je regarde un film.", "es": "Veo una película."},
+ "d2-2-2": {"en": "I will watch a movie at the movie theater.", "de": "Ich sehe mir im Kino einen Film an.", "it": "Guardo un film al cinema.", "fr": "Je regarde un film au cinéma.", "es": "Veo una película en el cine."},
  "d2-2-3": {"en": "I will go to the movie theater to watch a movie.", "de": "Ich gehe ins Kino, um einen Film zu sehen.", "it": "Vado al cinema a vedere un film.", "fr": "Je vais au cinéma voir un film.", "es": "Voy al cine a ver una película."},
  "d2-3-1": {"en": "I will go to the pool.", "de": "Ich gehe ins Schwimmbad.", "it": "Vado in piscina.", "fr": "Je vais à la piscine.", "es": "Voy a la piscina."},
- "d2-3-2": {"en": "I will swim.", "de": "Ich schwimme.", "it": "Nuoto.", "fr": "Je nage.", "es": "Nado."},
+ "d2-3-2": {"en": "I will swim at the pool.", "de": "Ich schwimme im Schwimmbad.", "it": "Nuoto in piscina.", "fr": "Je nage à la piscine.", "es": "Nado en la piscina."},
  "d2-3-3": {"en": "I will go to the pool to swim.", "de": "Ich gehe ins Schwimmbad schwimmen.", "it": "Vado in piscina a nuotare.", "fr": "Je vais à la piscine nager.", "es": "Voy a la piscina a nadar."},
  "d2-4-1": {"en": "I will go to the library.", "de": "Ich gehe in die Bibliothek.", "it": "Vado in biblioteca.", "fr": "Je vais à la bibliothèque.", "es": "Voy a la biblioteca."},
- "d2-4-2": {"en": "I will borrow a book.", "de": "Ich leihe mir ein Buch aus.", "it": "Prendo in prestito un libro.", "fr": "J'emprunte un livre.", "es": "Pido prestado un libro."},
+ "d2-4-2": {"en": "I will borrow a book at the library.", "de": "Ich leihe mir in der Bibliothek ein Buch aus.", "it": "Prendo in prestito un libro in biblioteca.", "fr": "J’emprunte un livre à la bibliothèque.", "es": "Pido prestado un libro en la biblioteca."},
  "d2-4-3": {"en": "I will go to the library to borrow a book.", "de": "Ich gehe in die Bibliothek, um ein Buch auszuleihen.", "it": "Vado in biblioteca a prendere in prestito un libro.", "fr": "Je vais à la bibliothèque emprunter un livre.", "es": "Voy a la biblioteca a pedir prestado un libro."},
  "d3-q": {"en": "What did you come to Japan to do?", "de": "Wozu sind Sie nach Japan gekommen?", "it": "Che cosa è venuto/a a fare in Giappone?", "fr": "Qu’êtes-vous venu(e) faire au Japon ?", "es": "¿Qué vino a hacer a Japón?"},
  "d3-ex": {"en": "I came to see my family.", "de": "Ich bin gekommen, um meine Familie zu besuchen.", "it": "Sono venuto/a a trovare la mia famiglia.", "fr": "Je suis venu(e) voir ma famille.", "es": "Vine a ver a mi familia."},
@@ -89,7 +89,6 @@ W('散歩','さんぽ','さんぽ','sanpo','walk');
 W('散歩する','さんぽする','さんぽする','sanpo suru','take a walk',9);
 W('コンビニ','コンビニ','コンビニ','konbini','convenience store');
 W('アルバイト','アルバイト','アルバイト','arubaito','part-time job');
-W('あした','あした','あした','ashita','tomorrow');
 W('妹','いもうと','いもうと','imōto','younger sister');
 W('町','まち','まち','machi','town');
 W('ご飯','ごはん','ごはん','gohan','meal');
@@ -181,8 +180,8 @@ function normalizeToken(text, style, question) {
 }
 const models = {
  "d1-ex-1": "デパートに行きます。",
- "d1-ex-2": "買い物に行きます。",
- "d1-ex-3": "デパートに、買い物に行きます。",
+ "d1-ex-2": "かいものに行きます。",
+ "d1-ex-3": "デパートに、かいものに行きます。",
  "d1-1-1": "京都に行きます。",
  "d1-1-2": "旅行に行きます。",
  "d1-1-3": "京都に、旅行に行きます。",
@@ -195,31 +194,31 @@ const models = {
  "d1-4-1": "コンビニに行きます。",
  "d1-4-2": "アルバイトに行きます。",
  "d1-4-3": "コンビニに、アルバイトに行きます。",
- "d1-5-1": "あした、妹と、町に行きます。",
- "d1-5-2": "ご飯に行きます。",
- "d1-5-3": "あした、妹と、町に、ご飯に行きます。",
- "d2-ex-1": "ラーメン屋に行きます。",
- "d2-ex-2": "昼ご飯を食べます。",
- "d2-ex-3": "ラーメン屋に、昼ご飯を食べに行きます。",
+ "d1-5-1": "妹と、町に行きます。",
+ "d1-5-2": "妹と、ご飯に行きます。",
+ "d1-5-3": "妹と、町に、ご飯に行きます。",
+ "d2-ex-1": "ラーメンやに行きます。",
+ "d2-ex-2": "ひるごはんを食べます。",
+ "d2-ex-3": "ラーメンやに、ひるごはんを食べに行きます。",
  "d2-1-1": "喫茶店に行きます。",
- "d2-1-2": "友達と話します。",
+ "d2-1-2": "喫茶店で、友達と話します。",
  "d2-1-3": "喫茶店に、友達と話しに行きます。",
  "d2-2-1": "映画館に行きます。",
- "d2-2-2": "映画を見ます。",
+ "d2-2-2": "映画館で、映画を見ます。",
  "d2-2-3": "映画館に、映画を見に行きます。",
  "d2-3-1": "プールに行きます。",
- "d2-3-2": "泳ぎます。",
+ "d2-3-2": "プールで、泳ぎます。",
  "d2-3-3": "プールに、泳ぎに行きます。",
  "d2-4-1": "図書館に行きます。",
- "d2-4-2": "本を借ります。",
+ "d2-4-2": "図書館で、本を借ります。",
  "d2-4-3": "図書館に、本を借りに行きます。",
  "d3-q": "何をしに、日本に来ましたか。",
- "d3-ex": "家族に、会いに来ました。",
+ "d3-ex": "かぞくに、会いに来ました。",
  "d3-1": "スキーをしに、来ました。",
  "d3-2": "カメラを、買いに来ました。",
  "d3-3": "英語を、教えに来ました。",
  "d3-4": "ゲーム会社で、働きに来ました。",
- "d4-ex": "お父さんが、保育園に、子供を迎えに来ました。",
+ "d4-ex": "お父さんが、ほいくえんに、こどもをむかえに来ました。",
  "d4-1": "さっき、近所の人が、うちに、謝りに来ました。",
  "d4-2": "きのう、お姉さんが、引っ越しを、手伝いに来ました。",
  "d4-3": "おととい、弟が、お茶をしに来ました。",
@@ -240,19 +239,21 @@ const verbPurposes = {
 };
 const place = text => ({ text, destination:true });
 const phrase = text => ({ text });
-function stepCard(id, dest, destCues, purpose, purposeCues, action, modifiers = []) {
+function stepCard(id, dest, destCues, purpose, purposeCues, action, {companion, activityPlace=false} = {}) {
  const target = place(dest + 'に');
- const cue = action ? purposeCues : purpose === '散歩' ? ['散歩する'] : purposeCues;
+ const cue = purpose === '散歩' ? ['散歩する'] : purposeCues;
  const purposeText = phrase((action ? purpose + verbPurposes[action][2] : purpose) + 'に');
- const modifierCues = modifiers.length ? ['あした','妹'] : [];
- const combined = [...modifiers, target, purposeText];
- const orders = modifiers.length ? [[1,0,2,3],[0,1,3,2],[1,0,3,2]] : [[1,0]];
+ const companionParts = companion ? [phrase(words[companion].kanji+'と')] : [];
+ const companionCue = companion ? [companion] : [];
+ const actionParts = activityPlace ? [phrase(dest+'で'),phrase(purpose)] : [phrase(purpose)];
  return [
-  {id:id+'-1', step:1, motion:'go', parts:[...modifiers,target], cueIds:[...modifierCues,...destCues,'行く'],
-   orders:modifiers.length ? [[1,0,2]] : []},
-  {id:id+'-2', step:2, motion:action ? null : 'go', action, parts:[action ? phrase(purpose) : purposeText],
-   cueIds:[...cue,...(action ? [action] : ['行く'])]},
-  {id:id+'-3', step:3, motion:'go', parts:combined, cueIds:[...modifierCues,...destCues,...cue,...(action?[action]:[]),'行く'], orders}
+  {id:id+'-1', step:1, motion:'go', parts:[...companionParts,target], cueIds:[...companionCue,...destCues,'行く'],
+   orders:companion?[[1,0]]:[]},
+  {id:id+'-2', step:2, motion:action ? null : 'go', action, parts:action?actionParts:[...companionParts,purposeText],
+   cueIds:[...companionCue,...(activityPlace?destCues:[]),...cue,action||'行く'], orders:companion?[[1,0]]:[]},
+  {id:id+'-3', step:3, motion:'go', parts:[...companionParts,target,purposeText],
+   cueIds:[...companionCue,...destCues,...cue,...(action?[action]:[]),'行く'],
+   orders:companion?[[0,2,1],[1,0,2]]:[[1,0]]}
  ];
 }
 const firstCards = [
@@ -261,14 +262,14 @@ const firstCards = [
  stepCard('d1-2','海',['海'],'デート',['デート']),
  stepCard('d1-3','公園',['公園'],'散歩',['散歩']),
  stepCard('d1-4','コンビニ',['コンビニ'],'アルバイト',['アルバイト']),
- stepCard('d1-5','町',['町'],'ご飯',['ご飯'],null,[phrase('あした'),phrase('妹と')])
+ stepCard('d1-5','町',['町'],'ご飯',['ご飯'],null,{companion:'妹'})
 ];
 const secondCards = [
  stepCard('d2-ex','ラーメン屋',['ラーメン屋'],'昼ご飯を',['昼ご飯'],'食べる'),
- stepCard('d2-1','喫茶店',['喫茶店'],'友達と',['友達'],'話す'),
- stepCard('d2-2','映画館',['映画館'],'映画を',['映画'],'見る'),
- stepCard('d2-3','プール',['プール'],'',[],'泳ぐ'),
- stepCard('d2-4','図書館',['図書館'],'本を',['本'],'借りる')
+ stepCard('d2-1','喫茶店',['喫茶店'],'友達と',['友達'],'話す',{activityPlace:true}),
+ stepCard('d2-2','映画館',['映画館'],'映画を',['映画'],'見る',{activityPlace:true}),
+ stepCard('d2-3','プール',['プール'],'',[],'泳ぐ',{activityPlace:true}),
+ stepCard('d2-4','図書館',['図書館'],'本を',['本'],'借りる',{activityPlace:true})
 ];
 function pastRow(id, motion, parts, cueIds, options = {}) {
  return { id, motion, past:true, parts, cueIds:[...cueIds,move[motion].cue], ...options };
@@ -285,7 +286,7 @@ const thirdCards = [
 ];
 const fourthExample = [
  pastRow('d4-ex','come',[phrase('お父さんが'),place('保育園に'),phrase('子供を迎えに')],['お父さん','保育園','子供','迎える'],
-  {highlight:'迎えに',orders:[[0,2,1],[1,0,2]]})
+  {highlight:'むかえに',orders:[[0,2,1],[1,0,2]]})
 ];
 const fourthCards = [
  pastRow('d4-1','come',[phrase('さっき'),phrase('近所の人が'),{...place('うちに'),alternate:'家に'},phrase('謝りに')],
@@ -306,7 +307,10 @@ const fourthCards = [
 const sections = [
  { examples:firstCards[0], cards:firstCards.slice(1) },
  { examples:secondCards[0], cards:secondCards.slice(1) },
- { examples:thirdExample, cards:thirdCards.map(row=>[row]) },
+ { examples:thirdExample, cards:thirdCards.map(answer=>[
+   {...thirdExample[0],id:answer.id+'-q',modelKey:'d3-q'},
+   {...answer,kind:'A'}
+ ]) },
  { examples:fourthExample, cards:fourthCards.map(row=>[row]) }
 ].map((section,index)=>({
  ...section, title:'Drill '+(index+1)+': '+P76_TRANSLATIONS['d'+(index+1)+'-heading'].en,
@@ -322,9 +326,10 @@ function rowEnding(spec, style) {
  return form+(style==='casual'?'よ。':'。');
 }
 function modelFor(spec,style) {
- if(style==='formal') return models[spec.id];
+ const model=models[spec.modelKey||spec.id];
+ if(style==='formal') return model;
  const formalEnding = rowEnding(spec,'formal');
- return models[spec.id].slice(0,-formalEnding.length)+rowEnding(spec,style);
+ return model.slice(0,-formalEnding.length)+rowEnding(spec,style);
 }
 function partOptions(part, style) {
  const texts = [part.text];
@@ -358,7 +363,7 @@ function makeRow(spec,style=speechStyle) {
  const text = modelFor(spec,style);
  const hira = displayKana(text);
  STTDisplay.register(text,hira);
- return {...spec,style,text,hira,translationKey:spec.id,answerRule:{accepted:answerCandidates(spec,style,text)}};
+ return {...spec,style,text,hira,translationKey:spec.modelKey||spec.id,answerRule:{accepted:answerCandidates(spec,style,text)}};
 }
 function rowsFor(index) {
  return sections[index].cards.map(card=>card.map(spec=>makeRow(spec)));
@@ -1130,7 +1135,7 @@ function exampleModel(row) {
   const target = stem+'に';
   const index = text.indexOf(target);
   const prefix = escape(text.slice(0,index)).replace('に',highlightGrammar('に'));
-  return prefix+' 【たべます → '+highlightGrammar(stem)+'<del>ます</del>'+highlightGrammar('に')+
+  return prefix+' 【'+highlightGrammar(stem)+'<del>ます</del>'+highlightGrammar('に')+
    '】 '+escape(text.slice(index+target.length));
  }
  if(row.id.startsWith('d1-ex-')||row.id==='d2-ex-1'){
@@ -1319,7 +1324,7 @@ function render(){
   group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;
- tr.dataset.step=r.step||'';if(!ri&&si>=2){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ tr.dataset.step=r.step||'';if(!ri){const n=node('td','drill-number-cell',String(index+1));n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P76_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);observeExamples(root);ConversationDisplay.format();renderEnglishCuePanel();sync();
 }
