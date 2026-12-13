@@ -1207,8 +1207,7 @@ function addExample(root,si){
     cue.append(part);
    });
   }else if(r.id==='d2-ex-3'){
-   [r.cueIds.slice(0,2),r.cueIds.slice(2)].forEach((cueIds,index)=>{
-    if(index)cue.append(node('span','p76-cue-divider',hintMode==='paren'?' ':' / '));
+   [r.cueIds.slice(0,2),r.cueIds.slice(2)].forEach(cueIds=>{
     const part=node('span','p76-cue-part');
     part.innerHTML=cues({...r,cueIds});
     cue.append(part);
