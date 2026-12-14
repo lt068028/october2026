@@ -2029,7 +2029,7 @@ function practice2ShowNotice(resultSpan, message) {
     function renderPeopleChoosing(container) {
         const relationshipSet=practice2State.peopleConversationSet===1;
         const objects=PracticeNext.people.map((o,i)=>({...o,zone:['A','B','far'][i]}));
-        panel(container,'Drill 4: どの＋Noun / だれ for people','');
+        panel(container,'Drill 4: だれ for people, instead of どれ for object','');
         const instruction=container.lastElementChild.querySelector('.info-panel-desc');
         instruction.append(document.createTextNode('💡Use '),node('strong','grammar-highlight','だれ'),document.createTextNode(' to ask who a person is.'));
         setButtons(container,['Set 1','Set 2'],'peopleConversationSet');
@@ -3584,7 +3584,7 @@ const headers22 = {
     1: 'Practice 2.2 — Drill 1: この・その・あの＋Noun — この・その・あの・どの',
     2: 'Practice 2.2 — Drill 2: いくらですか — この・その・あの・どの',
     3: 'Practice 2.2 — Drill 3: どの＋Noun — この・その・あの・どの',
-    4: 'Practice 2.2 — Drill 4: どの人ですか？だれですか？ — この・その・あの・どの',
+    4: 'Practice 2.2 — Drill 4: だれ for people, instead of どれ for object — この・その・あの・どの',
     5: 'Practice 2.2 — Drill 5: どの＋Noun / どれ for objects — この・その・あの・どの'
 };
 
