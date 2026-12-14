@@ -1423,6 +1423,41 @@ for (const style of ['formal', 'informal', 'casual']) {
     return { unit: ctx.window.__p2Unit, makeEl, byId };
   }
 
+  {
+    const {unit} = loadPractice2InVm('practice1.2.js', '1.2', '    renderAll = function() {\n        if (busy()) return;',
+      '{ practice2State, answerContext, classifyAnswer, practice2SavedDiff, practice2SavedStatus, setStyle: s => { speechStyle = s; } }');
+    const key = 'p2_drill1_a_0';
+    const views = unit.practice2State.views = {[key]: {negative: true, question: false}};
+    unit.practice2State.replyReferences = {[key]: () => ['わたしは学生じゃないです。']};
+    const no = unit.answerContext(key, 'いいえ、学生じゃないです。');
+    const judgment = (raw, context) => unit.classifyAnswer(raw, context)?.judgment;
+    for (const raw of ['学生ではありません','いいや、学生じゃないです','わたしは学生じゃないです']) {
+      check(judgment(raw, no) === 'accepted', `P1.2 Formal negative accepts ${raw}`);
+    }
+    for (const word of ['いいえ','いいや','いや','ううん']) {
+      check(judgment(word, no) === 'incomplete', `P1.2 standalone ${word} is incomplete`);
+    }
+    check(judgment('はい、学生じゃないです', no) === 'mismatch', 'P1.2 rejects contrary polarity');
+    check(judgment('ううん、学生じゃないです', no) === 'mismatch', 'P1.2 Formal rejects Casual response word');
+    check(judgment('えーと、', no) === undefined, 'P1.2 filler-only speech has no judgment');
+    check(judgment('えーと、学生じゃないです', no) === 'accepted', 'P1.2 accepts a valid response with a leading filler');
+    check(judgment('学生じゃないです？', no) === 'mismatch', 'P1.2 rejects ？ in a statement');
+    const diff = unit.practice2SavedDiff('えーと、学生じゃないです？', no);
+    check(diff.redIndexes.size === 1 && diff.redIndexes.has(diff.chars.length - 1), 'P1.2 highlights the extra question mark with neutral filler');
+    views.q = {question: true};
+    unit.setStyle('informal');
+    const question = unit.answerContext('q', '専攻は何？');
+    for (const raw of ['専攻はなん','専攻は何？','専攻は何?','専攻は何か？']) {
+      check(judgment(raw, question) === 'accepted', `P1.2 Informal question variant ${raw}`);
+    }
+    unit.setStyle('casual');
+    const casualQ = unit.answerContext('q', '専攻、何？');
+    for (const raw of ['専攻、何か？','専攻、何よ？']) {
+      check(judgment(raw, casualQ) === 'mismatch', `P1.2 Casual question rejects ${raw}`);
+    }
+    check(unit.practice2SavedStatus({isCorrect:false}) === 'mismatch', 'P1.2 restores legacy binary mismatches');
+  }
+
   // (a) P2.1 Dr1 Set 2 — clause-1 final particles よ/ね/よね
   {
     const { unit, makeEl } = loadPractice2InVm(

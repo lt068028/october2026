@@ -129,7 +129,7 @@ function ok(val, label) {
         const expectedHeader1 = 'Practice 1.2 — Drill 1: Yes/No Questions — N₁はN₂ですか — 2026-11-15';
         ok(copiedTexts[0].startsWith(expectedHeader1), 'Drill 1 header correct');
         ok(copiedTexts[0].includes('1. Q: ✅ スミスさんはがくせいですか'), 'Drill 1 Q entry correct');
-        ok(copiedTexts[0].includes('1. A: ❌ はい、がくせいです'), 'Drill 1 A entry correct with cross mark');
+        ok(copiedTexts[0].includes('1. A: 🔥 はい、がくせいです'), 'Drill 1 A entry correct with cross mark');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -155,7 +155,7 @@ function ok(val, label) {
         await copyButtons.nth(1).click();
         const copied2 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader2 = 'Practice 1.2 — Drill 2: Wh-Questions — N₁はN₂ですか — 2026-11-15';
-        ok(copied2.startsWith(expectedHeader2), 'Drill 2 header correct');
+        ok(copied2.startsWith(expectedHeader1) && copied2.includes('\n\n' + expectedHeader2), 'Drill 2 copies Drill 1 then Drill 2');
         ok(copied2.includes('1. Q: ✅ ともだちのせんこうはなんですか'), 'Drill 2 Q entry correct');
         ok(copied2.includes('1. A: ✅ にほんごです'), 'Drill 2 A entry correct');
 
@@ -170,6 +170,24 @@ function ok(val, label) {
             practice2SyncRecordingUI();
         });
         eq(await copyButtons.nth(0).isEnabled(), true, 'Button re-enabled after recording ends');
+
+        await page.evaluate(() => {
+            practice2State.savedResults = {
+                p2_drill1_q_0: {rawTranscript: 'えーと、これはですか？', status: 'mismatch', style: 'formal',
+                    question: true, acceptedTexts: ['これはペンですか？', 'これはペンですか']},
+                p2_drill1_a_0: {rawTranscript: 'いいえ', status: 'incomplete'},
+                p2_drill1_q_1: {rawTranscript: 'えーと、', status: 'mismatch'},
+                p2_drill2_ともだち_q: {rawTranscript: '音声のみ', audioOnly: true}
+            };
+            practice2SyncRecordingUI();
+        });
+        eq(await copyButtons.nth(1).isDisabled(), true, 'An earlier Drill does not enable the empty Drill 2');
+        eq(await copyButtons.nth(1).evaluate(button => getComputedStyle(button).cursor), 'default', 'Disabled Copy cursor');
+        await copyButtons.nth(0).click();
+        const staged = await page.evaluate(() => window.copied.at(-1));
+        ok(staged.includes('🔥 えーと、これは＿ですか？'), 'Copy keeps raw filler and question mark and marks the missing word');
+        ok(staged.includes('👣 いいえ'), 'Copy uses saved Incomplete marker');
+        ok(!staged.includes('2. Q:'), 'Copy excludes the filler-only row');
 
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy12.cjs passed (${checks} checks)`);

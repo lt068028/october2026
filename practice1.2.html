@@ -10,6 +10,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261127-p12-guide">
     <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
+    <style>
+      .practice12-page .p12-incomplete-mark {
+        display: inline-flex; vertical-align: middle; margin-inline-end: .3em;
+        color: var(--status-incomplete-color, #8064B0);
+      }
+      body.site-scale.practice12-page button.is-playing {
+        box-sizing: border-box; width: var(--p21-play-width); height: var(--p21-play-height);
+        min-width: var(--p21-play-width); flex: none;
+        display: inline-grid; place-items: center; color: var(--text-primary);
+      }
+    </style>
 </head>
 <body class="site-scale practice12-page">
 
@@ -296,7 +307,7 @@
     <script src="question-indicator.js?v=20261111-qa-allpages"></script>
     <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
     <script src="feedback-status-icons.js?v=20261112-allpages"></script>
-    <script src="practice1.2.js?v=20261127-p12-guide"></script>
+    <script src="practice1.2.js?v=p12-three-stage"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261127-p12-guide"></script>
     <script src="content-layout.js?v=20261111-ms-fluent"></script>
