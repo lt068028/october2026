@@ -132,8 +132,8 @@ const PAGE_PROFILES = {
     ...lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'),
     playbackMode: 'toggle-playing'
   },
-  'practice2.2.html': lesson2Profile(10, 54, '.p22-conversation-line > button', 'p22-copy-button'),
-  'practice2.3.html': lesson2Profile(8, 55, '.p23-example-audio > button', 'p23-copy-button'),
+  'practice2.2.html': { ...lesson2Profile(10, 54, '.p22-conversation-line > button', 'p22-copy-button'), playbackMode: 'toggle-playing' },
+  'practice2.3.html': { ...lesson2Profile(8, 55, '.p23-example-audio > button', 'p23-copy-button'), playbackMode: 'toggle-playing' },
   'practice0.0.html': {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
@@ -934,14 +934,43 @@ async function runPageCheck(browser, port, pageFile) {
       const complete = window.__mock.speaks.length === 8 && !button.disabled;
       button.click();
       const interrupted = window.__mock.lastUtterance;
+      button.click();
       single.click();
       const before = window.__mock.speaks.length;
       interrupted?._emit('end');
-      const staleIgnored = before === window.__mock.speaks.length && !button.disabled && single.disabled;
+      const staleIgnored = before === window.__mock.speaks.length && !button.classList.contains('is-playing') && single.classList.contains('is-playing');
       window.__mock.lastUtterance?._emit('end');
       return { complete, staleIgnored };
     });
     check(call.complete && call.staleIgnored, `Full call playback/interruption: ${JSON.stringify(call)}`);
+  }
+
+  if (/^practice2\.[23]\.html$/u.test(pageFile)) {
+    for (const width of [600, 700, 701, 1440]) {
+      await page.setViewportSize({width, height: 1000});
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({colorScheme});
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        const issues = await page.locator('.example-box .lesson2-translated-model').evaluateAll(models => models.flatMap(model => {
+          const translation = model.querySelector(':scope > .translation-control');
+          const body = model.firstElementChild;
+          if (!translation || !body) return ['missing model or translation'];
+          const control = translation.getBoundingClientRect();
+          const bounds = model.getBoundingClientRect();
+          const text = body.getBoundingClientRect();
+          const host = model.closest('.p22-conversation-line, .p23-model-answer, .p23-model-intro, .p21-model-line');
+          const hostBounds = host?.getBoundingClientRect();
+          if (Math.abs(bounds.right - control.right) > 1 || text.right > control.left + 1
+              || control.right > innerWidth + 1 || (hostBounds && Math.abs(hostBounds.right - control.right) > 4.5)) {
+            return [JSON.stringify({right:control.right, model:bounds.right, host:hostBounds?.right, text:text.right, left:control.left})];
+          }
+          return [];
+        }));
+        check(!issues.length, `Example translation at ${width}px/${colorScheme}: ${issues.join(', ')}`);
+      }
+    }
+    await page.setViewportSize({width: 1440, height: 1000});
+    await page.emulateMedia({colorScheme: 'light'});
   }
 
   // =========================================================================
@@ -1089,7 +1118,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
   } else {
     // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
-    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81 }) => {
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81, isP2Next }) => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       let relayCalls = 0;
       const origRelay = window.DrillAudio.playRelay;
@@ -1156,6 +1185,15 @@ async function runPageCheck(browser, port, pageFile) {
 
         // (A) Short 1-line valid STT on row0
         await recordRow(row0, 'テストをします', true);
+        if (isP2Next) {
+          const key = row0.dataset.speakerRecordingKey;
+          const saved = practice2State.savedResults[key];
+          const url = practice2State.audioUrls[key];
+          await recordRow(row0, 'えーと、', false);
+          if (!saved || !url || practice2State.savedResults[key] !== saved || practice2State.audioUrls[key] !== url) {
+            throw new Error('Filler-only re-recording changed the saved answer or recording URL');
+          }
+        }
         const trCtrl = row0.querySelector('.translation-control');
         let transMenuOpened = null;
         let transTipText = '';
@@ -1217,11 +1255,11 @@ async function runPageCheck(browser, port, pageFile) {
         if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
         window.DrillAudio.playRelay = origRelay;
       }
-    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html' });
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html', isP2Next: /^practice2\.[23]\.html$/u.test(pageFile) });
   }
 
-  if (pageFile === 'practice2.1.html') {
-    const playback = await page.evaluate(() => {
+  if (/^practice2\.[123]\.html$/u.test(pageFile)) {
+    const playback = await page.evaluate(exListen => {
       const mock = window.__mock;
       const row = document.querySelector('[data-check-page-role="short-and-empty"]');
       const key = row.dataset.speakerRecordingKey;
@@ -1229,8 +1267,8 @@ async function runPageCheck(browser, port, pageFile) {
       const listen = view.listenBtn;
       const recorded = () => view.resultSpan.querySelector('.play-recording-btn');
       const control = view.translation;
-      const example = document.querySelector('.p21-which-model-line > button');
-      const exampleControl = example.closest('.p21-which-model-line').querySelector('.translation-control');
+      const example = document.querySelector(exListen);
+      const exampleControl = example.closest('.p21-which-model-line, .p22-conversation-line, .p21-model-line').querySelector('.translation-control');
       const speakers = () => [...document.querySelectorAll('.is-speaking')];
       const stopIcon = button => Boolean(button?.querySelector('svg.fluent-icon-stop[width="24"]:not(.fluent-icon-filled)'));
       const inspect = (button, translation) => {
@@ -1293,10 +1331,10 @@ async function runPageCheck(browser, port, pageFile) {
       const relayRestored = !stopIcon(listen) && !stopIcon(recorded()) && !speakers().length;
       isAutoPlay = priorAuto;
       mock.holdAudio = false;
-      return {exampleOK,exampleSameSize,exampleSize,examplePlayingSize,exampleRestored,modelOK,modelRestored,savedOK,savedRestored,relayModelOK,relayRecordingOK,relayRestored};
-    });
+      return {exampleOK,exampleSameSize,exampleSize,examplePlayingSize,exampleRestored,modelOK,modelRestored,savedOK,savedRestored,relayModelOK,relayRecordingOK,relayRestored,remainingSpeakers:speakers().map(element=>element.className),remainingStops:[stopIcon(listen),stopIcon(recorded())]};
+    }, profile.selectors.exListen);
     for (const [name, result] of Object.entries(playback)) {
-      if (typeof result === 'boolean') check(result, `P2.1 translation and playback ${name}: ${JSON.stringify(playback)}`);
+      if (typeof result === 'boolean') check(result, `Lesson 2 translation and playback ${name}: ${JSON.stringify(playback)}`);
     }
     metrics.p21Playback = playback;
   }

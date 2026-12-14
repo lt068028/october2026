@@ -143,7 +143,7 @@ function ok(val, label) {
         const expectedHeader1 = 'Practice 2.3 — Drill 1: From X’s point of view — ここ・そこ・あそこ・どこ — 2026-11-15';
         ok(copiedTexts[0].startsWith(expectedHeader1), 'Drill 1 header correct');
         ok(copiedTexts[0].includes('1. ✅ ここは日本です'), 'Drill 1 entry 1 correct without speaker prefix');
-        ok(copiedTexts[0].includes('2. ❌ そこはイギリスです'), 'Drill 1 entry 2 correct with cross mark');
+        ok(copiedTexts[0].includes('2. 🔥 そこはイギリスです'), 'Drill 1 entry 2 correct with cross mark');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -169,7 +169,7 @@ function ok(val, label) {
         await copyButtons.nth(1).click();
         const copied2 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader2 = 'Practice 2.3 — Drill 2: Where? — ここ・そこ・あそこ・どこ — 2026-11-15';
-        ok(copied2.startsWith(expectedHeader2), 'Drill 2 header correct');
+        ok(copied2.startsWith(expectedHeader1) && copied2.includes(expectedHeader2) && !copied2.includes('Drill 3:'), 'Drill 2 includes exactly the preceding Drill 1 block');
         ok(copied2.includes('1. Q: ✅ Yさんはどこですか'), 'Drill 2 Q entry correct');
         ok(copied2.includes('1. A: ✅ としょかんです'), 'Drill 2 A entry correct');
 
@@ -177,7 +177,7 @@ function ok(val, label) {
         await copyButtons.nth(2).click();
         const copied3 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader3 = 'Practice 2.3 — Drill 3: Ask and answer — ここ・そこ・あそこ・どこ — 2026-11-15';
-        ok(copied3.startsWith(expectedHeader3), 'Drill 3 header correct');
+        ok(copied3.startsWith(expectedHeader1) && copied3.indexOf(expectedHeader2) > 0 && copied3.indexOf(expectedHeader3) > copied3.indexOf(expectedHeader2), 'Drill 3 includes Drill 1 and 2 in order');
         ok(copied3.includes('1. Q: ✅ そこはどこですか'), 'Drill 3 Q entry correct');
         ok(copied3.includes('1. A: ✅ フランスです'), 'Drill 3 A entry correct');
 
@@ -192,6 +192,24 @@ function ok(val, label) {
             practice2SyncRecordingUI();
         });
         eq(await copyButtons.nth(0).isEnabled(), true, 'Button re-enabled after recording ends');
+
+        await page.evaluate(() => {
+            Object.assign(practice2State.savedResults, {
+                p23_describe_s0_0: {rawTranscript: 'ここは', status: 'incomplete', isCorrect: false},
+                p23_describe_s0_1: {
+                    rawTranscript: 'えーと、そこはです。', status: 'mismatch', style: 'formal',
+                    acceptedTexts: ['そこはイギリスです。']
+                },
+                p23_describe_s0_2: {rawTranscript: 'あのー、', status: 'mismatch'},
+                p23_describe_cities_0: {rawTranscript: '選んでいないセット', status: 'accepted'}
+            });
+            practice2SyncRecordingUI();
+        });
+        await copyButtons.nth(1).click();
+        const staged = await page.evaluate(() => window.copied.at(-1));
+        ok(staged.includes('1. 👣 ここは'), 'Cumulative output includes the saved Incomplete marker');
+        ok(staged.includes('2. 🔥 えーと、そこは＿です。'), 'Mismatch keeps raw filler and inserts the gap before です');
+        ok(!staged.includes('あのー') && !staged.includes('選んでいないセット'), 'Copy excludes filler-only results and inactive P2.3 sets');
 
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy23.cjs passed (${checks} checks)`);

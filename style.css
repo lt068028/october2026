@@ -8274,3 +8274,41 @@ body.site-scale .recording-controls > .recording-result > .result-main-row:has(>
 :is(.practice21-page, [data-practice="2.2"], [data-practice="2.3"]) .recording-result > .translation-control {
     margin-inline-start: 4px;
 }
+
+
+/* Practice 2.2 and 2.3 keep the Example translation on the model row. */
+:is([data-practice="2.2"], [data-practice="2.3"]) .example-box .lesson2-translated-model {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+}
+
+:is([data-practice="2.2"], [data-practice="2.3"]) .example-box .lesson2-translated-model > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+:is([data-practice="2.2"], [data-practice="2.3"]) .example-box .lesson2-translated-model > .translation-control {
+    margin-inline-start: auto;
+    flex: none;
+}
+
+.practice-next-page .p21-incomplete-mark {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-end: .3em;
+    color: var(--status-incomplete-color, #8064B0);
+}
+
+body.site-scale.practice-next-page button.is-playing {
+    box-sizing: border-box;
+    width: var(--p21-play-width);
+    height: var(--p21-play-height);
+    min-width: var(--p21-play-width);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-primary);
+}

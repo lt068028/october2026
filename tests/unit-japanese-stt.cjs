@@ -1525,7 +1525,7 @@ for (const style of ['formal', 'informal', 'casual']) {
       'practice2-next.js',
       '2.2',
       'renderAll = function() {',
-      '{ practice2State, matches, renderPeopleChoosing, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+      '{ practice2State, answerContext, classifyAnswer, renderPeopleChoosing, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
     );
     let lastStyle22 = null;
     const evalP22 = (style, key, raw) => {
@@ -1538,8 +1538,7 @@ for (const style of ['formal', 'informal', 'casual']) {
         unit.practice2State.replyReferences = {};
         unit.renderPeopleChoosing(makeEl('div'));
       }
-      const refs = unit.practice2State.replyReferences[key]();
-      return refs.some(ref => unit.matches(raw, ref, style));
+      return unit.classifyAnswer(raw, unit.answerContext(key))?.judgment === 'accepted';
     };
     for (const [style, key, raw, expected] of [
       // Item 0 (弟 / younger brother, answerer=B, zone=B -> この人) — omitted & with negative response word
@@ -1568,13 +1567,35 @@ for (const style of ['formal', 'informal', 'casual']) {
     }
   }
 
+  // P2.2 common status, saved punctuation and raw STT.
+  {
+    const {unit} = loadPractice2InVm('practice2-next.js', '2.2', 'renderAll = function() {',
+      '{ classifyAnswer, practice2SavedDiff }');
+    const informal = {style: 'informal', question: false, acceptedTexts: ['これは本だ。']};
+    const question = {style: 'informal', question: true, acceptedTexts: ['これは何？', 'これは何', 'これは何か？', 'これは何か']};
+    const casual = {...question, style: 'casual', acceptedTexts: ['これは何？', 'これは何']};
+    const status = (raw, context) => unit.classifyAnswer(raw, context)?.judgment;
+    for (const word of ['いいえ','いいや','いや','ううん']) {
+      check(status(word, informal) === 'incomplete', `P2.2 standalone ${word} is incomplete`);
+    }
+    check(status('えーと、', informal) === undefined, 'P2.2 filler only has no judgment');
+    check(status('えーと、これは本だ。', informal) === 'accepted', 'P2.2 leading filler is comparison-only');
+    check(status('これは本だ？', informal) === 'mismatch', 'P2.2 statement rejects extra question mark');
+    const diff = unit.practice2SavedDiff('これは本だ？', informal);
+    check(diff.redIndexes.has(diff.chars.indexOf('？')), 'P2.2 extra question mark is highlighted');
+    check(status('これは何か？', question) === 'accepted', 'P2.2 registered Informal question allows か');
+    check(status('これは何', question) === 'accepted', 'P2.2 question permits STT without punctuation');
+    check(status('これは何か？', casual) === 'mismatch', 'P2.2 Casual question rejects か');
+    check(status('これは何よ？', casual) === 'mismatch', 'P2.2 Casual question rejects よ');
+  }
+
   // (c) P2.3 Dr1 Set 3 — clause-1 final particles よ/ね/よね (incl. item 2 も-construction)
   {
     const { unit } = loadPractice2InVm(
       'practice2-next.js',
       '2.3',
       'renderAll = function() {',
-      '{ practice2State, matches, renderCitySections, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
+      '{ practice2State, answerContext, classifyAnswer, renderCitySections, setStyle: s => { speechStyle = s; }, setScript: s => { scriptMode = s; } }'
     );
     let lastStyle23 = null;
     const evalP23 = (style, key, raw) => {
@@ -1587,8 +1608,7 @@ for (const style of ['formal', 'informal', 'casual']) {
         unit.practice2State.replyReferences = {};
         unit.renderCitySections();
       }
-      const refs = unit.practice2State.replyReferences[key]();
-      return refs.some(ref => unit.matches(raw, ref, style));
+      return unit.classifyAnswer(raw, unit.answerContext(key))?.judgment === 'accepted';
     };
     // Item 0: reply=A, object=カバン (zone A -> ここ), wrongPlace=far (あそこ)
     // Item 2: reply=A, object=ノート (zone far -> あそこ), wrongPlace=A (ここ), supports も-construction
@@ -1596,7 +1616,7 @@ for (const style of ['formal', 'informal', 'casual']) {
       ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですよ。ここです。', true],
       ['formal', 'p23_where_d1_s2_0_r', 'いいえ、あそこじゃないですね。かばんはここです。', true],
       ['formal', 'p23_where_d1_s2_0_r', 'あそこじゃありませんよね。ここです。', true],
-      ['informal', 'p23_where_d1_s2_0_r', 'あそこじゃないね。ここだ。', true],
+      ['informal', 'p23_where_d1_s2_0_r', 'あそこじゃないね。ここだ。', false],
       ['casual', 'p23_where_d1_s2_0_r', 'ううん、あそこじゃないよね。ここだよ。', true],
       ['formal', 'p23_where_d1_s2_2_r', 'いいえ、ここじゃないですね。ノートもあそこです。', true],
       ['casual', 'p23_where_d1_s2_2_r', 'ここじゃないよね。ノートもあそこだよ。', true],

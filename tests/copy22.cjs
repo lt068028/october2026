@@ -203,7 +203,7 @@ function ok(val, label) {
         ok(copiedTexts[0].startsWith(expectedHeader1), 'Drill 1 header correct');
         ok(copiedTexts[0].includes('1. Y: ✅ そのかばんは三千円です'), 'Drill 1 entry 1 correct with Y speaker');
         ok(copiedTexts[0].includes('2. X: ✅ このかばんは千円です'), 'Drill 1 entry 2 correct with X speaker');
-        ok(copiedTexts[0].includes('3. Y: ❌ あのかばんは四千円です'), 'Drill 1 entry 3 correct with Y speaker and cross mark');
+        ok(copiedTexts[0].includes('3. Y: 🔥 あのかばんは四千円です'), 'Drill 1 entry 3 correct with Y speaker and cross mark');
         ok(copiedTexts[0].endsWith('1. Y: ✅ その時計は三千円です'), 'Drill 1 includes the nonselected set');
         eq(copiedTexts[0].split('\n').length, 5, 'Drill 1 includes both sets once');
 
@@ -237,7 +237,7 @@ function ok(val, label) {
                 '1. Q: ✅ その人はだれですか', '1. A: ✅ メアリーさんです', '1. Q: ✅ その人はだれの先生ですか', '3. A: ✅ スーさんのクラスメートです'].join('\n'),
             ['Practice 2.2 — Drill 5: どの＋Noun / どれ for objects — この・その・あの・どの — 2026-11-15',
                 'Adjectives', '1. Q: ✅ えーと Xさんの傘は、どの傘ですか？', '1. A: ✅ あの傘です。',
-                'Pronouns', '2. Q: ✅ Yさんの傘はどれですか。', '2. A: ❌ それです'].join('\n')
+                'Pronouns', '2. Q: ✅ Yさんの傘はどれですか。', '2. A: 🔥 それです'].join('\n')
         ];
         for (let drill = 2; drill <= 5; drill++) {
             await copyButtons.nth(drill - 1).click();
