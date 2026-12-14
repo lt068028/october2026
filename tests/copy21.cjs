@@ -266,6 +266,31 @@ function ok(val, label) {
             copied1Set2.replace('これはペンです','えーと、これはペンです。'),
             'Copy retains valid raw filler and excludes filler-only results from both recording and legacy storage');
 
+        await page.evaluate(() => {
+            practice2State.savedResults = {
+                p21_d1_s0_A_1: {rawTranscript: 'えーと、', status: 'mismatch'}
+            };
+            delete practice2State.audioUrls.p21_d1_s0_A_0;
+            practice2SyncRecordingUI();
+        });
+        eq(await copyButtons.nth(0).isDisabled(), true, 'A restored filler-only result does not enable Copy');
+        await recordTranscript('えーと、');
+        eq(await snapshot(), {saved: undefined, url: undefined}, 'A first filler-only recording saves neither a judgment nor an audio URL');
+        eq(await copyButtons.nth(0).isDisabled(), true, 'A first filler-only recording does not enable Copy');
+        for (const mark of ['？', '?']) {
+            await page.evaluate(mark => {
+                practice2State.savedResults.p21_d1_s1_q_0 = {
+                    rawTranscript: 'えーと、これはですか' + mark,
+                    status: 'mismatch', style: 'formal', question: true,
+                    acceptedTexts: ['これはペンですか？', 'これはペンですか']
+                };
+                practice2SyncRecordingUI();
+            }, mark);
+            await copyButtons.nth(0).click();
+            ok((await page.evaluate(() => window.copied.at(-1))).includes('🔥 えーと、これは＿ですか' + mark),
+                'Copy keeps the raw question mark and inserts the gap at the missing word');
+        }
+
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy21.cjs passed (${checks} checks)`);
     } finally {

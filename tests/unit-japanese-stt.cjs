@@ -1517,6 +1517,10 @@ for (const style of ['formal', 'informal', 'casual']) {
       const diff=unit.practice2SavedDiff(raw,informalStatement);
       check(diff.redIndexes.has(diff.chars.length-1),'P2.1 diff marks the extra question mark');
     }
+    const withFiller = unit.practice2SavedDiff('えーと、これは本だ？', informalStatement);
+    check(withFiller.redIndexes.size === 1 && withFiller.redIndexes.has(withFiller.chars.length - 1),
+      'P2.1 diff keeps the leading filler neutral and highlights the extra question mark');
+
   }
 
   // (b) P2.2 人物関係 Set 2 (items 1-2) — response-word omission + polarity guard

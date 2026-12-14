@@ -1947,11 +1947,15 @@ function practice2DiffReading(text) {
 }
 
 function practice2DiffTokens(text, style, question) {
-    const chars = Array.from(String(text ?? "").normalize("NFKC"));
+    const normalized = String(text ?? "").normalize("NFKC");
+    const chars = Array.from(normalized);
+    // Keep transcript coordinates while omitting leading fillers from the diff.
+    const speech = DrillAnswer.stripSpeechFillers(normalized.trimStart(), "ja");
+    const speechOffset = Array.from(normalized.trimEnd()).length - Array.from(speech).length;
     const words = [...Practice21.items.map(item=>item.kanji), '鞄', '何', 'Tシャツ', 'tシャツ']
         .sort((a,b)=>b.length-a.length);
     const tokens = [];
-    for (let start=0; start<chars.length;) {
+    for (let start=speechOffset; start<chars.length;) {
         const tail = chars.slice(start).join('');
         const speakerName = !/[A-Za-z]/u.test(chars[start-1] ?? '') && tail.match(/^[XYZ]さん/iu)?.[0];
         const unit = speakerName || words.find(word=>tail.startsWith(word)) || chars[start];
