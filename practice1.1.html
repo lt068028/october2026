@@ -10,6 +10,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261127-p11-guide">
     <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
+    <style>
+      .practice1-page .p11-incomplete-mark {
+        display: inline-flex; vertical-align: middle; margin-inline-end: .3em;
+        color: var(--status-incomplete-color, #8064B0);
+      }
+      body.site-scale.practice1-page button.is-playing {
+        box-sizing: border-box; width: var(--p11-play-width); height: var(--p11-play-height);
+        min-width: var(--p11-play-width); flex: none;
+        display: inline-grid; place-items: center; color: var(--text-primary);
+      }
+    </style>
 </head>
 <body class="site-scale practice1-page">
 
@@ -266,7 +277,7 @@
     <script src="stt-display.js"></script>
     <script src="feedback-status-icons.js?v=20261112-allpages"></script>
     <script src="fluent-icons.js?v=20261111-qa-allpages"></script>
-    <script src="practice1.1.js?v=20261127-p11-guide"></script>
+    <script src="practice1.1.js?v=p11-three-stage"></script>
     <script src="settings-appearance.js"></script>
     <script src="tooltip-layout.js?v=20261127-p11-guide"></script>
     <script src="content-layout.js?v=20261111-ms-fluent"></script>

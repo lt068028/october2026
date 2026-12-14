@@ -1424,6 +1424,32 @@ for (const style of ['formal', 'informal', 'casual']) {
   }
 
   {
+    const {unit} = loadPractice2InVm('practice1.1.js', '1.1', 'function appendPractice1Incomplete(',
+      '{ classifyPractice1Answer, practice1Candidates, practice1SavedDiff, practice1SavedStatus }');
+    const base = {style: 'formal', question: false, negative: false, freeInput: true,
+      acceptedTexts: ['私は学生です。']};
+    const classify = (raw, context = base) => unit.classifyPractice1Answer(raw, context)?.judgment;
+    check(classify('山田さんは先生です。') === 'accepted', 'P1.1 Free input accepts a well-formed noun sentence with different nouns');
+    check(classify('私は学生') === 'incomplete', 'P1.1 Free input accepts a registered prefix as Incomplete');
+    check(classify('山田さんは先生じゃないです。') === 'mismatch', 'P1.1 Free input rejects the opposite polarity');
+    check(classify('山田さんは先生です？') === 'mismatch', 'P1.1 Free input rejects a question');
+    check(classify('えーと、') === undefined, 'P1.1 filler-only speech has no judgment');
+    check(classify('えーと、山田さんは先生です。') === 'accepted', 'P1.1 valid Free input may follow a filler');
+    check(classify('いや') === 'incomplete', 'P1.1 standalone negative response is Incomplete');
+    for (const mark of ['？', '?']) {
+      const diff = unit.practice1SavedDiff('えーと、私は学生です' + mark, base);
+      check(diff.redIndexes.size === 1 && diff.redIndexes.has(diff.chars.length - 1), 'P1.1 highlights only the extra question mark');
+    }
+    const casual = {...base, style: 'casual', freeInput: false, negative: true};
+    casual.acceptedTexts = unit.practice1Candidates('私は学生じゃないよ。', '私は学生じゃないよ。',
+      {...casual, topic: '私'});
+    check(classify('私学生ではありません', casual) === 'accepted', 'P1.1 Casual preserves alternate ending and optional は');
+    check(classify('私が学生ではありません', casual) === 'mismatch', 'P1.1 Casual does not permit replacing は with が');
+    check(unit.practice1SavedStatus({audioOnly:true}) === null && unit.practice1SavedStatus({isCorrect:false}) === 'mismatch',
+      'P1.1 restores legacy binary and audio-only results');
+  }
+
+  {
     const {unit} = loadPractice2InVm('practice1.2.js', '1.2', '    renderAll = function() {\n        if (busy()) return;',
       '{ practice2State, answerContext, classifyAnswer, practice2SavedDiff, practice2SavedStatus, setStyle: s => { speechStyle = s; } }');
     const key = 'p2_drill1_a_0';

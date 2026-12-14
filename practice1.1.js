@@ -123,6 +123,7 @@ function convertToHiragana(text) {
 // ============================================================================
 
 let scriptMode = "hiragana";
+let speechStyle = "formal";
 let hintMode = "hover";
 let isManualStop = false;
 let isAutoPlay = true;
@@ -155,30 +156,48 @@ function escapeHtml(value) {
     })[c]);
 }
 
-function practice1Normalize(text) {
-    return normalizeHiraganaTranscript(text)
-        .replace(/(?:よね|よ|ね)$/, "");
+const practice1NegativeEndings = [
+    'じゃないです', 'ではないです', 'じゃありません', 'ではありません', 'じゃない', 'ではない'
+];
+
+function practice1Normalize(text, style = speechStyle) {
+    const speech = DrillAnswer.stripSpeechFillers(String(text ?? '').trimStart(), 'ja');
+    let value = speech.split('?').map(normalizeHiraganaTranscript).join('?').toLowerCase();
+    if (!value.replace(/\?/g, '')) return '';
+    if (style !== 'informal') value = value.replace(/(?:よね|よ|ね)$/u, '');
+    return value;
 }
 
-function matchesSentence(transcript, expectedText) {
-    const actual = practice1Normalize(transcript);
-    const expected = practice1Normalize(expectedText);
+function practice1Candidates(expected, model, {style, negative, topic}) {
+    const candidates = [model, expected].filter(Boolean).flatMap(text => {
+        const accepted = [text];
+        const plain = text.replace(/[。.]$/u, '').replace(/(?:よね|よ|ね)$/u, '');
+        const ending = practice1NegativeEndings.find(form => plain.endsWith(form));
+        if (negative && ending) {
+            const endings = style === 'formal' ? practice1NegativeEndings.slice(0, 4) : practice1NegativeEndings;
+            accepted.push(...endings.map(form => plain.slice(0, -ending.length) + form + '。'));
+        }
+        return accepted;
+    });
+    if (style !== 'casual' || !topic) return [...new Set(candidates)];
+    return [...new Set(candidates.flatMap(text => {
+        if (!text.startsWith(topic)) return [text];
+        const predicate = text.slice(topic.length).replace(/^は?[、,]?/u, '');
+        return [text, topic + 'は、' + predicate, topic + '、' + predicate];
+    }))];
+}
 
-    const core = expected.replace(
-        /(?:じゃないです|ではないです|じゃありません|ではありません)$/,
-        ""
-    );
-
-    const candidates = core !== expected
-        ? [
-            "じゃないです",
-            "ではないです",
-            "じゃありません",
-            "ではありません"
-        ].map(end => core + end)
-        : [expected];
-
-    return Boolean(actual) && candidates.includes(actual);
+function classifyPractice1Answer(raw, context) {
+    const {style, question, freeInput, negative, acceptedTexts} = context;
+    const validFreeSentence = freeInput && matchesFreeSentence(raw, negative, style);
+    const candidates = validFreeSentence ? [raw, ...acceptedTexts] : acceptedTexts;
+    const result = DrillAnswer.classifyThreeStage(raw, candidates,
+        text => practice1Normalize(text, style), undefined, {japanese: {style, question}});
+    if (!result) return null;
+    const diffCandidates = freeInput && result.judgment === 'mismatch'
+        ? practice1FreeDiffCandidates(raw, context)
+        : null;
+    return {...result, acceptedTexts: candidates, diffCandidates};
 }
 
 function modelSentence(x, y, negative) {
@@ -419,25 +438,37 @@ function stopAllPlayback() {
         currentPlayingAudio = null;
     }
 
-    activePlayButtons.forEach(({ button, html, disabled }) => {
-        button.innerHTML = html;
+    activePlayButtons.forEach(({ button, html, disabled, label }) => {
+        button.replaceChildren(...html);
+        button.classList.remove('is-playing');
+        button.style.removeProperty('--p11-play-width');
+        button.style.removeProperty('--p11-play-height');
+        if (label === null) button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label', label);
         button.disabled = disabled;
     });
 
     activePlayButtons = [];
+    syncRecordingButtons();
 }
 
-function markPlaying(button) {
+function markPlaying(button, relay = false) {
     if (!button) return;
-
+    const {width, height} = button.getBoundingClientRect();
     activePlayButtons.push({
-        button,
-        html: button.innerHTML,
-        disabled: button.disabled
+        button, html: [...button.childNodes], disabled: button.disabled,
+        label: button.getAttribute('aria-label')
     });
+    button.style.setProperty('--p11-play-width', width + 'px');
+    button.style.setProperty('--p11-play-height', height + 'px');
+    button.classList.add('is-playing');
+    button.setAttribute('aria-label', 'Stop playback');
+    button.replaceChildren(FluentIcons.create('stop', 24, '', 'regular'));
+    if (relay) button.append(makeElement('span', 'custom-tip-box', 'Auto-Compare: ON'));
+}
 
-    button.textContent = "Playing...";
-    button.disabled = true;
+function isPlaying(button) {
+    return activePlayButtons.some(entry => entry.button === button);
 }
 
 function speakText(text, rate = 0.75, done = () => {}) {
@@ -504,9 +535,13 @@ function playAudio(url) {
 
 function playModel(text, button) {
     if (busy()) return;
+    if (isPlaying(button)) { stopAllPlayback(); return; }
 
+    button.dataset.keepPlayback = "true";
+    button.dataset.audioRole = "listen";
     stopAllPlayback();
     markPlaying(button);
+    syncRecordingButtons();
     speakText(text, 0.75, stopAllPlayback);
 }
 
@@ -519,15 +554,19 @@ function appendPersistedPlayButton(resultSpan, rowKey) {
 
     button.type = "button";
     button.className = "example-button recorded-play-button";
-    button.textContent = "▶️";
+    button.append(FluentIcons.create("playCircle", 24, "", "regular"));
+    button.dataset.audioRole = "play";
+    button.dataset.keepPlayback = "true";
     button.setAttribute("aria-label", "Play your recording");
     button.style.marginLeft = "8px";
 
     button.onclick = () => {
         if (busy()) return;
+        if (isPlaying(button)) { stopAllPlayback(); return; }
 
         stopAllPlayback();
         markPlaying(button);
+        syncRecordingButtons();
         playAudio(practice1State.audioUrls[rowKey]);
     };
 
@@ -935,7 +974,7 @@ function syncRecordingButtons() {
         view.listen.disabled =
             blocked
             || !view.ready()
-            || playing.has(view.listen);
+            || (playing.size > 0 && !playing.has(view.listen));
 
         view.record.disabled =
             blocked || !view.ready();
@@ -962,13 +1001,13 @@ function syncRecordingButtons() {
 
         view.correctionListen.disabled =
             blocked
-            || playing.has(view.correctionListen);
+            || (playing.size > 0 && !playing.has(view.correctionListen));
 
         view.result
             .querySelectorAll(".recorded-play-button")
             .forEach(button => {
                 button.disabled =
-                    blocked || playing.has(button);
+                    blocked || (playing.size > 0 && !playing.has(button));
             });
 
         // 録音対象のX・Yは、終了するまで変更できないようにする。
@@ -984,17 +1023,17 @@ function syncRecordingButtons() {
 
         if (button) {
             button.disabled =
-                blocked || playing.has(button);
+                blocked || (playing.size > 0 && !playing.has(button));
         }
     });
 
-    // 無効なボタンには禁止カーソルを表示する。
+    // 無効なボタンには通常のカーソルを使用する。
     document.querySelectorAll(".example-button")
         .forEach(button => {
             button.style.setProperty(
                 "cursor",
                 button.disabled
-                    ? "not-allowed"
+                    ? "default"
                     : "pointer",
                 "important"
             );
@@ -1032,310 +1071,66 @@ function refreshRow(view) {
 }
 
 function practice1DiffReading(text) {
-    return normalizeHiraganaTranscript(text)
-        .toLowerCase();
+    return String(text).normalize('NFKC').split('?').map(normalizeHiraganaTranscript).join('?').toLowerCase();
 }
 
-function practice1DiffTokens(text) {
-    const chars = Array.from(
-        String(text ?? "").normalize("NFKC")
-    );
-
-    const tokens = chars
-        .map((char, index) => ({char, index}))
-        .filter(token =>
-            practice1DiffReading(token.char) !== ""
-        );
-
-    // 終助詞は表示に残し、比較対象からだけ外す。
-    const joined = tokens.map(token => token.char).join("");
-    const suffix = joined.match(/(?:よね|よ|ね)$/);
-
-    if (suffix) {
-        tokens.splice(tokens.length - suffix[0].length);
+function practice1DiffTokens(text, style, question) {
+    const normalized = String(text ?? "").normalize("NFKC");
+    const chars = Array.from(normalized);
+    // Keep transcript coordinates while omitting leading fillers from the diff.
+    const speech = DrillAnswer.stripSpeechFillers(normalized.trimStart(), "ja");
+    const speechOffset = Array.from(normalized.trimEnd()).length - Array.from(speech).length;
+    const words = [...taskData.flatMap(item=>[item.xKanji,item.yKanji]), ...Object.values(customDict).map(item=>item.kanji)]
+        .filter(Boolean).sort((a,b)=>b.length-a.length);
+    const tokens = [];
+    for (let start=speechOffset; start<chars.length;) {
+        const tail = chars.slice(start).join('');
+        const speakerName = !/[A-Za-z]/u.test(chars[start-1] ?? '') && tail.match(/^[XYZ]さん/iu)?.[0];
+        const unit = speakerName || words.find(word=>tail.startsWith(word)) || chars[start];
+        const end = start + Array.from(unit).length;
+        for (const value of practice1DiffReading(unit)) tokens.push({value,start,end});
+        start = end;
     }
-
-    return {chars, tokens};
+    if (tokens.at(-1)?.value === 'わ') tokens.at(-1).value = 'は';
+    if (style !== 'informal' && !question && !/[?？]\s*$/u.test(text)) {
+        const particle = tokens.map(token=>token.value).join('').match(/(?:よね|よ|ね)$/u);
+        if (particle) tokens.splice(particle.index);
+    }
+    return {chars,tokens};
 }
 
-function practice1FindDiff(actual, reference) {
-    const a = practice1DiffTokens(actual);
-    const b = practice1DiffTokens(reference);
+function practice1SavedStatus(saved) {
+    if (!saved || saved.audioOnly || saved.unrecognized) return null;
+    return saved.status ?? saved.judgment ?? FeedbackStatus.resolve(saved);
+}
 
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    function spans(tokens) {
-        return tokens.map((_, start) => {
-            const readings = new Map();
-            let text = "";
-
-            for (
-                let end = start + 1;
-                end <= tokens.length;
-                end++
-            ) {
-                text += tokens[end - 1].char;
-                const reading = practice1DiffReading(text);
-
-                if (!reading) continue;
-
-                if (!readings.has(reading)) {
-                    readings.set(reading, []);
-                }
-
-                readings.get(reading).push(end);
-            }
-
-            return readings;
-        });
-    }
-
-    const aSpans = spans(a.tokens);
-    const bSpans = spans(b.tokens);
-
-    const costs = Array.from(
-        {length: n + 1},
-        () => Array(m + 1).fill(Infinity)
-    );
-
-    const steps = Array.from(
-        {length: n + 1},
-        () => Array(m + 1).fill(null)
-    );
-
-    costs[0][0] = 0;
-
-    function update(i, j, nextI, nextJ, extra, red) {
-        const cost = costs[i][j] + extra;
-
-        if (cost < costs[nextI][nextJ]) {
-            costs[nextI][nextJ] = cost;
-            steps[nextI][nextJ] = {i, j, red};
-        }
-    }
-
-    for (let i = 0; i <= n; i++) {
-        for (let j = 0; j <= m; j++) {
-            if (!Number.isFinite(costs[i][j])) continue;
-
-            if (i < n && j < m) {
-                const same =
-                    a.tokens[i].char === b.tokens[j].char;
-
-                update(
-                    i,
-                    j,
-                    i + 1,
-                    j + 1,
-                    same ? 0 : 1,
-                    !same
-                );
-
-                // 登録済みの漢字・読みの表記差は一致扱い。
-                for (
-                    const [reading, endsA]
-                    of aSpans[i]
-                ) {
-                    const endsB = bSpans[j].get(reading);
-
-                    if (!endsB) continue;
-
-                    for (const endA of endsA) {
-                        for (const endB of endsB) {
-                            update(
-                                i, j, endA, endB, 0, false
-                            );
-                        }
-                    }
-                }
-            }
-
-            if (i < n) {
-                update(i, j, i + 1, j, 1, true);
-            }
-
-            if (j < m) {
-                update(i, j, i, j + 1, 1, false);
-            }
-        }
-    }
-
+function practice1SavedDiff(text, saved) {
+    const style = saved.style ?? saved.speechStyle;
+    const refs = saved.diffCandidates ?? (saved.acceptedTexts?.length ? saved.acceptedTexts : [saved.modelText,saved.expectedText].filter(Boolean));
+    const {chars,tokens} = practice1DiffTokens(text, style, saved.question);
+    const best = DrillAnswer.computeMismatchDiff(tokens, refs.map(ref=>practice1DiffTokens(ref,style,saved.question).tokens));
+    if (!best) return null;
     const redIndexes = new Set();
-    const gaps = new Set();
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        const step = steps[i][j];
-
-        if (!step) break;
-
-        if (step.red) {
-            for (let k = step.i; k < i; k++) {
-                redIndexes.add(a.tokens[k].index);
-            }
-        }
-
-        // 連続した不足は、同じ位置の「＿」一つにまとめる。
-        if (step.i === i && step.j < j) {
-            const position = i < a.tokens.length
-                ? a.tokens[i].index
-                : a.tokens.length
-                    ? a.tokens[a.tokens.length - 1].index + 1
-                    : 0;
-
-            gaps.add(position);
-        }
-
-        i = step.i;
-        j = step.j;
+    for (const index of best.redTokenIndexes) {
+        const {start,end} = tokens[index];
+        for (let i=start; i<end; i++) redIndexes.add(i);
     }
-
-
-    return {
-        cost: costs[n][m],
-        chars: a.chars,
-        redIndexes,
-        gaps
-    };
+    const gaps = new Set([...best.missingTokenIndexes].map(index=>tokens[index]?.start ?? tokens.at(-1)?.end ?? 0));
+    return {chars,redIndexes,gaps};
 }
 
-function practice1ResultDiff(displayed, saved, view) {
-    let references;
-
-    if (saved.freeInput) {
-        // Drill 3では、入力されたX・Yとの内容一致を求めない。
-        // 抽出文自身のX・Yを残し、文型だけを比較する。
-        const tokens =
-            practice1DiffTokens(displayed).tokens;
-
-        const surface = tokens
-            .map(token => token.char)
-            .join("");
-
-        const ending = surface.match(
-            /(?:じゃないです|ではないです|じゃありません|ではありません|じゃない|ではない|でした|だった|です|だ)$/
-        );
-
-        let body = ending
-            ? surface.slice(0, -ending[0].length)
-            : surface;
-
-        if (!body.includes("は")) {
-            const words = [
-                ...taskData.flatMap(item => [
-                    item.x, item.xKanji
-                ]),
-                ...Object.values(customDict).flatMap(item => [
-                    item.hira, item.kanji
-                ])
-            ]
-                .filter(Boolean)
-                .sort((a, b) => b.length - a.length);
-
-            const first = words.find(word =>
-                body.startsWith(word)
-            );
-
-            let position = first ? first.length : 0;
-
-            if (
-                !position
-                && body
-                && typeof Intl !== "undefined"
-                && Intl.Segmenter
-            ) {
-                const segmenter = new Intl.Segmenter("ja", {
-                    granularity: "word"
-                });
-
-                const segment = [
-                    ...segmenter.segment(body)
-                ].find(item => item.isWordLike);
-
-                if (segment) {
-                    position =
-                        segment.index + segment.segment.length;
-                }
-            }
-
-            if (!position) position = body.length;
-
-            body =
-                body.slice(0, position)
-                + "は"
-                + body.slice(position);
-        }
-
-        // 不足スロット用の内部記号。画面には＿だけを表示する。
-        if (body.startsWith("は")) {
-            body = "¤" + body;
-        }
-
-        if (body.endsWith("は")) {
-            body += "¤";
-        }
-
-        references = view.negative
-            ? [
-                "じゃないです",
-                "ではないです",
-                "じゃありません",
-                "ではありません"
-            ].map(end => body + end)
-            : [body + "です"];
-
-    } else {
-        references = [
-            saved.expectedText,
-            saved.modelText
-        ].filter(text =>
-            typeof text === "string" && text.length
-        );
-
-        references = references.flatMap(text => {
-            const value =
-                removeRecognitionPunctuation(text);
-
-            const core = value.replace(
-                /(?:じゃないです|ではないです|じゃありません|ではありません)$/,
-                ""
-            );
-
-            return core === value
-                ? [value]
-                : [
-                    "じゃないです",
-                    "ではないです",
-                    "じゃありません",
-                    "ではありません"
-                ].map(end => core + end);
-        });
-
-        references = [...new Set(
-            references.flatMap(text => [
-                text,
-                normalizeHiraganaTranscript(text)
-            ])
-        )];
-    }
-
-    let best = null;
-
-    for (const reference of references) {
-        const diff = practice1FindDiff(
-            displayed,
-            reference
-        );
-
-        if (!best || diff.cost < best.cost) {
-            best = diff;
-        }
-    }
-
-    return best;
+function appendPractice1Incomplete(container, text) {
+    const badge = document.createElement('span');
+    badge.className = 'p82-incomplete-mark p11-incomplete-mark';
+    badge.setAttribute('role','img');
+    badge.setAttribute('aria-label','Incomplete');
+    const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
+    icon.classList.remove('p82-trio-icon','p82-trio-incomplete');
+    icon.setAttribute('width','25');
+    icon.setAttribute('height','25');
+    icon.setAttribute('aria-hidden','true');
+    badge.append(icon);
+    container.append(badge,document.createTextNode(text));
 }
 
 function displayResult(view, message = "") {
@@ -1355,16 +1150,14 @@ function displayResult(view, message = "") {
         view.result.textContent = "";
         view.result.style.color = "var(--text-primary)";
 
-        if (saved.isCorrect) {
+        const status = practice1SavedStatus(saved);
+        if (status === "accepted") {
             FeedbackStatus.appendAccepted(view.result, displayed);
 
-        } else {
-            let diff = practice1ResultDiff(
-                displayed,
-                saved,
-                view
-            );
-
+        } else if (status === "incomplete") {
+            appendPractice1Incomplete(view.result, displayed);
+        } else if (status === "mismatch") {
+            let diff = practice1SavedDiff(displayed, saved);
             diff = STTDisplay.projectDiff(diff, displayed);
             const red = text => {
                 const span = document.createElement("span");
@@ -1418,6 +1211,8 @@ function displayResult(view, message = "") {
                     view.correctionListen
                 );
             };
+        } else {
+            view.result.append(document.createTextNode(displayed));
         }
 
     } else if (saved?.unrecognized) {
@@ -1454,33 +1249,68 @@ function displayResult(view, message = "") {
 // 句読点・空白は判定から除外し、文末のよ／ね／よねを許容する。
 // ============================================================================
 
-function matchesFreeSentence(transcript, negative) {
-    const normalized = practice1Normalize(transcript);
+function splitFreeSubject(body, style) {
+    const candidates = [...new Set([
+        ...taskData.flatMap(item => [
+            item.x, item.xKanji
+        ]),
+        ...Object.values(customDict).flatMap(item => [
+            item.hira, item.kanji
+        ])
+    ].filter(Boolean).map(text => practice1Normalize(text, style)))]
+        .sort((a, b) => b.length - a.length);
 
-    const negativeEnding = normalized.match(
-        /(?:じゃないです|ではないです|じゃありません|ではありません)$/
+    const known = candidates.find(x =>
+        body.startsWith(x) && body.length > x.length
     );
 
-    if (negative) {
-        if (!negativeEnding) return false;
+    if (known) return known;
 
-        const body = normalized.slice(
-            0,
-            -negativeEnding[0].length
-        );
+    if (
+        typeof Intl !== 'undefined' &&
+        Intl.Segmenter
+    ) {
+        const parts = [
+            ...new Intl.Segmenter('ja', {
+                granularity: 'word'
+            }).segment(body)
+        ].filter(part => part.isWordLike);
 
-        // 「は」の前後に内容があることを確認する。
-        return /^.+は.+$/.test(body);
+        if (parts.length >= 2) {
+            return parts[0].segment;
+        }
     }
 
-    // 否定文を肯定文として通さない。
-    if (negativeEnding || !normalized.endsWith("です")) {
-        return false;
+    return '';
+}
+
+function practice1FreeDiffCandidates(raw, {style, negative}) {
+    const normalized = practice1Normalize(raw, style).replace(/[?]+$/u, '');
+    const suffix = normalized.match(/(?:じゃないです|ではないです|じゃありません|ではありません|じゃない|ではない|でした|だった|です|だ)$/u);
+    let body = suffix ? normalized.slice(0, -suffix[0].length) : normalized;
+    if (!/^.+は.+$/u.test(body)) {
+        const subject = splitFreeSubject(body, style);
+        if (!subject || body.length <= subject.length) return null;
+        if (style !== 'casual') body = subject + 'は' + body.slice(subject.length);
     }
+    const endings = negative
+        ? (style === 'formal' ? practice1NegativeEndings.slice(0, 4) : practice1NegativeEndings)
+        : [style === 'formal' ? 'です' : 'だ'];
+    return endings.map(ending => body + ending);
+}
 
-    const body = normalized.slice(0, -2);
-
-    return /^.+は.+$/.test(body);
+function matchesFreeSentence(transcript, negative, style) {
+    const text = practice1Normalize(transcript, style);
+    if (text.includes('?')) return false;
+    const endings = style === 'formal' ? practice1NegativeEndings.slice(0, 4) : practice1NegativeEndings;
+    const ending = negative
+        ? endings.find(form => text.endsWith(form))
+        : style === 'formal' ? 'です' : 'だ';
+    if (!ending || !text.endsWith(ending)
+        || (!negative && practice1NegativeEndings.some(form => text.endsWith(form)))) return false;
+    const body = text.slice(0, -ending.length);
+    if (!negative && /(?:じゃない|ではない)$/u.test(body)) return false;
+    return /^.+は.+$/u.test(body) || (style === 'casual' && Boolean(splitFreeSubject(body, style)));
 }
 
 function section(
@@ -1925,6 +1755,11 @@ async function startRecording(initialView) {
         /^task[23]_/.test(rowKey)
     );
 
+    const context = {
+        style: speechStyle, question: false, scriptMode,
+        freeInput: initialView.freeInput, negative: initialView.negative
+    };
+    context.acceptedTexts = practice1Candidates(expected, model, {...context, topic: words.x});
     const manual = isManualStop;
 
     stopAllPlayback();
@@ -2029,9 +1864,12 @@ async function startRecording(initialView) {
             activeRecognitionSession = null;
         }
 
+        const hasTranscript = Boolean(session.transcript.trim());
+        const classification = !audioOnly && hasTranscript && classifyPractice1Answer(session.transcript, context);
         const valid =
             !session.discard
             && session.speechStarted
+            && (audioOnly || !hasTranscript || classification)
             && session.chunks.some(chunk => chunk.size > 0);
 
         // 有効な新録音だけで前の録音を置き換える。
@@ -2056,11 +1894,11 @@ async function startRecording(initialView) {
             if (audioOnly) {
                 practice1State.savedResults[rowKey] = {
                     audioOnly: true,
-                    freeInput: true,
+                    ...context,
                     modelText: model
                 };
 
-            } else if (session.transcript.trim()) {
+            } else if (classification) {
                 practice1State.savedResults[rowKey] = {
                     audioOnly: false,
                     freeInput: initialView.freeInput,
@@ -2068,15 +1906,12 @@ async function startRecording(initialView) {
                     expectedText: expected,
                     modelText: model,
 
-                    isCorrect: initialView.freeInput
-                        ? matchesFreeSentence(
-                            session.transcript,
-                            initialView.negative
-                        )
-                        : matchesSentence(
-                            session.transcript,
-                            expected
-                        ) 
+                    ...context,
+                    acceptedTexts: classification.acceptedTexts,
+                    diffCandidates: classification.diffCandidates,
+                    status: classification.judgment,
+                    judgment: classification.judgment,
+                    isCorrect: classification.judgment === 'accepted'
                 };
 
             } else {
@@ -2111,7 +1946,13 @@ async function startRecording(initialView) {
             DrillAudio.playRelay({
                 recordButton: view.record,
                 result: view.result,
-                speak: done => speakText(model, 0.75, done),
+                keepButtons: true,
+                speak: done => {
+                    markPlaying(view.listen, true);
+                    markPlaying(view.result.querySelector('.recorded-play-button'), true);
+                    syncRecordingButtons();
+                    speakText(model, 0.75, done);
+                },
                 url: () => practice1State.audioUrls[rowKey]
             });
         }
@@ -2443,26 +2284,6 @@ window.addEventListener("pagehide", () => {
 });
 // 共通仕様：文体・判定・列配置
 (() => {
-    let speechStyle = 'formal';
-
-    const politeNegative = [
-        'じゃないです',
-        'ではないです',
-        'じゃありません',
-        'ではありません'
-    ];
-
-    const allNegative = [
-        ...politeNegative,
-        'じゃない',
-        'ではない'
-    ];
-
-    const negativeEndings = style =>
-        style === 'formal' ? politeNegative : allNegative;
-
-    const endingOf = text =>
-        allNegative.find(end => text.endsWith(end));
 
     modelSentence = function (x, y, negative, retainTopic = false) {
         const topic = speechStyle === 'casual' && !retainTopic ? '、' : 'は、';
@@ -2484,181 +2305,6 @@ window.addEventListener("pagehide", () => {
 
     expectedSentence = (x, y, negative) =>
         modelSentence(x, y, negative);
-
-    matchesSentence = function (transcript, expectedText) {
-        if (!DrillAnswer.formAllowed(transcript, speechStyle)) return false;
-        const actual = practice1Normalize(transcript);
-        const expected = practice1Normalize(expectedText);
-
-        if (!actual || !expected) return false;
-
-        const ending = endingOf(expected);
-
-        const allowed = ending
-            ? negativeEndings(speechStyle).map(end =>
-                expected.slice(0, -ending.length) + end
-            )
-            : [expected];
-
-        if (allowed.includes(actual)) return true;
-        if (speechStyle !== 'casual') return false;
-
-        // Casualでは主題の「は」の有無も許容する。
-        for (let i = 1; i < actual.length; i++) {
-            if (
-                actual[i] === 'は' &&
-                allowed.includes(
-                    actual.slice(0, i) + actual.slice(i + 1)
-                )
-            ) {
-                return true;
-            }
-        }
-
-        return false;
-    };
-
-    function splitSubject(body) {
-        const candidates = [...new Set([
-            ...taskData.flatMap(item => [
-                item.x, item.xKanji
-            ]),
-            ...Object.values(customDict).flatMap(item => [
-                item.hira, item.kanji
-            ])
-        ].filter(Boolean).map(practice1Normalize))]
-            .sort((a, b) => b.length - a.length);
-
-        const known = candidates.find(x =>
-            body.startsWith(x) && body.length > x.length
-        );
-
-        if (known) return known;
-
-        if (
-            typeof Intl !== 'undefined' &&
-            Intl.Segmenter
-        ) {
-            const parts = [
-                ...new Intl.Segmenter('ja', {
-                    granularity: 'word'
-                }).segment(body)
-            ].filter(part => part.isWordLike);
-
-            if (parts.length >= 2) {
-                return parts[0].segment;
-            }
-        }
-
-        return '';
-    }
-
-    const originalFreeMatch = matchesFreeSentence;
-
-    matchesFreeSentence = function (transcript, negative) {
-        if (!DrillAnswer.formAllowed(transcript, speechStyle)) return false;
-        if (speechStyle === 'formal') {
-            return originalFreeMatch(transcript, negative);
-        }
-
-        const text = practice1Normalize(transcript);
-        const neg = endingOf(text);
-
-        if (
-            negative
-                ? !neg
-                : Boolean(neg) || !text.endsWith('だ')
-        ) {
-            return false;
-        }
-
-        const body = text.slice(
-            0, -(negative ? neg.length : 1)
-        );
-
-        if (
-            !negative &&
-            /(?:じゃない|ではない)$/.test(body)
-        ) {
-            return false;
-        }
-
-        if (/^.+は.+$/.test(body)) return true;
-
-        return speechStyle === 'casual' &&
-            Boolean(splitSubject(body));
-    };
-
-    const originalDiff = practice1ResultDiff;
-
-    practice1ResultDiff = function (displayed, saved, view) {
-        const expected = practice1Normalize(
-            saved.expectedText || saved.modelText
-        );
-
-        const expectedNeg = endingOf(expected);
-
-        if (!saved.freeInput) {
-            if (!expectedNeg) {
-                return originalDiff(displayed, saved, view);
-            }
-
-            const core = expected.slice(
-                0, -expectedNeg.length
-            );
-
-            return allNegative.flatMap(end => {
-                const text = core + end;
-
-                return [
-                    text,
-                    normalizeHiraganaTranscript(text)
-                ];
-            }).map(ref =>
-                practice1FindDiff(displayed, ref)
-            ).sort((a, b) => a.cost - b.cost)[0];
-        }
-
-        if (/(?:です|ません)$/.test(expected)) {
-            return originalDiff(displayed, saved, view);
-        }
-
-        const actual = practice1Normalize(displayed);
-
-        const suffix = actual.match(
-            /(?:じゃないです|ではないです|じゃありません|ではありません|ではない|じゃない|でした|だった|です|だ)$/
-        );
-
-        let body = suffix
-            ? actual.slice(0, -suffix[0].length)
-            : actual;
-
-        if (
-            expected.includes('は') &&
-            !body.includes('は')
-        ) {
-            const subject = splitSubject(body);
-            const position = subject
-                ? subject.length
-                : body.length;
-
-            body =
-                body.slice(0, position) +
-                'は' +
-                body.slice(position);
-        }
-
-        if (body.startsWith('は')) body = '¤' + body;
-        if (body.endsWith('は')) body += '¤';
-
-        const endings = view.negative
-            ? allNegative
-            : ['だ'];
-
-        return endings.map(end =>
-            practice1FindDiff(displayed, body + end)
-        ).sort((a, b) => a.cost - b.cost)[0];
-    };
 
     const originalMakeRow = makeRow;
 
@@ -2684,6 +2330,7 @@ window.addEventListener("pagehide", () => {
 
         const body = document.createElement('tbody');
         const tr = document.createElement('tr');
+        tr.dataset.p11RecordingKey = view.rowKey;
 
         const numberCell = makeElement(
             'td', 'drill-number-cell'
@@ -2982,40 +2629,33 @@ const headers11 = {
     3: 'Practice 1.1 — Task 3: Free Practice — N₁はN₂です'
 };
 
-function entriesFor11(taskNum) {
-    const entries = [];
-    if (taskNum === 1) {
-        taskData.forEach((_, index) => {
-            const key = `task1_${index}`;
-            const res = practice1State.savedResults[key];
-            if (!res || res.audioOnly) return;
-            const text = (res.rawTranscript || res.userTranscript || '').trim();
-            if (!text) return;
-            const mark = res.isCorrect ? '✅ ' : '❌ ';
-            entries.push(`${index + 1}. ${mark}${text}`);
-        });
-    } else if (taskNum === 2) {
-        for (let i = 1; i <= 3; i++) {
-            const key = `task2_${i}`;
-            const res = practice1State.savedResults[key];
-            if (!res || res.audioOnly) continue;
-            const text = (res.rawTranscript || res.userTranscript || '').trim();
-            if (!text) continue;
-            const mark = res.isCorrect ? '✅ ' : '❌ ';
-            entries.push(`${i}. ${mark}${text}`);
-        }
-    } else if (taskNum === 3) {
-        for (let i = 1; i <= 3; i++) {
-            const key = `task3_${i}`;
-            const res = practice1State.savedResults[key];
-            if (!res || res.audioOnly) continue;
-            const text = (res.rawTranscript || res.userTranscript || '').trim();
-            if (!text) continue;
-            const mark = res.isCorrect ? '✅ ' : '❌ ';
-            entries.push(`${i}. ${mark}${text}`);
-        }
+function copyText11(raw, saved) {
+    if (practice1SavedStatus(saved) !== 'mismatch') return raw;
+    const diff = practice1SavedDiff(raw,saved);
+    if (!diff?.gaps.size) return raw;
+    const gaps = [...diff.gaps];
+    let offset = 0;
+    let result = '';
+    for (const {segment} of new Intl.Segmenter('ja',{granularity:'grapheme'}).segment(raw)) {
+        const end = offset + Array.from(segment.normalize('NFKC')).length;
+        if (gaps.some(gap=>gap>=offset && gap<end)) result += '＿';
+        result += segment;
+        offset = end;
     }
-    return entries;
+    return result + (diff.gaps.has(offset) ? '＿' : '');
+}
+
+function entriesFor11(taskNum) {
+    const marks = {accepted: '✅ ', incomplete: '👣 ', mismatch: '🔥 '};
+    const keys = taskNum === 1 ? taskData.map((_, index) => `task1_${index}`)
+        : [1, 2, 3].map(index => `task${taskNum}_${index}`);
+    return keys.flatMap((key, index) => {
+        const saved = practice1State.savedResults[key];
+        if (!saved || saved.audioOnly || saved.unrecognized) return [];
+        const raw = (saved.rawTranscript ?? saved.userTranscript ?? '').trim();
+        if (!practice1Normalize(raw, 'informal')) return [];
+        return `${index + 1}. ${marks[practice1SavedStatus(saved)] ?? ''}${copyText11(raw, saved)}`;
+    });
 }
 
 function updateCopyButtons11() {
@@ -3026,7 +2666,7 @@ function updateCopyButtons11() {
         const count = entriesFor11(taskNum).length;
         const isBusy = Boolean(typeof busy === 'function' ? busy() : false);
         button.disabled = isBusy || count === 0;
-        button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+        button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     });
 }
 
@@ -3045,6 +2685,7 @@ function mountCopyAreas11() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-button p11-copy-button';
+            button.dataset.keepPlayback = 'true';
             button.innerHTML = window.FluentIcons.markup('clipboard', 20, 'p11-copy-icon') + '<span>Copy my sentences</span>';
 
             const help = document.createElement('span');
@@ -3060,7 +2701,12 @@ function mountCopyAreas11() {
                 const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(headers11[taskNum] + ' — ' + date + '\n' + entries.join('\n'));
+                    const sections = [];
+                    for (let task = 1; task <= taskNum; task++) {
+                        const rows = task === taskNum ? entries : entriesFor11(task);
+                        if (rows.length) sections.push([headers11[task] + ' — ' + date, ...rows].join('\n'));
+                    }
+                    await navigator.clipboard.writeText(sections.join('\n\n'));
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {

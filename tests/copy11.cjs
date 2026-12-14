@@ -133,7 +133,7 @@ function ok(val, label) {
         const expectedHeader1 = 'Practice 1.1 — Task 1: Basic Sentences — N₁はN₂です — 2026-11-15';
         ok(copiedTexts[0].startsWith(expectedHeader1), 'Task 1 header correct');
         ok(copiedTexts[0].includes('1. ✅ わたしはがくせいです'), 'Task 1 item 1 correct format');
-        ok(copiedTexts[0].includes('2. ❌ たけしさんはせんせいです'), 'Task 1 item 2 correct format with cross mark');
+        ok(copiedTexts[0].includes('2. 🔥 たけしさんはせんせいです'), 'Task 1 item 2 correct format with cross mark');
 
         // クリック直後にラベルが Copied になること
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Label changed to Copied');
@@ -159,14 +159,14 @@ function ok(val, label) {
         await copyButtons.nth(1).click();
         const copied2 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader2 = 'Practice 1.1 — Task 2: Selectable Practice — N₁はN₂です — 2026-11-15';
-        ok(copied2.startsWith(expectedHeader2), 'Task 2 header correct');
+        ok(copied2.startsWith(expectedHeader1) && copied2.includes(expectedHeader2), 'Task 2 header correct');
         ok(copied2.includes('1. ✅ メアリーさんはアメリカじんです'), 'Task 2 entry correct');
 
         // Task 3 のコピー実行（audioOnlyが除外されていること）
         await copyButtons.nth(2).click();
         const copied3 = await page.evaluate(() => window.copied.at(-1));
         const expectedHeader3 = 'Practice 1.1 — Task 3: Free Practice — N₁はN₂です — 2026-11-15';
-        ok(copied3.startsWith(expectedHeader3), 'Task 3 header correct');
+        ok(copied3.startsWith(expectedHeader1) && copied3.indexOf(expectedHeader2) < copied3.indexOf(expectedHeader3), 'Task 3 header correct');
         ok(copied3.includes('1. ✅ やまださんはにほんじんです'), 'Task 3 entry 1 correct');
         ok(!copied3.includes('audio only'), 'audioOnly row excluded from Task 3');
 
@@ -181,6 +181,24 @@ function ok(val, label) {
             syncRecordingButtons();
         });
         eq(await copyButtons.nth(0).isEnabled(), true, 'Button re-enabled after recording ends');
+
+        await page.evaluate(() => {
+            practice1State.savedResults = {
+                task1_0: {rawTranscript: 'えーと、私はです。', status: 'mismatch', style: 'formal',
+                    acceptedTexts: ['私は学生です。']},
+                task1_1: {rawTranscript: '私は', status: 'incomplete'},
+                task2_1: {rawTranscript: 'えーと、', status: 'mismatch'},
+                task3_1: {rawTranscript: '音声のみ', audioOnly: true}
+            };
+            syncRecordingButtons();
+        });
+        eq(await copyButtons.nth(1).isDisabled(), true, 'Filler-only data does not enable its own Task');
+        eq(await copyButtons.nth(2).isDisabled(), true, 'Audio-only data does not enable its own Task');
+        eq(await copyButtons.nth(1).evaluate(button => getComputedStyle(button).cursor), 'default', 'Disabled Copy cursor');
+        await copyButtons.first().click();
+        const staged = await page.evaluate(() => window.copied.at(-1));
+        ok(staged.includes('🔥 えーと、私は＿です。'), 'Copy inserts a missing word and preserves raw filler');
+        ok(staged.includes('👣 私は'), 'Copy uses saved Incomplete marker');
 
         eq(errors.length, 0, 'No page errors');
         console.log(`tests/copy11.cjs passed (${checks} checks)`);

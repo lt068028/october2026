@@ -128,6 +128,18 @@ function lesson2Profile(exampleMin, drillCount, exListen, copyClass) {
 }
 
 const PAGE_PROFILES = {
+  'practice1.1.html': {
+    ...lesson2Profile(0, 0, '.example-box button[id$="Listen"]', 'p11-copy-button'),
+    playbackMode: 'toggle-playing',
+    selectors: {
+      ready: '[data-p11-recording-key] .recording-actions button',
+      exListen: '#ex1Listen',
+      drListen: '[data-p11-recording-key] .recording-actions button:not(:disabled)',
+      copyBtn: '.p11-copy-button:not(:disabled)',
+      legacyRows: '[data-p11-recording-key]'
+    },
+    requiredTranslation: null
+  },
   'practice1.2.html': {
     ...lesson2Profile(0, 0, '.example-box button[data-audio-role="listen"]', 'p12-copy-button'),
     playbackMode: 'toggle-playing',
@@ -1123,7 +1135,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
   } else {
     // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
-    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81, protectsFillers, isP12 }) => {
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81, protectsFillers, isP12, isP11 }) => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       let relayCalls = 0;
       const origRelay = window.DrillAudio.playRelay;
@@ -1189,22 +1201,22 @@ async function runPageCheck(browser, port, pageFile) {
         }
 
         // (A) Short 1-line valid STT on row0
-        if (isP12) {
-          const key = row0.dataset.speakerRecordingKey;
+        const state = isP11 ? practice1State : isP12 || protectsFillers ? practice2State : null;
+        const key = row0.dataset.p11RecordingKey ?? row0.dataset.speakerRecordingKey;
+        if (isP12 || isP11) {
           await recordRow(row0, 'えーと、', false);
-          if (practice2State.savedResults[key] || practice2State.audioUrls[key]) {
+          if (state.savedResults[key] || state.audioUrls[key]) {
             throw new Error('First filler-only recording saved a judgment or audio URL');
           }
         }
-        const raw = isP12 ? 'えーと、テストをします' : 'テストをします';
+        const raw = isP12 || isP11 ? 'えーと、テストをします' : 'テストをします';
         await recordRow(row0, raw, true);
         if (protectsFillers) {
-          const key = row0.dataset.speakerRecordingKey;
-          const saved = practice2State.savedResults[key];
-          const url = practice2State.audioUrls[key];
-          if (isP12 && saved?.rawTranscript !== raw) throw new Error('The saved transcript lost its leading filler');
+          const saved = state.savedResults[key];
+          const url = state.audioUrls[key];
+          if ((isP12 || isP11) && saved?.rawTranscript !== raw) throw new Error('The saved transcript lost its leading filler');
           await recordRow(row0, 'えーと、', false);
-          if (!saved || !url || practice2State.savedResults[key] !== saved || practice2State.audioUrls[key] !== url) {
+          if (!saved || !url || state.savedResults[key] !== saved || state.audioUrls[key] !== url) {
             throw new Error('Filler-only re-recording changed the saved answer or recording URL');
           }
         }
@@ -1269,7 +1281,7 @@ async function runPageCheck(browser, port, pageFile) {
         if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
         window.DrillAudio.playRelay = origRelay;
       }
-    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html', protectsFillers: /^(?:practice1\.2|practice2\.[23])\.html$/u.test(pageFile), isP12: pageFile === 'practice1.2.html' });
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html', protectsFillers: /^(?:practice1\.[12]|practice2\.[23])\.html$/u.test(pageFile), isP12: pageFile === 'practice1.2.html', isP11: pageFile === 'practice1.1.html' });
   }
 
   if (pageFile === 'practice1.2.html') {
@@ -1407,8 +1419,8 @@ async function runPageCheck(browser, port, pageFile) {
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
-  const menuChecks = pageFile === 'practice1.2.html' ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
-  if (profile.checks.lesson2 && pageFile !== 'practice1.2.html') {
+  const menuChecks = /^practice1\.[12]\.html$/u.test(pageFile) ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
+  if (profile.checks.lesson2 && profile.requiredTranslation) {
     menuChecks.push(['recording preparation', recResult.validState.transMenuBlockedDuringPreparation]);
   }
   for (const [state, results] of menuChecks) {
@@ -2236,6 +2248,57 @@ async function runPageCheck(browser, port, pageFile) {
     check(menu.positions && menu.p76?.endsWith('/practice7.6.html'), 'P7.6 JSON-LD is position 9 and positions are contiguous');
   }
 
+  if (pageFile === 'practice1.1.html') {
+    const freeInput = await page.evaluate(async () => {
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+      const key = 'task3_1';
+      const get = () => practice1State.views[key];
+      const result = () => practice1State.savedResults[key];
+      const stopIcon = button => Boolean(button?.querySelector('svg.fluent-icon-stop[width="24"]:not(.fluent-icon-filled)'));
+      const recorded = () => get().result.querySelector('.recorded-play-button');
+      const setMode = value => document.querySelector(`#scriptModeControl [data-value="${value}"]`).click();
+      const recorderToggle = document.querySelector('label.switch:has(#toggleRecordMode)');
+      if (!isManualStop) recorderToggle.click();
+      isAutoPlay = false;
+      practice1State.customSelects[key] = {x:'私', y:'学生'};
+      renderAll();
+      const record = async raw => {
+        window.__legacyRec.loud = true;
+        get().record.click();
+        for (let i = 0; i < 50 && !activeRecognitionSession?.speechStarted; i++) await wait(20);
+        if (!activeRecognitionSession?.speechStarted) throw new Error('Free input speech did not start');
+        if (raw && !activeRecognitionSession.audioOnly) {
+          window.__legacyRec.recognition.onresult({resultIndex:0, results:[{isFinal:true, 0:{transcript:raw}}]});
+        }
+        get().stop.click();
+        for (let i = 0; i < 50 && activeRecognitionSession; i++) await wait(20);
+      };
+      setMode('hiragana');
+      await record();
+      const audioOnly = result()?.audioOnly && !result().status && !!practice1State.audioUrls[key];
+      setMode('kanji');
+      const audioOnlyRestored = result()?.audioOnly && !!get().result.querySelector('.recorded-play-button');
+      window.__mock.holdAudio = true;
+      recorded().click();
+      const savedPlaying = stopIcon(recorded());
+      window.__mock.lastAudio.onerror?.();
+      const savedRestored = !stopIcon(recorded());
+      isAutoPlay = true;
+      await record('山田さんは先生です。');
+      const relayModel = stopIcon(get().listen) && stopIcon(recorded());
+      window.__mock.lastUtterance._emit('end');
+      const relayRecording = stopIcon(recorded()) && !!window.__mock.lastAudio;
+      window.__mock.lastAudio.onended?.();
+      const relayRestored = !stopIcon(get().listen) && !stopIcon(recorded());
+      window.__mock.holdAudio = false;
+      const saved = result();
+      const accepted = saved?.status === 'accepted' && saved.scriptMode === 'kanji' && saved.rawTranscript === '山田さんは先生です。';
+      setMode('hiragana');
+      const unchanged = result() === saved && !!get().result.querySelector('.feedback-status-accepted');
+      return {audioOnly, audioOnlyRestored, accepted, unchanged, savedPlaying, savedRestored, relayModel, relayRecording, relayRestored};
+    });
+    for (const [name, passed] of Object.entries(freeInput)) check(passed, `P1.1 Free input ${name}`);
+  }
   check(pageErrors.length === 0, `Page errors occurred: ${pageErrors.join('; ')}`);
   await context.close();
 
