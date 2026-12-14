@@ -74,7 +74,8 @@ function injectMock() {
 
     Object.defineProperty(navigator, 'mediaDevices', {
         value: {
-            getUserMedia: () => new Promise((resolve, reject) => {
+            getUserMedia: constraints => new Promise((resolve, reject) => {
+                window.t.mediaRequest = constraints;
                 if (window.t.deny) return reject(new DOMException('Denied', 'NotAllowedError'));
                 const track = {
                     readyState: 'live',
@@ -189,7 +190,12 @@ function injectMock() {
             return {
                 fftSize: 1024,
                 getFloatTimeDomainData(arr) {
-                    arr.fill(window.t.speaking ? 0.08 : 0);
+                    if (window.t.rmsFrames?.length) {
+                        window.t.observedTimes.push(Date.now());
+                        arr.fill(window.t.rmsFrames.shift());
+                    } else {
+                        arr.fill(window.t.rms ?? (window.t.speaking ? 0.08 : 0));
+                    }
                 },
                 disconnect() {}
             };
@@ -1032,6 +1038,111 @@ async function createTestPage(browser) {
             check(case8d.hasNonEmptyChunks === false, '8d: Recorder stop timeout reports false');
             check(case8d.hasValidStt === true && case8d.url === null, '8d: Valid STT remains available when recorder stop times out');
             check(page.errors.length === 0, 'Scenario 8: No page errors');
+            await page.close();
+        }
+
+        console.log('=== Scenario 9: Adaptive threshold and microphone constraints ===');
+        {
+            const page = await createTestPage(browser);
+            const start = async (rms, options = {}, rmsFrames = []) => {
+                await page.evaluate(({ rms, options, rmsFrames }) => {
+                    Object.assign(window.t, { rms, rmsFrames, observedTimes: [] });
+                    window.lastResult = null;
+                    window.session = DrillAudio.startRecordingSession({
+                        key: 'noise', ...options,
+                        onComplete: result => { window.lastResult = result; }
+                    });
+                }, { rms, options, rmsFrames });
+            };
+            const lastSound = () => page.evaluate(() => window.session.lastSoundAt);
+            const stopReason = () => page.evaluate(() => window.lastResult?.stopReason);
+            const setRms = rms => page.evaluate(rms => { window.t.rms = rms; }, rms);
+
+            await start(0.020);
+            await page.clock.runFor(450);
+            check(await page.evaluate(() => {
+                const audio = window.t.mediaRequest.audio;
+                return audio.noiseSuppression === true && audio.echoCancellation === true && !('autoGainControl' in audio);
+            }), '9a: Default microphone constraints request suppression and cancellation');
+            check(!(await lastSound()), '9a: Stable noise above the legacy threshold is not speech');
+            await page.clock.runFor(4650);
+            check(await stopReason() === 'timeout-5s', '9a: Stable noise alone times out at five seconds');
+
+            await start(0.020, { mediaConstraints: {
+                skipSpeechWait: true,
+                audio: { deviceId: { exact: 'mock-device' }, noiseSuppression: false, autoGainControl: false }
+            } });
+            await page.clock.runFor(450);
+            check(await page.evaluate(() => {
+                const request = window.t.mediaRequest;
+                const audio = request.audio;
+                return audio.deviceId.exact === 'mock-device' && audio.noiseSuppression === false
+                    && audio.echoCancellation === true && audio.autoGainControl === false
+                    && !('skipSpeechWait' in request);
+            }), '9b: Caller constraints override defaults and internal options stay internal');
+            await setRms(0.08);
+            await page.clock.runFor(300);
+            const speechEnd = await lastSound();
+            check(speechEnd > 0, '9b: Speech above the adaptive threshold starts detection');
+            await setRms(0.020);
+            await page.clock.runFor(1400);
+            await setRms(0.08);
+            await page.clock.runFor(100);
+            check(await lastSound() === speechEnd, '9b: One transient frame does not reset silence');
+            await setRms(0.020);
+            await page.clock.runFor(650);
+            check(await stopReason() === 'silence-2s', '9b: The original silence deadline still applies');
+
+            await start(0.08);
+            await page.clock.runFor(350);
+            const firstSpeech = await lastSound();
+            check(firstSpeech > 0, '9c: Speech from the first frame survives calibration');
+            await setRms(0);
+            await page.clock.runFor(1400);
+            await setRms(0.08);
+            await page.clock.runFor(200);
+            check(await lastSound() > firstSpeech, '9c: Two consecutive frames reset silence');
+            await setRms(0);
+            await page.clock.runFor(1900);
+            check(await page.evaluate(() => window.session.recording), '9c: Recording continues to the new deadline');
+            await page.clock.runFor(200);
+            check(await stopReason() === 'silence-2s', '9c: Recording stops two seconds after confirmed speech');
+
+            for (const acoustic of [
+                { detectionMode: 'frames', consecutiveFrames: 1 },
+                { detectionMode: 'window', windowMinSpeechMs: 40 }
+            ]) {
+                await start(0, { acoustic }, [0.08, 0, 0]);
+                await page.clock.runFor(350);
+                check(await page.evaluate(() => window.session.lastSoundAt === window.t.observedTimes[0]
+                    && window.t.observedTimes[0] < window.t.observedTimes[2]),
+                `9d (${acoustic.detectionMode}): Replaying calibration uses the original frame timestamp`);
+                await page.clock.runFor(2000);
+                check(await stopReason() === 'silence-2s',
+                    `9d (${acoustic.detectionMode}): Replayed speech keeps its original silence deadline`);
+            }
+
+            await start(0.03125, { acoustic: { rmsThreshold: 0.03125 } }, [0, 0, 0]);
+            await page.clock.runFor(550);
+            check(!(await lastSound()), '9e: RMS exactly equal to the threshold does not start speech');
+            await setRms(0.032);
+            await page.clock.runFor(300);
+            check(await lastSound() > 0, '9e: RMS just above the threshold starts speech in the next session');
+            await page.evaluate(() => window.session.abort());
+            await page.clock.runFor(50);
+
+            check(await page.evaluate(async () => {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const request = window.t.mediaRequest;
+                window.session = DrillAudio.startRecordingSession({ key: 'supplied-stream', stream });
+                return window.t.mediaRequest === request;
+            }), '9f: A supplied stream bypasses microphone acquisition');
+            await page.clock.runFor(50);
+            check(await page.evaluate(() => window.session.recording), '9f: The supplied stream starts recording');
+            await page.evaluate(() => window.session.abort());
+            await page.clock.runFor(50);
+
+            check(page.errors.length === 0, 'Scenario 9: No page errors');
             await page.close();
         }
 

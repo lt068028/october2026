@@ -17,6 +17,11 @@ window.DrillAudio = (() => {
     const RECORDING_DEFAULTS = Object.freeze({
         fftSize: 1024,
         rmsThreshold: 0.015,
+        noiseFloorMultiplier: 1.8,
+        maxAdaptiveThreshold: 0.045,
+        immediateSpeechRms: 0.060,
+        calibrationFrames: 3,
+        continuationFrames: 2,
         pollIntervalMs: 100,
         consecutiveFrames: 3,
         detectionMode: 'frames',
@@ -187,7 +192,8 @@ window.DrillAudio = (() => {
                 });
             }
             cancelSpeech();
-            if (!options?.skipSpeechWait) {
+            const { skipSpeechWait, ...constraints } = options || {};
+            if (!skipSpeechWait) {
                 // Native cancellation can outlive cancel(); never record the old model.
                 const deadline = performance.now() + 2000;
                 while (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) {
@@ -204,7 +210,7 @@ window.DrillAudio = (() => {
             if (leaving || request !== requestGeneration) {
                 throw new DOMException('Recording cancelled', 'AbortError');
             }
-            const stream = await nativeGetUserMedia(options);
+            const stream = await nativeGetUserMedia(constraints);
             if (leaving || request !== requestGeneration) {
                 stream.getTracks().forEach(track => track.stop());
                 throw new DOMException('Page left', 'AbortError');
@@ -817,7 +823,17 @@ window.DrillAudio = (() => {
             sync();
 
             try {
-                stream = options.stream || await getUserMedia(options.mediaConstraints || { audio: true });
+                const { audio = true, ...constraints } = options.mediaConstraints || {};
+                if (audio) {
+                    constraints.audio = {
+                        noiseSuppression: true,
+                        echoCancellation: true,
+                        ...(audio === true ? {} : audio)
+                    };
+                } else {
+                    constraints.audio = audio;
+                }
+                stream = options.stream || await getUserMedia(constraints);
             } catch (error) {
                 if (aborted || leaving || error?.name === 'AbortError') {
                     abort();
@@ -1011,8 +1027,45 @@ window.DrillAudio = (() => {
 
                 const samples = new Float32Array(analyser.fftSize);
                 let soundFrames = 0;
+                let continuationFrames = 0;
                 const windowSamples = [];
+                const calibration = [];
+                let effectiveThreshold;
                 let prevPollTime = Date.now();
+
+                const observeFrame = ({ rms, time }) => {
+                    const sound = rms > effectiveThreshold;
+                    if (speechStarted) {
+                        continuationFrames = sound ? continuationFrames + 1 : 0;
+                        if (continuationFrames >= acousticConfig.continuationFrames) {
+                            lastSoundAt = time;
+                        }
+                        return;
+                    }
+
+                    let detected;
+                    if (acousticConfig.detectionMode === 'window') {
+                        const elapsed = Math.min(Math.max(time - prevPollTime, 0), 40);
+                        prevPollTime = time;
+                        windowSamples.push({ time, duration: sound ? elapsed : 0 });
+                        while (windowSamples.length && time - windowSamples[0].time > acousticConfig.windowMs) {
+                            windowSamples.shift();
+                        }
+                        const totalSpeechMs = windowSamples.reduce((acc, item) => acc + item.duration, 0);
+                        detected = totalSpeechMs >= acousticConfig.windowMinSpeechMs;
+                    } else {
+                        soundFrames = sound ? soundFrames + 1 : 0;
+                        detected = soundFrames >= acousticConfig.consecutiveFrames;
+                    }
+
+                    if (detected) {
+                        speechStarted = true;
+                        lastSoundAt = time;
+                        // The onset frame is already confirmed sound.
+                        continuationFrames = sound ? acousticConfig.continuationFrames : 0;
+                        options.onSpeechStart?.(handle);
+                    }
+                };
 
                 monitorTimers.push(setInterval(() => {
                     if (stopping || finished || aborted) return;
@@ -1024,37 +1077,28 @@ window.DrillAudio = (() => {
                         sum += v * v;
                     }
                     const rms = Math.sqrt(sum / samples.length);
-                    const sound = rms > acousticConfig.rmsThreshold;
                     const now = Date.now();
+                    const frame = { rms, time: now };
 
-                    if (acousticConfig.detectionMode === 'window') {
-                        const elapsed = Math.min(Math.max(now - prevPollTime, 0), 40);
-                        prevPollTime = now;
-                        windowSamples.push({ time: now, duration: sound ? elapsed : 0 });
-                        while (windowSamples.length && now - windowSamples[0].time > acousticConfig.windowMs) {
-                            windowSamples.shift();
+                    if (effectiveThreshold === undefined) {
+                        calibration.push(frame);
+                        if (calibration.length < acousticConfig.calibrationFrames) return;
+
+                        const immediateSpeech = calibration.every(sample => sample.rms >= acousticConfig.immediateSpeechRms);
+                        const noiseFloor = Math.min(...calibration.map(sample => sample.rms));
+                        effectiveThreshold = immediateSpeech
+                            ? acousticConfig.rmsThreshold
+                            : Math.max(acousticConfig.rmsThreshold, Math.min(
+                                acousticConfig.maxAdaptiveThreshold,
+                                noiseFloor * acousticConfig.noiseFloorMultiplier
+                            ));
+                        for (const sample of calibration) {
+                            if (stopping || finished || aborted) return;
+                            observeFrame(sample);
                         }
-                        const totalSpeechMs = windowSamples.reduce((acc, item) => acc + item.duration, 0);
-                        if (!speechStarted && totalSpeechMs >= acousticConfig.windowMinSpeechMs) {
-                            speechStarted = true;
-                            lastSoundAt = now;
-                            options.onSpeechStart?.(handle);
-                        } else if (speechStarted && sound) {
-                            lastSoundAt = now;
-                        }
+                        calibration.length = 0;
                     } else {
-                        soundFrames = sound ? soundFrames + 1 : 0;
-                        if (sound && speechStarted) {
-                            lastSoundAt = now;
-                        }
-                        if (soundFrames >= acousticConfig.consecutiveFrames) {
-                            const wasStarted = speechStarted;
-                            speechStarted = true;
-                            lastSoundAt = now;
-                            if (!wasStarted) {
-                                options.onSpeechStart?.(handle);
-                            }
-                        }
+                        observeFrame(frame);
                     }
 
                     if (
