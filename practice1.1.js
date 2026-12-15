@@ -1705,533 +1705,167 @@ function renderEnglishCuePanel() {
 // 録音全体：20秒（Autostop・Manual共通）
 // ============================================================================
 
-async function startRecording(initialView) {
+function startRecording(initialView) {
     if (busy() || !initialView.ready()) return;
 
     const rowKey = initialView.rowKey;
+    const currentView = () => practice1State.views[rowKey] || initialView;
+    const audioOnly = initialView.freeInput && scriptMode === "hiragana";
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    const currentView = () =>
-        practice1State.views[rowKey] || initialView;
-
-    const audioOnly =
-        initialView.freeInput && scriptMode === "hiragana";
-
-    const Recognition =
-        window.SpeechRecognition
-        || window.webkitSpeechRecognition;
-
-    if (
-        !navigator.mediaDevices?.getUserMedia
-        || !("MediaRecorder" in window)
-    ) {
-        displayResult(
-            currentView(),
-            "Recording is not supported."
-        );
+    if (!("MediaRecorder" in window)) {
+        displayResult(currentView(), "Recording is not supported.");
         return;
     }
 
     if (!audioOnly && !Recognition) {
-        displayResult(
-            currentView(),
-            "Speech recognition is not supported."
-        );
+        displayResult(currentView(), "Speech recognition is not supported.");
         return;
     }
 
-    // 録音開始時点の入力・文型・設定を固定する。
     const words = initialView.getWords();
-
-    const expected = expectedSentence(
-        words.x,
-        words.y,
-        initialView.negative
-    );
-
-    const model = modelSentence(
-        words.kanjiX || words.x,
-        words.kanjiY || words.y,
-        initialView.negative,
-        /^task[23]_/.test(rowKey)
-    );
-
+    const expected = expectedSentence(words.x, words.y, initialView.negative);
+    const model = modelSentence(words.kanjiX || words.x, words.kanjiY || words.y, initialView.negative, /^task[23]_/.test(rowKey));
     const context = {
         style: speechStyle, question: false, scriptMode,
         freeInput: initialView.freeInput, negative: initialView.negative
     };
-    context.acceptedTexts = practice1Candidates(expected, model, {...context, topic: words.x});
+    context.acceptedTexts = practice1Candidates(expected, model, { ...context, topic: words.x });
     const manual = isManualStop;
 
     stopAllPlayback();
 
     practice1State.startingRow = rowKey;
-    refreshRow(currentView());
+    syncRecordingButtons();
+    displayResult(currentView(), "Preparing microphone...");
 
-    let stream;
+    const hasValidSttText = text => Boolean(DrillAnswer.stripSpeechFillers(String(text || "").trim(), "ja"));
 
-    try {
-        stream = await DrillAudio.getUserMedia({
-            audio: true
-        });
-    } catch (error) {
-        practice1State.startingRow = null;
-        refreshRow(currentView());
-        if (error.name === "AbortError") return;
-
-        displayResult(
-            currentView(),
-            DrillAudio.microphoneError(error)
-        );
-
-        return;
-    }
-
-    practice1State.startingRow = null;
-
-    const session = {
-        rowKey,
-        audioOnly,
+    DrillAudio.startRecordingSession({
+        key: rowKey,
         manual,
-        stream,
-
-        recorder: null,
-        recognition: null,
-        context: null,
-
-        timers: [],
-        chunks: [],
-        transcript: "",
-
-        speechStarted: false,
-        lastSoundAt: 0,
-
-        stopRequested: false,
-        finished: false,
-        discard: false,
-
-        recognitionDone: audioOnly,
-        recorderDone: false,
-
-        message: "",
-        stop: null
-    };
-
-    activeRecognitionSession = session;
-
-    function clearMonitoring() {
-        session.timers.forEach(id => {
-            clearTimeout(id);
-            clearInterval(id);
-        });
-
-        session.timers = [];
-
-        if (session.context) {
-            session.context.close().catch(() => {});
-            session.context = null;
-        }
-    }
-
-    function finish() {
-        if (
-            session.finished
-            || !session.recorderDone
-            || !session.recognitionDone
-        ) {
-            return;
-        }
-
-        session.finished = true;
-
-        clearMonitoring();
-
-        stream.getTracks().forEach(track => {
-            track.stop();
-        });
-
-        if (session.recognition) {
-            session.recognition.onend = null;
-            session.recognition.onresult = null;
-            session.recognition.onerror = null;
-            session.recognition.onspeechstart = null;
-
-            try {
-                session.recognition.abort();
-            } catch (error) {}
-        }
-
-        if (activeRecognitionSession === session) {
-            activeRecognitionSession = null;
-        }
-
-        const hasTranscript = Boolean(session.transcript.trim());
-        const classification = !audioOnly && hasTranscript && classifyPractice1Answer(session.transcript, context);
-        const valid =
-            !session.discard
-            && session.speechStarted
-            && (audioOnly || !hasTranscript || classification)
-            && session.chunks.some(chunk => chunk.size > 0);
-
-        // 有効な新録音だけで前の録音を置き換える。
-        // 無音タイムアウト・失敗時は前の録音と抽出結果を残す。
-        if (valid) {
-            const blob = new Blob(session.chunks, {
-                type:
-                    session.recorder.mimeType
-                    || "audio/webm"
-            });
-
-            const oldUrl =
-                practice1State.audioUrls[rowKey];
-
-            practice1State.audioUrls[rowKey] =
-                URL.createObjectURL(blob);
-
-            if (oldUrl) {
-                URL.revokeObjectURL(oldUrl);
+        audioOnly,
+        lang: "ja-JP",
+        mediaConstraints: {
+            audio: true,
+            skipSpeechWait: true
+        },
+        isValidStt: text => audioOnly ? false : hasValidSttText(text),
+        shouldCreateBlob: ({ audioOnly: ao, speechStarted, hasValidStt }) => ao ? speechStarted : hasValidStt,
+        restartErrorNotice: "Could not restart recognition.",
+        onStart(handle) {
+            practice1State.startingRow = null;
+            activeRecognitionSession = {
+                ...handle,
+                rowKey,
+                stopRequested: false
+            };
+            syncRecordingButtons();
+            displayResult(currentView(), "Recording...");
+        },
+        onStopRequested() {
+            if (activeRecognitionSession) {
+                activeRecognitionSession.stopRequested = true;
             }
-
-            if (audioOnly) {
-                practice1State.savedResults[rowKey] = {
-                    audioOnly: true,
-                    ...context,
-                    modelText: model
-                };
-
-            } else if (classification) {
-                practice1State.savedResults[rowKey] = {
-                    audioOnly: false,
-                    freeInput: initialView.freeInput,
-                    rawTranscript: session.transcript,
-                    expectedText: expected,
-                    modelText: model,
-
-                    ...context,
-                    acceptedTexts: classification.acceptedTexts,
-                    diffCandidates: classification.diffCandidates,
-                    status: classification.judgment,
-                    judgment: classification.judgment,
-                    isCorrect: classification.judgment === 'accepted'
-                };
-
-            } else {
-                practice1State.savedResults[rowKey] = {
-                    audioOnly: false,
-                    freeInput: initialView.freeInput,
-                    unrecognized: true
-                };
+            syncRecordingButtons();
+        },
+        onComplete(res) {
+            const wasPreparing = practice1State.startingRow === rowKey;
+            if (practice1State.startingRow === rowKey) {
+                practice1State.startingRow = null;
             }
-        }
-
-        session.chunks = [];
-
-        const view = currentView();
-
-        refreshRow(view);
-
-        const noTranscript =
-            valid
-            && !audioOnly
-            && !session.transcript.trim();
-
-        const message = session.message || (
-            !valid || noTranscript
-                ? "No speech recognized."
-                : ""
-        );
-
-        displayResult(view, message);
-
-        if (valid && isAutoPlay) {
-            DrillAudio.playRelay({
-                recordButton: view.record,
-                result: view.result,
-                keepButtons: true,
-                speak: done => {
-                    markPlaying(view.listen, true);
-                    markPlaying(view.result.querySelector('.recorded-play-button'), true);
-                    syncRecordingButtons();
-                    speakText(model, 0.75, done);
-                },
-                url: () => practice1State.audioUrls[rowKey]
-            });
-        }
-    }
-
-    function stop(message = "", discard = false) {
-        if (session.finished || session.stopRequested) {
-            return;
-        }
-
-        session.stopRequested = true;
-        session.message = message;
-
-        session.discard =
-            discard || !session.speechStarted;
-
-        clearMonitoring();
-        refreshRow(currentView());
-
-        if (
-            session.recognition
-            && !session.recognitionDone
-        ) {
-            try {
-                session.recognition.stop();
-            } catch (error) {
-                session.recognitionDone = true;
+            if (activeRecognitionSession?.rowKey === rowKey) {
+                activeRecognitionSession = null;
             }
-        }
+            syncRecordingButtons();
 
-        if (
-            !session.recorder
-            || session.recorder.state === "inactive"
-        ) {
-            session.recorderDone = true;
-
-        } else {
-            try {
-                session.recorder.stop();
-            } catch (error) {
-                session.recorderDone = true;
-                session.discard = true;
-            }
-        }
-
-        // APIの終了通知が届かない場合にもマイクを解放する。
-        session.timers.push(
-            setTimeout(() => {
-                session.recognitionDone = true;
-
-                if (!session.recorderDone) {
-                    session.discard = true;
-                    session.recorderDone = true;
-                }
-
-                finish();
-            }, 2500)
-        );
-
-        finish();
-    }
-
-    session.stop = stop;
-
-    try {
-        const recorder = new MediaRecorder(stream);
-
-        session.recorder = recorder;
-
-        recorder.ondataavailable = event => {
-            if (
-                !session.finished
-                && event.data.size
-            ) {
-                session.chunks.push(event.data);
-            }
-        };
-
-        recorder.onstop = () => {
-            session.recorderDone = true;
-
-            if (!session.stopRequested) {
-                stop("Recording stopped.");
-            }
-
-            finish();
-        };
-
-        recorder.onerror = () => {
-            stop("Recording error.", true);
-        };
-
-        if (!audioOnly) {
-            const recognition = new Recognition();
-
-            session.recognition = recognition;
-
-            recognition.lang = "ja-JP";
-            recognition.interimResults = true;
-            recognition.continuous = true;
-
-            recognition.onresult = event => {
-                if (
-                    session.finished
-                    || session.discard
-                ) {
-                    return;
-                }
-
-                for (
-                    let i = event.resultIndex;
-                    i < event.results.length;
-                    i++
-                ) {
-                    const result = event.results[i];
-
-                    if (result.isFinal) {
-                        session.transcript +=
-                            result[0].transcript;
-                    }
+            const oldUrl = practice1State.audioUrls[rowKey];
+            const releaseTemporaryUrl = () => {
+                if (res.url && res.url !== oldUrl) {
+                    try { URL.revokeObjectURL(res.url); } catch (_) {}
                 }
             };
 
-            recognition.onerror = event => {
-                if (
-                    session.finished
-                    || session.stopRequested
-                    || event.error === "no-speech"
-                ) {
-                    return;
-                }
-
-                session.recognitionDone = true;
-                stop("Recognition error.", true);
-            };
-
-            recognition.onend = () => {
-                if (session.finished) return;
-
-                if (session.stopRequested) {
-                    session.recognitionDone = true;
-                    finish();
-                    return;
-                }
-
-                try {
-                    recognition.start();
-                    session.recognitionDone = false;
-                    return;
-
-                } catch (error) {
-                    // Manualでは録音を続ける。
-                    // 停止ボタンまたは20秒制限で終了する。
-                    if (manual) return;
-
-                    session.recognitionDone = true;
-                    stop(
-                        "Could not restart recognition.",
-                        true
-                    );
-
-                    return;
-                }
-            };
-        }
-
-        refreshRow(currentView());
-
-        recorder.start();
-        session.recognition?.start();
-
-        try {
-            const AudioContextClass =
-                window.AudioContext
-                || window.webkitAudioContext;
-
-            const context = new AudioContextClass();
-
-            session.context = context;
-
-            const source =
-                context.createMediaStreamSource(stream);
-
-            const analyser = context.createAnalyser();
-
-            analyser.fftSize = 2048;
-
-            source.connect(analyser);
-            context.resume().catch(() => {
-                if (!session.finished && !session.stopping) stop("Recording error.", true);
-            });
-
-            const samples = new Float32Array(
-                analyser.fftSize
-            );
-
-            let soundFrames = 0;
-
-            session.timers.push(
-                setInterval(() => {
-                    if (
-                        session.stopRequested
-                        || session.finished
-                    ) {
-                        return;
-                    }
-
-                    analyser.getFloatTimeDomainData(samples);
-
-                    let sum = 0;
-
-                    for (const sample of samples) {
-                        sum += sample * sample;
-                    }
-
-                    const volume = Math.sqrt(
-                        sum / samples.length
-                    );
-
-                    const sound = volume > 0.025;
-                    soundFrames = sound
-                        ? soundFrames + 1
-                        : 0;
-
-                    if (sound && session.speechStarted) {
-                        session.lastSoundAt = Date.now();
-                    }
-
-                    if (soundFrames >= 3) {
-                        session.speechStarted = true;
-                        session.lastSoundAt = Date.now();
-                    }
-
-                    // Autostop: 発話後2.0秒の無音で自動停止
-                    if (
-                        !manual
-                        && session.speechStarted
-                        && session.lastSoundAt
-                        && Date.now() - session.lastSoundAt >= 2000
-                    ) {
-                        stop();
-                    }
-                }, 100)
-            );
-
-        } catch (error) {
-            if (audioOnly) {
-                stop(
-                    "Audio monitoring is not supported.",
-                    true
-                );
+            if (res.stopReason === "aborted") {
+                releaseTemporaryUrl();
+                displayResult(currentView());
+                syncRecordingButtons();
                 return;
             }
-            stop("Recording error.", true);
-            return;
-        }
 
-        session.timers.push(
-            setTimeout(() => {
-                if (!session.speechStarted) {
-                    stop(
-                        "No speech detected within 5 seconds.",
-                        true
-                    );
+            if (wasPreparing || !res.recordingStarted) {
+                releaseTemporaryUrl();
+                const msg = res.stopReason === "audio-error"
+                    ? "Could not start audio monitor."
+                    : res.notice;
+                displayResult(currentView(), msg);
+                syncRecordingButtons();
+                return;
+            }
+
+            const hasTranscript = res.hasValidStt;
+            const classification = !audioOnly && !res.discard && hasTranscript && classifyPractice1Answer(res.raw, context);
+
+            if (!res.discard && res.url && (audioOnly || classification)) {
+                practice1State.audioUrls[rowKey] = res.url;
+                if (oldUrl && oldUrl !== res.url) {
+                    try { URL.revokeObjectURL(oldUrl); } catch (_) {}
                 }
-            }, 5000)
-        );
 
-        session.timers.push(
-            setTimeout(() => {
-                stop(
-                    "Auto-stopped after 20 seconds."                );
-            }, 20000)
-        );
+                if (audioOnly) {
+                    practice1State.savedResults[rowKey] = {
+                        ...context,
+                        audioOnly: true,
+                        transcript: "",
+                        expected,
+                        model
+                    };
+                } else {
+                    practice1State.savedResults[rowKey] = {
+                        ...context,
+                        ...classification,
+                        audioOnly: false,
+                        transcript: res.raw,
+                        rawTranscript: res.raw,
+                        expected,
+                        model,
+                        status: classification.judgment,
+                        correct: classification.judgment === "accepted"
+                    };
+                }
+            } else {
+                releaseTemporaryUrl();
+            }
 
-    } catch (error) {
-        session.recognitionDone = true;
-        stop("Could not start recording.", true);
-    }
+            const activeView = currentView();
+            const notice = res.notice || (!res.discard && !audioOnly && res.speechStarted && !hasTranscript ? "No transcription available." : (!res.discard && !audioOnly && !classification ? "No speech recognized." : ""));
+            displayResult(activeView, notice);
+            syncRecordingButtons();
+
+            if (
+                isAutoPlay
+                && !res.discard
+                && !audioOnly
+                && classification
+                && res.url
+                && practice1State.audioUrls[rowKey]
+                && activeView.ready()
+            ) {
+                DrillAudio.playRelay({
+                    recordButton: activeView.record,
+                    result: activeView.result,
+                    keepButtons: true,
+                    speak: done => {
+                        markPlaying(activeView.listen, true);
+                        markPlaying(activeView.result.querySelector(".recorded-play-button"), true);
+                        syncRecordingButtons();
+                        speakText(model, 0.75, done);
+                    },
+                    url: () => practice1State.audioUrls[rowKey]
+                });
+            }
+        }
+    });
 }
 
 // ============================================================================
@@ -2741,10 +2375,8 @@ DrillAudio.configure({
     stop: () => stopAllPlayback(),
     cancel: () => {
         practice1State.startingRow = null;
-        const capture = activeRecognitionSession;
-        if (capture) {
-            capture.discard = true;
-            capture.stop?.("", true);
-        }
+        const capture = activeRecognitionSession || DrillAudio.getActiveRecordingSession?.();
+        activeRecognitionSession = null;
+        if (capture) capture.abort();
     }
 });

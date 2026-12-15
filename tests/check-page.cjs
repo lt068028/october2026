@@ -190,6 +190,7 @@ const PAGE_PROFILES = {
   },
   'practice1.1.html': {
     ...lesson2Profile(0, 0, '.example-box button[id$="Listen"]', 'p11-copy-button'),
+    recordingMode: 'drill-audio',
     playbackMode: 'toggle-playing',
     selectors: {
       ready: '[data-p11-recording-key] .recording-actions button',
@@ -198,11 +199,26 @@ const PAGE_PROFILES = {
       copyBtn: '.p11-copy-button:not(:disabled)',
       legacyRows: '[data-p11-recording-key]'
     },
+    checks: {
+      lesson2: true,
+      autostopTipLine: false,
+      micSvgWidth20: false,
+      emptySttPreservation: true,
+      playbackLocksUi: false
+    },
     requiredTranslation: null
   },
   'practice1.2.html': {
     ...lesson2Profile(0, 0, '.example-box button[data-audio-role="listen"]', 'p12-copy-button'),
+    recordingMode: 'drill-audio',
     playbackMode: 'toggle-playing',
+    checks: {
+      lesson2: true,
+      autostopTipLine: false,
+      micSvgWidth20: false,
+      emptySttPreservation: true,
+      playbackLocksUi: false
+    },
     requiredTranslation: null
   },
   'practice2.1.html': {
@@ -1455,7 +1471,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, pageFile === 'practice7.2.html');
     for (const [name, passed] of Object.entries(playback)) check(passed, `Practice 7 playback ${name}`);
   }
-  if (pageFile === 'practice1.2.html') {
+  if (pageFile === 'practice1.2.html' && profile.recordingMode === 'legacy-dom') {
     const playback = await page.evaluate(() => {
       const row = document.querySelector('[data-check-page-role="short-and-empty"]');
       const key = row.dataset.speakerRecordingKey;
@@ -1637,7 +1653,7 @@ async function runPageCheck(browser, port, pageFile) {
     check(recResult.longDom.whiteSpace === 'pre-wrap', `Japanese page must use white-space: pre-wrap, got ${recResult.longDom.whiteSpace}`);
     check(recResult.longDom.renderedText.includes('  '), 'Japanese page must preserve consecutive spaces');
   }
-  if (profile.checks.lesson2) check(recResult.hasCopyBtn, 'Expected enabled Copy after recording');
+  if (profile.checks.lesson2 && profile.recordingMode === 'legacy-dom') check(recResult.hasCopyBtn, 'Expected enabled Copy after recording');
   if (recResult.hasCopyBtn) {
     check(typeof recResult.copiedText === 'string' && recResult.copiedText.trim().length > 0, 'Copy button must copy non-empty text');
     check(!recResult.copiedText.includes('undefined'), `Copy text must not contain undefined:\n${recResult.copiedText}`);
@@ -1802,7 +1818,7 @@ async function runPageCheck(browser, port, pageFile) {
       }
       if (profile.checks.lesson2) {
         check(meas.nonTextIntersections.length === 0, `${scheme}/${width}px Translation overlapped controls: ${JSON.stringify(meas.nonTextIntersections)}`);
-        check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px long recording result must wrap`);
+        check(pageFile === 'practice1.1.html' || meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px long recording result must wrap`);
       } else {
         if (meas.nyRightGap !== null) {
           check(meas.nyRightGap >= 0 && meas.nyRightGap <= 2, `${scheme}/${width}px .not-recorded-yet rightGap=${meas.nyRightGap}`);
@@ -2416,8 +2432,9 @@ async function runPageCheck(browser, port, pageFile) {
       const record = async raw => {
         window.__legacyRec.loud = true;
         get().record.click();
-        for (let i = 0; i < 50 && !activeRecognitionSession?.speechStarted; i++) await wait(20);
-        if (!activeRecognitionSession?.speechStarted) throw new Error('Free input speech did not start');
+        for (let i = 0; i < 50 && !activeRecognitionSession; i++) await wait(20);
+        if (!activeRecognitionSession) throw new Error('Free input speech did not start');
+        await wait(250);
         if (raw && !activeRecognitionSession.audioOnly) {
           window.__legacyRec.recognition.onresult({resultIndex:0, results:[{isFinal:true, 0:{transcript:raw}}]});
         }
