@@ -78,8 +78,6 @@ function ok(val, label) {
         await page.evaluate(() => {
             const result = (rawTranscript, isCorrect) => ({
                 rawTranscript,
-                modelText: 'モデル',
-                expectedText: 'モデル',
                 isCorrect
             });
             Object.assign(practice71State.savedResults, {
@@ -123,7 +121,7 @@ function ok(val, label) {
         // 9. コピー内容・順序・判定マーカーが従来どおりである
         const copiedList = await page.evaluate(() => window.copied);
         eq(copiedList.length, 1, 'One copied entry');
-        eq(copiedList[0], 'Practice 7.1 — Drill 1: Compare Habit & Ongoing — いつも～ています／今～ています — 2026-11-15\n1. Habit: ✅ 昨日本を読みました\n1. Ongoing: — 今本を読んでいません', 'main copied text format');
+        eq(copiedList[0], 'Practice 7.1 — Drill 1: Compare Habit & Ongoing — いつも～ています／今～ています — 2026-11-15\n1. Habit: ✅ 昨日本を読みました\n1. Ongoing: 🔥 今本を読んでいません', 'main copied text format');
 
         // 3. 2秒後に元のラベルへ戻る
         await page.clock.fastForward(1000);
@@ -151,7 +149,7 @@ function ok(val, label) {
         const copiedQA = await page.evaluate(() => window.copied.at(-1));
         eq(
             copiedQA,
-            'Practice 7.1 — Drill 1: Compare Habit & Ongoing — いつも～ています／今～ています — 2026-11-15\n1. Habit: ✅ 昨日本を読みました\n1. Ongoing: — 今本を読んでいません\n\nPractice 7.1 — Drill 2: Ask and answer — 今～ていますか — 2026-11-15\n1. Q: ✅ 何をしていますか\n1. A: ✅ 本を読んでいます',
+            'Practice 7.1 — Drill 1: Compare Habit & Ongoing — いつも～ています／今～ています — 2026-11-15\n1. Habit: ✅ 昨日本を読みました\n1. Ongoing: 🔥 今本を読んでいません\n\nPractice 7.1 — Drill 2: Ask and answer — 今～ていますか — 2026-11-15\n1. Q: ✅ 何をしていますか\n1. A: ✅ 本を読んでいます',
             'qa copied text format cumulatively includes Drill 1 and Drill 2'
         );
         await page.clock.fastForward(2100);
@@ -214,6 +212,22 @@ function ok(val, label) {
         eq(await copyButtons.nth(1).isEnabled(), true, 'idle unlocks qa button');
 
         eq(errors, [], 'no runtime errors');
+        await page.evaluate(() => {
+            window.denyCopy = false;
+            Object.assign(practice71State.savedResults, {
+                p7_drill_past_0: {rawTranscript:'えーと、いつもを見ます。', status:'mismatch', style:'formal',
+                    acceptedTexts:['いつも映画を見ます。']},
+                p7_drill_perf_0: {rawTranscript:'今は', status:'incomplete'},
+                p7_drill_past_1: {rawTranscript:'えーと、', status:'mismatch'}
+            });
+            renderAll();
+        });
+        await copyButtons.first().click();
+        const staged = await page.evaluate(() => window.copied.at(-1));
+        ok(staged.includes('🔥 えーと、いつも＿を見ます。'), 'Copy preserves filler and locates the omission');
+        ok(staged.includes('👣 今は'), 'Copy uses saved Incomplete marker');
+        ok(!staged.includes('2. Habit:'), 'Copy excludes filler-only results');
+
         console.log('PASS Practice 7.1 Copy contract', checks);
     } finally {
         await browser.close();

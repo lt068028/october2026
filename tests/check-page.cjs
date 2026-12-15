@@ -128,6 +128,18 @@ function lesson2Profile(exampleMin, drillCount, exListen, copyClass) {
 }
 
 const PAGE_PROFILES = {
+  'practice7.1.html': {
+    ...lesson2Profile(0, 0, '#practice71Example .example-line button', 'p71-copy-button'),
+    playbackMode: 'toggle-playing',
+    selectors: {
+      ready: '[data-p71-recording-key] .recording-actions button',
+      exListen: '#practice71Example .example-line button',
+      drListen: '[data-p71-recording-key] .recording-actions button:not(:disabled)',
+      copyBtn: '.p71-copy-button:not(:disabled)',
+      legacyRows: '[data-p71-recording-key]'
+    },
+    requiredTranslation: null
+  },
   'practice1.1.html': {
     ...lesson2Profile(0, 0, '.example-box button[id$="Listen"]', 'p11-copy-button'),
     playbackMode: 'toggle-playing',
@@ -625,11 +637,12 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   // English Cues toggle (when present)
-  if (await page.locator('.drill-cue-button').count() > 0) {
-    await page.click('.drill-cue-button');
-    check(await page.locator('.drill-cue-button').evaluate(el => el.getAttribute('aria-pressed') === 'true'), 'English Cues ON');
-    await page.click('.drill-cue-button');
-    check(await page.locator('.drill-cue-button').evaluate(el => el.getAttribute('aria-pressed') === 'false'), 'English Cues OFF');
+  const englishCuesSelector = pageFile === 'practice7.1.html' ? '#practice71Stage3Button' : '.drill-cue-button';
+  if (await page.locator(englishCuesSelector).count() > 0) {
+    await page.click(englishCuesSelector);
+    check(await page.locator(englishCuesSelector).evaluate(el => el.getAttribute('aria-pressed') === 'true'), 'English Cues ON');
+    await page.click(englishCuesSelector);
+    check(await page.locator(englishCuesSelector).evaluate(el => el.getAttribute('aria-pressed') === 'false'), 'English Cues OFF');
   }
 
   // Voice dropdown open / select / close (when present with >= 2 options)
@@ -1135,7 +1148,7 @@ async function runPageCheck(browser, port, pageFile) {
     }, { isGerman: pageMeta.isGerman, copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue });
   } else {
     // legacy-dom recording driver (P8.1 / P8.3): real record button + MockMediaRecorder/MockSpeechRecognition + real stop button
-    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81, protectsFillers, isP12, isP11 }) => {
+    recResult = await page.evaluate(async ({ copyBtnSel, voiceBefore, legacyRows, isP81, protectsFillers, isP12, isP11, isP71 }) => {
       const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       let relayCalls = 0;
       const origRelay = window.DrillAudio.playRelay;
@@ -1201,20 +1214,20 @@ async function runPageCheck(browser, port, pageFile) {
         }
 
         // (A) Short 1-line valid STT on row0
-        const state = isP11 ? practice1State : isP12 || protectsFillers ? practice2State : null;
-        const key = row0.dataset.p11RecordingKey ?? row0.dataset.speakerRecordingKey;
-        if (isP12 || isP11) {
+        const state = isP71 ? practice71State : isP11 ? practice1State : isP12 || protectsFillers ? practice2State : null;
+        const key = row0.dataset.p71RecordingKey ?? row0.dataset.p11RecordingKey ?? row0.dataset.speakerRecordingKey;
+        if (isP12 || isP11 || isP71) {
           await recordRow(row0, 'えーと、', false);
           if (state.savedResults[key] || state.audioUrls[key]) {
             throw new Error('First filler-only recording saved a judgment or audio URL');
           }
         }
-        const raw = isP12 || isP11 ? 'えーと、テストをします' : 'テストをします';
+        const raw = isP12 || isP11 || isP71 ? 'えーと、テストをします' : 'テストをします';
         await recordRow(row0, raw, true);
         if (protectsFillers) {
           const saved = state.savedResults[key];
           const url = state.audioUrls[key];
-          if ((isP12 || isP11) && saved?.rawTranscript !== raw) throw new Error('The saved transcript lost its leading filler');
+          if ((isP12 || isP11 || isP71) && saved?.rawTranscript !== raw) throw new Error('The saved transcript lost its leading filler');
           await recordRow(row0, 'えーと、', false);
           if (!saved || !url || state.savedResults[key] !== saved || state.audioUrls[key] !== url) {
             throw new Error('Filler-only re-recording changed the saved answer or recording URL');
@@ -1281,9 +1294,60 @@ async function runPageCheck(browser, port, pageFile) {
         if (toggledAutostop && autoLabel && !autoToggle.checked) autoLabel.click();
         window.DrillAudio.playRelay = origRelay;
       }
-    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html', protectsFillers: /^(?:practice1\.[12]|practice2\.[23])\.html$/u.test(pageFile), isP12: pageFile === 'practice1.2.html', isP11: pageFile === 'practice1.1.html' });
+    }, { copyBtnSel: profile.selectors.copyBtn, voiceBefore: selectedVoiceValue, legacyRows: profile.selectors.legacyRows, isP81: pageFile === 'practice8.1.html', protectsFillers: /^(?:practice7\.1|practice1\.[12]|practice2\.[23])\.html$/u.test(pageFile), isP12: pageFile === 'practice1.2.html', isP11: pageFile === 'practice1.1.html', isP71: pageFile === 'practice7.1.html' });
   }
 
+  if (pageFile === 'practice7.1.html') {
+    const playback = await page.evaluate(() => {
+      const row = document.querySelector('[data-check-page-role="short-and-empty"]');
+      const key = row.dataset.p71RecordingKey;
+      const view = practice71State.views[key];
+      const listen = view.listenBtn;
+      const recorded = () => view.resultSpan.querySelector('.play-recording-btn');
+      const example = document.querySelector('#practice71Example .example-line button');
+      const stopIcon = button => Boolean(button.querySelector('svg.fluent-icon-stop[width="24"]:not(.fluent-icon-filled)'));
+      const exampleText = example.closest("tr").lastElementChild.textContent;
+      const size = example.getBoundingClientRect();
+      const englishCueLabel = document.querySelector(".p71-stage-panel .info-panel-desc").textContent;
+      example.click();
+      const modelUtt = window.__mock.lastUtterance;
+      const activeSize = example.getBoundingClientRect();
+      const examplePlaying = stopIcon(example) && example.closest("tr").lastElementChild.textContent === exampleText
+        && document.querySelector(".p71-stage-panel .info-panel-desc").textContent === englishCueLabel;
+      const exampleSizeStable = Math.abs(activeSize.width - size.width) < 1 && Math.abs(activeSize.height - size.height) < 1;
+      example.click();
+      const exampleStopped = !stopIcon(example);
+      listen.click();
+      modelUtt._emit('end');
+      const beforeCopy = [window.__mock.lastUtterance, window.__mock.cancels];
+      document.querySelector('.p71-copy-button:not(:disabled)').click();
+      const modelPlaying = stopIcon(listen) && window.__mock.lastUtterance === beforeCopy[0]
+        && window.__mock.cancels === beforeCopy[1];
+      window.__mock.lastUtterance._emit('end');
+      const modelEnded = !stopIcon(listen);
+      window.__mock.holdAudio = true;
+      recorded().click();
+      const recordedPlaying = stopIcon(recorded());
+      window.__mock.lastAudio.onerror?.();
+      const recordedRecovered = !stopIcon(recorded());
+      const saved = practice71State.savedResults[key];
+      const prior = isAutoPlay;
+      isAutoPlay = true;
+      processResult(saved.rawTranscript, saved.expectedText, () => saved.modelText,
+        view.resultSpan, view.correctionBox, view.corrListenBtn, view.corrTextSpan,
+        () => practice71State.audioUrls[key], 0.75, key);
+      const relayModel = stopIcon(listen) && stopIcon(recorded());
+      window.__mock.lastUtterance._emit('end');
+      const relayRecording = stopIcon(recorded()) && !!window.__mock.lastAudio;
+      window.__mock.lastAudio.onended?.();
+      const relayEnded = !stopIcon(listen) && !stopIcon(recorded());
+      isAutoPlay = prior;
+      window.__mock.holdAudio = false;
+      return {examplePlaying, exampleSizeStable, exampleStopped, modelPlaying, modelEnded, recordedPlaying, recordedRecovered,
+        relayModel, relayRecording, relayEnded};
+    });
+    for (const [name, passed] of Object.entries(playback)) check(passed, `P7.1 ${name}`);
+  }
   if (pageFile === 'practice1.2.html') {
     const playback = await page.evaluate(() => {
       const row = document.querySelector('[data-check-page-role="short-and-empty"]');
@@ -1419,7 +1483,7 @@ async function runPageCheck(browser, port, pageFile) {
 
   check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
-  const menuChecks = /^practice1\.[12]\.html$/u.test(pageFile) ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
+  const menuChecks = /^(?:practice1\.[12]|practice7\.1)\.html$/u.test(pageFile) ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
   if (profile.checks.lesson2 && profile.requiredTranslation) {
     menuChecks.push(['recording preparation', recResult.validState.transMenuBlockedDuringPreparation]);
   }

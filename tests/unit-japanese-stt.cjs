@@ -1424,6 +1424,31 @@ for (const style of ['formal', 'informal', 'casual']) {
   }
 
   {
+    const {unit} = loadPractice2InVm('practice7.1.js', '7.1', 'function practice71DiffTokens(',
+      '{ practice71AnswerContext, classifyPractice71Answer, practice71SavedDiff, practice71SavedStatus }');
+    const qa = {kind:'no', object:'本', stem:'読んで'};
+    const no = unit.practice71AnswerContext('p71_d2_0_no', 'いいえ、読んでいません。', '', qa, 'formal');
+    const casual = unit.practice71AnswerContext('p71_d2_0_no', 'ううん、読んでないよ。', '', qa, 'casual');
+    const question = unit.practice71AnswerContext('p71_d2_0_q', '今、本を読んでいる？', '', {...qa, kind:'q'}, 'informal');
+    const status = (raw, context) => unit.classifyPractice71Answer(raw, context)?.judgment;
+    for (const raw of ['読んでません','いいや、今、本を読んでいません','えーと、読んでいません']) {
+      check(status(raw,no)==='accepted', `P7.1 preserves Formal answer ${raw}`);
+    }
+    for (const word of ['いいえ','いいや','いや','ううん']) check(status(word,no)==='incomplete', `P7.1 standalone ${word}`);
+    check(status('はい、読んでいません',no)==='mismatch', 'P7.1 rejects contrary polarity');
+    check(status('音楽を読んでいません',no)==='mismatch', 'P7.1 rejects the wrong object');
+    check(status('ううん、本読んでいない',casual)==='accepted', 'P7.1 Casual progressive and object particle variants');
+    check(status('いいえ、読んでない',casual)==='mismatch', 'P7.1 Casual rejects Formal negative response');
+    check(status('今、本を読んでいるか?',question)==='accepted', 'P7.1 Informal question allows か and ASCII ?');
+    check(status('今、本を読んでいる',question)==='accepted', 'P7.1 question can omit punctuation in STT');
+    check(status('えーと、',no)===undefined, 'P7.1 filler-only STT has no judgment');
+    check(status('読んでいません？',no)==='mismatch', 'P7.1 statement rejects ？');
+    const habit = {style:'formal', question:false, acceptedTexts:['いつも映画を見ます。','映画をいつも見ます。']};
+    check(status('いつも映画を',habit)==='incomplete' && status('映画を見ます',habit)==='mismatch', 'P7.1 Habit distinguishes a prefix from a missing required time');
+    check(unit.practice71SavedStatus({isCorrect:false})==='mismatch', 'P7.1 restores legacy mismatches');
+  }
+
+  {
     const {unit} = loadPractice2InVm('practice1.1.js', '1.1', 'function appendPractice1Incomplete(',
       '{ classifyPractice1Answer, practice1Candidates, practice1SavedDiff, practice1SavedStatus }');
     const base = {style: 'formal', question: false, negative: false, freeInput: true,
