@@ -6,7 +6,7 @@
 > - 現行のテスト体系は §1.1 の4分類に従う。
 > - テスト運用規定整備（Smoke 制約・軽量直接検証の型・凍結 `legacy-test` 廃止手順）：2026-12-09 更新
 > - 実機受入前テストを共通の `tests/check-page.cjs` に一本化：2026-12-09 更新
-> - マニフェスト登録状況（全 90 件）：最小スモーク 1 件＋ブラウザ不要 Node 単体 1 件（Push 時 CI 必須）＋従来グループ 71 件（凍結・手動別枠）＋補助・ページ別チェック 17 件
+> - マニフェスト登録状況（全 91 件）：最小スモーク 1 件＋ブラウザ不要 Node 単体 1 件（Push 時 CI 必須）＋従来グループ 71 件（凍結・手動別枠）＋補助・ページ別チェック 18 件
 
 本ドキュメントは、October2026 プロジェクト（`lt068028/october2026`）における回帰テストの運用方針およびテスト一覧をまとめたものです。
 
@@ -69,7 +69,7 @@ CIテストの所要時間は、依存導入とジョブ待ちを除いた各コ
 - **実機受入前テスト・凍結レガシー**：前者は§1.1の対象ページを手動で検証する。後者を実行する場合はユーザーが明示した範囲で、`workflow_dispatch`（`legacy-all` / `group`）または既存ランナーを用いる。
 - **CI対象の確認**：テストファイルが存在することだけで Push 時 CI 実行対象と判断せず、`tests/ci-groups.json`（登録正本）と `.github/workflows/test.yml`（起動正本）を確認します。
 - **未検証の扱い**：実施できなかった検証は未実施と理由を明示し、PASS と扱いません。
-- **結果の意味**：Push 時 `smoke` Job の成功は、最小スモーク＋Node 単体テストの成功を意味します。従来 71 件・補助 17 件やユーザーの実機確認まで成功したことを意味しません。
+- **結果の意味**：Push 時 `smoke` Job の成功は、最小スモーク＋Node 単体テストの成功を意味します。従来 71 件・補助 18 件やユーザーの実機確認まで成功したことを意味しません。
 
 ### 1.7 テスト作成・改訂時の検証対象および共通テスト整合規定（2026-11-18追記）
 
@@ -108,10 +108,10 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **マニフェスト登録状況（全 90 テスト、`tests/ci-groups.json`）**：
+- **マニフェスト登録状況（全 91 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 71 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-  - **CI 対象外（個別補助・ページ実機前チェック 17 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`
+  - **CI 対象外（個別補助・ページ実機前チェック 18 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -340,6 +340,7 @@ node tests/relay-zero-gap.cjs
 - **`node tests/practice71-answer-selection.cjs`**（`npm run test:p71`）: 7.1 Drill 2のYes/No回答選択における局所DOM更新（churnなし）、状態保持、With漢字／Hiragana切替時の維持を検証。
 - **`node tests/copy71.cjs`**: 7.1のCopyボタン2個（Drill 1／Drill 2）の個別有効状態と、押下対象までのページ順累積出力を検証する。Drill 2のCopyではDrill 1＋Drill 2の保存済みSTTを累積し、空のDrill見出し・空白STT・未選択行・非選択側のQ/A回答を除外する。Q/A区分・正誤マーカー、Copied表示・復帰、クリップボード失敗、録音中の無効化も検証する。
 - **`node tests/copy72.cjs`**: 7.2のCopy機能・録音制御の検証。
+- **`node tests/copy73.cjs`**: 7.3のDrill 1〜4のCopy配置・累積出力・Yes/No選別・保存判定・不足位置・フィラー除外を検証する実機受入前テスト。
 - **`node tests/preview73.cjs`**: 7.3の130%表示、文法強調（「の」「なんですか」）の検証。
 
 #### Practice 8.1 / 8.2 / 8.3

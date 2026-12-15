@@ -1424,6 +1424,31 @@ for (const style of ['formal', 'informal', 'casual']) {
   }
 
   {
+    const {unit} = loadPractice2InVm('practice7.3.js', '7.3', 'window.practice73State =',
+      '{ answerContext73, classifyAnswer73, qa73Model, qa73, sections, model, savedStatus }');
+    const qa = (index, kind) => unit.answerContext73(unit.qa73Model(unit.qa73.items[index], kind), 'formal');
+    const yes = qa(0, 'yes'), no = qa(0, 'no'), question = qa(0, 'q');
+    for (const [raw, context, expected] of [
+      ['今朝、友達と会ってました。', yes, 'accepted'],
+      ['今日の午前中今日の午前中会っていました', yes, 'accepted'],
+      ['友達に友達に会っていました', yes, 'accepted'],
+      ['はいはい会っていました', yes, 'accepted'],
+      ['昨日の夜会っていました', yes, 'mismatch'],
+      ['会っていました？', yes, 'mismatch'],
+      ['はい', yes, 'incomplete'], ['はい', no, 'mismatch'],
+      ['いいや、会ってませんでした', no, 'accepted'],
+      ['ううん、会っていませんでした', no, 'mismatch'],
+      ['えーと、いや。', yes, 'incomplete'],
+      ['えーと、', yes, undefined],
+      ['今日の午前中、友達に会っていましたか?', question, 'accepted'],
+      ['昨日の晩、出かけていました', qa(2, 'yes'), 'accepted']
+    ]) check(unit.classifyAnswer73(raw, context)?.judgment === expected, `P7.3 classification ${raw}`);
+    const until = unit.answerContext73(unit.model(unit.sections[2].items[0][1]), 'formal');
+    check(unit.classifyAnswer73('去年まで働いていました', until)?.judgment !== 'accepted', 'P7.3 Until when preserves required work location');
+    check(unit.savedStatus({raw:'会っていました',correct:false}) === 'mismatch', 'P7.3 restores legacy mismatch');
+  }
+
+  {
     const {unit} = loadPractice2InVm('practice7.2.js', '7.2', 'function practice7DiffTokens(',
       '{ classifyPractice72Answer, practice72SavedDiff, practice72SavedStatus }');
     const question = {style:'informal', question:true, acceptedTexts:['着ている', '着ている？', '着ているか', '着ているか？']};

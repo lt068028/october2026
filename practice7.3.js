@@ -369,7 +369,7 @@ let session = null;
 let preparing = false;
 let playingAudio = null;
 let utterance = null;
-let playButton = null;
+const playingButtons = new Map();
 
 const views = new Map();
 
@@ -380,8 +380,8 @@ class RecordingResults extends Map {
 
         return super.set(key, {
             ...value,
-            modelText: model?.text,
-            modelHira: model?.hira
+            modelText: value.modelText ?? model?.text,
+            modelHira: value.modelHira ?? model?.hira
         });
     }
 }
@@ -495,8 +495,7 @@ function normalize(text) {
         .replace(/じゅうじ/g, '10じ')
         .replace(/にじ/g, '2じ')
         .replace(/さんねんまえ/g, '3ねんまえ')
-        .replace(/[\s、。．,.!?！？「」『』]/g, '')
-        .replace(/(?:よね|よ|ね)$/, '');
+        .replace(/[\s、。．,.!！「」『』]/g, '');
 }
 
 function convert(text, question = false, keepParticles = false) {
@@ -705,23 +704,37 @@ function stopPlayback() {
         playingAudio = null;
     }
 
-    if (playButton) {
-        playButton.disabled = false;
-        playButton.replaceChildren(...playButton._contents);
-        playButton = null;
+    for (const [button, {children, label}] of playingButtons) {
+        button.replaceChildren(...children);
+        button.classList.remove('is-playing');
+        button.style.removeProperty('--p73-play-width');
+        button.style.removeProperty('--p73-play-height');
+        if (label === null) button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label', label);
     }
-
+    playingButtons.clear();
     utterance = null;
 }
 
-function markPlaying(b) {
-    if (!b) return;
-
-    playButton = b;
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+function markPlaying(...buttons) {
+    const targets = buttons.filter(Boolean);
+    const dimensions = targets.map(button => button.getBoundingClientRect());
+    targets.forEach((button, index) => {
+        playingButtons.set(button, {children: [...button.childNodes], label: button.getAttribute('aria-label')});
+        button.replaceChildren(FluentIcons.create('stop', 24, '', 'regular'));
+        button.style.setProperty('--p73-play-width', dimensions[index].width + 'px');
+        button.style.setProperty('--p73-play-height', dimensions[index].height + 'px');
+        button.classList.add('is-playing');
+        button.setAttribute('aria-label', 'Stop playback');
+    });
 }
+
+document.addEventListener('click', event => {
+    if (!playingButtons.has(event.target.closest('button'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    stopPlayback();
+}, true);
 
 function speechText(text) {
     let value = String(text)
@@ -1002,119 +1015,54 @@ function playRecording(key, b) {
 
     markPlaying(b);
 
-    playingAudio.onended = stopPlayback;
-    playingAudio.onerror = stopPlayback;
-    DrillAudio.play(playingAudio, stopPlayback);
+    const audio = playingAudio;
+    const finish = () => {
+        if (playingAudio === audio) stopPlayback();
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    DrillAudio.play(audio, finish);
 }
 
-function diffTokens(text) {
-    const chars = Array.from(
-        String(text).normalize('NFKC')
-    );
+function diffTokens(text, context) {
+    const chars = Array.from(String(text).normalize('NFKC'));
+    const units = dictionary.map(([word]) => word).sort((a, b) => b.length - a.length);
+    const value = chars.join('');
+    const spoken = DrillAnswer.stripSpeechFillers(value.trim(), 'ja');
+    const start = Array.from(value.trimEnd()).length - Array.from(spoken).length;
+    const suffix = context.style !== 'informal' && !context.question
+        ? value.match(/(?:よね|よ|ね)[。\s]*$/u) : null;
+    const limit = suffix ? Array.from(value.slice(0, suffix.index)).length : chars.length;
     const tokens = [];
-
-    const units = dictionary.map(x => x[0])
-        .sort((a, b) => b.length - a.length);
-
-    for (let i = 0; i < chars.length;) {
-        const rest = chars.slice(i).join('');
-        const unit = units.find(w => rest.startsWith(w))
-            || chars[i];
+    for (let i = start; i < limit;) {
+        const rest = chars.slice(i, limit).join('');
+        const unit = units.find(word => rest.startsWith(word)) || chars[i];
         const end = i + Array.from(unit).length;
-
-        // 語の途中の「よ・ね」は削除しない。
-        for (const c of normalize(unit + '§').slice(0, -1)) {
-            tokens.push({ c, start: i, end });
-        }
-
+        for (const c of normalize(unit)) tokens.push({c, start:i, end});
         i = end;
     }
-
-    while (
-        tokens.length &&
-        /[よね]/.test(tokens[tokens.length - 1].c)
-    ) {
-        tokens.pop();
-    }
-
-    return { chars, tokens };
+    return {chars, tokens};
 }
 
-function findDiff(actual, reference) {
-    const a = diffTokens(actual);
-    const b = diffTokens(reference);
-    const n = a.tokens.length;
-    const m = b.tokens.length;
-
-    const costs = Array.from(
-        { length: n + 1 },
-        () => Array(m + 1).fill(0)
-    );
-
-    for (let i = 0; i <= n; i++) costs[i][0] = i;
-    for (let j = 0; j <= m; j++) costs[0][j] = j;
-
-    for (let i = 1; i <= n; i++) {
-        for (let j = 1; j <= m; j++) {
-            costs[i][j] = Math.min(
-                costs[i - 1][j] + 1,
-                costs[i][j - 1] + 1,
-                costs[i - 1][j - 1] +
-                    (a.tokens[i - 1].c === b.tokens[j - 1].c
-                        ? 0 : 1)
-            );
-        }
-    }
-
+function findSavedDiff(actual, saved) {
+    const refs = saved.acceptedTexts?.length ? saved.acceptedTexts
+        : [saved.modelText, saved.modelHira].filter(Boolean);
+    const {chars, tokens} = diffTokens(actual, saved);
+    const values = list => list.map(token => token.c);
+    const best = DrillAnswer.computeMismatchDiff(values(tokens), refs.map(ref => values(diffTokens(ref, saved).tokens)));
+    if (!best) return null;
     const red = new Set();
-    const gaps = new Set();
-
-    const mark = token => {
-        for (let k = token.start; k < token.end; k++) {
-            red.add(k);
-        }
-    };
-
-    let i = n;
-    let j = m;
-
-    while (i || j) {
-        if (
-            i && j &&
-            costs[i][j] === costs[i - 1][j - 1] +
-                (a.tokens[i - 1].c === b.tokens[j - 1].c
-                    ? 0 : 1)
-        ) {
-            if (a.tokens[i - 1].c !== b.tokens[j - 1].c) {
-                mark(a.tokens[i - 1]);
-            }
-
-            i--;
-            j--;
-        } else if (
-            j &&
-            costs[i][j] === costs[i][j - 1] + 1
-        ) {
-            gaps.add(
-                i < n
-                    ? a.tokens[i].start
-                    : n
-                        ? a.tokens[n - 1].end
-                        : 0
-            );
-            j--;
-        } else {
-            mark(a.tokens[i - 1]);
-            i--;
-        }
+    for (const index of best.redTokenIndexes) {
+        for (let offset = tokens[index].start; offset < tokens[index].end; offset++) red.add(offset);
     }
+    const gaps = new Set([...best.missingTokenIndexes].map(index => tokens[index]?.start ?? tokens.at(-1)?.end ?? 0));
+    return STTDisplay.projectDiff({chars, red, gaps}, actual);
+}
 
-    return {
-        chars: a.chars,
-        red,
-        gaps,
-        cost: costs[n][m]
-    };
+function savedStatus(value) {
+    if (!value || !normalize(value.rawTranscript ?? value.raw ?? '')) return null;
+    return value.status ?? value.judgment ?? (typeof value.correct === 'boolean'
+        ? value.correct ? 'accepted' : 'mismatch' : null);
 }
 
 function showResult(key, notice = '') {
@@ -1134,22 +1082,24 @@ function showResult(key, notice = '') {
         return;
     }
 
-    if (value?.raw) {
-        const displayed = STTDisplay.format(value.raw, {mode:scriptMode, anchor:v.result, context:v.r.text});
-
-        if (value.correct) {
+    const raw = value?.rawTranscript ?? value?.raw;
+    if (raw) {
+        const displayed = STTDisplay.format(raw, {mode:scriptMode, anchor:v.result, context:value.modelText || v.r.text});
+        const status = savedStatus(value);
+        if (status === 'accepted') {
             FeedbackStatus.appendAccepted(v.result, displayed);
-        } else {
-            const refs = [
-                value.modelText || v.r.text,
-                value.modelHira || v.r.hira
-            ];
-
-            let best = refs
-                .map(ref => findDiff(displayed, ref))
-                .sort((a, b) => a.cost - b.cost)[0];
-
-            best = STTDisplay.projectDiff(best, displayed);
+        } else if (status === 'incomplete') {
+            const badge = document.createElement('span');
+            badge.className = 'p82-incomplete-mark';
+            badge.setAttribute('role', 'img');
+            badge.setAttribute('aria-label', 'Incomplete');
+            const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
+            icon.classList.remove('p82-trio-icon', 'p82-trio-incomplete');
+            icon.setAttribute('aria-hidden', 'true');
+            badge.append(icon);
+            v.result.append(badge, document.createTextNode(displayed));
+        } else if (status === 'mismatch') {
+            const best = findSavedDiff(displayed, value);
             const red = text => {
                 const span = document.createElement('span');
                 span.style.color = 'var(--error-text)';
@@ -1157,7 +1107,8 @@ function showResult(key, notice = '') {
                 v.result.append(span);
             };
 
-            for (let i = 0; i <= best.chars.length; i++) {
+            if (!best) v.result.append(document.createTextNode(displayed));
+            for (let i = 0; best && i <= best.chars.length; i++) {
                 if (best.gaps.has(i)) red('＿');
                 if (i === best.chars.length) break;
 
@@ -1172,6 +1123,8 @@ function showResult(key, notice = '') {
 
             FeedbackStatus.setMismatch(v.correction);
             v.correction.hidden = false;
+        } else {
+            v.result.append(document.createTextNode(displayed));
         }
     } else {
         v.result.textContent = '… Not yet';
@@ -1303,6 +1256,7 @@ function render() {
                 const r = model(source);
                 const key = `${si}-${index}-${ri}`;
                 const tr = document.createElement('tr');
+                tr.dataset.p73RecordingKey = key;
 
                 if (!ri) {
                     const num = document.createElement('td');
@@ -1521,6 +1475,7 @@ async function record(key, r) {
         return;
     }
 
+    const answer = answerContext73(r, speechStyle);
     stopPlayback();
     preparing = true;
     sync();
@@ -1611,52 +1566,38 @@ async function record(key, r) {
             s.raw += s.interim;
         }
 
-        const previous = saved.get(key) || {};
-
-        if (
-            !s.discard &&
-            s.heard &&
-            s.chunks.length
-        ) {
-            const url = URL.createObjectURL(
-                new Blob(s.chunks, {
-                    type: s.recorder.mimeType || "audio/webm"
-                })
-            );
-
-            if (previous.url) {
-                URL.revokeObjectURL(previous.url);
-            }
-
+        const previous = saved.get(key);
+        const classification = classifyAnswer73(s.raw, answer);
+        const hasRaw = Boolean(s.raw.trim());
+        const valid = !s.discard && s.heard && s.chunks.length;
+        if (valid && (!hasRaw || classification)) {
+            const url = URL.createObjectURL(new Blob(s.chunks, {
+                type: s.recorder.mimeType || "audio/webm"
+            }));
             saved.set(key, {
-                url,
-                raw: s.raw,
-                correct:
-                    Boolean(s.raw.trim()) &&
-                    matchesAnswer(s.raw, r)
+                ...answer, ...classification, url,
+                raw: s.raw, rawTranscript: s.raw,
+                status: classification?.judgment,
+                correct: classification ? classification.judgment === 'accepted' : undefined
             });
+            if (previous?.url) URL.revokeObjectURL(previous.url);
         }
 
         s.chunks = [];
-
-        showResult(
-            key,
-            s.notice ||
-            (!s.raw.trim() ? "No speech recognized." : "")
-        );
-
+        showResult(key, s.notice || (!classification ? "No speech recognized." : ""));
         sync();
 
-        if (
-            autoplay &&
-            !s.discard &&
-            s.raw.trim()
-        ) {
+        if (autoplay && valid && classification) {
             const view = views.get(key);
             DrillAudio.playRelay({
                 recordButton: view.rec,
                 result: view.result,
-                speak: done => speak(r.text, null, done, true),
+                keepButtons: true,
+                speak: done => {
+                    markPlaying(view.rec.closest('.recording-actions')?.querySelector('button'),
+                        view.result.querySelector('.play-recording-btn'));
+                    speak(answer.modelText, null, done, true);
+                },
                 url: () => saved.get(key)?.url
             });
         }
@@ -2158,7 +2099,7 @@ function qa73Model(cues, kind) {
             ? (negative ? 'いなかった' : 'いた')
             : (negative ? 'なかった' : 'た');
 
-    const prefix = question
+    const prefix = question || speechStyle === 'informal'
         ? ''
         : speechStyle === 'casual'
             ? (negative ? 'ううん、' : 'うん、')
@@ -2221,120 +2162,85 @@ function qa73NormalizeTime(text) {
         .replace(/きのうのごご(?=(?:8|9)じ)/g, 'きのうのよる');
 }
 
-normalize = function (text) {
-    if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
-    let value = qa73NormalizeTime(String(text ?? '').replace(/私/g, 'わたし'));
-    if (speechStyle === 'casual') {
-        value = DrillAnswer.canonicalizeCasualProgressive(value);
+function normalizeAnswer73(text, context) {
+    const speech = DrillAnswer.stripSpeechFillers(String(text ?? '').trimStart(), 'ja');
+    let value = qa73NormalizeTime(speech.normalize('NFKC').replace(/私/g, 'わたし'));
+    if (!value.replace(/\?/g, '')) return '';
+    if (context.style !== 'informal' && !context.question) value = value.replace(/(?:よね|よ|ね)$/u, '');
+    if (context.style === 'casual') {
+        value = value.split('?').map(DrillAnswer.canonicalizeCasualProgressive).join('?');
     }
-
-    // 「会う」の相手を示す「友達に／友達と」を同じ判定にする（共通代替表現ストア参照）。
-    if (
-        /あって(?:いました|いませんでした|いた|いなかった|た|なかった|ました|ませんでした)/
-            .test(value)
-    ) {
-        const expanded = DrillAnswer.expandYnAlternatives(value, ['meet_friend']);
-        value = expanded.find(v => v.includes('ともだちに')) || value.replace(/ともだちと/g, 'ともだちに');
+    if (/あって(?:いました|いませんでした|いた|いなかった|た|なかった|ました|ませんでした)/u.test(value)) {
+        value = value.replace(/ともだちと/gu, 'ともだちに');
     }
-
-    // 質問文は既存の判定を使用する。
-    if (
-        /[?？]/.test(String(text)) ||
-        /か$/.test(value)
-    ) {
-        return value;
-    }
-    for (const [verbKey, data] of Object.entries(qa73Verbs)) {
-        const stem = hira(data[0]);
-
-        const matches = [...value.matchAll(
-            new RegExp(
-                stem +
-                '(いませんでした|いました|いなかった|いた|なかった|た|ませんでした|ました)',
-                'g'
-            )
-        )];
-
-        if (matches.length !== 1) continue;
-
-        const match = matches[0];
-        const rawEnding = match[1];
-        const normEnding = rawEnding === 'ました' ? 'いました' : rawEnding === 'ませんでした' ? 'いませんでした' : rawEnding;
-        const negative =
-            /いませんでした|いなかった|なかった/.test(normEnding);
-
-        let rest =
-            value.slice(0, match.index) +
-            value.slice(match.index + match[0].length);
-
-        const optional = [
-            ...data[2],
-            'さっき(?:は)?',
-            'きょうの(?:ごぜんちゅう|ごご)(?:は)?',
-            'きのうの(?:よる|ひる)(?:は)?',
-            'いま(?:は)?',
-            'わたし(?:は|が)?'
-        ].sort((a, b) => b.length - a.length);
-
-        let valid = true;
-
-        while (rest) {
-            const token = optional
-                .map(pattern =>
-                    rest.match(new RegExp('^(?:' + pattern + ')'))
-                )
-                .find(Boolean);
-
-            if (token) {
-                rest = rest.slice(token[0].length);
-                continue;
-            }
-
-            const prefix = rest.match(
-                /^(いいえ|いえ|はい|うんんー?|ううん|うん)/
-            );
-
-            if (!prefix) {
-                valid = false;
-                break;
-            }
-
-            const saysNo =
-                /^(いいえ|いえ|うんん|ううん)/.test(prefix[0]);
-
-            if (saysNo !== negative) {
-                valid = false;
-                break;
-            }
-
-            rest = rest.slice(prefix[0].length);
-        }
-
-        if (valid) {
-            return 'p73-qa|' + verbKey + '|' + normEnding;
-        }
-    }
-
     return value;
-};
+}
 
-// Omitted time is allowed; an explicitly spoken time must match this question.
-function matchesAnswer(actual, target) {
-    if (!DrillAnswer.formAllowed(actual, speechStyle) || DrillAnswer.isResponseWordOnly(actual)) return false;
-    if (target.answerTime && target.answerKind !== 'q') {
-        const data = qa73Verbs[target.cues[target.cues.length - 1]];
-        // Remove the verb before looking for 今: いました contains いま.
-        const spoken = qa73NormalizeTime(actual).replace(new RegExp(
-            qa73BaseNormalize(data[0]) + '(?:いませんでした|いました|いなかった|いた|なかった|た|ませんでした|ました)', 'g'
-        ), '');
-        const times = spoken.match(/きょうの(?:ごぜんちゅう|ごご)|きのうの(?:よる|ひる)|さっき|いま/g) || [];
-        if (times.some(time => time !== qa73NormalizeTime(target.answerTime))) return false;
+function orders73(parts) {
+    if (!parts.length) return [[]];
+    return parts.flatMap((part, index) =>
+        orders73(parts.filter((_, position) => position !== index)).map(rest => [part, ...rest]));
+}
+
+function qa73Replies(target, style) {
+    const verb = target.cues.at(-1);
+    const [stem] = qa73Verbs[verb];
+    const negative = target.answerKind === 'no';
+    const endings = negative
+        ? {formal:['いませんでした','ませんでした'], informal:['いなかった'], casual:['なかった','いなかった']}[style]
+        : {formal:['いました','ました'], informal:['いた'], casual:['た','いた']}[style];
+    const prefixes = negative
+        ? {formal:['','いいえ','いいや'], informal:['','いいえ','いや'], casual:['','ううん','いや']}[style]
+        : style === 'casual' ? ['', 'うん', 'はい'] : ['', 'はい', 'はいはい'];
+    const objects = {
+        qaMeet: [['友達', '友達に', '友達と', '友達に友達に']],
+        qaRide: [['バス', 'バスに']],
+        qaBath: [['お風呂', 'お風呂に', '風呂', '風呂に']],
+        qaCall: [['家族', '家族に'], ['電話', '電話を']]
+    }[verb] ?? [];
+    const time = target.answerTime;
+    const groups = [['私は','私が','私'], [time, time + 'は', time + time], ...objects];
+    const combinations = groups.reduce((sets, alternatives) =>
+        sets.flatMap(set => [set, ...alternatives.map(word => [...set, word])]), [[]]);
+    const answers = [];
+    for (const parts of combinations) {
+        for (const ordered of orders73(parts)) {
+            for (const prefix of prefixes) {
+                for (const ending of endings) {
+                    answers.push([prefix, ...ordered, stem + ending + '。'].filter(Boolean).join('、'));
+                }
+            }
+        }
     }
-    const candidates = [target.hira, ...(target.replyHiras || [])];
-    if (target.replyHiras) {
-        candidates.push(...candidates.flatMap(text => ['わたしは、' + text, 'わたしが、' + text]));
+    return answers;
+}
+
+function answerContext73(target, style) {
+    const question = target.question ?? target.answerKind === 'q';
+    const context = {style, question, modelText:target.text, modelHira:target.hira};
+    let candidates = [target.text, target.hira, ...(target.replyHiras ?? [])];
+    if (question) {
+        const stems = candidates.map(text => text.replace(/[。？?]$/u, ''));
+        if (style === 'informal') stems.push(...stems.map(text => text + 'か'));
+        candidates.push(...stems.flatMap(text => [text, text + '？']));
+    } else if (target.answerKind) {
+        candidates.push(...qa73Replies(target, style));
+    } else if (target.replyHiras) {
+        candidates.push(...candidates.flatMap(text => ['私は、' + text, '私が、' + text]));
     }
-    return Boolean(String(actual).trim()) && candidates.some(text => normalize(actual) === normalize(text));
+    const seen = new Set();
+    context.acceptedTexts = candidates.filter(text => {
+        const key = normalizeAnswer73(text, context);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+    return context;
+}
+
+function classifyAnswer73(raw, context) {
+    return DrillAnswer.classifyThreeStage(raw, context.acceptedTexts,
+        text => normalizeAnswer73(text, context), undefined, {japanese:context});
 }
 
 const qa73BaseSpeechText = speechText;
@@ -2403,6 +2309,7 @@ render = function () {
 
     const section = document.createElement('section');
     section.className = 'practice-qa-section';
+    section.id = 'practice73QuestionSection';
 
     const example = document.createElement('div');
     example.className =
@@ -2527,6 +2434,7 @@ render = function () {
 
             const key = `p73-qa-${index}-${kind}`;
             const tr = document.createElement('tr');
+            if (enabled) tr.dataset.p73RecordingKey = key;
 
             if (!ri) {
                 const num = document.createElement('td');
@@ -2700,28 +2608,38 @@ for (const [index, section] of sections.entries()) {
 }
 
 // Practice 7.3 Copy: page-owned recording keys and results.
-const headers73 = {
-    0: 'Practice 7.3 — Drill 1: Compare Past & Past Continuous — ～ました／～ていました',
-    1: 'Practice 7.3 — Drill 3: What were you doing? — ～ていましたか',
-    2: 'Practice 7.3 — Drill 4: Until when? — ～まで～ていました'
-};
+const headers73 = [
+    'Practice 7.3 — Drill 1: Compare Past & Past Ongoing — ～ました／～ていました',
+    'Practice 7.3 — Drill 2: Yes / No — Past Ongoing',
+    'Practice 7.3 — Drill 3: What were you doing? — ～ていましたか',
+    'Practice 7.3 — Drill 4: Until when did that state continue? — ～まで～ていました'
+];
 
-function entriesFor73(si) {
+function entriesFor73(drill, markers = true) {
     const entries = [];
-    const section = sections[si];
-    if (!section) return entries;
-    section.items.forEach((sources, index) => {
-        sources.forEach((source, ri) => {
-            const key = `${si}-${index}-${ri}`;
-            const entry = saved.get(key);
-            const text = entry?.raw;
-            if (typeof text !== 'string' || !text.trim()) return;
-            const role = source.label ? source.label.replace(/:$/, '') : '';
-            const mark = entry.correct === true ? '✅ ' : '— ';
-            const prefix = role ? `${role}: ` : '';
-            entries.push(`${index + 1}. ${prefix}${mark}${text}`);
+    const append = (key, number, role) => {
+        const entry = saved.get(key);
+        const raw = entry?.rawTranscript ?? entry?.raw;
+        if (typeof raw !== 'string' || !normalizeAnswer73(raw, entry)) return;
+        const status = savedStatus(entry);
+        const mark = {accepted:'✅ ', incomplete:'👣 ', mismatch:'🔥 '}[status] || '';
+        const diff = markers && status === 'mismatch' ? findSavedDiff(raw, entry) : null;
+        const text = diff ? [...Array.from(raw), ''].map((char, index) =>
+            (diff.gaps.has(index) ? '＿' : '') + char).join('') : raw;
+        entries.push(`${number}. ${role ? role + ': ' : ''}${mark}${text}`);
+    };
+    if (drill === 1) {
+        qa73.states.forEach(({answer}, index) => {
+            append(`p73-qa-${index}-q`, index + 1, 'Q');
+            if (answer) append(`p73-qa-${index}-${answer}`, index + 1, 'A');
         });
-    });
+    } else {
+        const sectionIndex = drill === 0 ? 0 : drill - 1;
+        sections[sectionIndex].items.forEach((sources, index) => {
+            sources.forEach((source, row) =>
+                append(`${sectionIndex}-${index}-${row}`, index + 1, source.label?.replace(/:$/u, '')));
+        });
+    }
     return entries;
 }
 
@@ -2730,10 +2648,10 @@ function updateCopyButtons73() {
         const button = area.querySelector('.p73-copy-button');
         if (!button) return;
         const si = Number(area.dataset.drillIndex);
-        const count = entriesFor73(si).length;
+        const count = entriesFor73(si, false).length;
         const busy = Boolean(session || preparing);
         button.disabled = busy || count === 0;
-        button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+        button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     });
 }
 
@@ -2741,8 +2659,11 @@ function mountCopyAreas73() {
     const root = $('drill1Container');
     if (!root) return;
 
-    [0, 1, 2].forEach(si => {
-        const cards = root.querySelectorAll(`.drill-row.p73-question-card[data-section="${si}"]`);
+    [0, 1, 2, 3].forEach(si => {
+        const sectionIndex = si === 0 ? 0 : si - 1;
+        const cards = root.querySelectorAll(si === 1
+            ? '#practice73QuestionSection > .drill-row'
+            : `:scope > .drill-row.p73-question-card[data-section="${sectionIndex}"]`);
         const lastCard = [...cards].at(-1);
         if (!lastCard) return;
 
@@ -2755,6 +2676,7 @@ function mountCopyAreas73() {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'example-button p73-copy-button';
+            button.dataset.keepPlayback = 'true';
             button.innerHTML = window.FluentIcons.markup('clipboard', 20, 'p73-copy-icon') + '<span>Copy my sentences</span>';
 
             const help = document.createElement('span');
@@ -2770,7 +2692,11 @@ function mountCopyAreas73() {
                 const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(headers73[si] + ' — ' + date + '\n' + entries.join('\n'));
+                    const text = headers73.slice(0, si + 1).map((header, drill) => {
+                        const rows = drill === si ? entries : entriesFor73(drill);
+                        return rows.length ? header + ' — ' + date + '\n' + rows.join('\n') : '';
+                    }).filter(Boolean).join('\n\n');
+                    await navigator.clipboard.writeText(text);
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {
@@ -2806,13 +2732,6 @@ render = function(...args) {
 const p73BaseSync = sync;
 sync = function(...args) {
     const result = p73BaseSync.apply(this, args);
-    updateCopyButtons73();
-    return result;
-};
-
-const p73BaseShowResult = showResult;
-showResult = function(...args) {
-    const result = p73BaseShowResult.apply(this, args);
     updateCopyButtons73();
     return result;
 };

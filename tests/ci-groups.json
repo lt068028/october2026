@@ -129,6 +129,7 @@
     "tests/copy22.cjs",
     "tests/copy23.cjs",
     "tests/copy71.cjs",
+    "tests/copy73.cjs",
     "tests/copy81.cjs",
     "tests/eyeless-answer-icons.cjs",
     "tests/fluent-filled.cjs",
