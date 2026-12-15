@@ -17,27 +17,37 @@
                 groups.get(group).push(badge);
             }
         });
+        const measurements = [];
         groups.forEach(badges => {
             if (new Set(badges.map(b => b.textContent)).size < 2) return;
-            const width = Math.max(...badges.map(b => b.getBoundingClientRect().width));
-            badges.forEach(badge => {
-                const natural = badge.getBoundingClientRect().width;
-                const measure = text => {
-                    const probe = document.createElement('span');
-                    probe.style.display = 'inline-block';
-                    probe.textContent = text;
-                    badge.append(probe);
-                    const result = probe.getBoundingClientRect().width;
-                    probe.remove();
-                    return result;
-                };
+            measurements.push(badges.map(badge => {
                 const [icon, ...letters] = [...segmenter.segment(badge.textContent)].map(s => s.segment);
+                const probes = [letters.join(''), ...letters].map(text => {
+                    const probe = document.createElement('span');
+                    probe.style.cssText = 'position:absolute;display:inline-block;width:max-content;visibility:hidden';
+                    probe.textContent = text;
+                    return probe;
+                });
+                badge.append(...probes);
+                return { badge, icon, letters, probes };
+            }));
+        });
+        // Read every width before changing any badge layout.
+        const layouts = measurements.map(group => {
+            const badges = group.map(({ badge, icon, letters, probes }) => {
+                const natural = badge.getBoundingClientRect().width;
+                const [textWidth, ...characterWidths] = probes.map(probe => probe.getBoundingClientRect().width);
+                const characterWidth = characterWidths.reduce((sum, width) => sum + width, 0);
+                return { badge, icon, letters, natural, textWidth, characterWidth };
+            });
+            return { badges, width: Math.max(...badges.map(badge => badge.natural)) };
+        });
+        layouts.forEach(({ badges, width }) => {
+            badges.forEach(({ badge, icon, letters, natural, textWidth, characterWidth }) => {
                 const mark = document.createElement('span');
                 mark.textContent = icon;
                 const label = document.createElement('span');
                 label.className = 'practice7-category-label';
-                const textWidth = measure(letters.join(''));
-                const characterWidth = letters.reduce((sum, letter) => sum + measure(letter), 0);
                 // Add at most 3.5px between letters; leave the longest label natural.
                 const available = width - natural + textWidth - characterWidth;
                 const gap = width - natural < 0.01 ? 0

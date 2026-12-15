@@ -612,13 +612,11 @@ document.addEventListener('DOMContentLoaded', () => {
         );
 
         // 質問行と回答行のきくボタンを同じ列にそろえる。
-        let width = 0;
-
         const cells = section.querySelectorAll(
             '.recording-table .drill-cue-cell'
         );
 
-        cells.forEach(cell => {
+        const measures = Array.from(cells, cell => {
             const measure = cell.cloneNode(true);
 
             measure.querySelectorAll(
@@ -636,15 +634,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             cell.append(measure);
 
-            width = Math.max(
-                width,
-                Math.ceil(
-                    measure.getBoundingClientRect().width
-                )
-            );
-
-            measure.remove();
+            return measure;
         });
+        const width = measures.reduce((maximum, measure) =>
+            Math.max(maximum, Math.ceil(measure.getBoundingClientRect().width)), 0);
+        measures.forEach(measure => measure.remove());
 
         section.querySelectorAll(
             '.recording-table colgroup'
@@ -2681,9 +2675,7 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
             list.querySelectorAll('.prompt-label')
         );
 
-        let cueWidth = 0;
-
-        cues.forEach(cell => {
+        const measures = cues.map(cell => {
             const measure = document.createElement('span');
             measure.innerHTML = cell.innerHTML;
 
@@ -2700,13 +2692,11 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
 
             cell.append(measure);
 
-            cueWidth = Math.max(
-                cueWidth,
-                Math.ceil(measure.getBoundingClientRect().width)
-            );
-
-            measure.remove();
+            return measure;
         });
+        const cueWidth = measures.reduce((maximum, measure) =>
+            Math.max(maximum, Math.ceil(measure.getBoundingClientRect().width)), 0);
+        measures.forEach(measure => measure.remove());
 
         cues.forEach(cell => {
 
