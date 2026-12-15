@@ -350,6 +350,13 @@
 - 共通 `:root` トークンとして `--warning-color` を正式定義する（Light `#d97706` / Dark `#fbbf24`）。未定義変数（`--bg-card`・`--muted-text` 等）は使用せず、パネル背景には `--bg-panel`、補助文言（Info等）には `--text-secondary` を使用する。
 - 通知の3段階アイコンは Microsoft Fluent UI System Icons（`fluent-icons.js`）を使用する：**Info**＝`Info 24 Regular`（`info`, `regular`、`var(--text-secondary)`、`role="status"` / `aria-live="polite"`）、**Warning**＝`Warning 24 Filled`（`warningFilled`, `filled`、`var(--warning-color)`、`role="status"` / `aria-live="polite"`）、**Error**＝`Error Circle 24 Filled`（`errorCircleFilled`, `filled`、`role="alert"` / `aria-live="assertive"`）。
 
+### 13.5 録音中・再生中の操作ロックと無効表示
+
+- **録音準備中・録音中の抑止**: マイク準備中および録音中は、録音対象外の録音・再生操作、設定変更、選択操作、コピー操作、翻訳メニュー操作を仕様に従い抑止し、完了または中断後に元の操作状態へ戻す。
+- **手動停止・自動停止の制御**: 手動停止モードでは録音中の停止操作を有効とし、停止要求から完了通知までの二重操作を抑止する。
+- **再生中の制御と停止表示**: 再生・比較再生中の操作可否は各ページの仕様に従い、再生停止操作は専用の停止アイコンで示す。
+- **無効状態の視覚表現**: 無効化された操作要素はグレーアウトと `cursor: default` で示し、有効時の操作可能カーソルと区別する（§13.2）。
+
 ## 14. ページ固有仕様への参照
 
 - Practice 2.1： [PRACTICE2_SPEC.md](PRACTICE2_SPEC.md)
