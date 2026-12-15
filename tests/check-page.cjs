@@ -223,7 +223,7 @@ const PAGE_PROFILES = {
   },
   'practice8.3.html': {
     recordingMode: 'legacy-dom',
-    playbackMode: 'legacy-playing',
+    playbackMode: 'toggle-stop',
     selectors: {
       ready: '.p81-card .recording-actions button',
       exListen: '.p81-example-row > button:not(:disabled)',

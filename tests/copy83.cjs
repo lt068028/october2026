@@ -88,11 +88,20 @@ const mock = audio.slice(audio.indexOf('function mock()'), audio.indexOf('(async
             { afterLast: true, outsideCard: true, buttonRightAligned: true }
         ], 'Copy areas are after final cards and right-aligned');
         eq(await page.locator('.p83-copy-button').evaluateAll(bs => bs.every(b => b.disabled)), true, 'initially disabled');
+        eq(await page.locator('.p83-copy-button').evaluateAll(bs => bs.every(b => getComputedStyle(b).cursor === 'default')), true, 'disabled Copy buttons use cursor: default');
 
         await page.evaluate(() => {
             const s = window.practice83State;
             const row = s.rowsFor(0)[0][0];
-            s.saved.set(s.keyFor(row), { raw: 'だれが、料理しますか。', correct: true, url: 'blob:d1' });
+            s.saved.set(s.keyFor(row), { raw: 'えーと', correct: false, status: 'mismatch', url: 'blob:filler' });
+            s.sync();
+        });
+        eq(await page.locator('#drill1 .p83-copy-button').isEnabled(), false, 'filler-only transcript is excluded from Copy');
+
+        await page.evaluate(() => {
+            const s = window.practice83State;
+            const row = s.rowsFor(0)[0][0];
+            s.saved.set(s.keyFor(row), { raw: 'だれが、料理しますか。', correct: true, status: 'accepted', url: 'blob:d1' });
             s.sync();
         });
         eq(await page.locator('#drill1 .p83-copy-button').isEnabled(), true, 'valid raw STT enables only relevant Drill');
@@ -101,6 +110,25 @@ const mock = audio.slice(audio.indexOf('function mock()'), audio.indexOf('(async
         eq(await page.evaluate(() => window.copied.at(-1)), 'Practice 8.3 — Drill 1: Subject Questions — だれ／何 (Verb Predicate) — 2026-11-12\n1. Q: ✅ だれが、料理しますか。', 'raw transcript, date, role, and marker are copied');
         ok(!(await page.evaluate(() => window.copied.at(-1))).match(/<svg|feedback-status|p83-copy-icon/), 'clipboard contains no implementation markup');
         ok(!(await page.evaluate(() => window.copied.at(-1))).includes('料理します。'), 'model answer is excluded');
+
+        await page.evaluate(() => {
+            const s = window.practice83State;
+            const rowIncomplete = s.rowsFor(0)[0][1];
+            const rowMismatch = s.rowsFor(0)[0][2];
+            s.saved.set(s.keyFor(rowIncomplete), { raw: 'いいえ', correct: false, judgment: 'incomplete', status: 'incomplete', url: 'blob:inc' });
+            s.saved.set(s.keyFor(rowMismatch), { raw: '山田さんが', correct: false, judgment: 'mismatch', status: 'mismatch', refs: rowMismatch.refs, style: rowMismatch.style, question: rowMismatch.question, url: 'blob:mis' });
+            s.sync();
+        });
+        await page.locator('#drill1 .p83-copy-button').click();
+        const multiCopied = await page.evaluate(() => window.copied.at(-1));
+        ok(multiCopied.includes('1. 👣 いいえ'), 'incomplete entry uses 👣 marker');
+        ok(multiCopied.includes('1. A: 🔥 山田さんが＿'), 'mismatch entry projects missing marker ＿');
+        await page.evaluate(() => {
+            const s = window.practice83State;
+            s.saved.delete(s.keyFor(s.rowsFor(0)[0][1]));
+            s.saved.delete(s.keyFor(s.rowsFor(0)[0][2]));
+            s.sync();
+        });
 
         await page.evaluate(() => {
             const s = window.practice83State;

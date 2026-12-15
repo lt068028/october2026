@@ -6,7 +6,8 @@ const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 let scriptMode='kanji',hintMode='hover',speechStyle='formal';
 let englishCues=false;
 let manual=false,autoplay=true,session=null,preparing=false;
-let playingAudio=null,utterance=null,playButton=null;
+let playingAudio=null,utterance=null;
+const playingButtons=new Map();
 const views=new Map(),saved=new Map(),choices=new Map();
 const P83_TRANSLATIONS={
   "ex1-0-q1": {"en":"Who teaches?","de":"Wer unterrichtet?","it":"Chi insegna?","fr":"Qui enseigne ?","es":"¿Quién enseña?"},
@@ -162,7 +163,12 @@ const dictionary=[...formReadings,...Object.values(words).map(w=>[w.kanji,w.hira
 const explicitReadings=[['手伝います','てつだいます']];
 function displayKana(text){let value=String(text);for(const [k,h]of explicitReadings)value=value.split(k).join(h);for(const [k,h]of dictionary)value=value.split(k).join(h);for(const w of Object.values(words).sort((a,b)=>b.kanji.length-a.kanji.length)){if(w.kanji!==w.hira)value=value.split(w.kanji).join(w.hira);}return value;}
 function hira(text){return displayKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
-function normalize(text){return hira(text).replace(/なにかを/g,'なにか').replace(/[\p{P}\p{Z}\s]/gu,'').replace(/^ううんん|^うんん/,'ううん').replace(/^いえ/,'いいえ').replace(/(?:よね|よ|ね)$/,'');}
+function normalizeToken(text){return DrillAnswer.stripSpeechFillers(hira(text).replace(/なにかを/g,'なにか').replace(/(?![?？])[\p{P}\p{Z}\s]/gu,'').replace(/^ううんん|^うんん/,'ううん').replace(/^いえ/,'いいえ'),'ja');}
+const finalParticle=/(?:よね|よ|ね)$/u;
+function normalize(text,style,question){
+ const value=normalizeToken(text);
+ return style==='informal'||question?value:value.replace(finalParticle,'');
+}
 const sections=[
  {title:'Drill 1: Subject Questions — だれ／何 (Verb Predicate)',instruction:'💡 Ask with だれ or 何, then ask a more specific question with a noun before answering.'},
  {title:'Drill 2: Subject Questions — だれ／何 (Adjective Predicate)',instruction:'💡 Ask with だれ or 何 using an adjective predicate, then ask a more specific question with a noun before answering.'},
@@ -306,7 +312,9 @@ function styledSentence(text,style=speechStyle){
 function sentenceFor(s){return styledSentence(s.text||'');}
 function makeRow(id,spec,extra={}){
  const r={id,...spec,...extra};
+ r.style=speechStyle;
  r.text=sentenceFor(r);r.hira=displayKana(r.text).replaceAll('手伝います','てつだいます');
+ r.question=r.id.endsWith('-q1')||r.id.endsWith('-q2')||/[？?]$/.test(r.text);
  const refs=[r.text,r.hira,...(r.accept||[]).flatMap(text=>{
   const styled=styledSentence(text);return [styled,displayKana(styled)];
  })];
@@ -379,7 +387,34 @@ function rowsFor(si){
  }
  return [];
 }
-function matchesAnswer(raw,r){const source=r.id==='d1-3-a'?String(raw).replace(/恋/g,'コイ'):raw;const value=r.verb==='listen'?String(source).replace(/[聴訊]/g,'聞'):r.verb==='takealong'?String(source).replace(/持って行/g,'持ってい'):r.verb==='wearshoes'?String(source).replace(/[履穿]/g,'は'):r.verb==='cap'?String(source).replace(/被/g,'かぶ'):source;return !r.pending&&DrillAnswer.formAllowed(source,speechStyle)&&Boolean(normalize(value))&&r.refs.some(t=>normalize(t)===normalize(value));}
+function normalizeAnswerInput(raw,r){
+ const source=r.id==='d1-3-a'?String(raw).replace(/恋/g,'コイ'):raw;
+ const value=r.verb==='listen'?String(source).replace(/[聴訊]/g,'聞'):r.verb==='takealong'?String(source).replace(/持って行/g,'持ってい'):r.verb==='wearshoes'?String(source).replace(/[履穿]/g,'は'):r.verb==='cap'?String(source).replace(/被/g,'かぶ'):source;
+ return normalize(value,r.style,r.question);
+}
+function classifyAnswer(raw,r){
+ if(!r||r.pending)return null;
+ const style=r.style||speechStyle;
+ const question=Boolean(r.question);
+ const candidates=question
+  ?[...new Set((r.refs||[]).flatMap(t=>{
+   const base=String(t).replace(/[?？。]+$/,'');
+   return style==='informal'?[t,base,base+'？',base+'か',base+'か？']:[t,base,base+'？'];
+  }))]
+  :(r.refs||[]);
+ const acceptedCandidates=candidates.filter(candidate=>
+  !DrillAnswer.isResponseWordOnly(candidate)&&!DrillAnswer.isResponseWordOnly(candidate,{negativeOnly:true})
+ );
+ return DrillAnswer.classifyThreeStage(
+  raw,
+  acceptedCandidates,
+  value=>normalizeAnswerInput(value,r),
+  undefined,
+  {japanese:{style,question}}
+ );
+}
+function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||'mismatch';}
+function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
 function feedback(){return null;}
 function keyFor(r){return r.id+':'+(r.yn?(r.pending?'unselected':r.answer):'fixed');}
 function word(id,shown){const w=words[id],text=escape(shown??w[scriptMode==='kanji'?'kanji':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
@@ -453,25 +488,41 @@ function stopPlayback() {
         playingAudio = null;
     }
 
-    if (playButton) {
-        playButton.disabled = false;
-        playButton.replaceChildren(...playButton._contents);
-        playButton = null;
+    for (const [button, {children, label}] of playingButtons) {
+        button.replaceChildren(...children);
+        button.classList.remove('is-playing');
+        button.style.removeProperty('--p83-play-width');
+        button.style.removeProperty('--p83-play-height');
+        if (label === null) button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label', label);
     }
+    playingButtons.clear();
 
     utterance = null;
     sync();
 }
 
-function markPlaying(b) {
-    if (!b) return;
-
-    playButton = b;
-    b._contents = Array.from(b.childNodes);
-    b.disabled = true;
-    b.textContent = 'Playing...';
+function markPlaying(...buttons) {
+    const targets = buttons.filter(Boolean);
+    if (!targets.length) return;
+    const dimensions = targets.map(button => button.getBoundingClientRect());
+    targets.forEach((button, index) => {
+        playingButtons.set(button, {children: [...button.childNodes], label: button.getAttribute('aria-label')});
+        button.replaceChildren(FluentIcons.create('stop', 24, '', 'regular'));
+        button.style.setProperty('--p83-play-width', dimensions[index].width + 'px');
+        button.style.setProperty('--p83-play-height', dimensions[index].height + 'px');
+        button.classList.add('is-playing');
+        button.setAttribute('aria-label', 'Stop playback');
+    });
     sync();
 }
+
+document.addEventListener('click', event => {
+    if (!playingButtons.has(event.target.closest('button'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    stopPlayback();
+}, true);
 
 function speechText(text) { return text.replace(/^ううん、/,'ううんん、'); }
 
@@ -743,7 +794,7 @@ function playRecording(key, b) {
     DrillAudio.play(playingAudio, stopPlayback);
 }
 
-function diffTokens(text) {
+function diffTokens(text, style = speechStyle, question = false) {
     const chars = Array.from(
         String(text).normalize('NFKC')
     );
@@ -758,27 +809,34 @@ function diffTokens(text) {
             || chars[i];
         const end = i + Array.from(unit).length;
 
-        // 語の途中の「よ・ね」は削除しない。
-        for (const c of normalize(unit + '§').slice(0, -1)) {
+        for (const c of normalizeToken(unit)) {
             tokens.push({ c, start: i, end });
         }
 
         i = end;
     }
 
-    while (
-        tokens.length &&
-        /[よね]/.test(tokens[tokens.length - 1].c)
-    ) {
-        tokens.pop();
+    if (style !== 'informal' && !question) {
+        while (
+            tokens.length &&
+            /[よね]/.test(tokens[tokens.length - 1].c)
+        ) {
+            tokens.pop();
+        }
     }
 
     return { chars, tokens };
 }
 
-function findDiff(actual, reference) {
-    const a = diffTokens(actual);
-    const b = diffTokens(reference);
+function findDiff(actual, reference, style = speechStyle, question = false) {
+    if (Array.isArray(reference)) {
+        const list = reference.length ? reference : [''];
+        return list
+            .map(ref => findDiff(actual, ref, style, question))
+            .sort((a, b) => a.cost - b.cost)[0];
+    }
+    const a = diffTokens(actual, style, question);
+    const b = diffTokens(reference, style, question);
     const n = a.tokens.length;
     const m = b.tokens.length;
 
@@ -863,9 +921,14 @@ function showResult(key,notice='') {
     if(session?.key===key){if(v.translation)v.translation.hidden=true;v.result.textContent='Recording...';return;}
     if(value?.raw) {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.3'});
-        if(value.correct)FeedbackStatus.appendAccepted(v.result,displayed);
+        const status=value.status||value.judgment||(value.correct===true?'accepted':'mismatch');
+        if(status==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
+        else if(status==='incomplete')FeedbackStatus.appendUndetermined(v.result,displayed);
         else {
-            let best=value.refs.map(ref=>findDiff(displayed,ref)).sort((a,b)=>a.cost-b.cost)[0];
+            const refs=value.refs||v.r.refs||[];
+            const style=value.style??v.r.style;
+            const question=value.question??v.r.question;
+            let best=findDiff(displayed,refs,style,question);
             best=STTDisplay.projectDiff(best,displayed);
             const red=text=>{const span=document.createElement('span');span.style.color='var(--error-text)';span.textContent=text;v.result.append(span);};
             for(let i=0;i<=best.chars.length;i++) {
@@ -1108,7 +1171,7 @@ function measureCues(){
 }
 function sync() {
     const recBusy=Boolean(session||preparing);
-    const playing=Boolean(playButton||utterance||playingAudio);
+    const playing=Boolean(playingButtons.size||utterance||playingAudio);
     const settingsLocked=recBusy||playing;
     document.querySelectorAll('#drill1Container button,#drill1Container select,#drill5Container button').forEach(e=>e.disabled=recBusy);
     document.querySelectorAll('.compact-settings button,.compact-settings input').forEach(e=>e.disabled=settingsLocked);
@@ -1123,7 +1186,6 @@ function sync() {
     }
     views.forEach(v=>{if(v.r.pending){for(const b of [v.listen,v.rec]){b.disabled=true;b.dataset.selectionHelp=v.r.qa==='response'?'Choose Yes/No first.':v.r.comparison?'Choose an adjective that matches the label.':'Choose an expression first.';}}
         const canStop=session?.key===keyFor(v.r)&&session.manual&&!session.stopping;v.stop.disabled=!canStop;v.stop.classList.toggle('stop-btn-active',Boolean(canStop));});
-    if(playButton)playButton.disabled=true;
 }
 async function record(key, r) {
     if (session || preparing || r.pending) return;
@@ -1230,12 +1292,15 @@ async function record(key, r) {
             s.raw += s.interim;
         }
 
+        const spoken = DrillAnswer.stripSpeechFillers(s.raw.trim(), 'ja');
+        const hasSpeech = Boolean(spoken);
         const previous = saved.get(key) || {};
 
         if (
             !s.discard &&
             s.heard &&
-            s.chunks.length
+            s.chunks.length &&
+            hasSpeech
         ) {
             const url = URL.createObjectURL(
                 new Blob(s.chunks, {
@@ -1247,14 +1312,21 @@ async function record(key, r) {
                 URL.revokeObjectURL(previous.url);
             }
 
+            const classification = classifyAnswer(s.raw, r);
+            const judgment = classification?.judgment || 'mismatch';
+
             saved.set(key, {
                 url,
                 raw: s.raw,
-                modelText:r.text, modelHira:r.hira, refs:[...r.refs],
-                feedback:r.comparison&&matchesAnswer(s.raw,r)?feedback(r,s.raw):null,
-                correct:
-                    Boolean(s.raw.trim()) &&
-                    matchesAnswer(s.raw, r)
+                modelText: r.text,
+                modelHira: r.hira,
+                refs: [...r.refs],
+                style: r.style,
+                question: r.question,
+                judgment,
+                status: judgment,
+                feedback: r.comparison && judgment === 'accepted' ? feedback(r, s.raw) : null,
+                correct: judgment === 'accepted'
             });
         }
 
@@ -1263,7 +1335,7 @@ async function record(key, r) {
         showResult(
             key,
             s.notice ||
-            (!s.raw.trim() ? "No speech recognized." : "")
+            (!hasSpeech ? "No speech recognized." : "")
         );
 
         sync();
@@ -1271,14 +1343,17 @@ async function record(key, r) {
         if (
             autoplay &&
             !s.discard &&
-            s.raw.trim()
+            hasSpeech
         ) {
             const view = views.get(key);
+            const playBtn = view.sttActions?.querySelector('.play-recording-btn') || view.result.querySelector('.play-recording-btn');
             DrillAudio.playRelay({
                 recordButton: view.rec,
                 result: view.result,
                 speak: done => speak(r.text, null, done, true),
-                url: () => saved.get(key)?.url
+                url: () => saved.get(key)?.url,
+                onStart: () => markPlaying(view.listen, playBtn),
+                onEnd: () => stopPlayback()
             });
         }
     };
@@ -1670,6 +1745,27 @@ function getCopy83Date() {
     const now = new Date();
     return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
 }
+function copyRawWithMissingMarkers(raw, diff) {
+    if (!diff || !diff.gaps || !diff.gaps.size) return raw;
+    const rawChars = Array.from(String(raw));
+    const normalizedLengths = rawChars.map(char => Array.from(char.normalize('NFKC')).length);
+    const insertions = new Set();
+    for (const gap of diff.gaps) {
+        let normalizedIndex = 0;
+        let rawIndex = 0;
+        while (rawIndex < rawChars.length && normalizedIndex < gap) {
+            normalizedIndex += normalizedLengths[rawIndex];
+            rawIndex += 1;
+        }
+        insertions.add(rawIndex);
+    }
+    let output = '';
+    for (let index = 0; index <= rawChars.length; index += 1) {
+        if (insertions.has(index)) output += '＿';
+        if (index < rawChars.length) output += rawChars[index];
+    }
+    return output;
+}
 function entriesFor83(si) {
     const entries = [];
     rowsFor(si).forEach((rows, index) => {
@@ -1677,10 +1773,14 @@ function entriesFor83(si) {
             if (r.pending) return;
             const entry = saved.get(keyFor(r));
             const raw = entry?.raw;
-            if (typeof raw !== 'string' || !raw.trim()) return;
-            const mark = FeedbackStatus.clipboardMarker(entry) + ' ';
+            if (typeof raw !== 'string' || !raw.trim() || !DrillAnswer.stripSpeechFillers(raw.trim(), 'ja')) return;
+            const status = entry.status || entry.judgment || (entry.correct ? 'accepted' : 'mismatch');
+            const mark = (status === 'accepted' ? '✅' : status === 'incomplete' ? '👣' : status === 'mismatch' ? '🔥' : FeedbackStatus.clipboardMarker(entry)) + ' ';
             const role = r.kind ? r.kind + ': ' : '';
-            entries.push((index + 1) + '. ' + role + mark + raw);
+            const copyRaw = status === 'mismatch'
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, entry.refs || r.refs || [], entry.style ?? r.style, entry.question ?? r.question))
+                : raw;
+            entries.push((index + 1) + '. ' + role + mark + copyRaw);
         });
     });
     return entries;
@@ -1691,7 +1791,7 @@ function updateCopyButtons83() {
         if (!button) return;
         const si = Number(area.dataset.drillIndex);
         button.disabled = Boolean(session || preparing) || entriesFor83(si).length === 0;
-        button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+        button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
     });
 }
 function mountCopyAreas83() {
@@ -1762,7 +1862,8 @@ showResult = function(...args) {
     return result;
 };
 window.practice83State = {
-    saved, choices, rowsFor, keyFor, entriesFor83, matchesAnswer, sync, render,
+    saved, choices, rowsFor, keyFor, entriesFor83, matchesAnswer, classifyAnswer,
+    findDiff, copyRawWithMissingMarkers, sync, render,
     showResult, P83_TRANSLATIONS, translationManager,
     busy: () => Boolean(session || preparing)
 };

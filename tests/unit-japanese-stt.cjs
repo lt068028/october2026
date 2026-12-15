@@ -1153,7 +1153,7 @@ for (const style of ['formal', 'informal', 'casual']) {
 {
   const p83Env = loadPageInVm(
     'practice8.3.js',
-    '{ rowsFor, matchesAnswer, setStyle: s => { speechStyle = s; }, setD1Set: n => { currentD1Set = n; } }',
+    '{ rowsFor, matchesAnswer, classifyAnswer, setStyle: s => { speechStyle = s; }, setD1Set: n => { currentD1Set = n; } }',
     'window.practice83State = {',
     'practice83State'
   );
@@ -1211,6 +1211,26 @@ for (const style of ['formal', 'informal', 'casual']) {
     const r = getP83Row(0, style, id);
     const got = p83.matchesAnswer(sample, r);
     check(got === expected, `P8.3 ${id}/${style} "${sample}" expected ${expected}, got ${got}`);
+  }
+
+  for (const [d1Set, style, id, sample, expectedJudgment] of [
+    [0, 'formal', 'd1-0-a', '山田さんが手伝います', 'accepted'],
+    [0, 'formal', 'd1-0-a', 'えーと、山田さんが手伝います', 'accepted'],
+    [0, 'formal', 'd1-0-a', 'いいえ', 'incomplete'],
+    [0, 'formal', 'd1-0-a', 'いや', 'incomplete'],
+    [0, 'formal', 'd1-0-a', 'ううん', 'incomplete'],
+    [0, 'formal', 'd1-0-a', 'いいや', 'incomplete'],
+    [0, 'formal', 'd1-0-a', 'はい', 'mismatch'],
+    [0, 'formal', 'd1-0-a', 'いいえ、山田さんが手伝います', 'mismatch'],
+    [0, 'formal', 'd1-0-a', '田中さんが手伝います', 'mismatch'],
+    [0, 'formal', 'd1-1-q1', 'だれが料理しますか？', 'accepted'],
+    [0, 'formal', 'd1-1-q1', 'だれが料理しますか?', 'accepted'],
+    [0, 'informal', 'd1-1-q1', 'だれが料理する？', 'accepted'],
+    [0, 'informal', 'd1-1-q1', 'だれが料理するか？', 'accepted'],
+  ]) {
+    const r = getP83Row(d1Set, style, id);
+    const got = p83.classifyAnswer(sample, r)?.judgment;
+    check(got === expectedJudgment, `P8.3 three-stage ${id}/${style} "${sample}" expected ${expectedJudgment}, got ${got}`);
   }
 }
 
