@@ -1,3 +1,4 @@
+let practice72QaCandidates;
 // Display separators depend on rendered vocabulary pairs, preserving English cue spacing.
 function joinDisplayCues(parts, separator) {
     return parts.join(parts.some(part => String(part).includes('display-cue-unit')) ? '' : separator);
@@ -125,133 +126,50 @@ document.addEventListener('DOMContentLoaded', () => {
         practice7State.startingRow
     );
 
-    const normalize = practice7Normalize;
-
-    const flat = text => practice7ToHiragana(
-        String(text ?? '').normalize('NFKC')
-    )
-        .toLowerCase()
-        .replace(/[\s、。．,.!?！？「」『』・]/g, '')
-        .replace(/(?:よね|よ|ね)$/, '');
-
-    // 動詞の肯定・否定を必須とし、その他の指定語句は任意。
-    practice7Normalize = text => {
-        if (DrillAnswer.isResponseWordOnly(text)) return '__incomplete_response_only__';
-        const collapsed = text;
-        let value = flat(String(collapsed ?? '').replace(/私/g, 'わたし'));
-        if (style() === 'casual') {
-            value = DrillAnswer.canonicalizeCasualProgressive(value);
+    practice72QaCandidates = (index, kind, style, modelText) => {
+        const item = targets[index];
+        const body = modelText.replace(/[。？?]$/u, '');
+        if (kind === 'q') {
+            const forms = [body];
+            if (style === 'informal') forms.push(body + 'か');
+            if (style === 'casual') forms.push(body.replace(/([てで])る$/u, '$1いる'));
+            return forms.flatMap(form => [form, form + '？']);
         }
 
-        for (const item of targets) {
-            const stem = flat(item.stem);
+        const negative = kind === 'no';
+        const prefixes = negative
+            ? {formal:['', 'いいえ', 'いいや'], informal:['', 'いいえ', 'いや'], casual:['', 'ううん', 'いや']}[style]
+            : style === 'casual' ? ['', 'うん', 'はい'] : ['', 'はい'];
+        const endings = negative
+            ? {formal:['いません', 'ません'], informal:['いない'], casual:['いない', 'ない']}[style]
+            : {formal:['います', 'ます'], informal:['いる'], casual:['いる', 'る']}[style];
+        const predicates = item.know && negative
+            ? [style === 'formal' ? '知りません' : '知らない']
+            : endings.map(ending => item.stem + ending);
+        const subjects = item.subject ? item.optional.filter(word => word !== 'Tしゃつ') : ['私'];
+        if (item.subject) subjects.push(item.subject);
+        const subjectForms = ['', ...subjects.flatMap(word => ['', 'は', 'が'].map(particle => word + particle))];
+        if (index === 1) subjectForms.push('お父さんお父さんは');
+        const objects = item.object ? [item.object, ...item.optional.filter(word =>
+            !item.subject || word === 'Tしゃつ')] : [];
+        const particles = index === 3 ? ['', 'を', 'は'] : ['', 'を', 'は', 'が'];
+        const objectForms = ['', ...objects.flatMap(word => particles.map(particle => word + particle))];
 
-            const pattern = item.know
-                ? /(しって)(いません|います|いない|いる|ない|る|ません|ます)(?:よね|よ|ね)?|しりません(?:よね|よ|ね)?|しらない(?:よね|よ|ね)?/g
-                : new RegExp(
-                    stem +
-                    '(いません|います|いない|いる|ない|る|ません|ます)' +
-                    '(?:よね|よ|ね)?',
-                    'g'
-                );
-
-            const matches = Array.from(
-                value.matchAll(pattern)
-            );
-
-            if (matches.length !== 1) continue;
-
-            const match = matches[0];
-
-            const rawCore = match[0].replace(
-                /(?:よね|よ|ね)$/,
-                ''
-            );
-
-            // 「知る」の否定は「知りません／知らない」。
-            if (
-                item.know &&
-                [
-                    'しっていません',
-                    'しっていない',
-                    'しってない',
-                    'しってません'
-                ].includes(rawCore)
-            ) continue;
-
-            const core = rawCore
-                .replace(/てます$/, 'ています')
-                .replace(/てません$/, 'ていません')
-                .replace(/でます$/, 'でいます')
-                .replace(/でません$/, 'でいません');
-
-            const negative =
-                /(?:いません|いない|てない|しらない|しりません)$/
-                    .test(core);
-
-            let rest =
-                value.slice(0, match.index) +
-                value.slice(match.index + match[0].length);
-
-            const optional = [...item.optional, ...(!item.subject ? ['わたし'] : [])]
-                .map(flat)
-                .sort((a, b) => b.length - a.length);
-
-            let valid = true;
-
-            while (rest) {
-                // 「家＝いえ」を否定応答と取り違えないよう、
-                // 指定語句を先に確認する。
-                const token = optional.find(
-                    word => rest.startsWith(word)
-                );
-
-                if (token) {
-                    const subjectToken = token === 'わたし' || (item.subject &&
-                        (!item.object || token !== flat(item.object)));
-                    const particle = subjectToken ? /^[はが]/
-                        : item.object === '家の電話番号' ? /^[をは]/
-                        : /^[をはが]/;
-                    rest = rest.slice(token.length).replace(particle, '');
-
-                    continue;
-                }
-
-                const response = rest.match(
-                    /^(いいえ|いえ|はい|うんんー?|ううん|うん)/
-                );
-
-                if (response) {
-                    const no =
-                        /^(?:いいえ|いえ|うんん|ううん)/
-                            .test(response[0]);
-
-                    if (no !== negative) {
-                        valid = false;
-                        break;
+        const candidates = [modelText];
+        for (const prefix of prefixes) {
+            for (const subject of subjectForms) {
+                for (const object of objectForms) {
+                    for (const time of ['', '今', '今は']) {
+                        for (const predicate of predicates) {
+                            for (const order of practice72Orders([subject, object, time, predicate].filter(Boolean))) {
+                                candidates.push([prefix, ...order].filter(Boolean).join('、') + '。');
+                            }
+                        }
                     }
-
-                    rest = rest.slice(response[0].length);
-                    continue;
                 }
-
-                const time = rest.match(/^いま(?:は)?/);
-
-                if (time) {
-                    rest = rest.slice(time[0].length);
-                    continue;
-                }
-
-                valid = false;
-                break;
-            }
-
-            if (valid) {
-                return `p72-answer|${core}`;
             }
         }
-
-        return normalize(collapsed);
+        return candidates;
     };
 
     const speak = speakText;
@@ -334,6 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const prefix = kind === 'q'
             ? ''
+            : mode === 'informal' ? ''
             : mode === 'casual'
                 ? (kind === 'yes' ? 'うん、' : 'ううん、')
                 : (kind === 'yes' ? 'はい、' : 'いいえ、');
@@ -370,7 +289,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let b;
 
         b = button(label, 'Listen to the model.', () => {
-            setPlayingStateMultiple([b], 'Playing...');
+            setPlayingStateMultiple([b]);
             speakText(getText(), 0.8, stopAllPlayback);
         });
 
@@ -541,6 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cell.append(layout, correction);
         if (ready) {
+            cell.dataset.p72RecordingKey = key;
             bindRecorderEvents(
                 record,
                 stop,
@@ -1142,30 +1062,43 @@ let currentPlayTimeoutId = null;
 let activePlayButtons = [];
 let currentUtteranceRef = null;
 
-function setPlayingStateMultiple(buttons, text) {
-    stopAllPlayback();
-    activePlayButtons = buttons;
+const practice72Playing = new Map();
 
-    buttons.forEach(btn => {
-        if (!btn) return;
-        if (!btn.dataset.originalHtml) {
-            btn.dataset.originalHtml = btn.innerHTML;
-        }
-        btn.disabled = true;
-        btn.textContent = text;
+function markPractice72Playing(buttons) {
+    activePlayButtons = buttons.filter(Boolean);
+    const dimensions = activePlayButtons.map(button => button.getBoundingClientRect());
+    activePlayButtons.forEach((button, index) => {
+        practice72Playing.set(button, {children: [...button.childNodes], label: button.getAttribute('aria-label')});
+        button.replaceChildren(FluentIcons.create('stop', 24, '', 'regular'));
+        button.style.setProperty('--p72-play-width', dimensions[index].width + 'px');
+        button.style.setProperty('--p72-play-height', dimensions[index].height + 'px');
+        button.classList.add('is-playing');
+        button.setAttribute('aria-label', 'Stop playback');
     });
 }
 
+function setPlayingStateMultiple(buttons) {
+    stopAllPlayback();
+    markPractice72Playing(buttons);
+}
+
+document.addEventListener('click', event => {
+    if (!activePlayButtons.includes(event.target.closest('button'))) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    stopAllPlayback();
+}, true);
+
 function restorePlayButtons() {
-    activePlayButtons.forEach(btn => {
-        if (!btn) return;
-        btn.disabled = false;
-        if (btn.dataset.originalHtml) {
-            btn.innerHTML = btn.dataset.originalHtml;
-        } else {
-            btn.innerHTML = "Play";
-        }
-    });
+    for (const [button, {children, label}] of practice72Playing) {
+        button.replaceChildren(...children);
+        button.classList.remove('is-playing');
+        button.style.removeProperty('--p72-play-width');
+        button.style.removeProperty('--p72-play-height');
+        if (label === null) button.removeAttribute('aria-label');
+        else button.setAttribute('aria-label', label);
+    }
+    practice72Playing.clear();
     activePlayButtons = [];
 }
 
@@ -1474,7 +1407,7 @@ function renderDrill1Section() {
         const button = document.getElementById(id);
 
         button.onclick = () => {
-            setPlayingStateMultiple([button], 'Playing...');
+            setPlayingStateMultiple([button]);
             speakText(model, 0.8, () => stopAllPlayback());
         };
     });
@@ -1675,7 +1608,7 @@ function createPractice7TableCard(
         body.append(row);
 
         listen.onclick = () => {
-            setPlayingStateMultiple([listen], 'Playing...');
+            setPlayingStateMultiple([listen]);
 
             speakText(
                 item[kanjiKey],
@@ -1813,19 +1746,52 @@ function practice7ToHiragana(text) {
         .replace(/ふぉーむ|form/gi, "Form");
 }
 
-function practice7Normalize(text) {
-    return practice7ToHiragana(text)
-        .toLowerCase()
-        .replace(/[\s、。,.!?！？「」『』・]/g, "")
-        .replace(/(?:よね|よ|ね)$/, "")
-        .replace(
-            /^(おしょうがつ|なつやすみ|3ねんまえ)に/,
-            "$1"
-        );
+const practice72IgnoredPunctuation = /[\s、。．,.!！「」『』・]/gu;
+
+function practice7Normalize(text, {style, question} = {}) {
+    let value = practice7ToHiragana(DrillAnswer.stripSpeechFillers(String(text ?? '').trimStart(), 'ja').normalize('NFKC'))
+        .toLowerCase().replace(practice72IgnoredPunctuation, '');
+    if (!value.replace(/\?/g, '')) return '';
+    if (style !== 'informal' && !question) value = value.replace(/(?:よね|よ|ね)$/u, '');
+    return value.replace(/^(おしょうがつ|なつやすみ|3ねんまえ)に/u, '$1');
 }
 
-function practice7DiffTokens(text) {
-    const value = String(text ?? "").normalize("NFKC");
+function practice72Orders(parts) {
+    if (parts.length === 1) return [parts];
+    return parts.flatMap((part, index) =>
+        practice72Orders(parts.filter((_, position) => position !== index)).map(rest => [part, ...rest]));
+}
+
+function practice72AnswerContext(rowKey, modelText, expectedText, style =
+    document.querySelector('#speechStyleControl [aria-pressed="true"]')?.dataset.value || 'formal') {
+    const row = /^p72_d2_(\d+)_(q|yes|no)$/u.exec(rowKey);
+    const question = row?.[2] === 'q';
+    const context = {style, question};
+    const candidates = row && practice72QaCandidates
+        ? practice72QaCandidates(Number(row[1]), row[2], style, modelText)
+        : [modelText, expectedText];
+    const seen = new Set();
+    context.acceptedTexts = candidates.filter(text => {
+        const normalized = practice7Normalize(text, context);
+        if (!normalized || seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+    });
+    return context;
+}
+
+function classifyPractice72Answer(raw, context) {
+    return DrillAnswer.classifyThreeStage(raw, context.acceptedTexts,
+        text => practice7Normalize(text, context), undefined, {japanese: context});
+}
+
+function practice72SavedStatus(saved) {
+    return saved.status ?? saved.judgment ?? (typeof saved.isCorrect === 'boolean'
+        ? saved.isCorrect ? 'accepted' : 'mismatch' : null);
+}
+
+function practice7DiffTokens(text, {style, question} = {}) {
+    const value = String(text ?? "");
     const chars = Array.from(value);
     const tokens = [];
 
@@ -1845,15 +1811,16 @@ function practice7DiffTokens(text) {
     const timeWord =
         /^(おしょうがつ|なつやすみ|3ねんまえ)$/;
 
-    const suffix = value.match(
-        /(?:よね|よ|ね)[。！？!?\s]*$/
-    );
+    const suffix = style !== "informal" && !question && value.match(/(?:よね|よ|ね)[。\s]*$/u);
 
     const limit = suffix
         ? Array.from(value.slice(0, suffix.index)).length
         : chars.length;
 
-    for (let index = 0; index < limit;) {
+    const trimmed = value.trim();
+    const speech = DrillAnswer.stripSpeechFillers(trimmed, 'ja');
+    const start = Array.from(value.trimEnd()).length - Array.from(speech).length;
+    for (let index = start; index < limit;) {
         const rest = chars.slice(index, limit).join("");
 
         const spacedShirt = rest.match(
@@ -1863,13 +1830,13 @@ function practice7DiffTokens(text) {
         const unit =
             spacedShirt?.[0] ||
             units.find(word => rest.startsWith(word)) ||
-            chars[index];
+            rest.match(/^[ｦ-ﾝ][ﾞﾟ]/u)?.[0] || chars[index];
 
         const length = Array.from(unit).length;
 
-        const reading = practice7ToHiragana(unit)
+        const reading = practice7ToHiragana(unit.normalize("NFKC"))
             .toLowerCase()
-            .replace(/[\s、。,.!?！？「」『』・]/g, "");
+            .replace(practice72IgnoredPunctuation, "");
 
         // 時間表現の置き換えを欠落と誤認しない。
         const comparisonUnits = timeWord.test(reading)
@@ -1898,155 +1865,44 @@ function practice7DiffTokens(text) {
     return { chars, tokens };
 }
 
-function practice7FindDiff(actual, reference) {
-    const a = practice7DiffTokens(actual);
-    const b = practice7DiffTokens(reference);
-
-    const rows = a.tokens.length;
-    const columns = b.tokens.length;
-
-    const costs = Array.from(
-        { length: rows + 1 },
-        () => Array(columns + 1).fill(0)
-    );
-
-    for (let i = 0; i <= rows; i++) {
-        costs[i][0] = i;
-    }
-
-    for (let j = 0; j <= columns; j++) {
-        costs[0][j] = j;
-    }
-
-    for (let i = 1; i <= rows; i++) {
-        for (let j = 1; j <= columns; j++) {
-            const same =
-                a.tokens[i - 1].character ===
-                b.tokens[j - 1].character;
-
-            costs[i][j] = Math.min(
-                costs[i - 1][j - 1] + (same ? 0 : 1),
-                costs[i - 1][j] + 1,
-                costs[i][j - 1] + 1
-            );
-        }
-    }
-
+function practice72SavedDiff(text, saved) {
+    const references = saved.acceptedTexts?.length ? saved.acceptedTexts
+        : [saved.modelText, saved.expectedText].filter(Boolean);
+    const read = value => practice7DiffTokens(value, saved);
+    const {chars, tokens} = read(text);
+    const values = list => list.map(token => token.character);
+    const best = DrillAnswer.computeMismatchDiff(values(tokens), references.map(ref => values(read(ref).tokens)));
+    if (!best) return null;
     const redIndexes = new Set();
-    const gaps = new Set();
-
-    const markToken = token => {
-        for (
-            let index = token.start;
-            index < token.end;
-            index++
-        ) {
-            redIndexes.add(index);
-        }
-    };
-
-    let i = rows;
-    let j = columns;
-
-    while (i > 0 || j > 0) {
-        if (i > 0 && j > 0) {
-            const same =
-                a.tokens[i - 1].character ===
-                b.tokens[j - 1].character;
-
-            if (
-                costs[i][j] ===
-                costs[i - 1][j - 1] + (same ? 0 : 1)
-            ) {
-                if (!same) {
-                    markToken(a.tokens[i - 1]);
-                }
-
-                i--;
-                j--;
-                continue;
-            }
-        }
-
-        if (
-            j > 0 &&
-            costs[i][j] === costs[i][j - 1] + 1
-        ) {
-            const position = i < rows
-                ? a.tokens[i].start
-                : rows > 0
-                    ? a.tokens[rows - 1].end
-                    : 0;
-
-            gaps.add(position);
-            j--;
-            continue;
-        }
-
-        if (i > 0) {
-            markToken(a.tokens[i - 1]);
-            i--;
-        }
+    for (const index of best.redTokenIndexes) {
+        const {start, end} = tokens[index];
+        for (let position = start; position < end; position++) redIndexes.add(position);
     }
-
-
-    return {
-        cost: costs[rows][columns],
-        chars: a.chars,
-        redIndexes,
-        gaps
-    };
+    const gaps = new Set([...best.missingTokenIndexes].map(index => tokens[index]?.start ?? tokens.at(-1)?.end ?? 0));
+    return {chars, redIndexes, gaps};
 }
 
 function practice7ShowResult(view, saved, rowKey, playRate) {
-    // 設定変更による再描画では、録音時の判定を保持する。
-    if (typeof saved.isCorrect !== "boolean") {
-        const normalized = practice7Normalize(
-            saved.rawTranscript
-        );
-
-        saved.isCorrect = DrillAnswer.formAllowed(saved.rawTranscript) && normalized.length > 0 && [
-            saved.expectedText,
-            saved.modelText
-        ].some(text =>
-            typeof text === "string" &&
-            text.length > 0 &&
-            normalized === practice7Normalize(text)
-        );
-    }
+    const status = practice72SavedStatus(saved);
     view.resultSpan.classList.remove("not-recorded-yet");
     const displayed = STTDisplay.format(saved.rawTranscript, {mode:scriptMode, anchor:view.resultSpan, context:[saved.expectedText,saved.modelText].filter(Boolean).join(' ')});
     view.resultSpan.textContent = "";
     view.resultSpan.style.color = "var(--text-primary)";
 
-    if (saved.isCorrect) {
+    if (status === 'accepted') {
         FeedbackStatus.appendAccepted(view.resultSpan, displayed);
-    } else {
-        const references = [...new Set(
-            [saved.expectedText, saved.modelText]
-                .filter(text =>
-                    typeof text === "string" &&
-                    text.length > 0
-                )
-                .flatMap(text => [
-                    text,
-                    practice7ToHiragana(text)
-                ])
-        )];
-
-        let best = null;
-
-        for (const reference of references) {
-            const diff = practice7FindDiff(
-                displayed,
-                reference
-            );
-
-            if (!best || diff.cost < best.cost) {
-                best = diff;
-            }
-        }
-
+    } else if (status === 'incomplete') {
+        const badge = document.createElement('span');
+        badge.className = 'p82-incomplete-mark';
+        badge.setAttribute('role', 'img');
+        badge.setAttribute('aria-label', 'Incomplete');
+        const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
+        icon.classList.remove('p82-trio-icon', 'p82-trio-incomplete');
+        icon.setAttribute('aria-hidden', 'true');
+        badge.append(icon);
+        view.resultSpan.append(badge, document.createTextNode(displayed));
+    } else if (status === 'mismatch') {
+        let best = practice72SavedDiff(displayed, saved);
         const appendRed = text => {
             const span = document.createElement("span");
             span.textContent = text;
@@ -2088,6 +1944,8 @@ function practice7ShowResult(view, saved, rowKey, playRate) {
         );
     }
 
+    if (!status) view.resultSpan.textContent = displayed;
+
     if (practice7State.audioUrls[rowKey]) {
         appendPersistedPlayButton(
             view.resultSpan, rowKey, playRate
@@ -2095,9 +1953,9 @@ function practice7ShowResult(view, saved, rowKey, playRate) {
     }
 
     view.correctionBox.style.display =
-        saved.isCorrect ? "none" : "block";
+        status === "mismatch" ? "block" : "none";
 
-    if (!saved.isCorrect) {
+    if (status === "mismatch") {
         FeedbackStatus.setMismatch(view.corrTextSpan);
 
         view.corrListenBtn.style.display = "inline-block";
@@ -2110,10 +1968,7 @@ function practice7ShowResult(view, saved, rowKey, playRate) {
                 return;
             }
 
-            setPlayingStateMultiple(
-                [view.corrListenBtn],
-                "Playing..."
-            );
+            setPlayingStateMultiple([view.corrListenBtn]);
 
             speakText(
                 saved.modelText,
@@ -2171,7 +2026,7 @@ function practice7SyncRecordingUI() {
     controls.forEach(control => {
         control.style.setProperty(
             "cursor",
-            control.disabled ? "not-allowed" : "pointer",
+            control.disabled ? "default" : "pointer",
             "important"
         );
     });
@@ -2206,6 +2061,8 @@ function bindRecorderEvents(
     };
 
     practice7State.views[rowKey] = view;
+    const row = recordBtn.closest('tr');
+    if (row) row.dataset.p72RecordingKey = rowKey;
 
     const currentView = () =>
         practice7State.views[rowKey] || view;
@@ -2282,6 +2139,7 @@ function bindRecorderEvents(
         // 録音開始時の問題文・設定を固定する。
         const expectedText = getExpectedTextFn();
         const modelText = getExpectedKanjiFn();
+        const context = practice72AnswerContext(rowKey, modelText, expectedText);
         const manual = isManualStop;
 
         stopAllPlayback();
@@ -2381,6 +2239,15 @@ function bindRecorderEvents(
                 session.speechStarted &&
                 session.chunks.some(chunk => chunk.size > 0);
 
+            const transcript = session.transcript;
+            const classification = valid && transcript.trim() ? classifyPractice72Answer(transcript, context) : null;
+            if (valid && transcript.trim() && !classification) {
+                session.chunks = [];
+                restoreResult("No speech recognized.");
+                practice7SyncRecordingUI();
+                return;
+            }
+
             if (valid) {
                 const blob = new Blob(session.chunks, {
                     type:
@@ -2412,7 +2279,7 @@ function bindRecorderEvents(
                     v.corrTextSpan,
                     () => practice7State.audioUrls[rowKey],
                     playRate,
-                    rowKey
+                    rowKey, context, classification
                 );
 
                 practice7ShowNotice(
@@ -2706,22 +2573,20 @@ function processResult(
     corrTextSpan,
     getUrlFn,
     playRate,
-    rowKey
+    rowKey,
+    context = practice72AnswerContext(rowKey, getExpectedKanjiFn(), expectedText),
+    classification = classifyPractice72Answer(rawTranscript, context)
 ) {
-    const transcript = String(rawTranscript ?? "");
+    if (!classification) return;
     const modelText = getExpectedKanjiFn();
-    const normalized = practice7Normalize(transcript);
-
-    const isCorrect = DrillAnswer.formAllowed(transcript) && normalized.length > 0 && (
-        normalized === practice7Normalize(expectedText) ||
-        normalized === practice7Normalize(modelText)
-    );
-
     const saved = {
-        rawTranscript: transcript,
+        rawTranscript: String(rawTranscript ?? ''),
         modelText,
         expectedText,
-        isCorrect
+        ...context,
+        ...classification,
+        status: classification.judgment,
+        isCorrect: classification.judgment === 'accepted'
     };
     practice7State.savedResults[rowKey] = saved;
 
@@ -2739,7 +2604,13 @@ function processResult(
         DrillAudio.playRelay({
             recordButton: practice7State.views[rowKey].recordBtn,
             result: resultSpan,
-            speak: done => speakText(modelText, playRate, done),
+            keepButtons: true,
+            speak: done => {
+                const listen = practice7State.views[rowKey].recordBtn.closest('.recording-actions')
+                    ?.querySelector('button:not(.stop-btn-active)');
+                markPractice72Playing([listen, resultSpan.querySelector('.play-recording-btn')]);
+                speakText(modelText, playRate, done);
+            },
             url: getUrlFn
         });
     }
@@ -2766,14 +2637,17 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         const url = practice7State.audioUrls[rowKey];
         if (!url) return;
 
-        stopAllPlayback();
-        setPlayingStateMultiple([button], "Playing...");
+        setPlayingStateMultiple([button]);
 
         const audio = new Audio(url);
         currentPlayingAudio = audio;
         audio.playbackRate = 1.0;
-        audio.onended = () => stopAllPlayback();
-        DrillAudio.play(audio, () => stopAllPlayback());
+        const finish = () => {
+            if (currentPlayingAudio === audio) stopAllPlayback();
+        };
+        audio.onended = finish;
+        audio.onerror = finish;
+        DrillAudio.play(audio, finish);
     };
 
     resultSpan.appendChild(button);
@@ -3442,10 +3316,7 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
             button.onclick = () => {
                 if (blocked()) return;
 
-                setPlayingStateMultiple(
-                    [button],
-                    'Playing...'
-                );
+                setPlayingStateMultiple([button]);
 
                 speakText(
                     model,
@@ -3602,8 +3473,14 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         const append = (key, number, role) => {
             const saved = practice7State.savedResults[key];
             const text = saved?.rawTranscript;
-            if (typeof text !== 'string' || !text.trim()) return;
-            entries.push(`${number}. ${role}: ${saved.isCorrect === true ? '✅ ' : '— '}${text}`);
+            if (typeof text !== 'string' || !practice7Normalize(text, saved)) return;
+            const status = practice72SavedStatus(saved);
+            const marker = {accepted:'✅ ', incomplete:'👣 ', mismatch:'🔥 '}[status] || '';
+            const diff = status === 'mismatch' && practice72SavedDiff(text, saved);
+            const raw = Array.from(text);
+            const copyText = diff ? [...raw, ''].map((char, index) =>
+                (diff.gaps.has(index) ? '＿' : '') + char).join('') : text;
+            entries.push(`${number}. ${role}: ${marker}${copyText}`);
         };
         const cards = document.querySelectorAll(kind === 'main'
             ? '#drill1List > .drill-row'
@@ -3625,7 +3502,7 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         document.querySelectorAll('.p72-copy-area').forEach(area => {
             const button = area.querySelector('.p72-copy-button');
             button.disabled = busy() || entriesFor(area.dataset.copyKind).length === 0;
-            button.style.setProperty('cursor', button.disabled ? 'not-allowed' : 'pointer', 'important');
+            button.style.setProperty('cursor', button.disabled ? 'default' : 'pointer', 'important');
         });
     }
     function mountCopyAreas() {
@@ -3641,6 +3518,7 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'example-button p72-copy-button';
+                button.dataset.keepPlayback = 'true';
                 button.innerHTML = window.FluentIcons.markup('clipboard', 20, 'p72-copy-icon') + '<span>Copy my sentences</span>';
                 const help = document.createElement('span');
                 help.className = 'p72-copy-help';
@@ -3654,7 +3532,10 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
                     const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
                     const labelSpan = button.querySelector('span');
                     try {
-                        await navigator.clipboard.writeText(headers[kind] + ' — ' + date + '\n' + entries.join('\n'));
+                        const groups = kind === 'main' ? [['main', entries]] : [['main', entriesFor('main')], ['qa', entries]];
+                        const text = groups.filter(([, rows]) => rows.length).map(([group, rows]) =>
+                            headers[group] + ' — ' + date + '\n' + rows.join('\n')).join('\n\n');
+                        await navigator.clipboard.writeText(text);
                         if (labelSpan) labelSpan.textContent = 'Copied';
                         clearTimeout(timer);
                         timer = setTimeout(() => {

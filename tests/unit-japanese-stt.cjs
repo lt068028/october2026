@@ -1424,6 +1424,28 @@ for (const style of ['formal', 'informal', 'casual']) {
   }
 
   {
+    const {unit} = loadPractice2InVm('practice7.2.js', '7.2', 'function practice7DiffTokens(',
+      '{ classifyPractice72Answer, practice72SavedDiff, practice72SavedStatus }');
+    const question = {style:'informal', question:true, acceptedTexts:['着ている', '着ている？', '着ているか', '着ているか？']};
+    const no = {style:'informal', question:false, acceptedTexts:['知らない。', 'いいえ、知らない。', 'いや、知らない。']};
+    for (const [raw, context, expected] of [
+      ['着ている?', question, 'accepted'], ['着ている', question, 'accepted'],
+      ['着ているか？', question, 'accepted'], ['着ているよ？', question, 'mismatch'],
+      ['知らない。', no, 'accepted'], ['えーと、いいえ、知らない。', no, 'accepted'],
+      ['知っていない。', no, 'mismatch'], ['はい、知らない。', no, 'mismatch'],
+      ['知らない？', no, 'mismatch'], ['えーと、', no, undefined]
+    ]) check(unit.classifyPractice72Answer(raw, context)?.judgment === expected, `P7.2 classification ${raw}`);
+    for (const style of ['formal', 'informal', 'casual']) {
+      for (const raw of ['いいえ', 'いいや', 'いや', 'ううん']) {
+        check(unit.classifyPractice72Answer(raw, {...no, style})?.judgment === 'incomplete', `P7.2 ${style} response only ${raw}`);
+      }
+    }
+    const diff = unit.practice72SavedDiff('知らない？', no);
+    check(diff.redIndexes.has(4), 'P7.2 preserves question mark in mismatch diff');
+    check(unit.practice72SavedStatus({isCorrect:false}) === 'mismatch', 'P7.2 restores legacy mismatch');
+  }
+
+  {
     const {unit} = loadPractice2InVm('practice7.1.js', '7.1', 'function practice71DiffTokens(',
       '{ practice71AnswerContext, classifyPractice71Answer, practice71SavedDiff, practice71SavedStatus }');
     const qa = {kind:'no', object:'本', stem:'読んで'};
