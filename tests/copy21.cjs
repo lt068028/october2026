@@ -239,7 +239,7 @@ function ok(val, label) {
         const recordTranscript=async raw=>{
             await page.evaluate(()=>{t.speaking=true;});
             await row.locator('.recording-actions button').nth(1).click();
-            await page.waitForFunction(()=>activeRecognitionSession?.speechStarted);
+            await page.waitForFunction(()=>!!activeRecognitionSession && t.recognitions.length > 0);
             await page.evaluate(transcript=>{
                 const result=[{transcript}];result.isFinal=true;
                 t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});

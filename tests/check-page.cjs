@@ -221,10 +221,7 @@ const PAGE_PROFILES = {
     },
     requiredTranslation: null
   },
-  'practice2.1.html': {
-    ...lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'),
-    playbackMode: 'toggle-playing'
-  },
+  'practice2.1.html': { ...lesson2Profile(9, 32, '.p21-which-model-line > button', 'p21-copy-button'), playbackMode: 'toggle-playing' },
   'practice2.2.html': { ...lesson2Profile(10, 54, '.p22-conversation-line > button', 'p22-copy-button'), playbackMode: 'toggle-playing' },
   'practice2.3.html': { ...lesson2Profile(8, 55, '.p23-example-audio > button', 'p23-copy-button'), playbackMode: 'toggle-playing' },
   'practice0.0.html': {
