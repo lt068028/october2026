@@ -2001,12 +2001,12 @@ function practice7SyncRecordingUI() {
 
         const session = activeRecognitionSession;
         const view = session
-            ? practice7State.views?.[session.rowKey]
+            ? practice7State.views?.[session.rowKey || session.key]
             : null;
 
         if (view) {
             const canStop =
-                session.manual && !session.stopRequested;
+                session.manual && !session.stopRequested && !session.stopping;
 
             view.stopBtn.disabled = !canStop;
             view.stopBtn.classList.toggle(
@@ -2108,7 +2108,7 @@ function bindRecorderEvents(
     // 再描画後の新しいボタンにも録音中の制御を適用する。
     queueMicrotask(practice7SyncRecordingUI);
 
-    recordBtn.addEventListener("click", async () => {
+    recordBtn.addEventListener("click", () => {
         if (
             recordBtn.disabled ||
             activeRecognitionSession ||
@@ -2117,437 +2117,131 @@ function bindRecorderEvents(
             return;
         }
 
-        const Recognition =
+        const SpeechRecognition =
             window.SpeechRecognition ||
             window.webkitSpeechRecognition;
 
-        if (!Recognition) {
-            restoreResult(
-                "Speech recognition is not supported."
-            );
+        if (!SpeechRecognition || !window.MediaRecorder) {
+            restoreResult("Speech recognition or recording is not supported.");
             return;
         }
 
-        if (
-            !navigator.mediaDevices?.getUserMedia ||
-            !window.MediaRecorder
-        ) {
-            restoreResult("Recording is not supported.");
-            return;
-        }
-
-        // 録音開始時の問題文・設定を固定する。
         const expectedText = getExpectedTextFn();
         const modelText = getExpectedKanjiFn();
         const context = practice72AnswerContext(rowKey, modelText, expectedText);
         const manual = isManualStop;
 
         stopAllPlayback();
+
         practice7State.startingRow = rowKey;
         practice7SyncRecordingUI();
 
-        let stream;
+        const view0 = currentView();
+        view0.resultSpan.classList.remove("not-recorded-yet");
+        view0.resultSpan.textContent = "Preparing microphone...";
+        view0.resultSpan.style.color = "var(--accent-color)";
+        view0.correctionBox.style.display = "none";
 
-        try {
-            stream = await DrillAudio.getUserMedia({
-                audio: true
-            });
-        } catch (error) {
-            practice7State.startingRow = null;
-            practice7SyncRecordingUI();
-            if (error.name === "AbortError") return;
-            restoreResult(DrillAudio.microphoneError(error));
-            practice7SyncRecordingUI();
-            return;
-        }
+        const hasValidSttText = text => Boolean(DrillAnswer.stripSpeechFillers(String(text || "").trim(), "ja"));
 
-        practice7State.startingRow = null;
-
-        const session = {
-            rowKey,
+        DrillAudio.startRecordingSession({
+            key: rowKey,
             manual,
-            stopRequested: false,
-            finished: false,
-            speechStarted: false,
-            recognitionDone: false,
-            recorderDone: false,
-            discard: false,
-            transcript: "",
-            message: "",
-            chunks: [],
-            timers: [],
-            context: null,
-            recognition: null,
-            recorder: null,
-            stop: null
-        };
-
-        activeRecognitionSession = session;
-
-        function clearMonitoring() {
-            session.timers.forEach(id => {
-                clearTimeout(id);
-                clearInterval(id);
-            });
-            session.timers = [];
-
-            if (session.context) {
-                session.context.close().catch(() => {});
-                session.context = null;
-            }
-        }
-
-        function finish() {
-            if (
-                session.finished ||
-                !session.recognitionDone ||
-                !session.recorderDone
-            ) {
-                return;
-            }
-
-            session.finished = true;
-            clearMonitoring();
-
-            stream.getTracks().forEach(track => track.stop());
-
-            if (session.recognition) {
-                session.recognition.onend = null;
-                session.recognition.onresult = null;
-                session.recognition.onerror = null;
-                session.recognition.onspeechstart = null;
-
-                try {
-                    session.recognition.abort();
-                } catch (error) {
-                stop("Recording error.", true);
-                return;
-            }
-            }
-
-            if (activeRecognitionSession === session) {
-                activeRecognitionSession = null;
-            }
-
-            const v = currentView();
-            v.stopBtn.classList.remove("stop-btn-active");
-
-            practice7SyncRecordingUI();
-
-            const valid =
-                !session.discard &&
-                session.speechStarted &&
-                session.chunks.some(chunk => chunk.size > 0);
-
-            const transcript = session.transcript;
-            const classification = valid && transcript.trim() ? classifyPractice72Answer(transcript, context) : null;
-            if (valid && transcript.trim() && !classification) {
-                session.chunks = [];
-                restoreResult("No speech recognized.");
+            lang: "ja-JP",
+            mediaConstraints: {
+                audio: true,
+                skipSpeechWait: true
+            },
+            isValidStt: hasValidSttText,
+            shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
+            restartErrorNotice: "Could not restart recognition.",
+            onStart(handle) {
+                practice7State.startingRow = null;
+                activeRecognitionSession = handle;
+                const v = currentView();
+                v.stopBtn.classList.add("stop-btn-active");
+                v.resultSpan.classList.remove("not-recorded-yet");
+                v.resultSpan.textContent = "Recording...";
+                v.resultSpan.style.color = "var(--accent-color)";
+                v.correctionBox.style.display = "none";
                 practice7SyncRecordingUI();
-                return;
-            }
-
-            if (valid) {
-                const blob = new Blob(session.chunks, {
-                    type:
-                        session.recorder.mimeType ||
-                        "audio/webm"
-                });
-
-                const newUrl = URL.createObjectURL(blob);
-                const oldUrl =
-                    practice7State.audioUrls[rowKey];
-
-                practice7State.audioUrls[rowKey] = newUrl;
-
-                if (oldUrl) {
-                    URL.revokeObjectURL(oldUrl);
+            },
+            onStopRequested() {
+                practice7SyncRecordingUI();
+            },
+            onComplete(res) {
+                const wasPreparing = practice7State.startingRow === rowKey;
+                if (practice7State.startingRow === rowKey) {
+                    practice7State.startingRow = null;
                 }
-            }
-
-            session.chunks = [];
-
-            if (valid && session.transcript.trim()) {
-                processResult(
-                    session.transcript,
-                    expectedText,
-                    () => modelText,
-                    v.resultSpan,
-                    v.correctionBox,
-                    v.corrListenBtn,
-                    v.corrTextSpan,
-                    () => practice7State.audioUrls[rowKey],
-                    playRate,
-                    rowKey, context, classification
-                );
-
-                practice7ShowNotice(
-                    v.resultSpan,
-                    session.message
-                );
-            } else {
-                restoreResult(
-                    session.message || "No speech recognized."
-                );
-            }
-
-            practice7SyncRecordingUI();
-        }
-
-        function stop(message = "", discard = false) {
-            if (
-                session.finished ||
-                session.stopRequested
-            ) {
-                return;
-            }
-
-            session.stopRequested = true;
-            session.message = message;
-            session.discard = discard;
-            clearMonitoring();
-            practice7SyncRecordingUI();
-
-            if (session.recognition) {
-                try {
-                    session.recognition.stop();
-                } catch (error) {
-                    session.recognitionDone = true;
-                }
-            } else {
-                session.recognitionDone = true;
-            }
-
-            if (
-                !session.recorder ||
-                session.recorder.state === "inactive"
-            ) {
-                session.recorderDone = true;
-            } else {
-                try {
-                    session.recorder.stop();
-                } catch (error) {
-                    session.discard = true;
-                    session.recorderDone = true;
-                }
-            }
-
-            session.timers.push(setTimeout(() => {
-                try {
-                    session.recognition?.abort();
-                } catch (error) {
-                stop("Recording error.", true);
-                return;
-            }
-
-                session.recognitionDone = true;
-
-                if (!session.recorderDone) {
-                    session.discard = true;
-                    session.recorderDone = true;
+                if (activeRecognitionSession && activeRecognitionSession.key === rowKey) {
+                    activeRecognitionSession = null;
                 }
 
-                finish();
-            }, 2500));
+                const v = currentView();
+                v.stopBtn.classList.remove("stop-btn-active");
+                practice7SyncRecordingUI();
 
-            finish();
-        }
-
-        session.stop = stop;
-
-        try {
-            const recognition = new Recognition();
-            session.recognition = recognition;
-
-            recognition.lang = "ja-JP";
-            recognition.interimResults = true;
-            recognition.continuous = true;
-
-            session.lastSpeechAt = 0;
-
-            const noteSpeech = () => {
-                session.speechStarted = true;
-                session.lastSpeechAt = performance.now();
-            };
-
-            recognition.onresult = event => {
-                if (session.finished || session.discard) {
-                    return;
-                }
-
-                for (
-                    let index = event.resultIndex;
-                    index < event.results.length;
-                    index++
-                ) {
-                    const result = event.results[index];
-                    const text = result[0].transcript;
-
-                    if (result.isFinal) {
-                        session.transcript += text;
+                const oldUrl = practice7State.audioUrls[rowKey];
+                const releaseTemporaryUrl = () => {
+                    if (res.url && res.url !== oldUrl) {
+                        try { URL.revokeObjectURL(res.url); } catch (_) {}
                     }
-                }
-            };
+                };
 
-            recognition.onerror = event => {
-                if (
-                    session.finished ||
-                    session.stopRequested
-                ) {
+                if (res.stopReason === "aborted") {
+                    releaseTemporaryUrl();
+                    restoreResult();
+                    practice7SyncRecordingUI();
                     return;
                 }
 
-                if (event.error === "no-speech") return;
-
-                session.recognitionDone = true;
-                stop("Recognition error.", true);
-            };
-
-            recognition.onend = () => {
-                if (session.finished) return;
-
-                if (session.stopRequested) {
-                    session.recognitionDone = true;
-                    finish();
+                if (wasPreparing || !res.recordingStarted) {
+                    releaseTemporaryUrl();
+                    restoreResult(res.notice);
+                    practice7SyncRecordingUI();
                     return;
                 }
 
-                // 文中の間で認識が終了しても録音を続ける。
-                try {
-                    recognition.start();
-                } catch (error) {
-                    session.recognitionDone = true;
-                    stop(
-                        "Could not restart recognition.",
-                        true
+                const hasNormRaw = res.hasValidStt;
+                const classification = !res.discard && hasNormRaw ? classifyPractice72Answer(res.raw, context) : null;
+
+                if (!res.discard && hasNormRaw && res.url && classification) {
+                    practice7State.audioUrls[rowKey] = res.url;
+                    if (oldUrl && oldUrl !== res.url) {
+                        try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+                    }
+
+                    processResult(
+                        res.raw,
+                        expectedText,
+                        () => expectedText,
+                        v.resultSpan,
+                        v.correctionBox,
+                        v.corrListenBtn,
+                        v.corrTextSpan,
+                        () => practice7State.audioUrls[rowKey],
+                        playRate,
+                        rowKey,
+                        context,
+                        classification
+                    );
+
+                    practice7ShowNotice(
+                        v.resultSpan,
+                        res.notice
+                    );
+                } else {
+                    releaseTemporaryUrl();
+                    restoreResult(
+                        res.notice ||
+                        (!res.discard && res.speechStarted && !hasNormRaw ? "No transcription available." : "No speech recognized.")
                     );
                 }
-            };
 
-            const recorder = new MediaRecorder(stream);
-            session.recorder = recorder;
-
-            recorder.ondataavailable = event => {
-                if (
-                    !session.finished &&
-                    event.data.size > 0
-                ) {
-                    session.chunks.push(event.data);
-                }
-            };
-
-            recorder.onstop = () => {
-                session.recorderDone = true;
-                finish();
-            };
-
-            recorder.onerror = () => {
-                stop("Recording error.", true);
-            };
-
-            const v = currentView();
-            v.resultSpan.classList.remove("not-recorded-yet");
-            v.resultSpan.textContent = "Recording...";
-            v.resultSpan.style.color =
-                "var(--accent-color)";
-            v.correctionBox.style.display = "none";
-
-            practice7SyncRecordingUI();
-
-            recorder.start();
-            recognition.start();
-
-            try {
-                const AudioContextClass =
-                    window.AudioContext ||
-                    window.webkitAudioContext;
-
-                const context = new AudioContextClass();
-                session.context = context;
-
-                const source =
-                    context.createMediaStreamSource(stream);
-
-                const analyser = context.createAnalyser();
-                analyser.fftSize = 1024;
-                source.connect(analyser);
-
-                const samples = new Float32Array(
-                    analyser.fftSize
-                );
-
-                let soundFrames = 0;
-
-                context.resume().catch(() => {
-                    if (!session.finished && !session.stopping) stop("Recording error.", true);
-                });
-
-                session.timers.push(setInterval(() => {
-                    if (
-                        session.finished ||
-                        session.stopRequested
-                    ) {
-                        return;
-                    }
-
-                    analyser.getFloatTimeDomainData(samples);
-
-                    let sum = 0;
-
-                    for (const sample of samples) {
-                        sum += sample * sample;
-                    }
-
-                    const volume =
-                        Math.sqrt(sum / samples.length);
-
-                    const now = performance.now();
-
-                    if (volume > 0.015) {
-                        soundFrames++;
-
-                        if (soundFrames >= 3) {
-                            session.speechStarted = true;
-                        }
-
-                        if (session.speechStarted) {
-                            session.lastSpeechAt = now;
-                        }
-                    } else {
-                        soundFrames = 0;
-                    }
-
-                    if (
-                        !manual &&
-                        session.speechStarted &&
-                        session.lastSpeechAt > 0 &&
-                        now - session.lastSpeechAt >= 2000
-                    ) {
-                        stop();
-                    }
-                }, 100));
-            } catch (error) {
-                // 音量監視が使えなくても、
-                // 手動停止と20秒上限は維持する。
+                practice7SyncRecordingUI();
             }
-
-            session.timers.push(setTimeout(() => {
-                if (!session.speechStarted) {
-                    stop(
-                        "No speech detected within 5 seconds.",
-                        true
-                    );
-                }
-            }, 5000));
-
-            session.timers.push(setTimeout(() => {
-                stop("Auto-stopped after 20 seconds.");
-            }, 20000));
-        } catch (error) {
-            session.recognitionDone = true;
-            stop("Could not start recording.", true);
-        }
+        });
     });
 
     stopBtn.addEventListener("click", () => {
@@ -3583,10 +3277,8 @@ DrillAudio.configure({
     stop: () => stopAllPlayback(),
     cancel: () => {
         practice7State.startingRow = null;
-        const capture = activeRecognitionSession;
-        if (capture) {
-            capture.discard = true;
-            capture.stop?.("", true);
-        }
+        const capture = activeRecognitionSession || DrillAudio.getActiveRecordingSession?.();
+        activeRecognitionSession = null;
+        if (capture) capture.abort();
     }
 });
