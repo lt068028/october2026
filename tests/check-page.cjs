@@ -206,7 +206,6 @@ const PAGE_PROFILES = {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
   'practice8.1.html': {
-    recordingMode: 'legacy-dom',
     playbackMode: 'toggle-stop',
     selectors: {
       ready: '.p81-card .recording-actions button',
@@ -216,13 +215,11 @@ const PAGE_PROFILES = {
     },
     checks: {
       autostopTipLine: false,
-      micSvgWidth20: false,
-      emptySttPreservation: false
+      micSvgWidth20: false
     },
     requiredTranslation: { exampleMin: 15, drillRequired: true }
   },
   'practice8.3.html': {
-    recordingMode: 'legacy-dom',
     playbackMode: 'toggle-stop',
     selectors: {
       ready: '.p81-card .recording-actions button',
@@ -232,8 +229,7 @@ const PAGE_PROFILES = {
     },
     checks: {
       autostopTipLine: false,
-      micSvgWidth20: false,
-      emptySttPreservation: false
+      micSvgWidth20: false
     },
     requiredTranslation: { exampleMin: 27, drillRequired: true }
   }
@@ -1077,7 +1073,11 @@ async function runPageCheck(browser, port, pageFile) {
       };
 
       try {
-        const enabledRows = [...document.querySelectorAll('tr')].filter(tr => Boolean(tr.querySelector('.drill-record-btn:not(:disabled)')));
+        const getRecBtn = tr => tr.querySelector('.drill-record-btn') || tr.querySelector('.recording-actions button:nth-child(2)');
+        const enabledRows = [...document.querySelectorAll('tr')].filter(tr => {
+          const btn = getRecBtn(tr);
+          return Boolean(btn && !btn.disabled);
+        });
         if (enabledRows.length < 2) throw new Error('Expected at least 2 enabled drill rows, found ' + enabledRows.length);
         const row0 = enabledRows[0];
         const row1 = enabledRows[1];
@@ -1085,14 +1085,14 @@ async function runPageCheck(browser, port, pageFile) {
         row1.dataset.checkPageRole = 'long-wrap';
 
         const clearRelay = row => {
-          const listen = row.querySelector('.drill-listen-btn');
+          const listen = row.querySelector('.drill-listen-btn') || row.querySelector('.recording-actions button:first-child');
           if (listen?.classList.contains('is-playing')) listen.click();
         };
 
         // (A) Short 1-line valid STT on row0
         const shortRaw = isGerman ? 'Hallo Welt' : 'テストをします';
         nextScenario = { hasValidStt: true, raw: shortRaw, hasAudio: true, url: 'blob:check-page-short' };
-        row0.querySelector('.drill-record-btn').click();
+        getRecBtn(row0).click();
         await flush();
         clearRelay(row0);
 
@@ -1126,16 +1126,19 @@ async function runPageCheck(browser, port, pageFile) {
         // (B) Empty STT re-recording on SAME row0 -> preserves text/play/translation & suppresses relay
         const relayBeforeEmpty = relayCalls;
         nextScenario = { hasValidStt: false, raw: '', hasAudio: false, url: null, hasNonEmptyChunks: true };
-        row0.querySelector('.drill-record-btn').click();
+        getRecBtn(row0).click();
         await flush();
-        const notice = row0.querySelector('.result-sub-row .result-notice');
+        const notice = row0.querySelector('.result-sub-row .result-notice') || row0.querySelector('.p81-notice');
+        const rawEmptyText = row0.querySelector('.result-text')?.textContent || '';
+        const isP81Notice = Boolean(notice && notice.classList.contains('p81-notice'));
         const emptyState = {
-          text: row0.querySelector('.result-text')?.textContent || '',
+          text: isP81Notice && notice.textContent ? rawEmptyText.replace(notice.textContent, '') : rawEmptyText,
           hasPlayBtn: Boolean(row0.querySelector('.play-recording-btn')),
           transVisible: trCtrl ? !trCtrl.hidden : null,
           noticeText: notice?.textContent || '',
           noticeFontSize: notice ? getComputedStyle(notice).fontSize : '',
           noticeInlineFontSize: notice ? notice.style.fontSize : '',
+          isP81Notice,
           relayDelta: relayCalls - relayBeforeEmpty
         };
 
@@ -1144,7 +1147,7 @@ async function runPageCheck(browser, port, pageFile) {
           ? 'Ich fahre heute Nachmittag vielleicht mit dem schnellen Zug nach Hamburg oder München zum Bahnhof und komme erst spät am Abend wieder zurück, weil ich noch Freunde treffen und etwas für morgen einkaufen möchte.'
           : 'これは長い音声認識結果の表示テストです。  もう一度同じ文を繰り返して複数行に折り返したときの先頭位置と全幅の回り込みを確認しています。さらに十分な長さを追加して二行目が右端のアクション下まで回り込むことも確認します。';
         nextScenario = { hasValidStt: true, raw: longRaw, hasAudio: true, url: 'blob:check-page-long' };
-        row1.querySelector('.drill-record-btn').click();
+        getRecBtn(row1).click();
         await flush();
         clearRelay(row1);
 
@@ -1591,7 +1594,7 @@ async function runPageCheck(browser, port, pageFile) {
     if (recResult.validState.hasTransCtrl) {
       check(recResult.emptyState.transVisible === true, 'Empty STT must preserve translation button visibility');
     }
-    check(recResult.emptyState.noticeText.includes('No transcription available.') && recResult.emptyState.noticeFontSize === '18.2px' && recResult.emptyState.noticeInlineFontSize === '',
+    check(recResult.emptyState.noticeText.includes('No transcription available.') && (recResult.emptyState.isP81Notice || recResult.emptyState.noticeFontSize === '18.2px') && recResult.emptyState.noticeInlineFontSize === '',
       `Notice must be CSS 18.2px with no inline fontSize: ${JSON.stringify(recResult.emptyState)}`);
     check(recResult.emptyState.relayDelta === 0, `Empty STT must suppress Auto-Compare relay: ${JSON.stringify(recResult.emptyState)}`);
   }
@@ -2276,16 +2279,8 @@ async function runPageCheck(browser, port, pageFile) {
     const savedAudio = row.locator('.play-recording-btn');
     const translation = row.locator('.translation-control');
     await exampleTranslation.locator('.translation-trigger').click();
-    if(isP81){
-      await page.locator('label.switch:has(#toggleRecordMode)').click();
-      await page.evaluate(()=>{
-        const getUserMedia=window.DrillAudio.getUserMedia;
-        window.DrillAudio.getUserMedia=(...args)=>new Promise(resolve=>{
-          window.__mock.completeMicPreparation=()=>resolve(getUserMedia(...args));
-        });
-      });
-      await row.getByRole('button',{name:'🎙️とる',exact:true}).click();
-    }else await row.locator('.drill-record-btn').click();
+    if(isP81) await row.getByRole('button',{name:'🎙️とる',exact:true}).click();
+    else await row.locator('.drill-record-btn').click();
     const checkBusy = async state => {
       const report = await exampleTranslation.evaluate(control => ({
         keys: window.__mock.checkTranslationMenuBlocked(control),
@@ -2295,33 +2290,17 @@ async function runPageCheck(browser, port, pageFile) {
         `translation blocked during ${state}: ${JSON.stringify(report)}`);
     };
     await checkBusy('preparation');
-    if(isP81){
-      await page.evaluate(()=>{
-        window.__legacyRec.loud=true;
-        window.__mock.completeMicPreparation();
+    await page.evaluate(() => {
+      const options = window.__mock.translationRecording;
+      options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
+    });
+    await checkBusy('recording');
+    await page.evaluate(raw => {
+      window.__mock.translationRecording.onComplete({
+        recordingStarted: true, hasValidStt: true, raw,
+        hasAudio: true, url: 'blob:check-page-translation-audio'
       });
-      await row.locator('.stop-btn-active').waitFor();
-      await checkBusy('recording');
-      await page.waitForTimeout(360);
-      await page.evaluate(raw=>{
-        window.__legacyRec.recognition.onresult({resultIndex:0,results:[{isFinal:true,0:{transcript:raw}}]});
-      },fixture.raw);
-      await row.locator('.stop-btn-active').click();
-      await model.locator('svg.fluent-icon-stop').waitFor();
-    }else{
-      await page.evaluate(() => {
-        const options = window.__mock.translationRecording;
-        options.onStart({ key: options.key, manual: true, recordingStarted: true, stop() {}, abort() {} });
-      });
-      await checkBusy('recording');
-      await page.evaluate(raw => {
-        window.__mock.translationRecording.onComplete({
-          recordingStarted: true, hasValidStt: true, raw,
-          hasAudio: true, url: 'blob:check-page-translation-audio'
-        });
-      }, fixture.raw);
-
-    }
+    }, fixture.raw);
 
     const verifySelection = async (label, button, language, expected, control=translation) => {
       const playing = () => button.evaluate(element => element.classList.contains('is-playing'));

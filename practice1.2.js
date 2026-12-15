@@ -898,7 +898,7 @@ function practice2SyncRecordingUI() {
         control.style.setProperty(
             "cursor",
             control.disabled
-                ? "not-allowed"
+                ? "default"
                 : "pointer",
             "important"
         );

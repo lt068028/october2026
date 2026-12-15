@@ -1187,7 +1187,7 @@ function sync() {
     views.forEach(v=>{if(v.r.pending){for(const b of [v.listen,v.rec]){b.disabled=true;b.dataset.selectionHelp=v.r.qa==='response'?'Choose Yes/No first.':v.r.comparison?'Choose an adjective that matches the label.':'Choose an expression first.';}}
         const canStop=session?.key===keyFor(v.r)&&session.manual&&!session.stopping;v.stop.disabled=!canStop;v.stop.classList.toggle('stop-btn-active',Boolean(canStop));});
 }
-async function record(key, r) {
+function record(key, r) {
     if (session || preparing || r.pending) return;
 
     const Recognition =
@@ -1206,391 +1206,105 @@ async function record(key, r) {
     preparing = true;
     sync();
 
-    views.get(key).result.textContent =
-        "Preparing microphone...";
-
-    let stream;
-
-    try {
-        stream = await DrillAudio.getUserMedia({
-            audio: true
-        });
-    } catch (e) {
-        preparing = false;
-        sync();
-        if (e.name === "AbortError") return;
-        showResult(key, DrillAudio.microphoneError(e));
-        sync();
-        return;
+    const targetResult = views.get(key)?.result;
+    if (targetResult) {
+        targetResult.textContent = "Preparing microphone...";
     }
 
-    preparing = false;
+    const hasValidSttText = text => Boolean(DrillAnswer.stripSpeechFillers(String(text || "").trim(), "ja"));
 
-    const s = {
+    DrillAudio.startRecordingSession({
         key,
         manual,
-        stopping: false,
-        finished: false,
-        heard: false,
-        raw: "",
-        interim: "",
-        chunks: [],
-        timers: [],
-        recognitionDone: false,
-        recorderDone: false,
-        discard: false,
-        notice: "",
-        context: null
-    };
-
-    session = s;
-
-    const clear = () => {
-        s.timers.forEach(id => {
-            clearTimeout(id);
-            clearInterval(id);
-        });
-
-        s.timers = [];
-
-        if (s.context) {
-            s.context.close().catch(() => {});
-            s.context = null;
-        }
-    };
-
-    const finish = () => {
-        if (
-            s.finished ||
-            !s.recognitionDone ||
-            !s.recorderDone
-        ) {
-            return;
-        }
-
-        s.finished = true;
-        clear();
-
-        stream.getTracks().forEach(t => t.stop());
-
-        if (s.recognition) {
-            s.recognition.onend = null;
-            s.recognition.onresult = null;
-            s.recognition.onerror = null;
-
-            try {
-                s.recognition.abort();
-            } catch (e) {
-            s.stop("Recording error.", true);
-            return;
-        }
-        }
-
-        session = null;
-
-        if (s.interim?.trim()) {
-            s.raw += s.interim;
-        }
-
-        const spoken = DrillAnswer.stripSpeechFillers(s.raw.trim(), 'ja');
-        const hasSpeech = Boolean(spoken);
-        const previous = saved.get(key) || {};
-
-        if (
-            !s.discard &&
-            s.heard &&
-            s.chunks.length &&
-            hasSpeech
-        ) {
-            const url = URL.createObjectURL(
-                new Blob(s.chunks, {
-                    type: s.recorder.mimeType || "audio/webm"
-                })
-            );
-
-            if (previous.url) {
-                URL.revokeObjectURL(previous.url);
-            }
-
-            const classification = classifyAnswer(s.raw, r);
-            const judgment = classification?.judgment || 'mismatch';
-
-            saved.set(key, {
-                url,
-                raw: s.raw,
-                modelText: r.text,
-                modelHira: r.hira,
-                refs: [...r.refs],
-                style: r.style,
-                question: r.question,
-                judgment,
-                status: judgment,
-                feedback: r.comparison && judgment === 'accepted' ? feedback(r, s.raw) : null,
-                correct: judgment === 'accepted'
-            });
-        }
-
-        s.chunks = [];
-
-        showResult(
-            key,
-            s.notice ||
-            (!hasSpeech ? "No speech recognized." : "")
-        );
-
-        sync();
-
-        if (
-            autoplay &&
-            !s.discard &&
-            hasSpeech
-        ) {
-            const view = views.get(key);
-            const playBtn = view.sttActions?.querySelector('.play-recording-btn') || view.result.querySelector('.play-recording-btn');
-            DrillAudio.playRelay({
-                recordButton: view.rec,
-                result: view.result,
-                speak: done => speak(r.text, null, done, true),
-                url: () => saved.get(key)?.url,
-                onStart: () => markPlaying(view.listen, playBtn),
-                onEnd: () => stopPlayback()
-            });
-        }
-    };
-
-    s.stop = (notice = "", discard = false) => {
-        if (s.stopping || s.finished) return;
-
-        s.stopping = true;
-        s.notice = notice;
-        s.discard = discard || !s.heard;
-
-        clear();
-        sync();
-
-        try {
-            s.recognition.stop();
-        } catch (e) {
-            s.recognitionDone = true;
-        }
-
-        if (
-            !s.recorder ||
-            s.recorder.state === "inactive"
-        ) {
-            s.recorderDone = true;
-        } else {
-            try {
-                s.recorder.stop();
-            } catch (e) {
-                s.recorderDone = true;
-                s.discard = true;
-            }
-        }
-
-        s.timers.push(
-            setTimeout(() => {
-                s.recognitionDone = true;
-
-                if (!s.recorderDone) {
-                    s.recorderDone = true;
-                    s.discard = true;
+        lang: "ja-JP",
+        mediaConstraints: {
+            audio: true,
+            skipSpeechWait: true
+        },
+        isValidStt: hasValidSttText,
+        shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
+        restartErrorNotice: "Could not restart recognition.",
+        onStart(handle) {
+            preparing = false;
+            session = handle;
+            showResult(key);
+            sync();
+        },
+        onStopRequested() {
+            sync();
+        },
+        onComplete(res) {
+            const wasPreparing = preparing;
+            preparing = false;
+            session = null;
+            const previous = saved.get(key);
+            const releaseTemporaryUrl = () => {
+                if (res.url && res.url !== previous?.url) {
+                    try { URL.revokeObjectURL(res.url); } catch (_) {}
                 }
+            };
 
-                finish();
-            }, 2500)
-        );
-
-        finish();
-    };
-
-    try {
-        const recognition = new Recognition();
-        s.recognition = recognition;
-
-        recognition.lang = "ja-JP";
-        recognition.continuous = true;
-        recognition.interimResults = true;
-
-        let interim = "";
-        let lastSound = Date.now();
-
-        const heard = () => {
-            s.heard = true;
-            lastSound = Date.now();
-        };
-
-        recognition.onresult = e => {
-            if (s.finished || s.discard) return;
-
-            interim = "";
-
-            for (
-                let i = e.resultIndex;
-                i < e.results.length;
-                i++
-            ) {
-                const text = e.results[i][0].transcript;
-
-                if (e.results[i].isFinal) {
-                    s.raw += text;
-                } else {
-                    interim += text;
-                }
-            }
-
-            s.interim = interim;
-        };
-
-        recognition.onerror = e => {
-            if (
-                s.stopping ||
-                e.error === "no-speech"
-            ) {
+            if (res.stopReason === "aborted") {
+                releaseTemporaryUrl();
+                showResult(key);
+                sync();
                 return;
             }
 
-            s.recognitionDone = true;
-            s.stop("Recognition error.", true);
-        };
-
-        recognition.onend = () => {
-            s.recognitionDone = true;
-
-            if (s.stopping) {
-                finish();
+            if (wasPreparing || !res.recordingStarted) {
+                releaseTemporaryUrl();
+                showResult(key, res.notice);
+                sync();
                 return;
             }
 
-            try {
-                recognition.start();
-                s.recognitionDone = false;
-            } catch (e) {
-                s.stop(
-                    "Could not restart recognition.",
-                    true
-                );
-            }
-        };
+            const hasNormRaw = res.hasValidStt;
 
-        const recorder = new MediaRecorder(stream);
-        s.recorder = recorder;
+            if (!res.discard && hasNormRaw && res.url) {
+                if (previous?.url) {
+                    try { URL.revokeObjectURL(previous.url); } catch (_) {}
+                }
 
-        recorder.ondataavailable = e => {
-            if (!s.finished && e.data.size) {
-                s.chunks.push(e.data);
-            }
-        };
+                const classification = classifyAnswer(res.raw, r);
+                const judgment = classification?.judgment || "mismatch";
 
-        recorder.onstop = () => {
-            s.recorderDone = true;
-
-            if (!s.stopping) {
-                s.stop("Recording stopped.");
+                saved.set(key, {
+                    url: res.url,
+                    raw: res.raw,
+                    modelText: r.text,
+                    modelHira: r.hira,
+                    refs: [...r.refs],
+                    style: r.style,
+                    question: r.question,
+                    judgment,
+                    status: judgment,
+                    feedback: r.comparison && judgment === "accepted" ? feedback(r, res.raw) : null,
+                    correct: judgment === "accepted"
+                });
             }
 
-            finish();
-        };
-
-        recorder.onerror = () => {
-            s.stop("Recording error.", true);
-        };
-
-        showResult(key);
-        sync();
-
-        recorder.start();
-        recognition.start();
-
-        try {
-            const Context =
-                window.AudioContext ||
-                window.webkitAudioContext;
-
-            const context = new Context();
-            s.context = context;
-
-            context.resume().catch(() => {
-                if (!s.finished && !s.stopping) s.stop("Recording error.", true);
-            });
-
-            const analyser = context.createAnalyser();
-            analyser.fftSize = 1024;
-
-            context
-                .createMediaStreamSource(stream)
-                .connect(analyser);
-
-            const samples = new Float32Array(
-                analyser.fftSize
+            showResult(
+                key,
+                res.notice ||
+                (!res.discard && res.speechStarted && !hasNormRaw ? "No transcription available." : (!hasNormRaw ? "No speech recognized." : ""))
             );
 
-            let frames = 0;
+            sync();
 
-            s.timers.push(
-                setInterval(() => {
-                    if (s.stopping) return;
-
-                    analyser.getFloatTimeDomainData(samples);
-
-                    let sum = 0;
-
-                    for (const n of samples) {
-                        sum += n * n;
-                    }
-
-                    const sound =
-                        Math.sqrt(sum / samples.length) > 0.015;
-
-                    frames = sound ? frames + 1 : 0;
-
-                    if (sound && s.heard) {
-                        lastSound = Date.now();
-                    }
-
-                    if (frames >= 3) heard();
-                }, 100)
-            );
-        } catch (e) {
-            s.stop("Recording error.", true);
-            return;
+            if (autoplay && !res.discard && hasNormRaw && res.url && saved.get(key)?.url) {
+                const view = views.get(key);
+                const playBtn = view.sttActions?.querySelector(".play-recording-btn") || view.result.querySelector(".play-recording-btn");
+                DrillAudio.playRelay({
+                    recordButton: view.rec,
+                    result: view.result,
+                    speak: done => speak(r.text, null, done, true),
+                    url: () => saved.get(key)?.url,
+                    onStart: () => markPlaying(view.listen, playBtn),
+                    onEnd: () => stopPlayback()
+                });
+            }
         }
-
-        // Autostop：発話後の無音2秒
-        s.timers.push(
-            setInterval(() => {
-                if (
-                    !s.manual &&
-                    s.heard &&
-                    Date.now() - lastSound >= 2000
-                ) {
-                    s.stop();
-                }
-            }, 100)
-        );
-
-        // 発話開始前の無音5秒：新しい録音を保存しない
-        s.timers.push(
-            setTimeout(() => {
-                if (!s.heard) {
-                    s.stop(
-                        "No speech detected within 5 seconds.",
-                        true
-                    );
-                }
-            }, 5000)
-        );
-
-        // Autostop・手動停止の共通上限
-        s.timers.push(
-            setTimeout(() => {
-                s.stop("Auto-stopped after 20 seconds.");
-            }, 20000)
-        );
-    } catch (e) {
-        s.recognitionDone = true;
-        s.stop("Could not start recording.", true);
-    }
+    });
 }
 
 // Settings and footer
@@ -1870,7 +1584,7 @@ window.practice83State = {
 
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;if(session){session.discard=true;session.stop('',true);}}});
+DrillAudio.configure({busy:()=>Boolean(session||preparing),sync,stop:stopPlayback,cancel:()=>{preparing=false;const s=session||DrillAudio.getActiveRecordingSession?.();session=null;if(s)s.abort();}});
 
 window.addEventListener('resize',()=>{if(!session&&!preparing)measureCues();});
 document.fonts.ready.then(measureCues);
