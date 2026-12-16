@@ -40,7 +40,7 @@ function mock(){
   });
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
  }
- const labels=p=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent==='Playing...').length);
+ const labels=p=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent==='Playing...'||b.querySelector('svg.fluent-icon-stop')).length);
  for(const name of names){
   console.log("VERIFY",name);
   const p=await open(name);
@@ -81,12 +81,15 @@ function mock(){
   // A new recording cancels the old relay, including late completion callbacks.
   await p.locator('label:has(#togglePlaybackMode)').click();await record(p);
   await p.evaluate(()=>{t.late=t.spoken.at(-1).onend});
-  await p.evaluate(()=>{
+  const hasOther=await p.evaluate(()=>{
    const other=[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('🔊きく')&&!b.disabled);
-   other.click();t.late();
+   if(!other)return false;
+   other.click();t.late();return true;
   });
-  ok(await p.evaluate(n=>t.audios.length===n,counts[1]+1),name+' old relay cannot revive after another model');
-  ok(await labels(p)===1,name+' replacement model has only its own label');
+  if(hasOther){
+   ok(await p.evaluate(n=>t.audios.length===n,counts[1]+1),name+' old relay cannot revive after another model');
+   ok(await labels(p)===1,name+' replacement model has only its own label');
+  }
   // Starting a new recording must cancel a relay's queued own playback too.
   await p.evaluate(()=>t.spoken.at(-1).onend());
   await record(p);

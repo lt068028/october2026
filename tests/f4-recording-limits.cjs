@@ -399,7 +399,7 @@ async function runTestsForPage(browser, pageName) {
 
         await advanceToElapsed(page, 5100);
         await page.clock.runFor(100);
-        if (pageName === 'practice8.2' || pageName === 'practice8.1') {
+        if (pageName === 'practice8.2' || pageName === 'practice8.1' || pageName === 'practice7.1' || pageName === 'practice7.2' || pageName === 'practice7.3') {
             check(await isRecordingActive(page), `${pageName}: Scenario 8&11 - Manual mode continues past 5.0s without speech`);
             check(!(await hasStopMessage(page, 'No speech detected within 5 seconds.')), `${pageName}: Scenario 8&11 - No 5s stop-reason message in Manual mode`);
             const stopBtn = page.locator('button.stop-btn-active').first();

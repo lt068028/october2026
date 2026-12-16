@@ -2149,15 +2149,19 @@ function bindRecorderEvents(
             manual,
             lang: "ja-JP",
             mediaConstraints: {
-                audio: true,
-                skipSpeechWait: true
+                audio: true
             },
             isValidStt: hasValidSttText,
             shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
             restartErrorNotice: "Could not restart recognition.",
             onStart(handle) {
                 practice7State.startingRow = null;
-                activeRecognitionSession = handle;
+                activeRecognitionSession = {
+                    ...handle,
+                    rowKey,
+                    manual,
+                    stopRequested: false
+                };
                 const v = currentView();
                 v.stopBtn.classList.add("stop-btn-active");
                 v.resultSpan.classList.remove("not-recorded-yet");
@@ -2167,6 +2171,9 @@ function bindRecorderEvents(
                 practice7SyncRecordingUI();
             },
             onStopRequested() {
+                if (activeRecognitionSession) {
+                    activeRecognitionSession.stopRequested = true;
+                }
                 practice7SyncRecordingUI();
             },
             onComplete(res) {
@@ -2174,7 +2181,7 @@ function bindRecorderEvents(
                 if (practice7State.startingRow === rowKey) {
                     practice7State.startingRow = null;
                 }
-                if (activeRecognitionSession && activeRecognitionSession.key === rowKey) {
+                if (activeRecognitionSession && (activeRecognitionSession.key === rowKey || activeRecognitionSession.rowKey === rowKey)) {
                     activeRecognitionSession = null;
                 }
 

@@ -202,6 +202,11 @@ window.DrillAudio = (() => {
                     }
                     if (performance.now() >= deadline) {
                         cancelSpeech();
+                        if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) {
+                            const err = new Error('Playback is still stopping.');
+                            err.name = 'PlaybackStopError';
+                            throw err;
+                        }
                         break;
                     }
                     await new Promise(resolve => setTimeout(resolve, 25));
