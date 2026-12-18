@@ -433,6 +433,30 @@ for (const [contracted, full] of [
   check(p96.classifyAnswer('いいえ まだです 今開始にします', dr23a)?.judgment !== 'accepted',
     'Dr2-3 A must NOT accept 開始にします (wrong verb)');
   const { r: dr44q } = getP96Row('dr4-4-q', 'formal');
+
+  // Dr4-2 Q/A 選択 -> せんたく row-scoped regression
+  for (const [rowId, inp] of [
+    ['dr4-2-q', 'もうTシャツを選択しましたか'],
+    ['dr4-2-a', 'いいえ、まだ選択していません'],
+  ]) {
+    const { r: dr42 } = getP96Row(rowId, 'formal');
+    check(p96.classifyAnswer(inp, dr42)?.judgment === 'accepted', `${rowId} "${inp}" should be accepted`);
+    const d42 = p96.findDiff(inp, dr42.answerRule.accepted, 'formal', dr42.id);
+    check(d42 && d42.cost === 0 && d42.red.size === 0 && d42.gaps.size === 0, `${rowId} "${inp}" findDiff should be 0`);
+  }
+  // Negative guard: 選択 on non-dr4-2 row must NOT be rewritten to せんたく
+  check(p96.classifyAnswer('もう選択しましたか', dr44q)?.judgment !== 'accepted',
+    'dr4-4-q must NOT rewrite 選択 to せんたく');
+
+  // Mismatch missing markers on corrected display text (Dr2-3 A & Dr4-2 Q/A)
+  const { r: dr42qRow } = getP96Row('dr4-2-q', 'formal');
+  const { r: dr42aRow } = getP96Row('dr4-2-a', 'formal');
+  const d42qMis = p96.findDiff('もうTシャツをせんたくしたか', dr42qRow.answerRule.accepted, 'formal', dr42qRow.id);
+  const got42q = p96.copyRawWithMissingMarkers('もうTシャツをせんたくしたか', d42qMis);
+  check(got42q === 'もうTシャツをせんたく＿したか', `Dr4-2 Q mismatch marker must align with せんたく, got: ${got42q}`);
+  const d42aMis = p96.findDiff('いいえ、せんたくしていません', dr42aRow.answerRule.accepted, 'formal', dr42aRow.id);
+  const got42a = p96.copyRawWithMissingMarkers('いいえ、せんたくしていません', d42aMis);
+  check(got42a === 'いいえ、＿せんたくしていません', `Dr4-2 A mismatch marker must align with せんたく, got: ${got42a}`);
   check(p96.classifyAnswer('もう、しゅくだいを、開始しましたか。', dr44q)?.judgment !== 'accepted',
     'Dr4-4 Q must NOT accept 開始しましたか');
   const { r: dr24a } = getP96Row('dr2-4-a', 'formal');

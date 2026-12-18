@@ -191,9 +191,12 @@ const comparisonReadings=[
  ['クラスメイト','くらすめーと'],['ティーシャツ','Tシャツ'],['紙','かみ'],['片仮名','かたかな']
 ];
 const DR23A_KAISHI_RE=/開始に(?=[\s、,]*?(?:行|い)(?:き|く|っ|け|か))/gu;
-function normalizeDr23aKaishi(text,rowId){
- if(rowId!=='dr2-3-a')return String(text??'');
- return String(text??'').replace(DR23A_KAISHI_RE,'かえしに');
+const DR42_SENTAKU_RE=/選択/gu;
+function normalizeRowSttDisplay(text,rowId){
+ const value=String(text??'');
+ if(rowId==='dr2-3-a')return value.replace(DR23A_KAISHI_RE,'かえしに');
+ if(rowId==='dr4-2-q'||rowId==='dr4-2-a')return value.replace(DR42_SENTAKU_RE,'せんたく');
+ return value;
 }
 function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
@@ -202,7 +205,7 @@ function normalizeToken(text,style){
  return style==='informal'?value:value.replace(/(?<!か)(?:よね|よ|ね)(?=[?？]?$)/u,'');
 }
 function normalizeAnswerToken(text,r){
- let value=normalizeDr23aKaishi(text,r?.id);
+ let value=normalizeRowSttDisplay(text,r?.id);
  if(r?.style==='formal'&&String(r.id||'').startsWith('dr1-'))value=value.replace(/ですよ/gu,'です').replace(/(ます|だ|る|た)よ(?=[、,。．.!！?？\s]|$)/gu,'$1');
  return normalizeToken(value,r?.style);
 }
@@ -1102,6 +1105,12 @@ function diffTokens(text,style=speechStyle,rowId='') {
    i=end;
    continue;
   }
+  if((rowId==='dr4-2-q'||rowId==='dr4-2-a')&&rest.startsWith('選択')){
+   const end=i+2;
+   for(const c of 'せんたく')tokens.push({value:c,start:i,end});
+   i=end;
+   continue;
+  }
   const unit=DIFF_TOKEN_UNITS.find(w=>rest.startsWith(w))||chars[i];
   const end=i+Array.from(unit).length;
   for(const c of normalizeDiffChunk(unit))tokens.push({value:c,start:i,end});
@@ -1166,7 +1175,7 @@ function showResult(key,notice='') {
  let noticeHandledInMain=false;
  if(value?.raw?.trim()){
   const rawDisplayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'9.6'});
-  const displayed=normalizeDr23aKaishi(rawDisplayed,v.r.id);
+  const displayed=normalizeRowSttDisplay(rawDisplayed,v.r.id);
   const judgment=value.judgment??evaluateAnswer(value.raw,{...v.r,style:value.style||v.r.style,question:value.question??v.r.question,confirmation:value.confirmation??v.r.confirmation,clauseKinds:value.clauseKinds??v.r.clauseKinds,answerRule:{...v.r.answerRule,accepted:value.answerCandidates||v.r.answerRule?.accepted||[]}});
   if(!value.style){value.judgment=judgment;value.status=judgment;}
   if(judgment==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
@@ -1825,9 +1834,10 @@ function entriesFor82(si) {
             const status=entry.judgment||entry.status;
             const mark=status==='accepted'?'✅ ':status==='incomplete'?'👣 ':status==='mismatch'?'🔥 ':'';
             const candidates=Array.isArray(entry.answerCandidates)?entry.answerCandidates:(r.answerRule?.accepted||[]);
+            const displayRaw = normalizeRowSttDisplay(raw, r.id);
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style, r.id))
-                : raw;
+                ? copyRawWithMissingMarkers(displayRaw, findDiff(displayRaw, candidates, entry.style || r.style, r.id))
+                : displayRaw;
             const label = r.copyKind || r.kind;
             entries.push(rowNum + '. ' + (label ? label + ': ' : '') + mark + copyRaw);
         });
