@@ -227,6 +227,9 @@ const PAGE_PROFILES = {
   'practice0.0.html': {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
+  'practice5.1.html': {
+    requiredTranslation: null
+  },
   'practice7.6.html': {
     requiredTranslation: { exampleMin: 9, drillRequired: true }
   },
@@ -1605,7 +1608,7 @@ async function runPageCheck(browser, port, pageFile) {
     check(recResult.validState.voiceLockedDuringRec, 'Voice button must be locked during recording');
   }
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
-  const menuChecks = /^(?:practice1\.[12]|practice7\.[123])\.html$/u.test(pageFile) ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
+  const menuChecks = !profile.requiredTranslation ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
   if (profile.checks.lesson2 && profile.requiredTranslation) {
     menuChecks.push(['recording preparation', recResult.validState.transMenuBlockedDuringPreparation]);
   }
@@ -2405,11 +2408,27 @@ async function runPageCheck(browser, port, pageFile) {
         previous: card.previousElementSibling.querySelector('a').getAttribute('href'),
         next: card.nextElementSibling.querySelector('a').getAttribute('href'),
         positions: list.every((item,index)=>item.position===index+1),
-        p76: list[8]?.url
+        p76: list.find(item => item.url?.endsWith('/practice7.6.html'))?.url
       };
     });
     check(menu.previous === 'practice7.3.html' && menu.next === 'practice8.1.html', 'P7.6 menu card is between P7.3 and P8.1');
-    check(menu.positions && menu.p76?.endsWith('/practice7.6.html'), 'P7.6 JSON-LD is position 9 and positions are contiguous');
+    check(menu.positions && Boolean(menu.p76), 'P7.6 JSON-LD entry exists and positions are contiguous');
+  }
+
+  if (pageFile === 'practice5.1.html') {
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
+    const menu = await page.evaluate(() => {
+      const card = document.querySelector('a[href="practice5.1.html"]')?.closest('li');
+      const list = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).mainEntity.itemListElement;
+      return {
+        previous: card?.previousElementSibling?.querySelector('a')?.getAttribute('href'),
+        next: card?.nextElementSibling?.querySelector('a')?.getAttribute('href'),
+        positions: list.every((item, index) => item.position === index + 1),
+        p51: list[5]?.url
+      };
+    });
+    check(menu.previous === 'practice2.3.html' && menu.next === 'practice7.1.html', 'P5.1 menu card is between P2.3 and P7.1');
+    check(menu.positions && menu.p51?.endsWith('/practice5.1.html'), 'P5.1 JSON-LD is position 6 and positions are contiguous');
   }
 
   if (pageFile === 'practice1.1.html') {
