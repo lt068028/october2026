@@ -51,6 +51,8 @@ W('kimochiii', 'きもちいい', 'きもちいい', 'kimochiii', 'feel good');
 W('sonoinu', 'そのいぬ', 'そのいぬ', 'sono inu', 'that dog');
 W('atamagaii', 'あたまがいい', 'あたまがいい', 'atama ga ii', 'smart');
 W('watashi', '私', 'わたし', 'watashi', 'I', 'わたし');
+W('iie', 'いいえ', 'いいえ', 'iie', 'no');
+W('uun', 'ううん', 'ううん', 'uun', 'no');
 W('nasakenai', 'なさけない', 'なさけない', 'nasakenai', 'pathetic');
 W('eiga', 'えいが', 'えいが', 'eiga', 'movie');
 W('tsumaranai', 'つまらない', 'つまらない', 'tsumaranai', 'boring');
@@ -59,15 +61,15 @@ W('kitanai', 'きたない', 'きたない', 'kitanai', 'dirty');
 W('abunai', 'あぶない', 'あぶない', 'abunai', 'dangerous');
 W('tomodachi', 'ともだち', 'ともだち', 'tomodachi', 'friend');
 W('sukunai', 'すくない', 'すくない', 'sukunai', 'few');
-W('konotokei', 'この とけい', 'この とけい', 'kono tokei', 'this watch');
+W('konotokei', 'このとけい', 'このとけい', 'kono tokei', 'this watch');
 W('takai', 'たかい', 'たかい', 'takai', 'expensive');
 W('yasui', 'やすい', 'やすい', 'yasui', 'cheap');
-W('konohon', 'この 本', 'この ほん', 'kono hon', 'this book');
+W('konohon', 'この本', 'このほん', 'kono hon', 'this book');
 W('omoshiroi', 'おもしろい', 'おもしろい', 'omoshiroi', 'interesting');
 W('tesuto', 'テスト', 'テスト', 'tesuto', 'test');
 W('muzukashii', 'むずかしい', 'むずかしい', 'muzukashii', 'difficult');
 W('kantan', 'かんたん', 'かんたん', 'kantan', 'easy');
-W('sonoresutoran', 'その レストラン', 'その レストラン', 'sono resutoran', 'that restaurant');
+W('sonoresutoran', 'そのレストラン', 'そのレストラン', 'sono resutoran', 'that restaurant');
 W('kyou', '今日', 'きょう', 'kyō', 'today', 'きょう');
 W('isogashii', 'いそがしい', 'いそがしい', 'isogashii', 'busy');
 W('hima', 'ひま', 'ひま', 'hima', 'free');
@@ -131,7 +133,7 @@ for (const [k, h] of comparisonReadings) {
 const displayDictionary = [
     ['天気', 'てんき'],
     ['この本', 'このほん'],
-    ['この 本', 'この ほん'],
+    ['この本', 'このほん'],
     ['お水', 'おみず'],
     ['今日', 'きょう'],
     ['私', 'わたし']
@@ -527,7 +529,7 @@ const sections = [
         instruction: 'Answer "No" to every question—change いい to よくない.',
         examples: [
             { id: 'ex3-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'tenki', adj: 'ii', cueIds: ['tenki', 'ii'] },
-            { id: 'ex3-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'tenki', adj: 'ii', cueIds: [], replyRow: true, highlightKind: 'ex3-yo' }
+            { id: 'ex3-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'tenki', adj: 'ii', cueIds: ['ii'], negCueAnswer: true, replyRow: true, highlightKind: 'ex3-yo' }
         ],
         cards: [
             ['sensei', 'kakkoii'],
@@ -540,7 +542,7 @@ const sections = [
         instruction: 'Answer “No” to every question. These adjectives end in ない. Replace the final い with くない.',
         examples: [
             { id: 'ex4-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'watashi', adj: 'nasakenai', cueIds: ['watashi', 'nasakenai'] },
-            { id: 'ex4-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'watashi', adj: 'nasakenai', cueIds: [], replyRow: true, highlightKind: 'ex4-nakunai' }
+            { id: 'ex4-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'watashi', adj: 'nasakenai', cueIds: ['nasakenai'], negCueAnswer: true, replyRow: true, highlightKind: 'ex4-nakunai' }
         ],
         cards: [
             ['eiga', 'tsumaranai'],
@@ -680,8 +682,14 @@ function word(id, shown, markup) {
 }
 
 function cues(r, isDrill = false) {
-    const ids = [...(r.cueIds || [])];
+    let ids = [...(r.cueIds || [])];
     if (!ids.length) return '';
+    if (r.negCueAnswer) {
+        if (speechStyle === 'formal') ids = ['iie', r.adj];
+        else if (speechStyle === 'casual') ids = ['uun', r.adj];
+        else ids = [r.adj];
+    }
+    const negSuffix = (r.negCueAnswer && speechStyle === 'informal') ? '<span class="p51-neg-mark">⊖</span>' : '';
     if (isDrill && englishCues) {
         return ids.map(id => {
             const eng = escape(words[id]?.english || id);
@@ -690,12 +698,12 @@ function cues(r, isDrill = false) {
                 return `<span class="target-word"><strong class="degree-adverb degree-${tone}">${eng}</strong></span>`;
             }
             return '<span class="target-word">' + eng + '</span>';
-        }).join(' / ');
+        }).join(' / ') + negSuffix;
     }
     return ids.map(id => {
         const w = word(id);
         return hintMode === 'paren' ? '<span class="display-cue-unit">' + w + '</span>' : w;
-    }).join(hintMode === 'paren' ? '' : '/');
+    }).join(hintMode === 'paren' ? '' : '/') + negSuffix;
 }
 
 function exampleModelHTML(r, { repeatSubject = false } = {}) {
@@ -1451,8 +1459,12 @@ function addExample(root, si) {
                 prefix.innerHTML = word('kibun') + (hintMode === 'paren' ? '' : '/');
             }
             const tail = node('span', 'p81-degree-cue-tail');
-            const tailIds = r.adverb ? [r.adverb, r.adj] : [r.adj];
-            tail.innerHTML = tailIds.map(id => hintMode === 'paren' ? '<span class="display-cue-unit">' + word(id) + '</span>' : word(id)).join(hintMode === 'paren' ? '' : '/');
+            if (r.adverb) {
+                tail.innerHTML = [r.adverb, r.adj].map(id => hintMode === 'paren' ? '<span class="display-cue-unit">' + word(id) + '</span>' : word(id)).join(hintMode === 'paren' ? '' : '/');
+            } else {
+                const adjHtml = hintMode === 'paren' ? '<span class="display-cue-unit">' + word(r.adj) + '</span>' : word(r.adj);
+                tail.innerHTML = '<span class="p51-adverb-spacer" aria-hidden="true"></span>' + adjHtml;
+            }
             cue.append(prefix, tail);
         } else {
             cue.innerHTML = cues(r, false);

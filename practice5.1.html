@@ -79,9 +79,22 @@
         /* D6 independent Drink Select UI separated from the fixed degree/preference cue. */
         body[data-practice="5.1"] #drill6 .p51-drink-cue-cell {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            white-space: nowrap;
             align-items: center;
             gap: 6px 10px;
+        }
+        body[data-practice="5.1"] .p51-neg-mark {
+            color: #e11d48;
+            font-weight: 700;
+            margin-left: 1px;
+        }
+        body.dark-mode[data-practice="5.1"] .p51-neg-mark {
+            color: #fb7185;
+        }
+        body[data-practice="5.1"] .p51-adverb-spacer {
+            display: inline-block;
+            min-width: 4.2em;
         }
         body[data-practice="5.1"] #drill6 .p51-drink-select {
             margin-right: 0;
