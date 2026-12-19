@@ -1651,7 +1651,7 @@ function exampleModelHTML(r) {
         return escape(text).replace('なさけない', '<strong class="grammar-highlight">なさけない</strong>');
     }
     if (kind === 'ex4-nakunai') {
-        return escape(text).replace('なさけなくない', '<strong class="grammar-highlight">なさけな</strong><strong class="degree-negative">くない</strong>');
+        return escape(text).replace('なさけなくない', '<strong class="grammar-highlight">なさけ<span class="p51-na-highlight">な</span></strong><strong class="degree-negative"><span class="p51-neg-bg">くない</span></strong>');
     }
     if (kind === 'ex6-degree') {
         let html = escape(text);

@@ -2637,23 +2637,37 @@ async function runPageCheck(browser, port, pageFile) {
     check(contentChecks.ex5Text.includes('バス'), 'P5.1 Ex5 uses バス');
     check(contentChecks.dr6HasBaseSelect && contentChecks.dr6HasEnglishOptions, 'P5.1 Dr6 uses base-select with per-candidate English meanings');
     for (const dark of [false, true]) {
-      await page.evaluate(d => document.body.classList.toggle('dark-mode', d), dark);
+      await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
+      await page.evaluate(d => {
+        document.documentElement.dataset.theme = d ? 'dark' : 'light';
+        document.body.classList.toggle('dark-mode', d);
+      }, dark);
       const theme = dark ? 'dark' : 'light';
-      const styleChecks = await page.evaluate(() => {
+      const styleChecks = await page.evaluate((dark) => {
         const ex1Parts = [...document.querySelectorAll('#drill1 .example-box .optional-particle')];
         const ex1Afters = ex1Parts.map(el => getComputedStyle(el, '::after'));
         const ex2Bg = [...document.querySelectorAll('#drill2 .example-box .p51-neg-bg')].map(el => getComputedStyle(el).backgroundColor);
         const ex3Bg = [...document.querySelectorAll('#drill3 .example-box .p51-na-highlight')].map(el => getComputedStyle(el).backgroundColor);
+        const ex4NaBg = [...document.querySelectorAll('#drill4 .example-box .p51-na-highlight')].map(el => getComputedStyle(el).backgroundColor);
+        const ex4NegBg = [...document.querySelectorAll('#drill4 .example-box .p51-neg-bg')].map(el => getComputedStyle(el).backgroundColor);
+        const tip = document.querySelector('#drill1 .example-box .optional-particle .tooltip-tip');
+        const tipStyle = tip ? getComputedStyle(tip) : null;
         const svg = document.querySelector('#drill1 .example-box .translation-trigger svg');
         return {
           ex1UnderlineOk: ex1Afters.length === 3 && ex1Afters.every(s => parseFloat(s.height) >= 2 && s.backgroundColor !== 'rgba(0, 0, 0, 0)'),
           ex2BgOk: ex2Bg.length === 2 && ex2Bg.every(c => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'),
           ex3BgOk: ex3Bg.length === 1 && ex3Bg[0] !== 'rgba(0, 0, 0, 0)' && ex3Bg[0] !== 'transparent',
+          ex4BgOk: ex4NaBg.length === 1 && ex4NegBg.length === 1 && ex4NaBg[0] !== 'rgba(0, 0, 0, 0)' && ex4NegBg[0] !== 'rgba(0, 0, 0, 0)',
+          tipColorsOk: Boolean(tipStyle &&
+            (tipStyle.backgroundColor === 'rgb(51, 51, 51)' || tipStyle.backgroundColor === 'rgb(248, 250, 252)') &&
+            (tipStyle.color === 'rgb(255, 255, 255)' || tipStyle.color === 'rgb(15, 23, 42)')),
+          tipWrapOk: Boolean(tipStyle && tipStyle.textAlign === 'left' && tipStyle.whiteSpace === 'normal' && tipStyle.overflowWrap === 'anywhere'),
           svgOk: Boolean(svg && svg.classList.contains('translation-icon') && svg.classList.contains('translation-icon-dictionary') && svg.getAttribute('width') === '20' && svg.getAttribute('height') === '20' && svg.getAttribute('fill') === 'currentColor')
         };
-      });
+      }, dark);
       check(styleChecks.ex1UnderlineOk, `P5.1 Ex1 optional-particle underlines render (${theme})`);
-      check(styleChecks.ex2BgOk && styleChecks.ex3BgOk, `P5.1 Ex2 く/じゃ and Ex3 よ have non-transparent background (${theme})`);
+      check(styleChecks.ex2BgOk && styleChecks.ex3BgOk && styleChecks.ex4BgOk, `P5.1 Ex2 く/じゃ, Ex3 よ, and Ex4 な/くない have non-transparent background (${theme})`);
+      check(styleChecks.tipColorsOk && styleChecks.tipWrapOk, `P5.1 tooltip uses common Light/Dark colors, left-align, and wrapping (${theme}): ${JSON.stringify(styleChecks)}`);
       check(styleChecks.svgOk, `P5.1 translation SVG uses common classes, 20x20, and currentColor (${theme})`);
     }
     await page.evaluate(() => document.body.classList.remove('dark-mode'));
