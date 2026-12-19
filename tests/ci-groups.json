@@ -102,6 +102,7 @@
       "tests": [
         "tests/practice82.cjs",
         "tests/practice82-cues-accept.cjs",
+        "tests/practice76-destination-particle.cjs",
         "tests/practice82-example-layout.cjs",
         "tests/practice83-speech-style.cjs",
         "tests/answer-rules.cjs",

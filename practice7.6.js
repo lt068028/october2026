@@ -1146,6 +1146,11 @@ function exampleModel(row) {
   return prefix+' <span class="p76-purpose-form">'+highlightGrammar(stem)+'<del>ます</del>'+highlightGrammar('に')+'</span> '+
    escape(text.slice(index+target.length));
  }
+ if(row.id==='d1-ex-3'){
+  const first=text.indexOf('に');
+  const tip='<span class="optional-particle tooltip-wrap" tabindex="0">'+highlightGrammar('に')+'<span class="tooltip-tip">へ can also mark the destination, but it does not mark the purpose.</span></span>';
+  return escape(text.slice(0,first))+tip+escape(text.slice(first+1)).replaceAll('に',highlightGrammar('に'));
+ }
  if(row.id.startsWith('d1-ex-')||row.id==='d2-ex-1'){
   return escape(text).replaceAll('に',highlightGrammar('に'));
  }

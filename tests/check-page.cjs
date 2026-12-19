@@ -1928,7 +1928,7 @@ async function runPageCheck(browser, port, pageFile) {
     const activityCues=await page.locator('[data-row^="d2-"][data-step="2"] .p81-cue-words').evaluateAll(cells=>
       cells.map(cell=>cell.querySelector('.target-word').textContent));
     check(activityCues.join()==='きっさてん,えいがかん,プール,としょかん','P7.6 D2 Step 2 cues start with the activity place');
-    const exampleModels=await page.locator('[data-example] .p00-model-text').allTextContents();
+    const exampleModels=await page.locator('[data-example] .p00-model-text').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent;}));
     check(exampleModels.join('|')==='デパートに行きます。|かいものに行きます。|デパートに、かいものに行きます。|ラーメンやに行きます。|ひるごはんを食べます。|ラーメンやに、ひるごはんを 食べますに 行きます。|何をしに、日本に来ましたか。|かぞくに、会いに来ました。|お父さんが、ほいくえんに、こどもをむかえに来ました。',
       'P7.6 Examples use approved kana in Kanji mode and omit the Ex 2 transformation lead-in');
     check(structure.panels.every(Boolean), 'P7.6 all four instruction panels have a title and lightbulb and omit translation controls');
