@@ -2017,4 +2017,49 @@ const elapsedMs = Date.now() - startedAt;
   check(p81.entriesFor81(0)[0]?.includes('🔥 本＿読むのが好きです。'),'P8.1 Copy uses stored style and inserts marker after 本');
 }
 
+// P9.6 Formal Vていません -> Vてません contracted form acceptance
+{
+  const findP96Row = (id) => {
+    for (let si = 0; si < p96.sections.length; si++) {
+      const ex = p96.sections[si].example;
+      if (ex) {
+        for (const r of (ex.rows || [])) {
+          if (r.id === id) return p96.makeRow(r);
+        }
+      }
+      for (const card of p96.rowsFor(si)) {
+        for (const r of card) if (r.id === id) return r;
+      }
+    }
+    return null;
+  };
+  p96.setStyle('formal');
+  const formalCases = [
+    ['dr3-1-a', 'いいえ、まだ、読んでいません。', 'いいえ、まだ、読んでません。', 'いいえ、まだ、読みません。'],
+    ['dr3-2-a', 'いいえ、まだ、さんぽしていません。', 'いいえ、まだ、さんぽしてません。', 'いいえ、まだ、さんぽしています。'],
+    ['dr3-3-a', 'いいえ、まだ、うんどうしていません。', 'いいえ、まだ、うんどうしてません。', 'いいえ、まだ、うんどうしません。'],
+    ['dr3-4-a', 'いいえ、まだ、話していません。', 'いいえ、まだ、話してません。', 'いいえ、まだ、話してます。'],
+    ['dr4-1-a', 'いいえ、まだ、書いていません。', 'いいえ、まだ、書いてません。', 'いいえ、まだ、書いてます。'],
+    ['dr4-2-a', 'いいえ、まだ、せんたくしていません。', 'いいえ、まだ、せんたくしてません。', 'いいえ、まだ、せんたくしました。'],
+    ['dr4-3-a', 'いいえ、まだ、おぼえていません。', 'いいえ、まだ、おぼえてません。', 'いいえ、まだ、おぼえます。'],
+    ['dr4-4-a', 'いいえ、まだ、はじめていません。', 'いいえ、まだ、はじめてません。', 'いいえ、まだ、はじめました。'],
+    ['dr5-1-a', 'きっていません。', 'きってません。', 'きりました。'],
+    ['dr5-2-a', '忘れていません。', '忘れてません。', '忘れました。'],
+    ['dr5-3-a', 'まだ買っていません。', 'まだ買ってません。', 'まだ買いました。'],
+    ['dr5-4-a', '持ってきていません。', '持ってきてません。', '持ってきました。'],
+  ];
+  for (const [id, full, short, bad] of formalCases) {
+    const r = findP96Row(id);
+    check(Boolean(r), `P9.6 Formal row ${id} exists`);
+    check(p96.classifyAnswer(full, r).judgment === 'accepted', `P9.6 Formal ${id} accepts full form`);
+    check(p96.classifyAnswer(short, r).judgment === 'accepted', `P9.6 Formal ${id} accepts contracted Vてません`);
+    check(p96.classifyAnswer(bad, r).judgment !== 'accepted', `P9.6 Formal ${id} rejects wrong tense/polarity/verb`);
+  }
+  p96.setStyle('informal');
+  check(p96.classifyAnswer('いいえ、まだ、読んでません。', findP96Row('dr3-1-a')).judgment !== 'accepted', 'P9.6 Informal does not accept Formal Vてません');
+  p96.setStyle('casual');
+  check(p96.classifyAnswer('ううん、まだ、読んでません。', findP96Row('dr3-1-a')).judgment !== 'accepted', 'P9.6 Casual does not accept Formal Vてません');
+  p96.setStyle('formal');
+}
+
 console.log(`PASS: unit-japanese-stt (${checks} checks, ${elapsedMs}ms)`);
