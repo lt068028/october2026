@@ -11,8 +11,904 @@ const views = new Map(), saved = new Map(), choices = new Map();
 
 // Phase 2 hook: unique translationKey assigned to every Ex/Dr row (including Y/N and 6x6 Dr6 drinks).
 // Phase 1 renders zero translation buttons or placeholder triggers.
-const TRANSLATIONS_ENABLED = false;
-const P51_TRANSLATIONS = {};
+const TRANSLATIONS_ENABLED = true;
+const TRANSLATION_STORAGE_KEY = 'october2026.translationLanguage';
+const TRANSLATION_LANGUAGES = [
+    { id: 'en', label: 'English' },
+    { id: 'de', label: 'Deutsch' },
+    { id: 'it', label: 'Italiano' },
+    { id: 'fr', label: 'Français' },
+    { id: 'es', label: 'Español' }
+];
+let translationLanguage = 'en';
+const translationControls = new Set(), translationEligible = new Set();
+function selectedTranslationLanguage() {
+    try {
+        const saved = localStorage.getItem(TRANSLATION_STORAGE_KEY);
+        if (TRANSLATION_LANGUAGES.some(l => l.id === saved)) translationLanguage = saved;
+    } catch (_) {}
+    return translationLanguage;
+}
+function closeTranslationMenus(except = null) {
+    translationControls.forEach(c => { if (c !== except) { c.menu.hidden = true; c.trigger.setAttribute('aria-expanded', 'false'); } });
+}
+function refreshTranslationControls() { translationControls.forEach(c => c.refresh()); }
+function createTranslationIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 -960 960 960'); svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M160-391h45l23-66h104l24 66h44l-97-258h-46l-97 258Zm81-103 38-107h2l38 107h-78Zm319-70v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-499Z');
+    svg.append(path); return svg;
+}
+function createTranslationControl(key, getText, visible = true) {
+    const parent = node('span', 'translation-control notranslate');
+    const host = node('span', 'tooltip-wrap translation-tooltip');
+    const trigger = node('span', 'target-word translation-trigger');
+    trigger.tabIndex = 0; trigger.setAttribute('role', 'button'); trigger.setAttribute('aria-label', 'Translation');
+    trigger.setAttribute('aria-expanded', 'false'); trigger.dataset.translationIcon = 'dictionary';
+    const tipId = `p51-translation-tip-${++createTranslationControl.sequence}`;
+    trigger.setAttribute('aria-describedby', tipId); trigger.append(createTranslationIcon());
+    const tip = node('span', 'tooltip-tip'); tip.id = tipId; tip.setAttribute('role', 'tooltip');
+    host.append(trigger, tip);
+    const menu = node('span', 'translation-language-menu'); menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Translation language');
+    let eligibilityKey = key;
+    const refresh = () => {
+        const language = TRANSLATION_LANGUAGES.find(item => item.id === selectedTranslationLanguage()) || TRANSLATION_LANGUAGES[0];
+        tip.textContent = String(getText(language.id) || '');
+        tip.setAttribute('lang', language.id);
+        menu.querySelectorAll('button[data-language]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.language === language.id)));
+        host.dataset.translationKey = eligibilityKey;
+        parent.hidden = !visible && !translationEligible.has(eligibilityKey);
+    };
+    let menuBuilt = false;
+    const ensureMenu = () => {
+        if (menuBuilt) return;
+        menuBuilt = true;
+        const curLang = selectedTranslationLanguage();
+        TRANSLATION_LANGUAGES.forEach(language => {
+            const option = node('button', 'translation-language-option', language.label);
+            option.type = 'button'; option.dataset.language = language.id; option.dataset.keepPlayback = 'true'; option.setAttribute('aria-pressed', String(language.id === curLang));
+            option.addEventListener('click', event => {
+                event.stopPropagation();
+                if (session || preparing) return;
+                translationLanguage = language.id;
+                try { localStorage.setItem(TRANSLATION_STORAGE_KEY, language.id); } catch (_) {}
+                closeTranslationMenus(); refreshTranslationControls();
+            });
+            menu.append(option);
+        });
+    };
+    const toggleMenu = event => { event.preventDefault(); event.stopPropagation(); if (session || preparing) { closeTranslationMenus(); return; } ensureMenu(); const open = menu.hidden; closeTranslationMenus(); menu.hidden = !open; trigger.setAttribute('aria-expanded', String(open)); };
+    trigger.addEventListener('click', toggleMenu);
+    trigger.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') toggleMenu(event); else if (event.key === 'Escape') { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); } });
+    parent.append(host, menu);
+    parent.setVisible = value => { visible = value; refresh(); };
+    parent.setEligibilityKey = value => { eligibilityKey = value; refresh(); };
+    parent.refresh = refresh; parent.menu = menu; parent.trigger = trigger;
+    parent.setVisible(visible); translationControls.add(parent);
+    return parent;
+}
+createTranslationControl.sequence = 0;
+function installTranslationMenuDismissal() {
+    if (document.documentElement.dataset.translationDismissReady) return;
+    document.documentElement.dataset.translationDismissReady = '1';
+    document.addEventListener('click', () => closeTranslationMenus());
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTranslationMenus(); });
+}
+const P51_TRANSLATIONS = {
+    "ex1-1": {
+        "en": "This is a fun town.",
+        "de": "Das ist eine schöne Stadt.",
+        "it": "Questa è una città divertente.",
+        "fr": "C’est une ville agréable.",
+        "es": "Esta es una ciudad divertida."
+    },
+    "ex1-2": {
+        "en": "This is a nice town.",
+        "de": "Das ist eine hübsche Stadt.",
+        "it": "Questa è una bella città.",
+        "fr": "C’est une jolie ville.",
+        "es": "Esta es una ciudad bonita."
+    },
+    "dr1-1": {
+        "en": "This is a big town.",
+        "de": "Das ist eine große Stadt.",
+        "it": "Questa è una città grande.",
+        "fr": "C’est une grande ville.",
+        "es": "Esta es una ciudad grande."
+    },
+    "dr1-2": {
+        "en": "This is a small town.",
+        "de": "Das ist eine kleine Stadt.",
+        "it": "Questa è una città piccola.",
+        "fr": "C’est une petite ville.",
+        "es": "Esta es una ciudad pequeña."
+    },
+    "dr1-3": {
+        "en": "This is a new town.",
+        "de": "Das ist eine neue Stadt.",
+        "it": "Questa è una città nuova.",
+        "fr": "C’est une ville nouvelle.",
+        "es": "Esta es una ciudad nueva."
+    },
+    "dr1-4": {
+        "en": "This is an old town.",
+        "de": "Das ist eine alte Stadt.",
+        "it": "Questa è una città vecchia.",
+        "fr": "C’est une vieille ville.",
+        "es": "Esta es una ciudad vieja."
+    },
+    "dr1-5": {
+        "en": "This is a beautiful town.",
+        "de": "Das ist eine schöne Stadt.",
+        "it": "Questa è una città bella.",
+        "fr": "C’est une belle ville.",
+        "es": "Esta es una ciudad hermosa."
+    },
+    "dr1-6": {
+        "en": "This is a quiet town.",
+        "de": "Das ist eine ruhige Stadt.",
+        "it": "Questa è una città tranquilla.",
+        "fr": "C’est une ville calme.",
+        "es": "Esta es una ciudad tranquila."
+    },
+    "dr1-7": {
+        "en": "This is a lively town.",
+        "de": "Das ist eine lebhafte Stadt.",
+        "it": "Questa è una città vivace.",
+        "fr": "C’est une ville animée.",
+        "es": "Esta es una ciudad animada."
+    },
+    "dr1-8": {
+        "en": "This is a famous town.",
+        "de": "Das ist eine berühmte Stadt.",
+        "it": "Questa è una città famosa.",
+        "fr": "C’est une ville célèbre.",
+        "es": "Esta es una ciudad famosa."
+    },
+    "ex2-1-q": {
+        "en": "Is this town fun?",
+        "de": "Macht diese Stadt Spaß?",
+        "it": "Questa città è divertente?",
+        "fr": "Cette ville est-elle agréable ?",
+        "es": "¿Es divertida esta ciudad?"
+    },
+    "ex2-1-yes": {
+        "en": "Yes, it is fun.",
+        "de": "Ja, sie macht Spaß.",
+        "it": "Sì, è divertente.",
+        "fr": "Oui, elle est agréable.",
+        "es": "Sí, es divertida."
+    },
+    "ex2-1-no": {
+        "en": "No, it is not fun.",
+        "de": "Nein, sie macht keinen Spaß.",
+        "it": "No, non è divertente.",
+        "fr": "Non, elle n’est pas agréable.",
+        "es": "No, no es divertida."
+    },
+    "ex2-2-q": {
+        "en": "Is this town nice?",
+        "de": "Ist diese Stadt schön?",
+        "it": "Questa città è bella?",
+        "fr": "Cette ville est-elle jolie ?",
+        "es": "¿Es bonita esta ciudad?"
+    },
+    "ex2-2-yes": {
+        "en": "Yes, it is nice.",
+        "de": "Ja, sie ist schön.",
+        "it": "Sì, è bella.",
+        "fr": "Oui, elle est jolie.",
+        "es": "Sí, es bonita."
+    },
+    "ex2-2-no": {
+        "en": "No, it is not nice.",
+        "de": "Nein, sie ist nicht schön.",
+        "it": "No, non è bella.",
+        "fr": "Non, elle n’est pas jolie.",
+        "es": "No, no es bonita."
+    },
+    "ex3-q": {
+        "en": "Is the weather good?",
+        "de": "Ist das Wetter gut?",
+        "it": "Il tempo è bello?",
+        "fr": "Fait-il beau ?",
+        "es": "¿Hace buen tiempo?"
+    },
+    "ex3-a": {
+        "en": "No, it is not good.",
+        "de": "Nein, es ist nicht gut.",
+        "it": "No, non è bello.",
+        "fr": "Non, il ne fait pas beau.",
+        "es": "No, no hace buen tiempo."
+    },
+    "dr3-1-q": {
+        "en": "Is the teacher cool?",
+        "de": "Ist der Lehrer cool?",
+        "it": "L’insegnante è in gamba?",
+        "fr": "Le professeur est-il cool ?",
+        "es": "¿Es genial el profesor?"
+    },
+    "dr3-1-a": {
+        "en": "No, they are not cool.",
+        "de": "Nein, er ist nicht cool.",
+        "it": "No, non è in gamba.",
+        "fr": "Non, il n’est pas cool.",
+        "es": "No, no es genial."
+    },
+    "dr3-2-q": {
+        "en": "Does the bath feel good?",
+        "de": "Ist das Bad angenehm?",
+        "it": "Il bagno è piacevole?",
+        "fr": "Le bain est-il agréable ?",
+        "es": "¿Es agradable el baño?"
+    },
+    "dr3-2-a": {
+        "en": "No, it does not feel good.",
+        "de": "Nein, es ist nicht angenehm.",
+        "it": "No, non è piacevole.",
+        "fr": "Non, ce n’est pas agréable.",
+        "es": "No, no es agradable."
+    },
+    "dr3-3-q": {
+        "en": "Is that dog smart?",
+        "de": "Ist dieser Hund klug?",
+        "it": "Quel cane è intelligente?",
+        "fr": "Ce chien est-il intelligent ?",
+        "es": "¿Es inteligente ese perro?"
+    },
+    "dr3-3-a": {
+        "en": "No, it is not smart.",
+        "de": "Nein, er ist nicht klug.",
+        "it": "No, non è intelligente.",
+        "fr": "Non, il n’est pas intelligent.",
+        "es": "No, no es inteligente."
+    },
+    "ex4-q": {
+        "en": "Am I pathetic?",
+        "de": "Bin ich erbärmlich?",
+        "it": "Sono patetico?",
+        "fr": "Suis-je pathétique ?",
+        "es": "¿Soy patético?"
+    },
+    "ex4-a": {
+        "en": "No, I am not pathetic.",
+        "de": "Nein, ich bin nicht erbärmlich.",
+        "it": "No, non sono patetico.",
+        "fr": "Non, je ne suis pas pathétique.",
+        "es": "No, no soy patético."
+    },
+    "dr4-1-q": {
+        "en": "Is the movie boring?",
+        "de": "Ist der Film langweilig?",
+        "it": "Il film è noioso?",
+        "fr": "Le film est-il ennuyeux ?",
+        "es": "¿Es aburrida la película?"
+    },
+    "dr4-1-a": {
+        "en": "No, it is not boring.",
+        "de": "Nein, er ist nicht langweilig.",
+        "it": "No, non è noioso.",
+        "fr": "Non, il n’est pas ennuyeux.",
+        "es": "No, no es aburrida."
+    },
+    "dr4-2-q": {
+        "en": "Is the room dirty?",
+        "de": "Ist das Zimmer schmutzig?",
+        "it": "La stanza è sporca?",
+        "fr": "La chambre est-elle sale ?",
+        "es": "¿Está sucia la habitación?"
+    },
+    "dr4-2-a": {
+        "en": "No, it is not dirty.",
+        "de": "Nein, es ist nicht schmutzig.",
+        "it": "No, non è sporca.",
+        "fr": "Non, elle n’est pas sale.",
+        "es": "No, no está sucia."
+    },
+    "dr4-3-q": {
+        "en": "Is the town dangerous?",
+        "de": "Ist die Stadt gefährlich?",
+        "it": "La città è pericolosa?",
+        "fr": "La ville est-elle dangereuse ?",
+        "es": "¿Es peligrosa la ciudad?"
+    },
+    "dr4-3-a": {
+        "en": "No, it is not dangerous.",
+        "de": "Nein, sie ist nicht gefährlich.",
+        "it": "No, non è pericolosa.",
+        "fr": "Non, elle n’est pas dangereuse.",
+        "es": "No, no es peligrosa."
+    },
+    "dr4-4-q": {
+        "en": "Are there few friends?",
+        "de": "Sind es wenige Freunde?",
+        "it": "Gli amici sono pochi?",
+        "fr": "Y a-t-il peu d’amis ?",
+        "es": "¿Hay pocos amigos?"
+    },
+    "dr4-4-a": {
+        "en": "No, there are not few.",
+        "de": "Nein, es sind nicht wenige.",
+        "it": "No, non sono pochi.",
+        "fr": "Non, il n’y en a pas peu.",
+        "es": "No, no son pocos."
+    },
+    "ex5-q": {
+        "en": "Is this watch expensive? Is it cheap?",
+        "de": "Ist diese Uhr teuer? Ist sie billig?",
+        "it": "Questo orologio è costoso? È economico?",
+        "fr": "Cette montre est-elle chère ? Est-elle bon marché ?",
+        "es": "¿Es caro este reloj? ¿Es barato?"
+    },
+    "ex5-yes": {
+        "en": "Yes, it is expensive. It is not cheap.",
+        "de": "Ja, sie ist teuer. Sie ist nicht billig.",
+        "it": "Sì, è costoso. Non è economico.",
+        "fr": "Oui, elle est chère. Elle n’est pas bon marché.",
+        "es": "Sí, es caro. No es barato."
+    },
+    "ex5-no": {
+        "en": "No, it is not expensive. It is cheap.",
+        "de": "Nein, sie ist nicht teuer. Sie ist billig.",
+        "it": "No, non è costoso. È economico.",
+        "fr": "Non, elle n’est pas chère. Elle est bon marché.",
+        "es": "No, no es caro. Es barato."
+    },
+    "dr5-1-q": {
+        "en": "Is this book interesting? Is it boring?",
+        "de": "Ist dieses Buch interessant? Ist es langweilig?",
+        "it": "Questo libro è interessante? È noioso?",
+        "fr": "Ce livre est-il intéressant ? Est-il ennuyeux ?",
+        "es": "¿Es interesante este libro? ¿Es aburrido?"
+    },
+    "dr5-1-a:yes": {
+        "en": "Yes, it is interesting. It is not boring.",
+        "de": "Ja, es ist interessant. Es ist nicht langweilig.",
+        "it": "Sì, è interessante. Non è noioso.",
+        "fr": "Oui, il est intéressant. Il n’est pas ennuyeux.",
+        "es": "Sí, es interesante. No es aburrido."
+    },
+    "dr5-1-a:no": {
+        "en": "No, it is not interesting. It is boring.",
+        "de": "Nein, es ist nicht interessant. Es ist langweilig.",
+        "it": "No, non è interessante. È noioso.",
+        "fr": "Non, il n’est pas intéressant. Il est ennuyeux.",
+        "es": "No, no es interesante. Es aburrido."
+    },
+    "dr5-2-q": {
+        "en": "Is the test difficult? Is it easy?",
+        "de": "Ist der Test schwierig? Ist er einfach?",
+        "it": "Il test è difficile? È facile?",
+        "fr": "Le test est-il difficile ? Est-il facile ?",
+        "es": "¿Es difícil el examen? ¿Es fácil?"
+    },
+    "dr5-2-a:yes": {
+        "en": "Yes, it is difficult. It is not easy.",
+        "de": "Ja, er ist schwierig. Er ist nicht einfach.",
+        "it": "Sì, è difficile. Non è facile.",
+        "fr": "Oui, il est difficile. Il n’est pas facile.",
+        "es": "Sí, es difícil. No es fácil."
+    },
+    "dr5-2-a:no": {
+        "en": "No, it is not difficult. It is easy.",
+        "de": "Nein, er ist nicht schwierig. Er ist einfach.",
+        "it": "No, non è difficile. È facile.",
+        "fr": "Non, il n’est pas difficile. Il est facile.",
+        "es": "No, no es difícil. Es fácil."
+    },
+    "dr5-3-q": {
+        "en": "Is that restaurant quiet? Is it lively?",
+        "de": "Ist dieses Restaurant ruhig? Ist es lebhaft?",
+        "it": "Quel ristorante è tranquillo? È vivace?",
+        "fr": "Ce restaurant est-il calme ? Est-il animé ?",
+        "es": "¿Es tranquilo ese restaurante? ¿Es animado?"
+    },
+    "dr5-3-a:yes": {
+        "en": "Yes, it is quiet. It is not lively.",
+        "de": "Ja, es ist ruhig. Es ist nicht lebhaft.",
+        "it": "Sì, è tranquillo. Non è vivace.",
+        "fr": "Oui, il est calme. Il n’est pas animé.",
+        "es": "Sí, es tranquilo. No es animado."
+    },
+    "dr5-3-a:no": {
+        "en": "No, it is not quiet. It is lively.",
+        "de": "Nein, es ist nicht ruhig. Es ist lebhaft.",
+        "it": "No, non è tranquillo. È vivace.",
+        "fr": "Non, il n’est pas calme. Il est animé.",
+        "es": "No, no es tranquilo. Es animado."
+    },
+    "dr5-4-q": {
+        "en": "Are you busy today? Are you free?",
+        "de": "Bist du heute beschäftigt? Hast du frei?",
+        "it": "Sei impegnato oggi? Sei libero?",
+        "fr": "Es-tu occupé aujourd’hui ? Es-tu libre ?",
+        "es": "¿Estás ocupado hoy? ¿Estás libre?"
+    },
+    "dr5-4-a:yes": {
+        "en": "Yes, I am busy. I am not free.",
+        "de": "Ja, ich bin beschäftigt. Ich habe nicht frei.",
+        "it": "Sì, sono impegnato. Non sono libero.",
+        "fr": "Oui, je suis occupé. Je ne suis pas libre.",
+        "es": "Sí, estoy ocupado. No estoy libre."
+    },
+    "dr5-4-a:no": {
+        "en": "No, I am not busy. I am free.",
+        "de": "Nein, ich bin nicht beschäftigt. Ich habe frei.",
+        "it": "No, non sono impegnato. Sono libero.",
+        "fr": "Non, je ne suis pas occupé. Je suis libre.",
+        "es": "No, no estoy ocupado. Estoy libre."
+    },
+    "ex6-1": {
+        "en": "I am in a really good mood.",
+        "de": "Ich habe richtig gute Laune.",
+        "it": "Sono davvero di buon umore.",
+        "fr": "Je suis de très bonne humeur.",
+        "es": "Estoy de muy buen humor."
+    },
+    "ex6-2": {
+        "en": "I am in a very good mood.",
+        "de": "Ich habe sehr gute Laune.",
+        "it": "Sono di ottimo umore.",
+        "fr": "Je suis de fort bonne humeur.",
+        "es": "Estoy de muy buen humor."
+    },
+    "ex6-3": {
+        "en": "I am in a fairly good mood.",
+        "de": "Ich habe ziemlich gute Laune.",
+        "it": "Sono di umore abbastanza buono.",
+        "fr": "Je suis d’assez bonne humeur.",
+        "es": "Estoy de bastante buen humor."
+    },
+    "ex6-4": {
+        "en": "I am in a slightly good mood.",
+        "de": "Ich habe etwas gute Laune.",
+        "it": "Sono di umore un po’ buono.",
+        "fr": "Je suis d’humeur un peu bonne.",
+        "es": "Estoy de un humor algo bueno."
+    },
+    "ex6-5": {
+        "en": "I am not in a very good mood.",
+        "de": "Ich habe keine besonders gute Laune.",
+        "it": "Non sono di umore molto buono.",
+        "fr": "Je ne suis pas de très bonne humeur.",
+        "es": "No estoy de muy buen humor."
+    },
+    "ex6-6": {
+        "en": "I am not in a good mood at all.",
+        "de": "Ich habe überhaupt keine gute Laune.",
+        "it": "Non sono affatto di buon umore.",
+        "fr": "Je ne suis pas de bonne humeur du tout.",
+        "es": "No estoy de buen humor en absoluto."
+    },
+    "ex6-7": {
+        "en": "I am in a bad mood.",
+        "de": "Ich habe schlechte Laune.",
+        "it": "Sono di cattivo umore.",
+        "fr": "Je suis de mauvaise humeur.",
+        "es": "Estoy de mal humor."
+    },
+    "dr2-1-q": {
+        "en": "Is this town big?",
+        "de": "Ist diese Stadt groß?",
+        "it": "Questa città è grande?",
+        "fr": "Cette ville est-elle grande ?",
+        "es": "¿Es grande esta ciudad?"
+    },
+    "dr2-1-a:yes": {
+        "en": "Yes, it is big.",
+        "de": "Ja, sie ist groß.",
+        "it": "Sì, è grande.",
+        "fr": "Oui, elle est grande.",
+        "es": "Sí, es grande."
+    },
+    "dr2-1-a:no": {
+        "en": "No, it is not big.",
+        "de": "Nein, sie ist nicht groß.",
+        "it": "No, non è grande.",
+        "fr": "Non, elle n’est pas grande.",
+        "es": "No, no es grande."
+    },
+    "dr2-2-q": {
+        "en": "Is this town small?",
+        "de": "Ist diese Stadt klein?",
+        "it": "Questa città è piccola?",
+        "fr": "Cette ville est-elle petite ?",
+        "es": "¿Es pequeña esta ciudad?"
+    },
+    "dr2-2-a:yes": {
+        "en": "Yes, it is small.",
+        "de": "Ja, sie ist klein.",
+        "it": "Sì, è piccola.",
+        "fr": "Oui, elle est petite.",
+        "es": "Sí, es pequeña."
+    },
+    "dr2-2-a:no": {
+        "en": "No, it is not small.",
+        "de": "Nein, sie ist nicht klein.",
+        "it": "No, non è piccola.",
+        "fr": "Non, elle n’est pas petite.",
+        "es": "No, no es pequeña."
+    },
+    "dr2-3-q": {
+        "en": "Is this town new?",
+        "de": "Ist diese Stadt neu?",
+        "it": "Questa città è nuova?",
+        "fr": "Cette ville est-elle nouvelle ?",
+        "es": "¿Es nueva esta ciudad?"
+    },
+    "dr2-3-a:yes": {
+        "en": "Yes, it is new.",
+        "de": "Ja, sie ist neu.",
+        "it": "Sì, è nuova.",
+        "fr": "Oui, elle est nouvelle.",
+        "es": "Sí, es nueva."
+    },
+    "dr2-3-a:no": {
+        "en": "No, it is not new.",
+        "de": "Nein, sie ist nicht neu.",
+        "it": "No, non è nuova.",
+        "fr": "Non, elle n’est pas nouvelle.",
+        "es": "No, no es nueva."
+    },
+    "dr2-4-q": {
+        "en": "Is this town old?",
+        "de": "Ist diese Stadt alt?",
+        "it": "Questa città è vecchia?",
+        "fr": "Cette ville est-elle vieille ?",
+        "es": "¿Es vieja esta ciudad?"
+    },
+    "dr2-4-a:yes": {
+        "en": "Yes, it is old.",
+        "de": "Ja, sie ist alt.",
+        "it": "Sì, è vecchia.",
+        "fr": "Oui, elle est vieille.",
+        "es": "Sí, es vieja."
+    },
+    "dr2-4-a:no": {
+        "en": "No, it is not old.",
+        "de": "Nein, sie ist nicht alt.",
+        "it": "No, non è vecchia.",
+        "fr": "Non, elle n’est pas vieille.",
+        "es": "No, no es vieja."
+    },
+    "dr2-5-q": {
+        "en": "Is this town beautiful?",
+        "de": "Ist diese Stadt schön?",
+        "it": "Questa città è bella?",
+        "fr": "Cette ville est-elle belle ?",
+        "es": "¿Es hermosa esta ciudad?"
+    },
+    "dr2-5-a:yes": {
+        "en": "Yes, it is beautiful.",
+        "de": "Ja, sie ist schön.",
+        "it": "Sì, è bella.",
+        "fr": "Oui, elle est belle.",
+        "es": "Sí, es hermosa."
+    },
+    "dr2-5-a:no": {
+        "en": "No, it is not beautiful.",
+        "de": "Nein, sie ist nicht schön.",
+        "it": "No, non è bella.",
+        "fr": "Non, elle n’est pas belle.",
+        "es": "No, no es hermosa."
+    },
+    "dr2-6-q": {
+        "en": "Is this town quiet?",
+        "de": "Ist diese Stadt ruhig?",
+        "it": "Questa città è tranquilla?",
+        "fr": "Cette ville est-elle calme ?",
+        "es": "¿Es tranquila esta ciudad?"
+    },
+    "dr2-6-a:yes": {
+        "en": "Yes, it is quiet.",
+        "de": "Ja, sie ist ruhig.",
+        "it": "Sì, è tranquilla.",
+        "fr": "Oui, elle est calme.",
+        "es": "Sí, es tranquila."
+    },
+    "dr2-6-a:no": {
+        "en": "No, it is not quiet.",
+        "de": "Nein, sie ist nicht ruhig.",
+        "it": "No, non è tranquilla.",
+        "fr": "Non, elle n’est pas calme.",
+        "es": "No, no es tranquila."
+    },
+    "dr2-7-q": {
+        "en": "Is this town lively?",
+        "de": "Ist diese Stadt lebhaft?",
+        "it": "Questa città è vivace?",
+        "fr": "Cette ville est-elle animée ?",
+        "es": "¿Es animada esta ciudad?"
+    },
+    "dr2-7-a:yes": {
+        "en": "Yes, it is lively.",
+        "de": "Ja, sie ist lebhaft.",
+        "it": "Sì, è vivace.",
+        "fr": "Oui, elle est animée.",
+        "es": "Sí, es animada."
+    },
+    "dr2-7-a:no": {
+        "en": "No, it is not lively.",
+        "de": "Nein, sie ist nicht lebhaft.",
+        "it": "No, non è vivace.",
+        "fr": "Non, elle n’est pas animée.",
+        "es": "No, no es animada."
+    },
+    "dr2-8-q": {
+        "en": "Is this town famous?",
+        "de": "Ist diese Stadt berühmt?",
+        "it": "Questa città è famosa?",
+        "fr": "Cette ville est-elle célèbre ?",
+        "es": "¿Es famosa esta ciudad?"
+    },
+    "dr2-8-a:yes": {
+        "en": "Yes, it is famous.",
+        "de": "Ja, sie ist berühmt.",
+        "it": "Sì, è famosa.",
+        "fr": "Oui, elle est célèbre.",
+        "es": "Sí, es famosa."
+    },
+    "dr2-8-a:no": {
+        "en": "No, it is not famous.",
+        "de": "Nein, sie ist nicht berühmt.",
+        "it": "No, non è famosa.",
+        "fr": "Non, elle n’est pas célèbre.",
+        "es": "No, no es famosa."
+    },
+    "dr6-1:ocha": {
+        "en": "I really like tea.",
+        "de": "Ich mag Tee sehr gern.",
+        "it": "Mi piace moltissimo il tè.",
+        "fr": "J’aime vraiment le thé.",
+        "es": "Me gusta mucho el té."
+    },
+    "dr6-2:ocha": {
+        "en": "I fairly like tea.",
+        "de": "Ich mag Tee ziemlich gern.",
+        "it": "Mi piace abbastanza il tè.",
+        "fr": "J’aime assez le thé.",
+        "es": "Me gusta bastante el té."
+    },
+    "dr6-3:ocha": {
+        "en": "I slightly like tea.",
+        "de": "Ich mag Tee ein bisschen.",
+        "it": "Mi piace un po’ il tè.",
+        "fr": "J’aime un peu le thé.",
+        "es": "Me gusta un poco el té."
+    },
+    "dr6-4:ocha": {
+        "en": "I don’t like tea very much.",
+        "de": "Ich mag Tee nicht besonders.",
+        "it": "Non mi piace molto il tè.",
+        "fr": "Je n’aime pas beaucoup le thé.",
+        "es": "No me gusta mucho el té."
+    },
+    "dr6-5:ocha": {
+        "en": "I don’t like tea at all.",
+        "de": "Ich mag Tee überhaupt nicht.",
+        "it": "Non mi piace affatto il tè.",
+        "fr": "Je n’aime pas du tout le thé.",
+        "es": "No me gusta nada el té."
+    },
+    "dr6-6:ocha": {
+        "en": "I dislike tea.",
+        "de": "Ich mag Tee nicht.",
+        "it": "Non mi piace il tè.",
+        "fr": "Je n’aime pas le thé.",
+        "es": "No me gusta el té."
+    },
+    "dr6-1:koohii": {
+        "en": "I really like coffee.",
+        "de": "Ich mag Kaffee sehr gern.",
+        "it": "Mi piace moltissimo il caffè.",
+        "fr": "J’aime vraiment le café.",
+        "es": "Me gusta mucho el café."
+    },
+    "dr6-2:koohii": {
+        "en": "I fairly like coffee.",
+        "de": "Ich mag Kaffee ziemlich gern.",
+        "it": "Mi piace abbastanza il caffè.",
+        "fr": "J’aime assez le café.",
+        "es": "Me gusta bastante el café."
+    },
+    "dr6-3:koohii": {
+        "en": "I slightly like coffee.",
+        "de": "Ich mag Kaffee ein bisschen.",
+        "it": "Mi piace un po’ il caffè.",
+        "fr": "J’aime un peu le café.",
+        "es": "Me gusta un poco el café."
+    },
+    "dr6-4:koohii": {
+        "en": "I don’t like coffee very much.",
+        "de": "Ich mag Kaffee nicht besonders.",
+        "it": "Non mi piace molto il caffè.",
+        "fr": "Je n’aime pas beaucoup le café.",
+        "es": "No me gusta mucho el café."
+    },
+    "dr6-5:koohii": {
+        "en": "I don’t like coffee at all.",
+        "de": "Ich mag Kaffee überhaupt nicht.",
+        "it": "Non mi piace affatto il caffè.",
+        "fr": "Je n’aime pas du tout le café.",
+        "es": "No me gusta nada el café."
+    },
+    "dr6-6:koohii": {
+        "en": "I dislike coffee.",
+        "de": "Ich mag Kaffee nicht.",
+        "it": "Non mi piace il caffè.",
+        "fr": "Je n’aime pas le café.",
+        "es": "No me gusta el café."
+    },
+    "dr6-1:koora": {
+        "en": "I really like cola.",
+        "de": "Ich mag Cola sehr gern.",
+        "it": "Mi piace moltissimo la cola.",
+        "fr": "J’aime vraiment le cola.",
+        "es": "Me gusta mucho la cola."
+    },
+    "dr6-2:koora": {
+        "en": "I fairly like cola.",
+        "de": "Ich mag Cola ziemlich gern.",
+        "it": "Mi piace abbastanza la cola.",
+        "fr": "J’aime assez le cola.",
+        "es": "Me gusta bastante la cola."
+    },
+    "dr6-3:koora": {
+        "en": "I slightly like cola.",
+        "de": "Ich mag Cola ein bisschen.",
+        "it": "Mi piace un po’ la cola.",
+        "fr": "J’aime un peu le cola.",
+        "es": "Me gusta un poco la cola."
+    },
+    "dr6-4:koora": {
+        "en": "I don’t like cola very much.",
+        "de": "Ich mag Cola nicht besonders.",
+        "it": "Non mi piace molto la cola.",
+        "fr": "Je n’aime pas beaucoup le cola.",
+        "es": "No me gusta mucho la cola."
+    },
+    "dr6-5:koora": {
+        "en": "I don’t like cola at all.",
+        "de": "Ich mag Cola überhaupt nicht.",
+        "it": "Non mi piace affatto la cola.",
+        "fr": "Je n’aime pas du tout le cola.",
+        "es": "No me gusta nada la cola."
+    },
+    "dr6-6:koora": {
+        "en": "I dislike cola.",
+        "de": "Ich mag Cola nicht.",
+        "it": "Non mi piace la cola.",
+        "fr": "Je n’aime pas le cola.",
+        "es": "No me gusta la cola."
+    },
+    "dr6-1:wain": {
+        "en": "I really like wine.",
+        "de": "Ich mag Wein sehr gern.",
+        "it": "Mi piace moltissimo il vino.",
+        "fr": "J’aime vraiment le vin.",
+        "es": "Me gusta mucho el vino."
+    },
+    "dr6-2:wain": {
+        "en": "I fairly like wine.",
+        "de": "Ich mag Wein ziemlich gern.",
+        "it": "Mi piace abbastanza il vino.",
+        "fr": "J’aime assez le vin.",
+        "es": "Me gusta bastante el vino."
+    },
+    "dr6-3:wain": {
+        "en": "I slightly like wine.",
+        "de": "Ich mag Wein ein bisschen.",
+        "it": "Mi piace un po’ il vino.",
+        "fr": "J’aime un peu le vin.",
+        "es": "Me gusta un poco el vino."
+    },
+    "dr6-4:wain": {
+        "en": "I don’t like wine very much.",
+        "de": "Ich mag Wein nicht besonders.",
+        "it": "Non mi piace molto il vino.",
+        "fr": "Je n’aime pas beaucoup le vin.",
+        "es": "No me gusta mucho el vino."
+    },
+    "dr6-5:wain": {
+        "en": "I don’t like wine at all.",
+        "de": "Ich mag Wein überhaupt nicht.",
+        "it": "Non mi piace affatto il vino.",
+        "fr": "Je n’aime pas du tout le vin.",
+        "es": "No me gusta nada el vino."
+    },
+    "dr6-6:wain": {
+        "en": "I dislike wine.",
+        "de": "Ich mag Wein nicht.",
+        "it": "Non mi piace il vino.",
+        "fr": "Je n’aime pas le vin.",
+        "es": "No me gusta el vino."
+    },
+    "dr6-1:biiru": {
+        "en": "I really like beer.",
+        "de": "Ich mag Bier sehr gern.",
+        "it": "Mi piace moltissimo la birra.",
+        "fr": "J’aime vraiment la bière.",
+        "es": "Me gusta mucho la cerveza."
+    },
+    "dr6-2:biiru": {
+        "en": "I fairly like beer.",
+        "de": "Ich mag Bier ziemlich gern.",
+        "it": "Mi piace abbastanza la birra.",
+        "fr": "J’aime assez la bière.",
+        "es": "Me gusta bastante la cerveza."
+    },
+    "dr6-3:biiru": {
+        "en": "I slightly like beer.",
+        "de": "Ich mag Bier ein bisschen.",
+        "it": "Mi piace un po’ la birra.",
+        "fr": "J’aime un peu la bière.",
+        "es": "Me gusta un poco la cerveza."
+    },
+    "dr6-4:biiru": {
+        "en": "I don’t like beer very much.",
+        "de": "Ich mag Bier nicht besonders.",
+        "it": "Non mi piace molto la birra.",
+        "fr": "Je n’aime pas beaucoup la bière.",
+        "es": "No me gusta mucho la cerveza."
+    },
+    "dr6-5:biiru": {
+        "en": "I don’t like beer at all.",
+        "de": "Ich mag Bier überhaupt nicht.",
+        "it": "Non mi piace affatto la birra.",
+        "fr": "Je n’aime pas du tout la bière.",
+        "es": "No me gusta nada la cerveza."
+    },
+    "dr6-6:biiru": {
+        "en": "I dislike beer.",
+        "de": "Ich mag Bier nicht.",
+        "it": "Non mi piace la birra.",
+        "fr": "Je n’aime pas la bière.",
+        "es": "No me gusta la cerveza."
+    },
+    "dr6-1:omizu": {
+        "en": "I really like water.",
+        "de": "Ich mag Wasser sehr gern.",
+        "it": "Mi piace moltissimo l’acqua.",
+        "fr": "J’aime vraiment l’eau.",
+        "es": "Me gusta mucho el agua."
+    },
+    "dr6-2:omizu": {
+        "en": "I fairly like water.",
+        "de": "Ich mag Wasser ziemlich gern.",
+        "it": "Mi piace abbastanza l’acqua.",
+        "fr": "J’aime assez l’eau.",
+        "es": "Me gusta bastante el agua."
+    },
+    "dr6-3:omizu": {
+        "en": "I slightly like water.",
+        "de": "Ich mag Wasser ein bisschen.",
+        "it": "Mi piace un po’ l’acqua.",
+        "fr": "J’aime un peu l’eau.",
+        "es": "Me gusta un poco el agua."
+    },
+    "dr6-4:omizu": {
+        "en": "I don’t like water very much.",
+        "de": "Ich mag Wasser nicht besonders.",
+        "it": "Non mi piace molto l’acqua.",
+        "fr": "Je n’aime pas beaucoup l’eau.",
+        "es": "No me gusta mucho el agua."
+    },
+    "dr6-5:omizu": {
+        "en": "I don’t like water at all.",
+        "de": "Ich mag Wasser überhaupt nicht.",
+        "it": "Non mi piace affatto l’acqua.",
+        "fr": "Je n’aime pas du tout l’eau.",
+        "es": "No me gusta nada el agua."
+    },
+    "dr6-6:omizu": {
+        "en": "I dislike water.",
+        "de": "Ich mag Wasser nicht.",
+        "it": "Non mi piace l’acqua.",
+        "fr": "Je n’aime pas l’eau.",
+        "es": "No me gusta el agua."
+    }
+};
 
 const words = {};
 function W(id, kanji, hira, romaji, meaning, cue, english) {
@@ -1393,6 +2289,9 @@ function showResult(key, notice = '') {
         v.subRow.append(node('span', 'result-notice p81-notice', notice));
         v.subRow.hidden = false;
     }
+    if (value?.raw?.trim() || value?.url || notice) translationEligible.add(key);
+    v.translationControl?.setEligibilityKey(key);
+    v.translationControl?.setVisible(false);
 }
 
 function node(tag, className = '', text = '') {
@@ -1490,7 +2389,8 @@ function addExample(root, si) {
         const model = node('span', 'p81-model');
         const modelText = node('span', 'p00-model-text');
         modelText.innerHTML = exampleModelHTML(r);
-        model.append(modelText);
+        const translation = createTranslationControl(r.id, language => P51_TRANSLATIONS[r.id]?.[language] || P51_TRANSLATIONS[r.translationKey]?.[language] || '', true);
+        model.append(modelText, translation);
 
         row.append(cue, arrow, listen, model);
         ex.append(row);
@@ -1635,6 +2535,9 @@ function render() {
     updateUnlearnedLexicon();
     const root = $('drill1Container');
     views.clear();
+    translationControls.clear();
+    createTranslationControl.sequence = 0;
+    installTranslationMenuDismissal();
     const frag = document.createDocumentFragment();
     sections.forEach((section, si) => {
         const group = node('section', 'p81-section');
@@ -1734,6 +2637,8 @@ function render() {
                 const mainRow = node('div', 'result-main-row');
                 const result = node('span', 'result-text');
                 const sttActions = node('span', 'stt-result-actions');
+                const translation = createTranslationControl(key, language => P51_TRANSLATIONS[viewRef.r.translationKey]?.[language] || '', false);
+                sttActions.append(translation);
                 const subRow = node('div', 'result-sub-row');
                 const correction = node('div', 'correction-box');
                 const feeling = node('div', 'p81-feedback');
@@ -1747,7 +2652,7 @@ function render() {
                 tr.append(cue, cell);
                 body.append(tr);
 
-                Object.assign(viewRef, { rec, listen, sttActions, mainRow, result, subRow, correction, feedback: feeling, autostopHost, autostopTip });
+                Object.assign(viewRef, { rec, listen, translationControl: translation, sttActions, mainRow, result, subRow, correction, feedback: feeling, autostopHost, autostopTip });
                 views.set(key, viewRef);
                 showResult(key);
             });
@@ -1795,6 +2700,7 @@ function renderEnglishCuePanel() {
 
 function sync() {
     const recBusy = Boolean(session || preparing);
+    if (recBusy) closeTranslationMenus();
     const exPlaying = Boolean(activeExButton);
     const drPlaying = Boolean(playButton || relayKey);
     const settingsLocked = recBusy || exPlaying || drPlaying;

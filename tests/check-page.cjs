@@ -228,7 +228,7 @@ const PAGE_PROFILES = {
     requiredTranslation: { exampleMin: 1, drillRequired: true }
   },
   'practice5.1.html': {
-    requiredTranslation: null
+    requiredTranslation: { exampleMin: 22, drillRequired: true }
   },
   'practice7.6.html': {
     requiredTranslation: { exampleMin: 9, drillRequired: true }
@@ -2454,6 +2454,38 @@ async function runPageCheck(browser, port, pageFile) {
     }
     await page.setViewportSize(originalViewport);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const transCheck = await page.evaluate(() => {
+      const t = window.practice51State?.P51_TRANSLATIONS || {};
+      const langs = ['en', 'de', 'it', 'fr', 'es'];
+      const keys = Object.keys(t);
+      const allNonEmpty = keys.length === 116 && keys.every(k => langs.every(l => typeof t[k]?.[l] === 'string' && t[k][l].trim().length > 0));
+      const dr2YnOk = Array.from({ length: 8 }, (_, i) => i + 1).every(n => ['yes', 'no'].every(ans => langs.every(l => t[`dr2-${n}-a:${ans}`]?.[l]?.trim())));
+      const dr5YnOk = Array.from({ length: 4 }, (_, i) => i + 1).every(n => ['yes', 'no'].every(ans => langs.every(l => t[`dr5-${n}-a:${ans}`]?.[l]?.trim())));
+      const drinks = ['ocha', 'koohii', 'koora', 'wain', 'biiru', 'omizu'];
+      const dr6KeysOk = Array.from({ length: 6 }, (_, i) => i + 1).every(n => drinks.every(d => langs.every(l => t[`dr6-${n}:${d}`]?.[l]?.trim())));
+      const ctrl = document.querySelector('#drill1 .example-box .translation-control');
+      const trig = ctrl?.querySelector('.translation-trigger');
+      const tip = ctrl?.querySelector('.tooltip-tip');
+      const switched = {};
+      for (const l of langs) {
+        trig.click();
+        ctrl.querySelector(`.translation-language-option[data-language="${l}"]`)?.click();
+        switched[l] = tip?.textContent?.trim() || '';
+      }
+      trig.click();
+      ctrl.querySelector('.translation-language-option[data-language="en"]')?.click();
+      return {
+        keyCount: keys.length,
+        allNonEmpty,
+        dr2YnOk,
+        dr5YnOk,
+        dr6KeysOk,
+        switchedAllUnique: langs.every(l => switched[l].length > 0 && switched[l] === t['ex1-1'][l])
+      };
+    });
+    check(transCheck.allNonEmpty, `P5.1 translations must have 116 keys x 5 non-empty languages (got ${transCheck.keyCount})`);
+    check(transCheck.dr2YnOk && transCheck.dr5YnOk && transCheck.dr6KeysOk, 'P5.1 Dr2 Y/N, Dr5 Y/N, and Dr6 36 keys must all have 5-language translations');
+    check(transCheck.switchedAllUnique, 'P5.1 translation menu switches across all 5 languages');
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
     const menu = await page.evaluate(() => {
       const card = document.querySelector('a[href="practice5.1.html"]')?.closest('li');
