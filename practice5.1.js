@@ -2700,7 +2700,7 @@ const drinkPickerSupported = typeof CSS !== 'undefined' &&
 function fitDrinkPicker(select) {
     const rect = select.getBoundingClientRect();
     const available = Math.max(rect.top - 12, innerHeight - rect.bottom - 12);
-    select.style.setProperty('--p51-picker-height', Math.max(0, Math.min(360, available)) + 'px');
+    select.style.setProperty('--p51-picker-height', Math.max(0, Math.min(480, available)) + 'px');
 }
 
 function fitDrinkPickers() {
