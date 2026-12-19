@@ -2630,7 +2630,10 @@ async function runPageCheck(browser, port, pageFile) {
         ex5Text: document.querySelector('#drill5 .example-box .p00-model-text')?.textContent?.trim() || '',
         ex5YesText: document.querySelectorAll('#drill5 .example-box .p00-model-text')[1]?.textContent?.trim() || '',
         ex5NoText: document.querySelectorAll('#drill5 .example-box .p00-model-text')[2]?.textContent?.trim() || '',
+        dr5QTexts: [...document.querySelectorAll('#drill5 tr[data-row$="-q"]')].map(tr => tr.textContent || ''),
         dr5Cues: [...document.querySelectorAll('#drill5 tr[data-row$="-q"] .p81-cue-words')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('.tooltip-tip').forEach(t => t.remove()); return c.textContent.replace(/\s+/g, ''); }),
+        ex3Tip: document.querySelector('#drill3 .example-box .optional-particle .tooltip-tip')?.textContent?.trim() || '',
+        kakkoiiTip: [...document.querySelectorAll('#drill3 tr[data-row="dr3-1-q"] .p81-cue-words .tooltip-tip')].map(e => e.textContent?.trim() || '').join(' '),
         dr6HasBaseSelect: dr6Select?.classList.contains('p81-base-select') || false,
         dr6HasEnglishOptions: dr6Options.length === 6 && dr6Options.every(o => o.querySelector('.p81-option-english')?.textContent?.trim())
       };
@@ -2638,7 +2641,10 @@ async function runPageCheck(browser, port, pageFile) {
     check(contentChecks.d15Ok && contentChecks.d15NoNa && contentChecks.d15OldRejected, 'P5.1 Dr1-5 accepts すてきなまち and rejects missing な or old きれいなまち');
     check(contentChecks.d25qOk && contentChecks.d25yOk && contentChecks.d25yNaRejected && contentChecks.d25nOk, 'P5.1 Dr2-5 accepts すてき predicate forms and rejects すてきなです');
     check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 3, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 3 grammar tooltips');
-    check(contentChecks.ex5Text.includes('やすいですか') && contentChecks.ex5Text.includes('それとも') && contentChecks.ex5Text.includes('たかいですか'), 'P5.1 Ex5 uses やすいですか。それとも、たかいですか。');
+    check(contentChecks.ex3Tip === 'Although いい is commonly used today, its form is よい and its negative form has to be based on よい: よくない.', 'P5.1 Ex3 よ has exact specified tooltip');
+    check(contentChecks.kakkoiiTip.includes('handsome'), 'P5.1 かっこいい tooltip uses handsome');
+    check(!contentChecks.ex5Text.includes('それとも') && contentChecks.ex5Text.includes('やすいですか') && contentChecks.ex5Text.includes('たかいですか'), 'P5.1 Ex5 uses やすいですか。たかいですか。 without それとも');
+    check(contentChecks.dr5QTexts.every(t => !t.includes('それとも')), 'P5.1 Dr5-1..4 questions omit それとも');
     check(!contentChecks.ex5YesText.startsWith('はい') && !contentChecks.ex5NoText.startsWith('いいえ'), 'P5.1 Ex5 model answers omit response words');
     check(contentChecks.dr5Cues[1]?.includes('かんたん/むずかしい') && contentChecks.dr5Cues[2]?.includes('にぎやか/しずか') && contentChecks.dr5Cues[3]?.includes('ひま/いそがしい'), 'P5.1 Dr5-2..4 adjective pairs updated');
     check(contentChecks.dr6HasBaseSelect && contentChecks.dr6HasEnglishOptions, 'P5.1 Dr6 uses base-select with per-candidate English meanings');

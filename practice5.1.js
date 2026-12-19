@@ -947,7 +947,7 @@ W('yuumei', 'ゆうめい', 'ゆうめい', 'yūmei', 'famous');
 W('tenki', '天気', 'てんき', 'tenki', 'weather');
 W('ii', 'いい', 'いい', 'ii', 'good');
 W('sensei', 'せんせい', 'せんせい', 'sensei', 'teacher');
-W('kakkoii', 'かっこいい', 'かっこいい', 'kakkoii', 'cool');
+W('kakkoii', 'かっこいい', 'かっこいい', 'kakkoii', 'handsome');
 W('ofuro', 'おふろ', 'おふろ', 'ofuro', 'bath');
 W('kimochiii', 'きもちいい', 'きもちいい', 'kimochiii', 'feel good');
 W('sonoinu', 'そのいぬ', 'そのいぬ', 'sono inu', 'that dog');
@@ -1248,8 +1248,8 @@ function buildRowContent(spec, style = speechStyle) {
     }
     if (kind === 'opp-q') {
         const s = SUBJ[spec.subj];
-        const text = `${s.disp}は、${adjQuestionClause(spec.adj1, style, false)}それとも、${adjQuestionClause(spec.adj2, style, false)}`;
-        const ttsText = `${s.tts}は、${adjQuestionClause(spec.adj1, style, true)}それとも、${adjQuestionClause(spec.adj2, style, true)}`;
+        const text = `${s.disp}は、${adjQuestionClause(spec.adj1, style, false)}${adjQuestionClause(spec.adj2, style, false)}`;
+        const ttsText = `${s.tts}は、${adjQuestionClause(spec.adj1, style, true)}${adjQuestionClause(spec.adj2, style, true)}`;
         const b1 = `${s.disp}は、${ADJ[spec.adj1].disp}`;
         const b2 = ADJ[spec.adj2].disp;
         const ends = style === 'formal'
@@ -1646,7 +1646,8 @@ function exampleModelHTML(r) {
         return escape(text).replace('いい', '<strong class="grammar-highlight">いい</strong>');
     }
     if (kind === 'ex3-yo') {
-        return escape(text).replace('よくない', '<strong class="grammar-highlight"><span class="p51-na-highlight">よ</span></strong><strong class="degree-negative">くない</strong>');
+        const yoTip = 'Although いい is commonly used today, its form is よい and its negative form has to be based on よい: よくない.';
+        return escape(text).replace('よくない', `<strong class="grammar-highlight">${tipSpan('<span class="p51-na-highlight">よ</span>', yoTip)}</strong><strong class="degree-negative">くない</strong>`);
     }
     if (kind === 'ex4-nasakenai') {
         return escape(text).replace('なさけない', '<strong class="grammar-highlight">なさけない</strong>');
