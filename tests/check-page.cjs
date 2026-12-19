@@ -2667,8 +2667,9 @@ async function runPageCheck(browser, port, pageFile) {
           ex3BgOk: ex3Bg.length === 1 && ex3Bg[0] !== 'rgba(0, 0, 0, 0)' && ex3Bg[0] !== 'transparent',
           ex4BgOk: ex4NaBg.length === 1 && ex4NaBg[0] !== 'rgba(0, 0, 0, 0)' && ex4NegBg.length === 0,
           tipColorsOk: Boolean(tipStyle &&
-            (tipStyle.backgroundColor === 'rgb(51, 51, 51)' || tipStyle.backgroundColor === 'rgb(248, 250, 252)') &&
-            (tipStyle.color === 'rgb(255, 255, 255)' || tipStyle.color === 'rgb(15, 23, 42)')),
+            tipStyle.backgroundColor !== 'rgb(51, 51, 51)' &&
+            tipStyle.backgroundColor !== 'rgb(248, 250, 252)' &&
+            (tipStyle.color === 'rgb(255, 255, 255)' || tipStyle.color === 'rgb(0, 0, 0)')),
           tipWrapOk: Boolean(tipStyle && tipStyle.textAlign === 'left' && tipStyle.whiteSpace === 'normal' && tipStyle.overflowWrap === 'anywhere'),
           svgOk: Boolean(svg && svg.classList.contains('translation-icon') && svg.classList.contains('translation-icon-dictionary') && svg.getAttribute('width') === '20' && svg.getAttribute('height') === '20' && svg.getAttribute('fill') === 'currentColor')
         };

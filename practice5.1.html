@@ -63,6 +63,22 @@
             white-space: normal;
             overflow-wrap: anywhere;
         }
+        body[data-practice="5.1"] .tooltip-wrap.optional-particle .tooltip-tip {
+            background-color: var(--grammar-highlight-color);
+            color: #FFFFFF;
+            text-align: left;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="5.1"] .tooltip-wrap.optional-particle .tooltip-tip {
+                color: #000000;
+            }
+        }
+        body.dark-mode[data-practice="5.1"] .tooltip-wrap.optional-particle .tooltip-tip {
+            background-color: var(--grammar-highlight-color);
+            color: #000000;
+        }
 
         /* Example rows with Q/A role column (Ex2–Ex5) vs without role column (Ex1, Ex6). */
         body[data-practice="5.1"] .p81-example-row.p51-has-kind {
