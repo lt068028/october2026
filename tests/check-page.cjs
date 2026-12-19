@@ -2626,15 +2626,21 @@ async function runPageCheck(browser, port, pageFile) {
         d25nOk: st.classifyAnswer('いいえ、すてきじゃないです。', d25n)?.judgment === 'accepted',
         ex1TipCount: ex1Tips.length,
         ex2TipCount: ex2Tips.length,
+        ex2Tips,
         ex5Text: document.querySelector('#drill5 .example-box .p00-model-text')?.textContent?.trim() || '',
+        ex5YesText: document.querySelectorAll('#drill5 .example-box .p00-model-text')[1]?.textContent?.trim() || '',
+        ex5NoText: document.querySelectorAll('#drill5 .example-box .p00-model-text')[2]?.textContent?.trim() || '',
+        dr5Cues: [...document.querySelectorAll('#drill5 tr[data-row$="-q"] .p81-cue-words')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('.tooltip-tip').forEach(t => t.remove()); return c.textContent.replace(/\s+/g, ''); }),
         dr6HasBaseSelect: dr6Select?.classList.contains('p81-base-select') || false,
         dr6HasEnglishOptions: dr6Options.length === 6 && dr6Options.every(o => o.querySelector('.p81-option-english')?.textContent?.trim())
       };
     });
     check(contentChecks.d15Ok && contentChecks.d15NoNa && contentChecks.d15OldRejected, 'P5.1 Dr1-5 accepts すてきなまち and rejects missing な or old きれいなまち');
     check(contentChecks.d25qOk && contentChecks.d25yOk && contentChecks.d25yNaRejected && contentChecks.d25nOk, 'P5.1 Dr2-5 accepts すてき predicate forms and rejects すてきなです');
-    check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 1, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 1 predicate tooltip');
-    check(contentChecks.ex5Text.includes('バス'), 'P5.1 Ex5 uses バス');
+    check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 3, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 3 grammar tooltips');
+    check(contentChecks.ex5Text.includes('やすいですか') && contentChecks.ex5Text.includes('それとも') && contentChecks.ex5Text.includes('たかいですか'), 'P5.1 Ex5 uses やすいですか。それとも、たかいですか。');
+    check(!contentChecks.ex5YesText.startsWith('はい') && !contentChecks.ex5NoText.startsWith('いいえ'), 'P5.1 Ex5 model answers omit response words');
+    check(contentChecks.dr5Cues[1]?.includes('かんたん/むずかしい') && contentChecks.dr5Cues[2]?.includes('にぎやか/しずか') && contentChecks.dr5Cues[3]?.includes('ひま/いそがしい'), 'P5.1 Dr5-2..4 adjective pairs updated');
     check(contentChecks.dr6HasBaseSelect && contentChecks.dr6HasEnglishOptions, 'P5.1 Dr6 uses base-select with per-candidate English meanings');
     for (const dark of [false, true]) {
       await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
@@ -2646,18 +2652,20 @@ async function runPageCheck(browser, port, pageFile) {
       const styleChecks = await page.evaluate((dark) => {
         const ex1Parts = [...document.querySelectorAll('#drill1 .example-box .optional-particle')];
         const ex1Afters = ex1Parts.map(el => getComputedStyle(el, '::after'));
-        const ex2Bg = [...document.querySelectorAll('#drill2 .example-box .p51-neg-bg')].map(el => getComputedStyle(el).backgroundColor);
+        const ex2Parts = [...document.querySelectorAll('#drill2 .example-box .optional-particle')];
+        const ex2Bgs = ex2Parts.map(el => getComputedStyle(el).backgroundColor);
+        const ex2Afters = ex2Parts.map(el => getComputedStyle(el, '::after'));
         const ex3Bg = [...document.querySelectorAll('#drill3 .example-box .p51-na-highlight')].map(el => getComputedStyle(el).backgroundColor);
         const ex4NaBg = [...document.querySelectorAll('#drill4 .example-box .p51-na-highlight')].map(el => getComputedStyle(el).backgroundColor);
-        const ex4NegBg = [...document.querySelectorAll('#drill4 .example-box .p51-neg-bg')].map(el => getComputedStyle(el).backgroundColor);
+        const ex4NegBg = [...document.querySelectorAll('#drill4 .example-box .p51-neg-bg')];
         const tip = document.querySelector('#drill1 .example-box .optional-particle .tooltip-tip');
         const tipStyle = tip ? getComputedStyle(tip) : null;
         const svg = document.querySelector('#drill1 .example-box .translation-trigger svg');
         return {
           ex1UnderlineOk: ex1Afters.length === 3 && ex1Afters.every(s => parseFloat(s.height) >= 2 && s.backgroundColor !== 'rgba(0, 0, 0, 0)'),
-          ex2BgOk: ex2Bg.length === 2 && ex2Bg.every(c => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'),
+          ex2TooltipOk: ex2Parts.length === 3 && ex2Bgs.every(c => c === 'rgba(0, 0, 0, 0)' || c === 'transparent') && ex2Afters.every(s => parseFloat(s.height) >= 2 && s.backgroundColor !== 'rgba(0, 0, 0, 0)'),
           ex3BgOk: ex3Bg.length === 1 && ex3Bg[0] !== 'rgba(0, 0, 0, 0)' && ex3Bg[0] !== 'transparent',
-          ex4BgOk: ex4NaBg.length === 1 && ex4NegBg.length === 1 && ex4NaBg[0] !== 'rgba(0, 0, 0, 0)' && ex4NegBg[0] !== 'rgba(0, 0, 0, 0)',
+          ex4BgOk: ex4NaBg.length === 1 && ex4NaBg[0] !== 'rgba(0, 0, 0, 0)' && ex4NegBg.length === 0,
           tipColorsOk: Boolean(tipStyle &&
             (tipStyle.backgroundColor === 'rgb(51, 51, 51)' || tipStyle.backgroundColor === 'rgb(248, 250, 252)') &&
             (tipStyle.color === 'rgb(255, 255, 255)' || tipStyle.color === 'rgb(15, 23, 42)')),
@@ -2666,7 +2674,8 @@ async function runPageCheck(browser, port, pageFile) {
         };
       }, dark);
       check(styleChecks.ex1UnderlineOk, `P5.1 Ex1 optional-particle underlines render (${theme})`);
-      check(styleChecks.ex2BgOk && styleChecks.ex3BgOk && styleChecks.ex4BgOk, `P5.1 Ex2 く/じゃ, Ex3 よ, and Ex4 な/くない have non-transparent background (${theme})`);
+      check(styleChecks.ex2TooltipOk, `P5.1 Ex2 optional-particle tooltips have transparent bg and underline (${theme})`);
+      check(styleChecks.ex3BgOk && styleChecks.ex4BgOk, `P5.1 Ex3 よ and Ex4 な have background, Ex4 くない has no background (${theme})`);
       check(styleChecks.tipColorsOk && styleChecks.tipWrapOk, `P5.1 tooltip uses common Light/Dark colors, left-align, and wrapping (${theme}): ${JSON.stringify(styleChecks)}`);
       check(styleChecks.svgOk, `P5.1 translation SVG uses common classes, 20x20, and currentColor (${theme})`);
     }

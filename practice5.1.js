@@ -1248,8 +1248,8 @@ function buildRowContent(spec, style = speechStyle) {
     }
     if (kind === 'opp-q') {
         const s = SUBJ[spec.subj];
-        const text = `${s.disp}は、${adjQuestionClause(spec.adj1, style, false)}${adjQuestionClause(spec.adj2, style, false)}`;
-        const ttsText = `${s.tts}は、${adjQuestionClause(spec.adj1, style, true)}${adjQuestionClause(spec.adj2, style, true)}`;
+        const text = `${s.disp}は、${adjQuestionClause(spec.adj1, style, false)}それとも、${adjQuestionClause(spec.adj2, style, false)}`;
+        const ttsText = `${s.tts}は、${adjQuestionClause(spec.adj1, style, true)}それとも、${adjQuestionClause(spec.adj2, style, true)}`;
         const b1 = `${s.disp}は、${ADJ[spec.adj1].disp}`;
         const b2 = ADJ[spec.adj2].disp;
         const ends = style === 'formal'
@@ -1268,13 +1268,12 @@ function buildRowContent(spec, style = speechStyle) {
     if (kind === 'opp-a') {
         const polarity = spec.polarity;
         const s = SUBJ[spec.subj];
-        const lead = responseLeadModel(polarity, style);
         const c1Disp = polarity === 'yes' ? adjPositiveClause(spec.adj1, style, false) : adjNegativeClause(spec.adj1, style, false);
         const c2Disp = polarity === 'yes' ? adjNegativeClause(spec.adj2, style, false) : adjPositiveClause(spec.adj2, style, false);
         const c1Tts = polarity === 'yes' ? adjPositiveClause(spec.adj1, style, true) : adjNegativeClause(spec.adj1, style, true);
         const c2Tts = polarity === 'yes' ? adjNegativeClause(spec.adj2, style, true) : adjPositiveClause(spec.adj2, style, true);
-        const text = `${lead}${c1Disp}。${c2Disp}。`;
-        const ttsText = `${lead}${c1Tts}。${c2Tts}。`;
+        const text = `${c1Disp}。${c2Disp}。`;
+        const ttsText = `${c1Tts}。${c2Tts}。`;
         const cores1 = polarity === 'yes' ? adjPositiveCandidateCores(spec.adj1, style) : adjNegativeCandidateCores(spec.adj1, style);
         const cores2 = polarity === 'yes' ? adjNegativeCandidateCores(spec.adj2, style) : adjPositiveCandidateCores(spec.adj2, style);
         const leads = polarity === 'yes' ? POS_RESPONSE_BY_STYLE[style] : NEG_RESPONSE_BY_STYLE[style];
@@ -1460,15 +1459,15 @@ const sections = [
         title: 'Drill 5: Opposite Adjective Pairs',
         instruction: 'Use the Y/N buttons to choose which one is true, then answer in two sentences.',
         examples: [
-            { id: 'ex5-q',   kind: 'Q', qa: 'question', pattern: 'opp-q', subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: ['basu', 'takai', 'yasui'] },
-            { id: 'ex5-yes', kind: 'A', qa: 'response', pattern: 'opp-a', polarity: 'yes', answer: 'yes', subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true },
-            { id: 'ex5-no',  kind: '',  qa: 'response', pattern: 'opp-a', polarity: 'no',  answer: 'no',  subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true }
+            { id: 'ex5-q',   kind: 'Q', qa: 'question', pattern: 'opp-q', subj: 'basu', adj1: 'yasui', adj2: 'takai', cueIds: ['basu', 'yasui', 'takai'] },
+            { id: 'ex5-yes', kind: 'A', qa: 'response', pattern: 'opp-a', polarity: 'yes', answer: 'yes', subj: 'basu', adj1: 'yasui', adj2: 'takai', cueIds: [], replyRow: true },
+            { id: 'ex5-no',  kind: '',  qa: 'response', pattern: 'opp-a', polarity: 'no',  answer: 'no',  subj: 'basu', adj1: 'yasui', adj2: 'takai', cueIds: [], replyRow: true }
         ],
         cards: [
             ['konohon', 'omoshiroi', 'tsumaranai'],
-            ['tesuto', 'muzukashii', 'kantan'],
-            ['sonoresutoran', 'shizuka', 'nigiyaka'],
-            ['kyou', 'isogashii', 'hima']
+            ['tesuto', 'kantan', 'muzukashii'],
+            ['sonoresutoran', 'nigiyaka', 'shizuka'],
+            ['kyou', 'hima', 'isogashii']
         ].map(([subj, adj1, adj2], i) => oppPair('dr5', i + 1, subj, adj1, adj2))
     },
     {
@@ -1629,7 +1628,8 @@ function exampleModelHTML(r) {
         return escape(text).replace('たのしい', '<strong class="grammar-highlight">たのしい</strong>');
     }
     if (kind === 'ex2-ku') {
-        return escape(text).replace('たのしくない', '<strong class="grammar-highlight">たのし</strong><strong class="degree-negative"><span class="p51-neg-bg">く</span>ない</strong>');
+        const kuTip = 'For an い-adjective, the い ending changes to くない in a negative sentence.';
+        return escape(text).replace('たのしくない', `<strong class="grammar-highlight">たのし</strong><strong class="degree-negative">${tipSpan('く', kuTip)}ない</strong>`);
     }
     if (kind === 'ex2-pred-kirei') {
         const tip = 'In a predicate, a な-adjective appears without な. A word’s form alone may not show whether it is a な-adjective or a noun, so learn its word class with its meaning.';
@@ -1639,7 +1639,8 @@ function exampleModelHTML(r) {
         return escape(text).replace('きれい', '<strong class="grammar-highlight">きれい</strong>');
     }
     if (kind === 'ex2-ja') {
-        return escape(text).replace('きれいじゃない', '<strong class="grammar-highlight">きれい</strong><strong class="degree-negative"><span class="p51-neg-bg">じゃ</span>ない</strong>');
+        const jaTip = 'A な-adjective uses じゃない in a negative sentence.';
+        return escape(text).replace('きれいじゃない', `<strong class="grammar-highlight">きれい</strong><strong class="degree-negative">${tipSpan('じゃ', jaTip)}ない</strong>`);
     }
     if (kind === 'ex3-ii') {
         return escape(text).replace('いい', '<strong class="grammar-highlight">いい</strong>');
@@ -1651,7 +1652,7 @@ function exampleModelHTML(r) {
         return escape(text).replace('なさけない', '<strong class="grammar-highlight">なさけない</strong>');
     }
     if (kind === 'ex4-nakunai') {
-        return escape(text).replace('なさけなくない', '<strong class="grammar-highlight">なさけ<span class="p51-na-highlight">な</span></strong><strong class="degree-negative"><span class="p51-neg-bg">くない</span></strong>');
+        return escape(text).replace('なさけなくない', '<strong class="grammar-highlight">なさけ<span class="p51-na-highlight">な</span></strong><strong class="degree-negative">くない</strong>');
     }
     if (kind === 'ex6-degree') {
         let html = escape(text);
