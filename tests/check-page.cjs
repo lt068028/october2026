@@ -2452,8 +2452,118 @@ async function runPageCheck(browser, port, pageFile) {
         Math.max(...displays.drinkCueLefts) - Math.min(...displays.drinkCueLefts) < 1 && !displays.pageOverflow,
         `P5.1 Dr6 fixed cue column is aligned at ${width}px`);
     }
+    const inspectDr6 = () => page.evaluate(() => {
+      const rows = [...document.querySelectorAll('#drill6 .p81-card tr[data-row]')];
+      const metrics = rows.map(tr => {
+        const tbl = tr.closest('table');
+        const cue = tr.querySelector('.p51-drink-cue-cell');
+        const slot = cue.querySelector('.p51-drink-select-slot');
+        const sel = cue.querySelector('select');
+        const words = cue.querySelector('.p81-cue-words');
+        const ctrl = tr.querySelector('.p81-controls');
+        const slotR = slot.getBoundingClientRect(), selR = sel.getBoundingClientRect(), wordsR = words.getBoundingClientRect(), ctrlR = ctrl.getBoundingClientRect();
+        const inline = slot.querySelector('.vocab-inline');
+        const inlineR = inline ? inline.getBoundingClientRect() : null;
+        return {
+          layout: tbl.dataset.p51Dr6Layout || 'inline',
+          slotW: slotR.width, selW: selR.width, wordsL: wordsR.left, wordsW: wordsR.width, wordsH: wordsR.height,
+          overlapWordsCtrl: ctrlR.top < wordsR.bottom - 1 && wordsR.right > ctrlR.left + 1,
+          overlapSlotWords: inlineR ? inlineR.right > wordsR.left + 1 : selR.right > wordsR.left + 1,
+          stackedOk: tbl.dataset.p51Dr6Layout !== 'stacked' || ctrlR.top >= wordsR.bottom - 1,
+          inlineGap: ctrlR.top < wordsR.bottom - 1 ? ctrlR.left - wordsR.right : null
+        };
+      });
+      return {
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        aligned: metrics.every(m => Math.abs(m.wordsL - metrics[0].wordsL) < 1 && Math.abs(m.slotW - metrics[0].slotW) < 1 && Math.abs(m.wordsW - metrics[0].wordsW) < 1),
+        noOverlap: metrics.every(m => !m.overlapWordsCtrl && !m.overlapSlotWords && m.stackedOk),
+        singleLine: metrics.every(m => m.wordsH <= 42),
+        layout: metrics[0].layout,
+        slotW: metrics[0].slotW,
+        wordsL: metrics[0].wordsL,
+        wordsW: metrics[4].wordsW,
+        inlineGap: metrics[4].inlineGap
+      };
+    });
+    const waitFrames = () => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    for (const dark of [false, true]) {
+      await page.evaluate(d => document.body.classList.toggle('dark-mode', d), dark);
+      const theme = dark ? 'dark' : 'light';
+      await page.setViewportSize({ width: 800, height: originalViewport.height });
+      await waitFrames();
+      const base = await inspectDr6();
+      await page.locator('#drill6 select[data-choice="dr6-1"]').selectOption('koohii');
+      await waitFrames();
+      const selHover = await inspectDr6();
+      const hoverTip = await page.locator('#drill6 tr[data-row="dr6-1"] .p51-drink-select-slot .tooltip-tip').textContent();
+      check(hoverTip && hoverTip.includes('coffee'), `P5.1 Dr6 Hover tooltip reflects selected drink (${theme})`);
+      check(Math.abs(selHover.slotW - base.slotW) < 1 && Math.abs(selHover.wordsL - base.wordsL) < 1,
+        `P5.1 Dr6 column width and start position stay fixed after selection (${theme})`);
+      check(selHover.inlineGap !== null && selHover.inlineGap >= 0 && selHover.inlineGap <= 20,
+        `P5.1 Dr6 inline gap between fixed cue and controls is tight (${theme}, gap=${selHover.inlineGap})`);
+      for (const w of [600, 640, 800, 1440]) {
+        await page.setViewportSize({ width: w, height: originalViewport.height });
+        await waitFrames();
+        const m = await inspectDr6();
+        check(!m.overflow && m.aligned && m.noOverlap && m.singleLine,
+          `P5.1 Dr6 Hover layout valid at ${w}px (${theme}, layout=${m.layout})`);
+      }
+      await page.locator('#hintModeControl [data-value="paren"]').click();
+      for (const w of [600, 800, 1000, 1440]) {
+        await page.setViewportSize({ width: w, height: originalViewport.height });
+        await waitFrames();
+        const m = await inspectDr6();
+        check(!m.overflow && m.aligned && m.noOverlap && m.singleLine,
+          `P5.1 Dr6 Display layout valid at ${w}px (${theme}, layout=${m.layout})`);
+      }
+      await page.locator('#hintModeControl [data-value="off"]').click();
+      await waitFrames();
+      const offTips = await page.locator('#drill6 .p51-drink-select-slot .tooltip-tip, #drill6 .p51-drink-select-slot .vocab-inline').count();
+      check(offTips === 0, `P5.1 Dr6 OFF hides drink hints (${theme})`);
+      await page.locator('#hintModeControl [data-value="hover"]').click();
+      await page.locator('#scriptModeControl [data-value="hiragana"]').click();
+      await waitFrames();
+      const hiraM = await inspectDr6();
+      check(!hiraM.overflow && hiraM.aligned && hiraM.noOverlap && hiraM.singleLine, `P5.1 Dr6 Hiragana layout valid (${theme})`);
+      await page.locator('#scriptModeControl [data-value="kanji"]').click();
+      await page.locator('.drill-cue-button').click();
+      await waitFrames();
+      const enM = await inspectDr6();
+      check(!enM.overflow && enM.aligned && enM.noOverlap && enM.singleLine, `P5.1 Dr6 English Cues layout valid (${theme})`);
+      await page.locator('.drill-cue-button').click();
+      await page.setViewportSize({ width: 800, height: originalViewport.height });
+      await page.locator('#drill6 select[data-choice="dr6-1"]').selectOption('');
+      await waitFrames();
+      const cleared = await inspectDr6();
+      check(Math.abs(cleared.slotW - base.slotW) < 1 && Math.abs(cleared.wordsL - base.wordsL) < 1,
+        `P5.1 Dr6 column width and start position stay fixed after deselection (${theme})`);
+    }
+    await page.evaluate(() => document.body.classList.remove('dark-mode'));
+    // Verify Dr6 saved result preservation across drink selection switches
+    const dr6Restore = await page.evaluate(() => {
+      const sel = document.querySelector('#drill6 select[data-choice="dr6-1"]');
+      sel.value = 'ocha';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      const st = window.practice51State;
+      st.saved.set('dr6-1:ocha', { raw: 'お茶がすごく好きです', status: 'accepted', judgment: 'accepted', style: 'formal' });
+      const sel2 = document.querySelector('#drill6 select[data-choice="dr6-1"]');
+      sel2.value = 'wain';
+      sel2.dispatchEvent(new Event('change', { bubbles: true }));
+      const wainText = document.querySelector('#drill6 tr[data-row="dr6-1"] .result-text')?.textContent || '';
+      const sel3 = document.querySelector('#drill6 select[data-choice="dr6-1"]');
+      sel3.value = 'ocha';
+      sel3.dispatchEvent(new Event('change', { bubbles: true }));
+      const ochaText = document.querySelector('#drill6 tr[data-row="dr6-1"] .result-text')?.textContent || '';
+      st.saved.delete('dr6-1:ocha');
+      const sel4 = document.querySelector('#drill6 select[data-choice="dr6-1"]');
+      sel4.value = '';
+      sel4.dispatchEvent(new Event('change', { bubbles: true }));
+      return { wainText, ochaText };
+    });
+    check(dr6Restore.wainText.includes('Not yet') && dr6Restore.ochaText.includes('お茶'),
+      `P5.1 Dr6 restores saved result when switching back to previous drink (${JSON.stringify(dr6Restore)})`);
     await page.setViewportSize(originalViewport);
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await waitFrames();
     const transCheck = await page.evaluate(() => {
       const t = window.practice51State?.P51_TRANSLATIONS || {};
       const langs = ['en', 'de', 'it', 'fr', 'es'];

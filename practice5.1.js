@@ -2292,6 +2292,7 @@ function showResult(key, notice = '') {
     if (value?.raw?.trim() || value?.url || notice) translationEligible.add(key);
     v.translationControl?.setEligibilityKey(key);
     v.translationControl?.setVisible(false);
+    if (v.r.selectDrink) scheduleDrinkGridMeasure();
 }
 
 function node(tag, className = '', text = '') {
@@ -2663,8 +2664,113 @@ function render() {
     });
     root.replaceChildren(frag);
     ConversationDisplay.format();
+    scheduleDrinkGridMeasure();
     renderEnglishCuePanel();
     sync();
+}
+
+let dr6MeasureRaf = 0;
+const dr6ProbeCache = new Map();
+function scheduleDrinkGridMeasure() {
+    if (dr6MeasureRaf) return;
+    dr6MeasureRaf = requestAnimationFrame(() => {
+        dr6MeasureRaf = 0;
+        measureDrinkGrid();
+    });
+}
+
+function measureDrinkGrid() {
+    const drill6 = document.getElementById('drill6');
+    if (!drill6) return;
+    const tables = [...drill6.querySelectorAll('.p81-card table.recording-table')];
+    if (!tables.length) return;
+    const firstCueCell = drill6.querySelector('.p51-drink-cue-cell');
+    if (!firstCueCell) return;
+
+    // 1. Measure Select width stably across all 6 drinks + 'Select' in current mode (cached per mode)
+    const probeKey = `${englishCues ? 1 : 0}|${scriptMode}|${hintMode}`;
+    let cached = dr6ProbeCache.get(probeKey);
+    if (!cached) {
+        const probe = document.createElement('div');
+        probe.className = 'prompt-label drill-cue-cell p51-drink-cue-cell';
+        probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;display:inline-block !important;width:max-content;white-space:nowrap;';
+        const probeSelect = node('select', 'custom-select p81-select p81-activity-select p51-drink-select');
+        probeSelect.style.width = 'auto';
+        const emptyOpt = node('option', '', 'Select');
+        probeSelect.append(emptyOpt);
+        for (const id of DRINK_IDS) {
+            const w = words[id];
+            const label = englishCues ? w.english : (scriptMode === 'kanji' ? w.cue : w.hira);
+            probeSelect.append(node('option', '', label));
+        }
+        probe.append(probeSelect);
+
+        let maxVocabW = 0;
+        const vocabNodes = [];
+        if (!englishCues && hintMode === 'paren') {
+            for (const id of DRINK_IDS) {
+                const w = words[id];
+                const v = node('span', 'vocab-inline', '(' + w.romaji + ', ' + w.meaning + ')');
+                v.style.display = 'inline-block';
+                v.style.marginLeft = '0';
+                probe.append(v);
+                vocabNodes.push(v);
+            }
+        }
+        drill6.append(probe);
+        const selectWidth = Math.ceil(probeSelect.getBoundingClientRect().width);
+        for (const v of vocabNodes) {
+            const vw = Math.ceil(v.getBoundingClientRect().width);
+            if (vw > maxVocabW) maxVocabW = vw;
+        }
+        probe.remove();
+        cached = { selectWidth, slotWidth: Math.max(selectWidth, maxVocabW) };
+        dr6ProbeCache.set(probeKey, cached);
+    }
+    const { selectWidth, slotWidth } = cached;
+
+    // 2. Measure natural single-line width of all 6 fixed cue word spans
+    drill6.style.setProperty('--p51-dr6-words-width', 'max-content');
+    const wordsEls = [...drill6.querySelectorAll('.p51-drink-cue-cell .p81-cue-words')];
+    let wordsWidth = 0;
+    for (const el of wordsEls) {
+        const w = Math.ceil(el.getBoundingClientRect().width);
+        if (w > wordsWidth) wordsWidth = w;
+    }
+
+    const colGap = parseFloat(getComputedStyle(firstCueCell).columnGap) || 10;
+    const cueWidth = Math.ceil(slotWidth + colGap + wordsWidth);
+
+    drill6.style.setProperty('--p51-dr6-select-width', selectWidth + 'px');
+    drill6.style.setProperty('--p51-dr6-slot-width', slotWidth + 'px');
+    drill6.style.setProperty('--p51-dr6-words-width', wordsWidth + 'px');
+    drill6.style.setProperty('--p51-dr6-cue-width', cueWidth + 'px');
+
+    // 3. Decide inline vs stacked from measured required width vs available width (shared across all 6 rows)
+    const available = Math.min(...tables.map(t => t.clientWidth));
+    const tableGap = Math.max(...tables.map(t => parseFloat(getComputedStyle(t).columnGap) || 4));
+    const numberWidth = Math.max(...tables.map(t => {
+        const num = t.querySelector('.drill-number-cell');
+        return num ? Math.ceil(num.getBoundingClientRect().width) : 0;
+    }));
+    const controlsPadLeft = 12;
+    let maxControlsNeeded = 0;
+    for (const t of tables) {
+        const actions = t.querySelector('.recording-actions');
+        const recControls = t.querySelector('.recording-controls');
+        const sttActions = t.querySelector('.stt-result-actions');
+        const actW = actions ? Math.ceil(actions.getBoundingClientRect().width) : 96;
+        const cGap = recControls ? (parseFloat(getComputedStyle(recControls).columnGap) || 10) : 10;
+        const sttActW = sttActions ? Math.ceil(sttActions.getBoundingClientRect().width) : 0;
+        const resultMin = Math.max(84, sttActW + 56);
+        const needed = controlsPadLeft + actW + cGap + resultMin;
+        if (needed > maxControlsNeeded) maxControlsNeeded = needed;
+    }
+    const totalInlineNeeded = numberWidth + 2 * tableGap + cueWidth + maxControlsNeeded;
+    const layout = totalInlineNeeded <= available + 0.25 ? 'inline' : 'stacked';
+    for (const t of tables) {
+        t.dataset.p51Dr6Layout = layout;
+    }
 }
 
 function renderEnglishCuePanel() {
@@ -3148,6 +3254,8 @@ else initSttGuide51();
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+window.addEventListener('resize', scheduleDrinkGridMeasure);
+document.fonts?.ready?.then(scheduleDrinkGridMeasure);
 
 DrillAudio.configure({
     busy: () => Boolean(session || preparing),
