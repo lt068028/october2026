@@ -27,6 +27,35 @@
                 color: var(--grammar-highlight-color);
             }
         }
+        body.dark-mode[data-practice="5.1"] .p51-na-highlight {
+            background: rgba(255, 209, 102, 0.22);
+            color: var(--grammar-highlight-color);
+        }
+        body[data-practice="5.1"] .p51-neg-bg {
+            background: color-mix(in srgb, currentColor 16%, transparent);
+            border-radius: 4px;
+            padding: 0 3px;
+        }
+        body[data-practice="5.1"] .optional-particle {
+            position: relative;
+            display: inline-block;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            text-decoration: none;
+            cursor: help;
+        }
+        body[data-practice="5.1"] .optional-particle::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 1px;
+            height: 3px;
+            background: var(--grammar-highlight-color);
+            pointer-events: none;
+        }
 
         /* Example rows with Q/A role column (Ex2–Ex5) vs without role column (Ex1, Ex6). */
         body[data-practice="5.1"] .p81-example-row.p51-has-kind {

@@ -2636,6 +2636,27 @@ async function runPageCheck(browser, port, pageFile) {
     check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 1, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 1 predicate tooltip');
     check(contentChecks.ex5Text.includes('バス'), 'P5.1 Ex5 uses バス');
     check(contentChecks.dr6HasBaseSelect && contentChecks.dr6HasEnglishOptions, 'P5.1 Dr6 uses base-select with per-candidate English meanings');
+    for (const dark of [false, true]) {
+      await page.evaluate(d => document.body.classList.toggle('dark-mode', d), dark);
+      const theme = dark ? 'dark' : 'light';
+      const styleChecks = await page.evaluate(() => {
+        const ex1Parts = [...document.querySelectorAll('#drill1 .example-box .optional-particle')];
+        const ex1Afters = ex1Parts.map(el => getComputedStyle(el, '::after'));
+        const ex2Bg = [...document.querySelectorAll('#drill2 .example-box .p51-neg-bg')].map(el => getComputedStyle(el).backgroundColor);
+        const ex3Bg = [...document.querySelectorAll('#drill3 .example-box .p51-na-highlight')].map(el => getComputedStyle(el).backgroundColor);
+        const svg = document.querySelector('#drill1 .example-box .translation-trigger svg');
+        return {
+          ex1UnderlineOk: ex1Afters.length === 3 && ex1Afters.every(s => parseFloat(s.height) >= 2 && s.backgroundColor !== 'rgba(0, 0, 0, 0)'),
+          ex2BgOk: ex2Bg.length === 2 && ex2Bg.every(c => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent'),
+          ex3BgOk: ex3Bg.length === 1 && ex3Bg[0] !== 'rgba(0, 0, 0, 0)' && ex3Bg[0] !== 'transparent',
+          svgOk: Boolean(svg && svg.classList.contains('translation-icon') && svg.classList.contains('translation-icon-dictionary') && svg.getAttribute('width') === '20' && svg.getAttribute('height') === '20' && svg.getAttribute('fill') === 'currentColor')
+        };
+      });
+      check(styleChecks.ex1UnderlineOk, `P5.1 Ex1 optional-particle underlines render (${theme})`);
+      check(styleChecks.ex2BgOk && styleChecks.ex3BgOk, `P5.1 Ex2 く/じゃ and Ex3 よ have non-transparent background (${theme})`);
+      check(styleChecks.svgOk, `P5.1 translation SVG uses common classes, 20x20, and currentColor (${theme})`);
+    }
+    await page.evaluate(() => document.body.classList.remove('dark-mode'));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
     const menu = await page.evaluate(() => {
       const card = document.querySelector('a[href="practice5.1.html"]')?.closest('li');
