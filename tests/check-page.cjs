@@ -2416,6 +2416,44 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   if (pageFile === 'practice5.1.html') {
+    const originalViewport = page.viewportSize();
+    for (const width of [600, 800, 1440]) {
+      await page.setViewportSize({ width, height: originalViewport.height });
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const displays = await page.evaluate(() => {
+        const exRows = [...document.querySelectorAll('#drill6 .p81-example-row')];
+        const drinkRows = [...document.querySelectorAll('#drill6 .p51-drink-cue-cell')];
+        const rect = element => element.getBoundingClientRect();
+        const exCues = exRows.map(row => row.querySelector('.p81-example-cue'));
+        const exModels = exRows.map(row => row.querySelector('.p81-model'));
+        const drinkCueWords = drinkRows.map(row => row.querySelector('.p81-cue-words'));
+        return {
+          exRows: exRows.length,
+          exCueText: exCues.map(cue => cue.textContent.trim()),
+          exCueSingleLine: exCues.every(cue => getComputedStyle(cue).whiteSpace === 'nowrap' && cue.scrollHeight <= cue.clientHeight + 1),
+          exModelText: exModels.map(model => model.textContent.trim()),
+          dr3AnswerCues: [...document.querySelectorAll('#drill3 tr[data-row$="-a"] .p81-cue-words')].map(cue => cue.textContent.trim()),
+          dr4AnswerCues: [...document.querySelectorAll('#drill4 tr[data-row$="-a"] .p81-cue-words')].map(cue => cue.textContent.trim()),
+          drinkCueTexts: drinkCueWords.map(cue => cue.textContent.trim()),
+          drinkCueWidths: drinkCueWords.map(cue => rect(cue).width),
+          drinkCueLefts: drinkCueWords.map(cue => rect(cue).left),
+          pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+        };
+      });
+      check(displays.exRows === 7 && displays.exCueText.every(text => text.includes('きぶん') && !text.includes('〃')),
+        `P5.1 Ex6 repeats きぶん in each cue at ${width}px`);
+      check(displays.exCueSingleLine && displays.exModelText.every(text => text.includes('きぶん')),
+        `P5.1 Ex6 cue lines stay single and each model states きぶん at ${width}px`);
+      check(displays.dr3AnswerCues.length === 3 && displays.dr3AnswerCues.every(text => text.length > 0) &&
+        displays.dr4AnswerCues.length === 4 && displays.dr4AnswerCues.every(text => text.length > 0),
+        `P5.1 Dr3/Dr4 answer cues are present at ${width}px`);
+      check(displays.drinkCueTexts.length === 6 && displays.drinkCueTexts.every(text => text.length > 0) &&
+        Math.max(...displays.drinkCueWidths) - Math.min(...displays.drinkCueWidths) < 1 &&
+        Math.max(...displays.drinkCueLefts) - Math.min(...displays.drinkCueLefts) < 1 && !displays.pageOverflow,
+        `P5.1 Dr6 fixed cue column is aligned at ${width}px`);
+    }
+    await page.setViewportSize(originalViewport);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
     const menu = await page.evaluate(() => {
       const card = document.querySelector('a[href="practice5.1.html"]')?.closest('li');

@@ -78,11 +78,52 @@
 
         /* D6 independent Drink Select UI separated from the fixed degree/preference cue. */
         body[data-practice="5.1"] #drill6 .p51-drink-cue-cell {
-            display: flex;
-            flex-wrap: nowrap;
-            white-space: nowrap;
+            display: grid !important;
+            grid-template-columns: 7.5em max-content;
             align-items: center;
-            gap: 6px 10px;
+            justify-content: start;
+            column-gap: 10px;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-select-slot {
+            display: block;
+            width: 7.5em;
+            min-width: 0;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-select-slot .p51-drink-select,
+        body[data-practice="5.1"] #drill6 .p51-drink-select-slot .tooltip-wrap,
+        body[data-practice="5.1"] #drill6 .p51-drink-select-slot .display-cue-unit {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words {
+            display: block;
+            width: 9em;
+            min-width: 9em;
+            max-width: 9em;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words .target-word {
+            white-space: nowrap !important;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .tooltip-tip {
+            width: max-content;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .display-cue-unit {
+            white-space: nowrap;
+        }
+        body[data-practice="5.1"] .p51-ex6-singleline-cue {
+            display: block;
+            width: max-content;
+            max-width: none;
+            white-space: nowrap !important;
+            overflow-wrap: normal !important;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words .p51-neg-mark {
+            white-space: nowrap;
         }
         body[data-practice="5.1"] .p51-neg-mark {
             color: #e11d48;

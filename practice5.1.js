@@ -446,7 +446,8 @@ function qaPair(prefix, index, subj, adj, { yn = false } = {}) {
             polarity: 'no',
             subj,
             adj,
-            cueIds: []
+            cueIds: [adj],
+            negCueAnswer: true
         };
     return [qSpec, aSpec];
 }
@@ -706,7 +707,7 @@ function cues(r, isDrill = false) {
     }).join(hintMode === 'paren' ? '' : '/') + negSuffix;
 }
 
-function exampleModelHTML(r, { repeatSubject = false } = {}) {
+function exampleModelHTML(r) {
     let text = scriptMode === 'kanji' ? r.text : r.hira;
     const kind = r.highlightKind;
     if (kind === 'ex1-i') {
@@ -728,11 +729,6 @@ function exampleModelHTML(r, { repeatSubject = false } = {}) {
         return escape(text).replace('なさけなくない', 'なさけ<strong class="grammar-highlight">なくない</strong>');
     }
     if (kind === 'ex6-degree') {
-        let prefixHtml = '';
-        if (repeatSubject && text.startsWith('きぶん')) {
-            prefixHtml = '<span class="p81-ditto" role="img" aria-label="きぶん">〃</span>';
-            text = text.slice(3);
-        }
         let html = escape(text);
         if (r.adverb) {
             const advText = escape(words[r.adverb].kanji);
@@ -742,7 +738,7 @@ function exampleModelHTML(r, { repeatSubject = false } = {}) {
                 html = html.replace('よくない', 'よく<strong class="degree-negative">ない</strong>');
             }
         }
-        return prefixHtml + html;
+        return html;
     }
     return escape(text);
 }
@@ -1436,7 +1432,6 @@ function addExample(root, si) {
     const exSpecs = sections[si]?.examples;
     if (!Array.isArray(exSpecs) || !exSpecs.length) return;
     const ex = node('div', 'example-box example-text-layout p81-example');
-    if (si === 5) ex.classList.add('p81-degree-example');
     const hasKinds = exSpecs.some(spec => spec.kind || spec.qa);
     exSpecs.forEach((spec, ei) => {
         const r = makeRow(spec.id, spec);
@@ -1448,24 +1443,9 @@ function addExample(root, si) {
         }
         const cue = node('span', 'p81-example-cue');
         if (si === 5) {
-            const repeatPrefix = ei > 0;
-            const prefix = node('span', 'p81-degree-cue-prefix' + (repeatPrefix ? ' p81-degree-cue-repeat' : ''));
-            if (repeatPrefix) {
-                const mark = node('span', 'p81-repeat-mark', '〃');
-                mark.setAttribute('role', 'img');
-                mark.setAttribute('aria-label', 'きぶん');
-                prefix.append(mark);
-            } else {
-                prefix.innerHTML = word('kibun') + (hintMode === 'paren' ? '' : '/');
-            }
-            const tail = node('span', 'p81-degree-cue-tail');
-            if (r.adverb) {
-                tail.innerHTML = [r.adverb, r.adj].map(id => hintMode === 'paren' ? '<span class="display-cue-unit">' + word(id) + '</span>' : word(id)).join(hintMode === 'paren' ? '' : '/');
-            } else {
-                const adjHtml = hintMode === 'paren' ? '<span class="display-cue-unit">' + word(r.adj) + '</span>' : word(r.adj);
-                tail.innerHTML = '<span class="p51-adverb-spacer" aria-hidden="true"></span>' + adjHtml;
-            }
-            cue.append(prefix, tail);
+            const ids = ['kibun', ...(r.adverb ? [r.adverb] : []), r.adj];
+            cue.classList.add('p51-ex6-singleline-cue');
+            cue.innerHTML = ids.map(id => hintMode === 'paren' ? '<span class="display-cue-unit">' + word(id) + '</span>' : word(id)).join(hintMode === 'paren' ? '' : '/');
         } else {
             cue.innerHTML = cues(r, false);
         }
@@ -1509,7 +1489,7 @@ function addExample(root, si) {
 
         const model = node('span', 'p81-model');
         const modelText = node('span', 'p00-model-text');
-        modelText.innerHTML = exampleModelHTML(r, { repeatSubject: si === 5 && ei > 0 });
+        modelText.innerHTML = exampleModelHTML(r);
         model.append(modelText);
 
         row.append(cue, arrow, listen, model);
@@ -1568,6 +1548,7 @@ function addDrinkSelect(cueCell, r) {
     }
     select.value = currentDrink;
 
+    const selectSlot = node('span', 'p51-drink-select-slot');
     if (!englishCues && currentDrink && hintMode !== 'off') {
         const w = words[currentDrink];
         const tipText = w.romaji + ', ' + w.meaning;
@@ -1575,15 +1556,16 @@ function addDrinkSelect(cueCell, r) {
             const host = node('span', 'tooltip-wrap');
             const tip = node('span', 'tooltip-tip', tipText);
             host.append(select, tip);
-            cueCell.append(host);
+            selectSlot.append(host);
         } else {
             const unit = node('span', 'display-cue-unit');
             unit.append(select, node('span', 'vocab-inline', '(' + tipText + ')'));
-            cueCell.append(unit);
+            selectSlot.append(unit);
         }
     } else {
-        cueCell.append(select);
+        selectSlot.append(select);
     }
+    cueCell.append(selectSlot);
 
     select.addEventListener('change', () => {
         if (session || preparing) return;
