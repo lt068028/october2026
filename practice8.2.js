@@ -196,6 +196,7 @@ function makeRow(id,spec,extra={}){
   if(ctx){
    const alt='何か、'+ctx+vText;
    r.refs.push(alt,displayKana(alt));
+   if(r.person==='teacher'){for(const pt of ['が','は']){const alt2=words[r.person].kanji+pt+'、何か、'+vText;r.refs.push(alt2,displayKana(alt2),words[r.person].kanji+pt+'何か、'+vText);}}
   }
  }
  if(r.mode==='reply'){
@@ -249,6 +250,8 @@ function makeRow(id,spec,extra={}){
  }
  if(r.mode==='any')r.refs.push('何でも','何でも、','私は、'+r.text);
  if(r.mode==='statement')r.refs.push('私は、'+r.text);
+  if(r.mode==='question'&&r.place==='snack'){const ending=speechStyle==='formal'?'か。':'？',q=inflect(r)+ending;for(const t of ['おやつを、','おやつを'])for(const o of ['何か、','何か','何かを、','何かを'])r.refs.push(t+o+q,'あなたは、'+t+o+q);}
+  if(r.mode==='reply'&&r.place==='snack'){const v=inflect(r,r.answer==='no')+'。';const rw=r.answer==='no'?negativeResponseWords[speechStyle]:[speechStyle==='casual'?'うん':'はい'];for(const st of ['',...rw.map(w=>w+'、')])for(const o of r.answer==='no'?['何も、','何も']:['','何か、','何か'])r.refs.push(st+'おやつを、'+o+v,st+'おやつを'+o+v);}
  r.refs=[...new Set(r.refs.flatMap(t=>[t,hira(t)]))];
  if(speechStyle==='casual')r.refs.push(...r.refs.map(t=>t.replace('を','')));
  STTDisplay.register(r.text,r.hira);return r;
@@ -328,7 +331,7 @@ function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[sc
 function cues(r,isDrill=false){
  const ids=r.mode==='contrast'
   ?[r.person,r.pronoun,r.verb].filter(Boolean)
-  :(r.mode==='reply'?[]:r.mode==='any'?['anything',r.verb]:r.mode==='wh'?['whatkind',r.object,r.verb]:[r.time,r.place,r.person,r.object,r.verb].filter(Boolean));
+  :(r.mode==='reply'?[]:r.mode==='any'?['anything',r.verb]:r.mode==='wh'?['whatkind',r.object,r.verb]:isDrill&&(r.mode==='statement'||r.mode==='question')&&!r.object&&!r.pronoun?[r.time,r.place,r.person,'something',r.verb].filter(Boolean):[r.time,r.place,r.person,r.object,r.verb].filter(Boolean));
  if(isDrill&&englishCues){
   return ids.map(id=>'<span class="target-word">'+escape(words[id]?.english||id)+'</span>').join(' / ');
  }
