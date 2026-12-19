@@ -104,11 +104,11 @@ const P51_TRANSLATIONS = {
         "es": "Esta es una ciudad divertida."
     },
     "ex1-2": {
-        "en": "This is a nice town.",
-        "de": "Das ist eine hübsche Stadt.",
-        "it": "Questa è una bella città.",
-        "fr": "C’est une jolie ville.",
-        "es": "Esta es una ciudad bonita."
+        "en": "This is a beautiful town.",
+        "de": "Das ist eine schöne Stadt.",
+        "it": "Questa è una città bella.",
+        "fr": "C’est une belle ville.",
+        "es": "Esta es una ciudad hermosa."
     },
     "dr1-1": {
         "en": "This is a big town.",
@@ -139,11 +139,11 @@ const P51_TRANSLATIONS = {
         "es": "Esta es una ciudad vieja."
     },
     "dr1-5": {
-        "en": "This is a beautiful town.",
-        "de": "Das ist eine schöne Stadt.",
-        "it": "Questa è una città bella.",
-        "fr": "C’est une belle ville.",
-        "es": "Esta es una ciudad hermosa."
+        "en": "This is a nice town.",
+        "de": "Das ist eine hübsche Stadt.",
+        "it": "Questa è una bella città.",
+        "fr": "C’est une jolie ville.",
+        "es": "Esta es una ciudad bonita."
     },
     "dr1-6": {
         "en": "This is a quiet town.",
@@ -188,25 +188,25 @@ const P51_TRANSLATIONS = {
         "es": "No, no es divertida."
     },
     "ex2-2-q": {
-        "en": "Is this town nice?",
+        "en": "Is this town beautiful?",
         "de": "Ist diese Stadt schön?",
         "it": "Questa città è bella?",
-        "fr": "Cette ville est-elle jolie ?",
-        "es": "¿Es bonita esta ciudad?"
+        "fr": "Cette ville est-elle belle ?",
+        "es": "¿Es hermosa esta ciudad?"
     },
     "ex2-2-yes": {
-        "en": "Yes, it is nice.",
+        "en": "Yes, it is beautiful.",
         "de": "Ja, sie ist schön.",
         "it": "Sì, è bella.",
-        "fr": "Oui, elle est jolie.",
-        "es": "Sí, es bonita."
+        "fr": "Oui, elle est belle.",
+        "es": "Sí, es hermosa."
     },
     "ex2-2-no": {
-        "en": "No, it is not nice.",
+        "en": "No, it is not beautiful.",
         "de": "Nein, sie ist nicht schön.",
         "it": "No, non è bella.",
-        "fr": "Non, elle n’est pas jolie.",
-        "es": "No, no es bonita."
+        "fr": "Non, elle n’est pas belle.",
+        "es": "No, no es hermosa."
     },
     "ex3-q": {
         "en": "Is the weather good?",
@@ -335,24 +335,24 @@ const P51_TRANSLATIONS = {
         "es": "No, no son pocos."
     },
     "ex5-q": {
-        "en": "Is this watch expensive? Is it cheap?",
-        "de": "Ist diese Uhr teuer? Ist sie billig?",
-        "it": "Questo orologio è costoso? È economico?",
-        "fr": "Cette montre est-elle chère ? Est-elle bon marché ?",
-        "es": "¿Es caro este reloj? ¿Es barato?"
+        "en": "Is the bus expensive? Is it cheap?",
+        "de": "Ist der Bus teuer? Ist er billig?",
+        "it": "L’autobus è caro? È economico?",
+        "fr": "Le bus est-il cher ? Est-il bon marché ?",
+        "es": "¿Es caro el autobús? ¿Es barato?"
     },
     "ex5-yes": {
         "en": "Yes, it is expensive. It is not cheap.",
-        "de": "Ja, sie ist teuer. Sie ist nicht billig.",
-        "it": "Sì, è costoso. Non è economico.",
-        "fr": "Oui, elle est chère. Elle n’est pas bon marché.",
+        "de": "Ja, er ist teuer. Er ist nicht billig.",
+        "it": "Sì, è caro. Non è economico.",
+        "fr": "Oui, il est cher. Il n’est pas bon marché.",
         "es": "Sí, es caro. No es barato."
     },
     "ex5-no": {
         "en": "No, it is not expensive. It is cheap.",
-        "de": "Nein, sie ist nicht teuer. Sie ist billig.",
-        "it": "No, non è costoso. È economico.",
-        "fr": "Non, elle n’est pas chère. Elle est bon marché.",
+        "de": "Nein, er ist nicht teuer. Er ist billig.",
+        "it": "No, non è caro. È economico.",
+        "fr": "Non, il n’est pas cher. Il est bon marché.",
         "es": "No, no es caro. Es barato."
     },
     "dr5-1-q": {
@@ -573,25 +573,25 @@ const P51_TRANSLATIONS = {
         "es": "No, no es vieja."
     },
     "dr2-5-q": {
-        "en": "Is this town beautiful?",
-        "de": "Ist diese Stadt schön?",
-        "it": "Questa città è bella?",
-        "fr": "Cette ville est-elle belle ?",
-        "es": "¿Es hermosa esta ciudad?"
+        "en": "Is this town nice?",
+        "de": "Ist diese Stadt hübsch?",
+        "it": "Questa città è carina?",
+        "fr": "Cette ville est-elle jolie ?",
+        "es": "¿Es bonita esta ciudad?"
     },
     "dr2-5-a:yes": {
-        "en": "Yes, it is beautiful.",
-        "de": "Ja, sie ist schön.",
-        "it": "Sì, è bella.",
-        "fr": "Oui, elle est belle.",
-        "es": "Sí, es hermosa."
+        "en": "Yes, it is nice.",
+        "de": "Ja, sie ist hübsch.",
+        "it": "Sì, è carina.",
+        "fr": "Oui, elle est jolie.",
+        "es": "Sí, es bonita."
     },
     "dr2-5-a:no": {
-        "en": "No, it is not beautiful.",
-        "de": "Nein, sie ist nicht schön.",
-        "it": "No, non è bella.",
-        "fr": "Non, elle n’est pas belle.",
-        "es": "No, no es hermosa."
+        "en": "No, it is not nice.",
+        "de": "Nein, sie ist nicht hübsch.",
+        "it": "No, non è carina.",
+        "fr": "Non, elle n’est pas jolie.",
+        "es": "No, no es bonita."
     },
     "dr2-6-q": {
         "en": "Is this town quiet?",
@@ -958,6 +958,7 @@ W('abunai', 'あぶない', 'あぶない', 'abunai', 'dangerous');
 W('tomodachi', 'ともだち', 'ともだち', 'tomodachi', 'friend');
 W('sukunai', 'すくない', 'すくない', 'sukunai', 'few');
 W('konotokei', 'このとけい', 'このとけい', 'kono tokei', 'this watch');
+W('basu', 'バス', 'バス', 'basu', 'bus');
 W('takai', 'たかい', 'たかい', 'takai', 'expensive');
 W('yasui', 'やすい', 'やすい', 'yasui', 'cheap');
 W('konohon', 'この本', 'このほん', 'kono hon', 'this book');
@@ -1110,6 +1111,7 @@ const SUBJ = {
     machi:         { disp: 'まち',           tts: '町' },
     tomodachi:     { disp: 'ともだち',       tts: '友達' },
     konotokei:     { disp: 'このとけい',     tts: 'この時計' },
+    basu:          { disp: 'バス',           tts: 'バス' },
     konohon:       { disp: 'この本',         tts: 'この本' },
     tesuto:        { disp: 'テスト',         tts: 'テスト' },
     sonoresutoran: { disp: 'そのレストラン', tts: 'そのレストラン' },
@@ -1400,9 +1402,9 @@ const sections = [
         instruction: 'Describe your town using い- and な-adjectives.',
         examples: [
             { id: 'ex1-1', pattern: 'modify', adj: 'tanoshii', cueIds: ['koko', 'tanoshii', 'machi'], highlightKind: 'ex1-i' },
-            { id: 'ex1-2', pattern: 'modify', adj: 'suteki',   cueIds: ['koko', 'suteki', 'machi'],   highlightKind: 'ex1-na' }
+            { id: 'ex1-2', pattern: 'modify', adj: 'kirei',    cueIds: ['koko', 'kirei', 'machi'],    highlightKind: 'ex1-na' }
         ],
-        cards: ['ookii', 'chiisai', 'atarashii', 'furui', 'kirei', 'shizuka', 'nigiyaka', 'yuumei'].map((adj, i) => [
+        cards: ['ookii', 'chiisai', 'atarashii', 'furui', 'suteki', 'shizuka', 'nigiyaka', 'yuumei'].map((adj, i) => [
             { id: `dr1-${i + 1}`, pattern: 'modify', adj, cueIds: ['koko', adj, 'machi'] }
         ])
     },
@@ -1410,14 +1412,14 @@ const sections = [
         title: 'Drill 2: Predicate; Subjectは Adjective',
         instruction: 'Use the Y/N buttons to practice both affirmative and negative answers about the town.',
         examples: [
-            { id: 'ex2-1-q',   kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'konomachi', adj: 'tanoshii', cueIds: ['konomachi', 'tanoshii'] },
-            { id: 'ex2-1-yes', kind: 'A', qa: 'response', pattern: 'pred-a', polarity: 'yes', answer: 'yes', subj: 'konomachi', adj: 'tanoshii', cueIds: [], replyRow: true },
+            { id: 'ex2-1-q',   kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'konomachi', adj: 'tanoshii', cueIds: ['konomachi', 'tanoshii'], highlightKind: 'ex2-tanoshii' },
+            { id: 'ex2-1-yes', kind: 'A', qa: 'response', pattern: 'pred-a', polarity: 'yes', answer: 'yes', subj: 'konomachi', adj: 'tanoshii', cueIds: [], replyRow: true, highlightKind: 'ex2-tanoshii' },
             { id: 'ex2-1-no',  kind: '',  qa: 'response', pattern: 'pred-a', polarity: 'no',  answer: 'no',  subj: 'konomachi', adj: 'tanoshii', cueIds: [], replyRow: true, highlightKind: 'ex2-ku' },
-            { id: 'ex2-2-q',   kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'konomachi', adj: 'suteki',   cueIds: ['konomachi', 'suteki'] },
-            { id: 'ex2-2-yes', kind: 'A', qa: 'response', pattern: 'pred-a', polarity: 'yes', answer: 'yes', subj: 'konomachi', adj: 'suteki',   cueIds: [], replyRow: true },
-            { id: 'ex2-2-no',  kind: '',  qa: 'response', pattern: 'pred-a', polarity: 'no',  answer: 'no',  subj: 'konomachi', adj: 'suteki',   cueIds: [], replyRow: true, highlightKind: 'ex2-ja' }
+            { id: 'ex2-2-q',   kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'konomachi', adj: 'kirei',    cueIds: ['konomachi', 'kirei'], highlightKind: 'ex2-pred-kirei' },
+            { id: 'ex2-2-yes', kind: 'A', qa: 'response', pattern: 'pred-a', polarity: 'yes', answer: 'yes', subj: 'konomachi', adj: 'kirei',    cueIds: [], replyRow: true, highlightKind: 'ex2-kirei' },
+            { id: 'ex2-2-no',  kind: '',  qa: 'response', pattern: 'pred-a', polarity: 'no',  answer: 'no',  subj: 'konomachi', adj: 'kirei',    cueIds: [], replyRow: true, highlightKind: 'ex2-ja' }
         ],
-        cards: ['ookii', 'chiisai', 'atarashii', 'furui', 'kirei', 'shizuka', 'nigiyaka', 'yuumei'].map((adj, i) =>
+        cards: ['ookii', 'chiisai', 'atarashii', 'furui', 'suteki', 'shizuka', 'nigiyaka', 'yuumei'].map((adj, i) =>
             qaPair('dr2', i + 1, 'konomachi', adj, { yn: true })
         )
     },
@@ -1425,7 +1427,7 @@ const sections = [
         title: 'Drill 3: Irregular "〜いい" Adjectives',
         instruction: 'Answer "No" to every question—change いい to よくない.',
         examples: [
-            { id: 'ex3-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'tenki', adj: 'ii', cueIds: ['tenki', 'ii'] },
+            { id: 'ex3-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'tenki', adj: 'ii', cueIds: ['tenki', 'ii'], highlightKind: 'ex3-ii' },
             { id: 'ex3-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'tenki', adj: 'ii', cueIds: ['ii'], negCueAnswer: true, replyRow: true, highlightKind: 'ex3-yo' }
         ],
         cards: [
@@ -1438,7 +1440,7 @@ const sections = [
         title: 'Drill 4: Tricky "〜ない" い-Adjectives',
         instruction: 'Answer “No” to every question. These adjectives end in ない. Replace the final い with くない.',
         examples: [
-            { id: 'ex4-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'watashi', adj: 'nasakenai', cueIds: ['watashi', 'nasakenai'] },
+            { id: 'ex4-q', kind: 'Q', qa: 'question', pattern: 'pred-q', subj: 'watashi', adj: 'nasakenai', cueIds: ['watashi', 'nasakenai'], highlightKind: 'ex4-nasakenai' },
             { id: 'ex4-a', kind: 'A', qa: 'answer',   pattern: 'pred-a', polarity: 'no', subj: 'watashi', adj: 'nasakenai', cueIds: ['nasakenai'], negCueAnswer: true, replyRow: true, highlightKind: 'ex4-nakunai' }
         ],
         cards: [
@@ -1452,9 +1454,9 @@ const sections = [
         title: 'Drill 5: Opposite Adjective Pairs',
         instruction: 'Use the Y/N buttons to choose which one is true, then answer in two sentences.',
         examples: [
-            { id: 'ex5-q',   kind: 'Q', qa: 'question', pattern: 'opp-q', subj: 'konotokei', adj1: 'takai', adj2: 'yasui', cueIds: ['konotokei', 'takai', 'yasui'] },
-            { id: 'ex5-yes', kind: 'A', qa: 'response', pattern: 'opp-a', polarity: 'yes', answer: 'yes', subj: 'konotokei', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true },
-            { id: 'ex5-no',  kind: '',  qa: 'response', pattern: 'opp-a', polarity: 'no',  answer: 'no',  subj: 'konotokei', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true }
+            { id: 'ex5-q',   kind: 'Q', qa: 'question', pattern: 'opp-q', subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: ['basu', 'takai', 'yasui'] },
+            { id: 'ex5-yes', kind: 'A', qa: 'response', pattern: 'opp-a', polarity: 'yes', answer: 'yes', subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true },
+            { id: 'ex5-no',  kind: '',  qa: 'response', pattern: 'opp-a', polarity: 'no',  answer: 'no',  subj: 'basu', adj1: 'takai', adj2: 'yasui', cueIds: [], replyRow: true }
         ],
         cards: [
             ['konohon', 'omoshiroi', 'tsumaranai'],
@@ -1606,23 +1608,44 @@ function cues(r, isDrill = false) {
 function exampleModelHTML(r) {
     let text = scriptMode === 'kanji' ? r.text : r.hira;
     const kind = r.highlightKind;
+    const tipSpan = (inner, tip, extraClass = '') =>
+        `<span class="optional-particle tooltip-wrap${extraClass ? ' ' + extraClass : ''}" tabindex="0">${inner}<span class="tooltip-tip">${escape(tip)}</span></span>`;
     if (kind === 'ex1-i') {
-        return escape(text).replace('たのしい', '<strong class="grammar-highlight">たのしい</strong>');
+        const tip = 'A final hiragana い can be a clue that a word may be an い-adjective.';
+        return escape(text).replace('たのしい', `<strong class="grammar-highlight">たのし${tipSpan('<span class="p51-na-highlight">い</span>', tip)}</strong>`);
     }
     if (kind === 'ex1-na') {
-        return escape(text).replace('すてきな', '<strong class="grammar-highlight">すてき<span class="p51-na-highlight">な</span></strong>');
+        const kireiTip = 'きれい can be written in kanji as 綺麗. The final い is part of the word, not an い-adjective ending.';
+        const naTip = 'A な-adjective uses な to connect to the noun it describes.';
+        return escape(text).replace('きれいな', `<strong class="grammar-highlight">${tipSpan('きれい', kireiTip)}${tipSpan('<span class="p51-na-highlight">な</span>', naTip, 'p51-na-gap')}</strong>`);
+    }
+    if (kind === 'ex2-tanoshii') {
+        return escape(text).replace('たのしい', '<strong class="grammar-highlight">たのしい</strong>');
     }
     if (kind === 'ex2-ku') {
-        return escape(text).replace('たのしくない', 'たのし<strong class="grammar-highlight">く</strong>ない');
+        return escape(text).replace('たのしくない', '<strong class="grammar-highlight">たのし</strong><strong class="degree-negative">くない</strong>');
+    }
+    if (kind === 'ex2-pred-kirei') {
+        const tip = 'In a predicate, a な-adjective appears without な. A word’s form alone may not show whether it is a な-adjective or a noun, so learn its word class with its meaning.';
+        return escape(text).replace('きれい', `<strong class="grammar-highlight">${tipSpan('きれい', tip)}</strong>`);
+    }
+    if (kind === 'ex2-kirei') {
+        return escape(text).replace('きれい', '<strong class="grammar-highlight">きれい</strong>');
     }
     if (kind === 'ex2-ja') {
-        return escape(text).replace('すてきじゃない', 'すてき<strong class="grammar-highlight">じゃ</strong>ない');
+        return escape(text).replace('きれいじゃない', '<strong class="grammar-highlight">きれい</strong><strong class="degree-negative">じゃない</strong>');
+    }
+    if (kind === 'ex3-ii') {
+        return escape(text).replace('いい', '<strong class="grammar-highlight">いい</strong>');
     }
     if (kind === 'ex3-yo') {
-        return escape(text).replace('よくない', '<strong class="grammar-highlight">よ</strong>くない');
+        return escape(text).replace('よくない', '<strong class="grammar-highlight">よ</strong><strong class="degree-negative">くない</strong>');
+    }
+    if (kind === 'ex4-nasakenai') {
+        return escape(text).replace('なさけない', '<strong class="grammar-highlight">なさけない</strong>');
     }
     if (kind === 'ex4-nakunai') {
-        return escape(text).replace('なさけなくない', 'なさけ<strong class="grammar-highlight">なくない</strong>');
+        return escape(text).replace('なさけなくない', '<strong class="grammar-highlight">なさけな</strong><strong class="degree-negative">くない</strong>');
     }
     if (kind === 'ex6-degree') {
         let html = escape(text);
@@ -1631,7 +1654,7 @@ function exampleModelHTML(r) {
             const tone = (r.adverb === 'amari' || r.adverb === 'zenzen') ? 'negative' : 'positive';
             html = html.replace(advText, `<strong class="degree-adverb degree-${tone}">${advText}</strong>`);
             if (tone === 'negative') {
-                html = html.replace('よくない', 'よく<strong class="degree-negative">ない</strong>');
+                html = html.replace('よくない', 'よ<strong class="degree-negative">くない</strong>');
             }
         }
         return html;
@@ -2664,9 +2687,53 @@ function render() {
     });
     root.replaceChildren(frag);
     ConversationDisplay.format();
+    enhanceDrinkSelects();
     scheduleDrinkGridMeasure();
     renderEnglishCuePanel();
     sync();
+}
+
+const drinkPickerSupported = typeof CSS !== 'undefined' &&
+    CSS.supports('appearance', 'base-select') &&
+    CSS.supports('selector(::picker(select))');
+
+function fitDrinkPicker(select) {
+    const rect = select.getBoundingClientRect();
+    const available = Math.max(rect.top - 12, innerHeight - rect.bottom - 12);
+    select.style.setProperty('--p51-picker-height', Math.max(0, Math.min(360, available)) + 'px');
+}
+
+function fitDrinkPickers() {
+    document.querySelectorAll('#drill6 .p51-drink-select.p81-base-select').forEach(fitDrinkPicker);
+}
+
+function enhanceDrinkSelects() {
+    if (!drinkPickerSupported) return;
+    const selects = [...document.querySelectorAll('#drill6 select.p51-drink-select')];
+    if (!selects.length) return;
+    selects.forEach(select => {
+        const value = select.value;
+        const btn = node('button');
+        btn.type = 'button';
+        btn.append(document.createElement('selectedcontent'));
+        select.prepend(btn);
+        for (const option of select.options) {
+            const label = option.textContent;
+            const jp = node('span', 'p81-option-japanese', label);
+            option.replaceChildren(jp);
+            const w = option.value ? words[option.value] : null;
+            if (!englishCues && w && hintMode !== 'off') {
+                const en = node('span', 'p81-option-english', w.meaning);
+                option.append(en);
+                option.setAttribute('aria-label', `${label} — ${w.meaning}`);
+            }
+        }
+        select.classList.add('p81-base-select');
+        select.dataset.vocab = englishCues ? 'off' : hintMode;
+        select.value = value;
+        select.addEventListener('pointerdown', () => fitDrinkPicker(select));
+        select.addEventListener('keydown', () => fitDrinkPicker(select));
+    });
 }
 
 let dr6MeasureRaf = 0;

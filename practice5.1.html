@@ -181,6 +181,107 @@
         body[data-practice="5.1"] #drill6 .p51-drink-select:disabled {
             cursor: default;
         }
+        body[data-practice="5.1"] .p51-na-gap {
+            margin-left: 2px;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words {
+            display: inline-flex;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 2px 4px;
+            max-width: 100%;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words .display-cue-unit {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            white-space: normal;
+            max-width: 100%;
+        }
+        body[data-practice="5.1"] #drill6 .p51-drink-cue-cell .p81-cue-words .vocab-inline {
+            margin-left: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        @supports (appearance: base-select) and (selector(::picker(select))) {
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select {
+                appearance: base-select;
+                width: var(--p51-dr6-select-width, auto);
+                min-width: 0;
+                max-width: 100%;
+                padding-right: 12px;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select > button {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                padding: 0;
+                text-align: left;
+                cursor: pointer;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select selectedcontent {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select selectedcontent .p81-option-english {
+                display: none;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select::picker(select) {
+                appearance: base-select;
+                max-height: var(--p51-picker-height, 360px);
+                overflow-y: auto;
+                min-width: max-content;
+                border: 1px solid rgba(148, 163, 184, 0.45);
+                border-radius: 10px;
+                background: #ffffff;
+                color: #0f172a;
+                box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+                padding: 4px;
+            }
+            body.dark-mode[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select::picker(select) {
+                background: #1e293b;
+                color: #f8fafc;
+                border-color: rgba(148, 163, 184, 0.35);
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select option {
+                display: grid;
+                grid-template-columns: minmax(5em, max-content) minmax(6em, max-content);
+                align-items: center;
+                gap: 12px;
+                padding: 6px 10px;
+                border-radius: 6px;
+                white-space: nowrap;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select[data-vocab="off"] option {
+                grid-template-columns: max-content;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select[data-vocab="off"] .p81-option-english {
+                display: none;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select[data-vocab="hover"] .p81-option-english {
+                opacity: 0;
+                transition: opacity 0.12s ease;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select[data-vocab="hover"] option:is(:hover, :focus, :checked) .p81-option-english {
+                opacity: 1;
+            }
+            body[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select .p81-option-english {
+                color: #64748b;
+                font-size: 0.9em;
+            }
+            body.dark-mode[data-practice="5.1"] #drill6 .p51-drink-select.p81-base-select .p81-option-english {
+                color: #94a3b8;
+            }
+        }
     </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice00-page" data-practice="5.1">

@@ -2464,9 +2464,16 @@ async function runPageCheck(browser, port, pageFile) {
         const slotR = slot.getBoundingClientRect(), selR = sel.getBoundingClientRect(), wordsR = words.getBoundingClientRect(), ctrlR = ctrl.getBoundingClientRect();
         const inline = slot.querySelector('.vocab-inline');
         const inlineR = inline ? inline.getBoundingClientRect() : null;
+        const tblR = tbl.getBoundingClientRect();
+        const targetWords = [...words.querySelectorAll('.target-word')];
+        const targetSingleLine = targetWords.every(tw => tw.getBoundingClientRect().height <= 36);
+        const vocabs = [...cue.querySelectorAll('.vocab-inline')];
+        const containedInTable = wordsR.right <= tblR.right + 1 && vocabs.every(v => v.getBoundingClientRect().right <= tblR.right + 1);
         return {
           layout: tbl.dataset.p51Dr6Layout || 'inline',
           slotW: slotR.width, selW: selR.width, wordsL: wordsR.left, wordsW: wordsR.width, wordsH: wordsR.height,
+          targetSingleLine,
+          containedInTable,
           overlapWordsCtrl: ctrlR.top < wordsR.bottom - 1 && wordsR.right > ctrlR.left + 1,
           overlapSlotWords: inlineR ? inlineR.right > wordsR.left + 1 : selR.right > wordsR.left + 1,
           stackedOk: tbl.dataset.p51Dr6Layout !== 'stacked' || ctrlR.top >= wordsR.bottom - 1,
@@ -2477,7 +2484,7 @@ async function runPageCheck(browser, port, pageFile) {
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         aligned: metrics.every(m => Math.abs(m.wordsL - metrics[0].wordsL) < 1 && Math.abs(m.slotW - metrics[0].slotW) < 1 && Math.abs(m.wordsW - metrics[0].wordsW) < 1),
         noOverlap: metrics.every(m => !m.overlapWordsCtrl && !m.overlapSlotWords && m.stackedOk),
-        singleLine: metrics.every(m => m.wordsH <= 42),
+        singleLine: metrics.every(m => m.targetSingleLine && m.containedInTable),
         layout: metrics[0].layout,
         slotW: metrics[0].slotW,
         wordsL: metrics[0].wordsL,
@@ -2596,6 +2603,39 @@ async function runPageCheck(browser, port, pageFile) {
     check(transCheck.allNonEmpty, `P5.1 translations must have 116 keys x 5 non-empty languages (got ${transCheck.keyCount})`);
     check(transCheck.dr2YnOk && transCheck.dr5YnOk && transCheck.dr6KeysOk, 'P5.1 Dr2 Y/N, Dr5 Y/N, and Dr6 36 keys must all have 5-language translations');
     check(transCheck.switchedAllUnique, 'P5.1 translation menu switches across all 5 languages');
+    const contentChecks = await page.evaluate(() => {
+      const st = window.practice51State;
+      const d15 = st.rowsFor(0)[4][0];
+      const d25q = st.rowsFor(1)[4][0];
+      st.choices.set('dr2-5-a', 'yes');
+      const d25y = st.rowsFor(1)[4][1];
+      st.choices.set('dr2-5-a', 'no');
+      const d25n = st.rowsFor(1)[4][1];
+      st.choices.delete('dr2-5-a');
+      const ex1Tips = [...document.querySelectorAll('#drill1 .example-box .optional-particle .tooltip-tip')].map(e => e.textContent.trim());
+      const ex2Tips = [...document.querySelectorAll('#drill2 .example-box .optional-particle .tooltip-tip')].map(e => e.textContent.trim());
+      const dr6Select = document.querySelector('#drill6 select.p51-drink-select');
+      const dr6Options = [...(dr6Select?.options || [])].filter(o => o.value);
+      return {
+        d15Ok: st.classifyAnswer('ここは、すてきなまちです。', d15)?.judgment === 'accepted',
+        d15NoNa: st.classifyAnswer('ここは、すてきまちです。', d15)?.judgment !== 'accepted',
+        d15OldRejected: st.classifyAnswer('ここは、きれいなまちです。', d15)?.judgment !== 'accepted',
+        d25qOk: st.classifyAnswer('このまちは、すてきですか。', d25q)?.judgment === 'accepted',
+        d25yOk: st.classifyAnswer('はい、すてきです。', d25y)?.judgment === 'accepted',
+        d25yNaRejected: st.classifyAnswer('はい、すてきなです。', d25y)?.judgment !== 'accepted',
+        d25nOk: st.classifyAnswer('いいえ、すてきじゃないです。', d25n)?.judgment === 'accepted',
+        ex1TipCount: ex1Tips.length,
+        ex2TipCount: ex2Tips.length,
+        ex5Text: document.querySelector('#drill5 .example-box .p00-model-text')?.textContent?.trim() || '',
+        dr6HasBaseSelect: dr6Select?.classList.contains('p81-base-select') || false,
+        dr6HasEnglishOptions: dr6Options.length === 6 && dr6Options.every(o => o.querySelector('.p81-option-english')?.textContent?.trim())
+      };
+    });
+    check(contentChecks.d15Ok && contentChecks.d15NoNa && contentChecks.d15OldRejected, 'P5.1 Dr1-5 accepts すてきなまち and rejects missing な or old きれいなまち');
+    check(contentChecks.d25qOk && contentChecks.d25yOk && contentChecks.d25yNaRejected && contentChecks.d25nOk, 'P5.1 Dr2-5 accepts すてき predicate forms and rejects すてきなです');
+    check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 1, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 1 predicate tooltip');
+    check(contentChecks.ex5Text.includes('バス'), 'P5.1 Ex5 uses バス');
+    check(contentChecks.dr6HasBaseSelect && contentChecks.dr6HasEnglishOptions, 'P5.1 Dr6 uses base-select with per-candidate English meanings');
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded' });
     const menu = await page.evaluate(() => {
       const card = document.querySelector('a[href="practice5.1.html"]')?.closest('li');
