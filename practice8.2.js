@@ -71,7 +71,7 @@ function W(id,kanji,hira,romaji,meaning,cue,english) {
 
 W('something','何か','なにか','nanika','something');
 W('nothing','何も','なにも','nanimo','nothing',null,'nothing');
-W('anything','何でも','なんでも','nandemo','everything',null,'anything');
+W('anything','何でも','なんでも','nandemo','anything',null,'anything');
 W('what','何','なに','nani','what','何');
 W('whatkind','どんな','どんな','donna','what kind of');
 W('tomorrow','明日','あした','ashita','tomorrow','あした');
@@ -101,7 +101,7 @@ V('drink','飲む','のむ','nomu','to drink',{masu:'飲みます',past:'飲み�
 V('eat','食べる','たべる','taberu','to eat',{masu:'食べます',past:'食べました',neg:'食べません',pastNeg:'食べませんでした',plainPast:'食べた',plainNeg:'食べない',plainPastNeg:'食べなかった'});
 V('buy','買う','かう','kau','to buy',{masu:'買います',past:'買いました',neg:'買いません',pastNeg:'買いませんでした',plainPast:'買った',plainNeg:'買わない',plainPastNeg:'買わなかった'},'かう');
 V('do','する','する','suru','to do',{masu:'します',past:'しました',neg:'しません',pastNeg:'しませんでした',plainPast:'した',plainNeg:'しない',plainPastNeg:'しなかった'});
-V('listen','聞く','きく','kiku','to listen; to ask',{masu:'聞きます',past:'聞きました',neg:'聞きません',pastNeg:'聞きませんでした',plainPast:'聞いた',plainNeg:'聞かない',plainPastNeg:'聞かなかった'},null,'ask');
+V('listen','聞く','きく','kiku','ask',{masu:'聞きます',past:'聞きました',neg:'聞きません',pastNeg:'聞きませんでした',plainPast:'聞いた',plainNeg:'聞かない',plainPastNeg:'聞かなかった'},null,'ask');
 V('takealong','持っていく','もっていく','motte iku','to take something along',{masu:'持っていきます',past:'持っていきました',neg:'持っていきません',pastNeg:'持っていきませんでした',plainPast:'持っていった',plainNeg:'持っていかない',plainPastNeg:'持っていかなかった'},'もっていく','take along');
 V('discard','捨てる','すてる','suteru','to throw away',{masu:'捨てます',past:'捨てました',neg:'捨てません',pastNeg:'捨てませんでした',plainPast:'捨てた',plainNeg:'捨てない',plainPastNeg:'捨てなかった'},'すてる');
 V('wash','洗う','あらう','arau','to wash',{masu:'洗います',past:'洗いました',neg:'洗いません',pastNeg:'洗いませんでした',plainPast:'洗った',plainNeg:'洗わない',plainPastNeg:'洗わなかった'},'あらう');
