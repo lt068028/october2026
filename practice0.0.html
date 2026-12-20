@@ -10,6 +10,128 @@
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261209-p00-sync">
     <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
+    <style>
+        body[data-practice="0.0"] .p51-na-highlight {
+            background: rgba(245, 127, 23, 0.16);
+            color: var(--grammar-highlight-color);
+            border-radius: 4px;
+            padding: 0 3px;
+            font-weight: 700;
+        }
+        body.dark-mode[data-practice="0.0"] .p51-na-highlight {
+            background: rgba(255, 209, 102, 0.22);
+            color: var(--grammar-highlight-color);
+        }
+        body[data-practice="0.0"] .optional-particle {
+            position: relative;
+            display: inline-block;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            text-decoration: none;
+            cursor: help;
+        }
+        body[data-practice="0.0"] .optional-particle::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 1px;
+            height: 3px;
+            background: var(--grammar-highlight-color);
+            pointer-events: none;
+        }
+        body[data-practice="0.0"] .tooltip-wrap.optional-particle .tooltip-tip {
+            background-color: var(--grammar-highlight-color);
+            color: #FFFFFF;
+            text-align: left;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        body.dark-mode[data-practice="0.0"] .tooltip-wrap.optional-particle .tooltip-tip {
+            background-color: var(--grammar-highlight-color);
+            color: #000000;
+        }
+        body[data-practice="0.0"] #drill6 .p00-drink-cue-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        @supports (appearance: base-select) and (selector(::picker(select))) {
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select,
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select::picker(select) {
+                appearance: base-select;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select > button {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                padding: 0;
+                cursor: pointer;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select selectedcontent .p81-option-english {
+                display: none;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select::picker(select) {
+                display: grid;
+                grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+                box-sizing: border-box;
+                inline-size: max-content;
+                min-inline-size: anchor-size(width);
+                max-inline-size: calc(100vw - 24px);
+                max-block-size: min(480px, calc(100dvh - 24px));
+                overflow: auto;
+                padding: 4px;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background: var(--bg-main);
+                color: var(--text-primary);
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select option {
+                display: grid;
+                grid-template-columns: subgrid;
+                grid-column: 1 / -1;
+                gap: 2px 6px;
+                padding: 6px;
+                color: var(--text-primary);
+                background: var(--bg-main);
+                text-align: left;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select option::checkmark {
+                display: none;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select .p81-option-japanese {
+                grid-column: 1;
+                grid-row: 1;
+                white-space: nowrap;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select .p81-option-english {
+                grid-column: 2;
+                grid-row: 1;
+                align-self: center;
+                padding-inline-start: 10px;
+                font-size: .8em;
+                color: var(--text-secondary);
+                white-space: nowrap;
+                visibility: hidden;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select[data-vocab="hover"] option:is(:hover, :focus-visible) .p81-option-english,
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select[data-vocab="paren"] .p81-option-english {
+                visibility: visible;
+            }
+            body[data-practice="0.0"] #drill6 .p00-drink-select.p81-base-select[data-vocab="off"] .p81-option-english {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice00-page" data-practice="0.0">
 

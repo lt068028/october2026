@@ -18,7 +18,37 @@ const P00_TRANSLATIONS={
  'dr2-1-a-yes':{en:'Yes, I have already had some.',de:'Ja, ich habe schon welchen getrunken.',it:'Sì, ne ho già bevuto.',fr:'Oui, j’en ai déjà bu.',es:'Sí, ya he tomado.'},
  'dr2-1-a-no':{en:'No, not yet.',de:'Nein, noch nicht.',it:'No, non ancora.',fr:'Non, pas encore.',es:'No, todavía no.'},
  'dr2-2-q':{en:'Since when have you lived in Vienna?',de:'Seit wann lebst du in Wien?',it:'Da quando vivi a Vienna?',fr:'Depuis quand habites-tu à Vienne ?',es:'¿Desde cuándo vives en Viena?'},
- 'dr2-2-a':{en:'I have lived in Vienna since 2020.',de:'Ich lebe seit 2020 in Wien.',it:'Vivo a Vienna dal 2020.',fr:'J’habite à Vienne depuis 2020.',es:'Vivo en Viena desde 2020.'}
+ 'dr2-2-a':{en:'I have lived in Vienna since 2020.',de:'Ich lebe seit 2020 in Wien.',it:'Vivo a Vienna dal 2020.',fr:'J’habite à Vienne depuis 2020.',es:'Vivo en Viena desde 2020.'},
+ 'p00-ex3-1':{en:'Here is a fun town.',de:'Hier ist eine lustige Stadt.',it:'Questa è una città divertente.',fr:'Voici une ville amusante.',es:'Aquí hay una ciudad divertida.'},
+ 'p00-ex3-2':{en:'Here is a beautiful town.',de:'Hier ist eine schöne Stadt.',it:'Questa è una bella città.',fr:'Voici une belle ville.',es:'Aquí hay una ciudad bonita.'},
+ 'p00-dr3-1':{en:'This is an interesting book.',de:'Das ist ein interessantes Buch.',it:'Questo è un libro interessante.',fr:'C’est un livre intéressant.',es:'Este es un libro interesante.'},
+ 'p00-dr3-2':{en:'Here is a nice town.',de:'Hier ist eine schöne Stadt.',it:'Questa è una bella città.',fr:'Voici une jolie ville.',es:'Aquí hay una ciudad agradable.'},
+ 'p00-ex4-1-q':{en:'Is this town beautiful?',de:'Ist diese Stadt schön?',it:'Questa città è bella?',fr:'Cette ville est-elle belle ?',es:'¿Es bonita esta ciudad?'},
+ 'p00-ex4-1-y':{en:'Yes, it is beautiful.',de:'Ja, sie ist schön.',it:'Sì, è bella.',fr:'Oui, elle est belle.',es:'Sí, es bonita.'},
+ 'p00-ex4-1-n':{en:'No, it is not beautiful.',de:'Nein, sie ist nicht schön.',it:'No, non è bella.',fr:'Non, elle n’est pas belle.',es:'No, no es bonita.'},
+ 'p00-dr4-1-q':{en:'Is that room quiet?',de:'Ist jenes Zimmer ruhig?',it:'Quella stanza è tranquilla?',fr:'Cette pièce est-elle calme ?',es:'¿Es tranquila esa habitación?'},
+ 'p00-dr4-1-y':{en:'Yes, it is quiet.',de:'Ja, es ist ruhig.',it:'Sì, è tranquilla.',fr:'Oui, elle est calme.',es:'Sí, es tranquila.'},
+ 'p00-dr4-1-n':{en:'No, it is not quiet.',de:'Nein, es ist nicht ruhig.',it:'No, non è tranquilla.',fr:'Non, elle n’est pas calme.',es:'No, no es tranquila.'},
+ 'p00-dr4-2-q':{en:'Is that movie interesting?',de:'Ist der Film interessant?',it:'Quel film è interessante?',fr:'Ce film est-il intéressant ?',es:'¿Es interesante esa película?'},
+ 'p00-dr4-2-y':{en:'Yes, it is interesting.',de:'Ja, er ist interessant.',it:'Sì, è interessante.',fr:'Oui, il est intéressant.',es:'Sí, es interesante.'},
+ 'p00-dr4-2-n':{en:'No, it is not interesting.',de:'Nein, er ist nicht interessant.',it:'No, non è interessante.',fr:'Non, il n’est pas intéressant.',es:'No, no es interesante.'},
+ 'p00-ex5-1-q':{en:'Is the bus cheap? Is it expensive?',de:'Ist der Bus billig? Ist er teuer?',it:'L’autobus è economico? È caro?',fr:'Le bus est-il bon marché ? Est-il cher ?',es:'¿Es barato el autobús? ¿Es caro?'},
+ 'p00-ex5-1-y':{en:'It is cheap. It is not expensive.',de:'Er ist billig. Er ist nicht teuer.',it:'È economico. Non è caro.',fr:'Il est bon marché. Il n’est pas cher.',es:'Es barato. No es caro.'},
+ 'p00-ex5-1-n':{en:'It is not cheap. It is expensive.',de:'Er ist nicht billig. Er ist teuer.',it:'Non è economico. È caro.',fr:'Il n’est pas bon marché. Il est cher.',es:'No es barato. Es caro.'},
+ 'p00-dr5-1-q':{en:'Is today’s test easy? Is it difficult?',de:'Ist der heutige Test einfach? Ist er schwer?',it:'Il test di oggi è facile? È difficile?',fr:'Le test d’aujourd’hui est-il facile ? Est-il difficile ?',es:'¿Es fácil el examen de hoy? ¿Es difícil?'},
+ 'p00-dr5-1-y':{en:'It is easy. It is not difficult.',de:'Er ist einfach. Er ist nicht schwer.',it:'È facile. Non è difficile.',fr:'Il est facile. Il n’est pas difficile.',es:'Es fácil. No es difícil.'},
+ 'p00-dr5-1-n':{en:'It is not easy. It is difficult.',de:'Er ist nicht einfach. Er ist schwer.',it:'Non è facile. È difficile.',fr:'Il n’est pas facile. Il est difficile.',es:'No es fácil. Es difícil.'},
+ 'p00-dr5-2-q':{en:'Are you free tomorrow? Are you busy?',de:'Hast du morgen frei? Bist du beschäftigt?',it:'Sei libero domani? Sei impegnato?',fr:'Es-tu libre demain ? Es-tu occupé ?',es:'¿Estás libre mañana? ¿Estás ocupado?'},
+ 'p00-dr5-2-y':{en:'I am free. I am not busy.',de:'Ich habe frei. Ich bin nicht beschäftigt.',it:'Sono libero. Non sono impegnato.',fr:'Je suis libre. Je ne suis pas occupé.',es:'Estoy libre. No estoy ocupado.'},
+ 'p00-dr5-2-n':{en:'I am not free. I am busy.',de:'Ich habe nicht frei. Ich bin beschäftigt.',it:'Non sono libero. Sono impegnato.',fr:'Je ne suis pas libre. Je suis occupé.',es:'No estoy libre. Estoy ocupado.'},
+ 'p00-ex6-1':{en:'I really like coffee.',de:'Ich mag Kaffee wirklich sehr.',it:'Mi piace davvero tanto il caffè.',fr:'J’aime vraiment beaucoup le café.',es:'Me gusta muchísimo el café.'},
+ 'p00-ex6-2':{en:'I don’t like green tea very much.',de:'Ich mag grünen Tee nicht besonders.',it:'Non mi piace molto il tè verde.',fr:'Je n’aime pas beaucoup le thé vert.',es:'No me gusta mucho el té verde.'},
+ 'p00-dr6-1-coffee':{en:'I really like coffee.',de:'Ich mag Kaffee wirklich sehr.',it:'Mi piace davvero tanto il caffè.',fr:'J’aime vraiment beaucoup le café.',es:'Me gusta muchísimo el café.'},
+ 'p00-dr6-1-tea':{en:'I really like green tea.',de:'Ich mag grünen Tee wirklich sehr.',it:'Mi piace davvero tanto il tè verde.',fr:'J’aime vraiment beaucoup le thé vert.',es:'Me gusta muchísimo el té verde.'},
+ 'p00-dr6-1-water':{en:'I really like water.',de:'Ich mag Wasser wirklich sehr.',it:'Mi piace davvero tanto l’acqua.',fr:'J’aime vraiment beaucoup l’eau.',es:'Me gusta muchísimo el agua.'},
+ 'p00-dr6-2-coffee':{en:'I don’t like coffee at all.',de:'Ich mag Kaffee überhaupt nicht.',it:'Non mi piace per niente il caffè.',fr:'Je n’aime pas du tout le café.',es:'No me gusta nada el café.'},
+ 'p00-dr6-2-tea':{en:'I don’t like green tea at all.',de:'Ich mag grünen Tee überhaupt nicht.',it:'Non mi piace per niente il tè verde.',fr:'Je n’aime pas du tout le thé vert.',es:'No me gusta nada el té verde.'},
+ 'p00-dr6-2-water':{en:'I don’t like water at all.',de:'Ich mag Wasser überhaupt nicht.',it:'Non mi piace per niente l’acqua.',fr:'Je n’aime pas du tout l’eau.',es:'No me gusta nada el agua.'}
 };
 let translationLanguage='en';
 const translationControls=new Set(),translationEligible=new Set();
@@ -43,6 +73,34 @@ W('when','いつ','いつ','itsu','when');
 W('vienna','ウィーン','ウィーン','wīn','Vienna');
 W('live','住む','すむ','sumu','to live');
 W('year2020','2020年','2020ねん','nisen nijūnen','2020');
+W('koko','ここ','ここ','koko','here');
+W('tanoshii','たのしい','たのしい','tanoshii','fun');
+W('kirei','きれい','きれい','kirei','beautiful');
+W('machi','まち','まち','machi','town');
+W('kore','これ','これ','kore','this');
+W('omoshiroi','おもしろい','おもしろい','omoshiroi','interesting');
+W('hon','本','ほん','hon','book');
+W('suteki','すてき','すてき','suteki','nice');
+W('konoMachi','このまち','このまち','kono machi','this town');
+W('sonoHeya','そのへや','そのへや','sono heya','that room');
+W('shizuka','しずか','しずか','shizuka','quiet');
+W('anoEiga','あのえいが','あのえいが','ano eiga','that movie');
+W('basu','バス','バス','basu','bus');
+W('yasui','やすい','やすい','yasui','cheap');
+W('takai','たかい','たかい','takai','expensive');
+W('kyouNoTesuto','きょうのテスト','きょうのテスト','kyō no tesuto','today’s test');
+W('kantan','かんたん','かんたん','kantan','easy');
+W('muzukashii','むずかしい','むずかしい','muzukashii','difficult');
+W('ashita','あした','あした','ashita','tomorrow');
+W('hima','ひま','ひま','hima','free');
+W('isogashii','いそがしい','いそがしい','isogashii','busy');
+W('koohii','コーヒー','コーヒー','kōhī','coffee');
+W('ocha','おちゃ','おちゃ','ocha','green tea');
+W('mizu','みず','みず','mizu','water');
+W('sugoku','すごく','すごく','sugoku','really');
+W('amari','あまり','あまり','amari','not very');
+W('zenzen','ぜんぜん','ぜんぜん','zenzen','not at all');
+W('suki','すき','すき','suki','like');
 STTDisplay.register('飲みました','のみました');
 STTDisplay.register('飲んでいません','のんでいません');
 STTDisplay.register('飲んだ','のんだ');
@@ -102,11 +160,112 @@ const sections=[
     {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年から住んでいます。','2020年からです。']}}
    ]
   ]
+ },
+ {
+  id:'drill3',title:'Drill 3: Adjectives + Nouns (Grammar Tooltips & Highlights)',
+  instruction:'練習5.1準拠の文法Tooltip・下線・強調色のテスト項目です。',
+  examples:[
+   {id:'p00-ex3-1',kind:'Ex',cueIds:['koko','tanoshii','machi'],model:'ここは、たのしいまちです。',translationKey:'p00-ex3-1',
+    exampleHtml:'ここは、<span class="grammar-highlight">たのし</span><span class="tooltip-wrap optional-particle" tabindex="0">い<span class="tooltip-tip" role="tooltip">A final hiragana い can be a clue that a word may be an い-adjective.</span></span>まちです。'},
+   {id:'p00-ex3-2',kind:'Ex',cueIds:['koko','kirei','machi'],model:'ここは、きれいなまちです。',translationKey:'p00-ex3-2',
+    exampleHtml:'ここは、<span class="tooltip-wrap optional-particle" tabindex="0"><span class="grammar-highlight">きれい</span><span class="tooltip-tip" role="tooltip">きれい is a な-adjective even though it ends in い.</span></span><span class="p51-na-gap"></span><span class="tooltip-wrap optional-particle" tabindex="0">な<span class="tooltip-tip" role="tooltip">A な-adjective uses な to connect to the noun it describes.</span></span>まちです。'}
+  ],
+  items:[
+   [
+    {id:'p00-dr3-1',kind:'S',cueIds:['kore','omoshiroi','hon'],model:'これは、おもしろい本です。',translationKey:'p00-dr3-1',answerRule:{type:'exact',accepted:['これは、おもしろい本です。','これは、おもしろいほんです。']}}
+   ],
+   [
+    {id:'p00-dr3-2',kind:'S',cueIds:['koko','suteki','machi'],model:'ここは、すてきなまちです。',translationKey:'p00-dr3-2',answerRule:{type:'exact',accepted:['ここは、すてきなまちです。']}}
+   ]
+  ]
+ },
+ {
+  id:'drill4',title:'Drill 4: Y/N Selection & Negative Highlights',
+  instruction:'Y/N選択、未選択時ロック、結果保持、否定強調のテスト項目です。',
+  examples:[
+   {id:'p00-ex4-1-q',kind:'Q',cueIds:['konoMachi','kirei'],model:'このまちは、きれいですか。',question:true,translationKey:'p00-ex4-1-q'},
+   {id:'p00-ex4-1-y',kind:'Y',cueIds:['kirei'],model:'はい、きれいです。',translationKey:'p00-ex4-1-y'},
+   {id:'p00-ex4-1-n',kind:'N',cueIds:['kirei'],model:'いいえ、きれいじゃないです。',translationKey:'p00-ex4-1-n',
+    exampleHtml:'いいえ、<span class="grammar-highlight">きれい</span><span class="degree-negative"><span class="p51-na-highlight">じゃ</span>ない</span>です。'}
+  ],
+  items:[
+   [
+    {id:'p00-dr4-1-q',kind:'Q',cueIds:['sonoHeya','shizuka'],model:'そのへやは、しずかですか。',question:true,translationKey:'p00-dr4-1-q',answerRule:{type:'exact',accepted:['そのへやは、しずかですか。']}},
+    {id:'p00-dr4-1-a',kind:'A',cueIds:['shizuka'],choiceGroup:true,choices:[
+     {choice:'Y',cueIds:['shizuka'],model:'はい、しずかです。',translationKey:'p00-dr4-1-y',answerRule:{type:'exact',accepted:['はい、しずかです。']}},
+     {choice:'N',cueIds:['shizuka'],model:'いいえ、しずかじゃないです。',translationKey:'p00-dr4-1-n',answerRule:{type:'exact',accepted:['いいえ、しずかじゃないです。','いいえ、しずかではありません。']}}
+    ]}
+   ],
+   [
+    {id:'p00-dr4-2-q',kind:'Q',cueIds:['anoEiga','omoshiroi'],model:'あのえいがは、おもしろいですか。',question:true,translationKey:'p00-dr4-2-q',answerRule:{type:'exact',accepted:['あのえいがは、おもしろいですか。']}},
+    {id:'p00-dr4-2-a',kind:'A',cueIds:['omoshiroi'],choiceGroup:true,choices:[
+     {choice:'Y',cueIds:['omoshiroi'],model:'はい、おもしろいです。',translationKey:'p00-dr4-2-y',answerRule:{type:'exact',accepted:['はい、おもしろいです。']}},
+     {choice:'N',cueIds:['omoshiroi'],model:'いいえ、おもしろくないです。',translationKey:'p00-dr4-2-n',answerRule:{type:'exact',accepted:['いいえ、おもしろくないです。']}}
+    ]}
+   ]
+  ]
+ },
+ {
+  id:'drill5',title:'Drill 5: Multi-Sentence & Y/N Choice',
+  instruction:'複数文の表示・録音単位とY/N選択のテスト項目です。',
+  examples:[
+   {id:'p00-ex5-1-q',kind:'Q',cueIds:['basu','yasui','takai'],model:'バスは、やすいですか。たかいですか。',question:true,translationKey:'p00-ex5-1-q'},
+   {id:'p00-ex5-1-y',kind:'Y',cueIds:['yasui','takai'],model:'やすいです。たかくないです。',translationKey:'p00-ex5-1-y'},
+   {id:'p00-ex5-1-n',kind:'N',cueIds:['yasui','takai'],model:'やすくないです。たかいです。',translationKey:'p00-ex5-1-n'}
+  ],
+  items:[
+   [
+    {id:'p00-dr5-1-q',kind:'Q',cueIds:['kyouNoTesuto','kantan','muzukashii'],model:'きょうのテストは、かんたんですか。むずかしいですか。',question:true,translationKey:'p00-dr5-1-q',answerRule:{type:'exact',accepted:['きょうのテストは、かんたんですか。むずかしいですか。']}},
+    {id:'p00-dr5-1-a',kind:'A',cueIds:['kantan','muzukashii'],choiceGroup:true,choices:[
+     {choice:'Y',cueIds:['kantan','muzukashii'],model:'かんたんです。むずかしくないです。',translationKey:'p00-dr5-1-y',answerRule:{type:'exact',accepted:['かんたんです。むずかしくないです。']}},
+     {choice:'N',cueIds:['kantan','muzukashii'],model:'かんたんじゃないです。むずかしいです。',translationKey:'p00-dr5-1-n',answerRule:{type:'exact',accepted:['かんたんじゃないです。むずかしいです。','かんたんではありません。むずかしいです。']}}
+    ]}
+   ],
+   [
+    {id:'p00-dr5-2-q',kind:'Q',cueIds:['ashita','hima','isogashii'],model:'あしたは、ひまですか。いそがしいですか。',question:true,translationKey:'p00-dr5-2-q',answerRule:{type:'exact',accepted:['あしたは、ひまですか。いそがしいですか。']}},
+    {id:'p00-dr5-2-a',kind:'A',cueIds:['hima','isogashii'],choiceGroup:true,choices:[
+     {choice:'Y',cueIds:['hima','isogashii'],model:'ひまです。いそがしくないです。',translationKey:'p00-dr5-2-y',answerRule:{type:'exact',accepted:['ひまです。いそがしくないです。']}},
+     {choice:'N',cueIds:['hima','isogashii'],model:'ひまじゃないです。いそがしいです。',translationKey:'p00-dr5-2-n',answerRule:{type:'exact',accepted:['ひまじゃないです。いそがしいです。','ひまではありません。いそがしいです。']}}
+    ]}
+   ]
+  ]
+ },
+ {
+  id:'drill6',title:'Drill 6: Select Picker & Degree Expressions',
+  instruction:'Select候補表示・Tooltip・選択状態保持のテスト項目です。',
+  examples:[
+   {id:'p00-ex6-1',kind:'Ex',cueIds:['koohii','sugoku','suki'],model:'コーヒーが、すごく、すきです。',translationKey:'p00-ex6-1'},
+   {id:'p00-ex6-2',kind:'Ex',cueIds:['ocha','amari','suki'],model:'おちゃは、あまり、すきじゃないです。',translationKey:'p00-ex6-2'}
+  ],
+  items:[
+   [
+    {id:'p00-dr6-1',kind:'S',selectDrink:true,cueIds:['sugoku','suki'],model:'コーヒーが、すごく、すきです。',translationKey:'p00-dr6-1-coffee',
+     choices:[
+      {choice:'koohii',cueIds:['koohii','sugoku','suki'],model:'コーヒーが、すごく、すきです。',translationKey:'p00-dr6-1-coffee',answerRule:{type:'exact',accepted:['コーヒーが、すごく、すきです。','コーヒーが、すごく、好きです。']}},
+      {choice:'ocha',cueIds:['ocha','sugoku','suki'],model:'おちゃが、すごく、すきです。',translationKey:'p00-dr6-1-tea',answerRule:{type:'exact',accepted:['おちゃが、すごく、すきです。','お茶が、すごく、好きです。']}},
+      {choice:'mizu',cueIds:['mizu','sugoku','suki'],model:'みずが、すごく、すきです。',translationKey:'p00-dr6-1-water',answerRule:{type:'exact',accepted:['みずが、すごく、すきです。','水が、すごく、好きです。']}}
+     ]}
+   ],
+   [
+    {id:'p00-dr6-2',kind:'S',selectDrink:true,cueIds:['zenzen','suki'],model:'コーヒーは、ぜんぜん、すきじゃないです。',translationKey:'p00-dr6-2-coffee',
+     choices:[
+      {choice:'koohii',cueIds:['koohii','zenzen','suki'],model:'コーヒーは、ぜんぜん、すきじゃないです。',translationKey:'p00-dr6-2-coffee',answerRule:{type:'exact',accepted:['コーヒーは、ぜんぜん、すきじゃないです。','コーヒーは、ぜんぜん、好きじゃないです。']}},
+      {choice:'ocha',cueIds:['ocha','zenzen','suki'],model:'おちゃは、ぜんぜん、すきじゃないです。',translationKey:'p00-dr6-2-tea',answerRule:{type:'exact',accepted:['おちゃは、ぜんぜん、すきじゃないです。','お茶は、ぜんぜん、好きじゃないです。']}},
+      {choice:'mizu',cueIds:['mizu','zenzen','suki'],model:'みずは、ぜんぜん、すきじゃないです。',translationKey:'p00-dr6-2-water',answerRule:{type:'exact',accepted:['みずは、ぜんぜん、すきじゃないです。','水は、ぜんぜん、好きじゃないです。']}}
+     ]}
+   ]
+  ]
  }
 ];
 const P00_PLAIN_ENDINGS=[
  ['飲んでいません','飲んでいない'],['住んでいます','住んでいる'],
- ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],['です','だ']
+ ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],
+ ['おもしろいです','おもしろい'],['おもしろくないです','おもしろくない'],
+ ['やすいです','やすい'],['やすくないです','やすくない'],
+ ['たかいです','たかい'],['たかくないです','たかくない'],
+ ['むずかしいです','むずかしい'],['むずかしくないです','むずかしくない'],
+ ['いそがしいです','いそがしい'],['いそがしくないです','いそがしくない'],
+ ['です','だ']
 ];
 function styledModelText(spec,style=speechStyle){
  const source=String(spec?.model||'');
@@ -225,7 +384,7 @@ function classifyAnswer(raw,r){
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
-function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
+function keyFor(r){return r.id+':'+(r.selectDrink?(r.unselected?'unselected':r.selectedChoice):(r.yn?(r.unselected?'unselected':r.answer):'fixed'));}
 function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
@@ -984,20 +1143,26 @@ function createExampleArrowSvg(){
 }
 
 function addExample(root,si){
- if(si!==0)return;
+ const sec=sections[si];
+ const list=sec?.examples?.length?sec.examples:(si===0?[{id:'example-model',cueIds:['this','test'],model:'これは、テストです。',translationKey:'example-model'}]:[]);
+ if(!list.length)return;
  const ex=node('div','example-box example-text-layout p81-example');
- const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。',translationKey:'example-model'});
- const row=node('div','p81-example-row');
- const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
- const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
- const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
- const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
- listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
- const model=node('span','p81-model');
- const modelText=node('span','p00-model-text');modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
- const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
- model.append(modelText,translation);
- row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
+ list.forEach(spec=>{
+  const r=makeRow(spec.id,{...spec,model:styledModelText(spec)});
+  const row=node('div','p81-example-row');
+  const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
+  const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
+  const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
+  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
+  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+  const model=node('span','p81-model');
+  const modelText=node('span','p00-model-text');
+  modelText.innerHTML=(spec.exampleHtml&&speechStyle==='formal')?spec.exampleHtml:modelHTML(r,{withWordTooltips:false});
+  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+  model.append(modelText,translation);
+  row.append(cue,arrow,listen,model);ex.append(row);
+ });
+ root.append(ex);
 }
 function updateUnlearnedLexicon(){
  const counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
@@ -1057,6 +1222,22 @@ function updateYnChoice(rowId, value) {
  showResult(newKey);
  sync();
 }
+function updateDrinkChoice(rowId,value){
+ const entry=Array.from(views.entries()).find(([,v])=>v.r.id===rowId);
+ if(!entry)return;
+ const [oldKey,v]=entry;
+ const spec=sections.flatMap(s=>s.cards.flat()).find(item=>item.id===rowId);
+ if(!spec)return;
+ const ch=(spec.choices||[]).find(c=>c.choice===value);
+ choices.set(rowId,value);
+ const nextRow=makeRow(rowId,{...spec,...(ch||{}),cueIds:spec.cueIds,selectedChoice:value,unselected:!ch},{selectDrink:true,choices:spec.choices});
+ const newKey=keyFor(nextRow);
+ v.r=nextRow;
+ v.translationControl?.setEligibilityKey(newKey);
+ if(oldKey!==newKey){views.delete(oldKey);views.set(newKey,v);}
+ showResult(newKey);
+ sync();
+}
 function render(){
  translationControls.clear();
  createTranslationControl.sequence=0;
@@ -1067,6 +1248,25 @@ function render(){
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
+ if(r.selectDrink){
+  if(r.unselected===undefined)r.unselected=!r.selectedChoice;
+  const sel=document.createElement('select');
+  sel.className='p00-drink-select p81-base-select';
+  sel.setAttribute('aria-label','Select a drink');
+  const defOpt=document.createElement('option');defOpt.value='';defOpt.textContent='Select';
+  sel.append(defOpt);
+  (r.choices||[]).forEach(ch=>{
+   const opt=document.createElement('option');
+   opt.value=ch.choice;
+   const w=words[ch.choice]||{};
+   opt.textContent=(scriptMode==='kanji'?(w.cue||w.kanji):w.hira)||ch.choice;
+   if(w.meaning)opt.dataset.meaning=w.meaning;
+   sel.append(opt);
+  });
+  sel.value=r.selectedChoice||'';
+  sel.addEventListener('change',()=>{if(session||preparing)return;stopPlayback(false,true);updateDrinkChoice(r.id,sel.value);});
+  cue.insertBefore(sel,content);
+ }
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();renderEnglishCuePanel();sync();
 }
