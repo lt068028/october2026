@@ -284,7 +284,7 @@ let currentPlayTimeoutId = null;
 let activePlayButtons = [];
 let currentUtteranceRef = null;
 
-function setPlayingStateMultiple(buttons, text) {
+function setPlayingStateMultiple(buttons) {
     stopAllPlayback();
 
     activePlayButtons = buttons;
@@ -295,9 +295,21 @@ function setPlayingStateMultiple(buttons, text) {
         if (!btn.dataset.originalHtml) {
             btn.dataset.originalHtml = btn.innerHTML;
         }
+        if (btn.dataset.originalAriaLabel === undefined) {
+            btn.dataset.originalAriaLabel = btn.getAttribute("aria-label") || "";
+        }
+        if (btn.dataset.originalTitle === undefined) {
+            btn.dataset.originalTitle = btn.getAttribute("title") || "";
+        }
 
-        btn.disabled = true;
-        btn.textContent = text;
+        btn.disabled = false;
+        btn.setAttribute("aria-label", "Stop playback");
+        btn.setAttribute("title", "Stop playback");
+        if (typeof FluentIcons !== "undefined" && FluentIcons.create) {
+            btn.replaceChildren(FluentIcons.create("stop", 24, "", "regular"));
+        } else {
+            btn.textContent = "Stop";
+        }
     });
 }
 
@@ -312,12 +324,27 @@ function restorePlayButtons() {
         } else {
             btn.innerHTML = "Play";
         }
+        if (btn.dataset.originalAriaLabel !== undefined) {
+            if (btn.dataset.originalAriaLabel) {
+                btn.setAttribute("aria-label", btn.dataset.originalAriaLabel);
+            } else {
+                btn.removeAttribute("aria-label");
+            }
+        }
+        if (btn.dataset.originalTitle !== undefined) {
+            if (btn.dataset.originalTitle) {
+                btn.setAttribute("title", btn.dataset.originalTitle);
+            } else {
+                btn.removeAttribute("title");
+            }
+        }
     });
 
     activePlayButtons = [];
 }
 
 function stopAllPlayback() {
+    ++pronunciation1State.playback;
     DrillAudio.invalidatePlayback();
     // Detach callbacks before cancel: browsers may deliver an error synchronously.
     if (currentUtteranceRef) {
@@ -677,8 +704,13 @@ function pronunciation1Show(view, message = "") {
         play.innerHTML =
             '▶️<span class="custom-tip-box">Play your recorded voice</span>';
 
-        play.onclick = () =>
+        play.onclick = () => {
+            if (activePlayButtons.includes(play)) {
+                stopAllPlayback();
+                return;
+            }
             pronunciation1Play(key, false);
+        };
 
         resultSpan.append(play);
     }
@@ -708,8 +740,6 @@ function pronunciation1Play(
     const view = pronunciation1State.views[key];
     if (!view) return;
 
-    const version = ++pronunciation1State.playback;
-
     const selected = model
         ? view.listenBtn
         : view.resultSpan.querySelector(".play-recording-btn");
@@ -717,9 +747,10 @@ function pronunciation1Play(
     setPlayingStateMultiple(
         (model && playOwnAfter
             ? [view.listenBtn, view.resultSpan.querySelector(".play-recording-btn")]
-            : [selected]).filter(Boolean),
-        "Playing..."
+            : [selected]).filter(Boolean)
     );
+
+    const version = ++pronunciation1State.playback;
 
     let completed = false;
 
@@ -894,8 +925,13 @@ function createDrill1Row(
 
     pronunciation1State.views[key] = view;
 
-    listenBtn.onclick = () =>
+    listenBtn.onclick = () => {
+        if (activePlayButtons.includes(listenBtn)) {
+            stopAllPlayback();
+            return;
+        }
         pronunciation1Play(key);
+    };
 
     recordBtn.onclick = () =>
         pronunciation1Record(key);
@@ -1511,6 +1547,10 @@ function initPitchLab() {
         });
 
         listenBtn.addEventListener("click", () => {
+            if (activePlayButtons.includes(listenBtn)) {
+                stopAllPlayback();
+                return;
+            }
             playPitchModel(state);
         });
 
@@ -1523,6 +1563,10 @@ function initPitchLab() {
         });
 
         playBtn.addEventListener("click", () => {
+            if (activePlayButtons.includes(playBtn)) {
+                stopAllPlayback();
+                return;
+            }
             playPitchRecording(state);
         });
 
@@ -1660,8 +1704,8 @@ function stopPitchRecording(state) {
 
 async function playPitchModel(state) {
     if (pronunciation1Busy() || state.isAnalyzing || !state.modelText) return;
+    setPlayingStateMultiple([state.listenBtn]);
     ++pronunciation1State.playback;
-    setPlayingStateMultiple([state.listenBtn], "Playing...");
     activePitchPlayingState = state;
     const token = DrillAudio.beginModel(state, () => {
         state.isAnalyzing = false;
@@ -1851,12 +1895,9 @@ function playPitchRecording(state) {
         return;
     }
 
-    const version = ++pronunciation1State.playback;
+    setPlayingStateMultiple([state.playBtn]);
 
-    setPlayingStateMultiple(
-        [state.playBtn],
-        "Playing..."
-    );
+    const version = ++pronunciation1State.playback;
 
     activePitchPlayingState = state;
     setPitchStatus(state, "Playing...");

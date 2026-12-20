@@ -238,14 +238,26 @@ let currentPlayTimeoutId = null;
 let activePlayButtons = [];
 let currentUtteranceRef = null; 
 
-function setPlayingStateMultiple(buttons, text) {
+function setPlayingStateMultiple(buttons) {
     stopAllPlayback();
     activePlayButtons = buttons;
     buttons.forEach(btn => {
         if (!btn) return;
         if (!btn.dataset.originalHtml) btn.dataset.originalHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.textContent = text;
+        if (btn.dataset.originalAriaLabel === undefined) {
+            btn.dataset.originalAriaLabel = btn.getAttribute("aria-label") || "";
+        }
+        if (btn.dataset.originalTitle === undefined) {
+            btn.dataset.originalTitle = btn.getAttribute("title") || "";
+        }
+        btn.disabled = false;
+        btn.setAttribute("aria-label", "Stop playback");
+        btn.setAttribute("title", "Stop playback");
+        if (typeof FluentIcons !== "undefined" && FluentIcons.create) {
+            btn.replaceChildren(FluentIcons.create("stop", 24, "", "regular"));
+        } else {
+            btn.textContent = "Stop";
+        }
     });
 }
 
@@ -258,11 +270,26 @@ function restorePlayButtons() {
         } else {
             btn.innerHTML = 'Play';
         }
+        if (btn.dataset.originalAriaLabel !== undefined) {
+            if (btn.dataset.originalAriaLabel) {
+                btn.setAttribute("aria-label", btn.dataset.originalAriaLabel);
+            } else {
+                btn.removeAttribute("aria-label");
+            }
+        }
+        if (btn.dataset.originalTitle !== undefined) {
+            if (btn.dataset.originalTitle) {
+                btn.setAttribute("title", btn.dataset.originalTitle);
+            } else {
+                btn.removeAttribute("title");
+            }
+        }
     });
     activePlayButtons = [];
 }
 
 function stopAllPlayback() {
+    ++p2.version;
     DrillAudio.invalidatePlayback();
     // Detach callbacks before cancel: browsers may deliver an error synchronously.
     if (currentUtteranceRef) {
@@ -986,8 +1013,13 @@ function p2Show(view, notice = "") {
             "Play your recorded voice"
         );
 
-        play.onclick = () =>
+        play.onclick = () => {
+            if (activePlayButtons.includes(play)) {
+                stopAllPlayback();
+                return;
+            }
             p2Play(view.key, false);
+        };
 
         view.result.append(play);
     }
@@ -1006,8 +1038,6 @@ function p2Play(key, model = true, ownAfter = false) {
     const view = p2.views[key];
     if (!view) return;
 
-    const version = ++p2.version;
-
     const selected = model
         ? view.listen
         : view.result.querySelector(".play-recording-btn");
@@ -1015,7 +1045,9 @@ function p2Play(key, model = true, ownAfter = false) {
     const buttons = model && ownAfter
         ? [view.listen, view.result.querySelector(".play-recording-btn")]
         : [selected];
-    setPlayingStateMultiple(buttons.filter(Boolean), "Playing...");
+    setPlayingStateMultiple(buttons.filter(Boolean));
+
+    const version = ++p2.version;
 
     let completed = false;
 
@@ -1182,7 +1214,13 @@ function createDrill1Row(
 
     p2.views[rowIndex] = view;
 
-    listen.onclick = () => p2Play(rowIndex);
+    listen.onclick = () => {
+        if (activePlayButtons.includes(listen)) {
+            stopAllPlayback();
+            return;
+        }
+        p2Play(rowIndex);
+    };
     record.onclick = () => p2Record(rowIndex);
 
     stop.onclick = () => {
@@ -1871,6 +1909,10 @@ function initPitchLab() {
         });
 
         listenBtn.addEventListener("click", () => {
+            if (activePlayButtons.includes(listenBtn)) {
+                stopAllPlayback();
+                return;
+            }
             playPitchModel(state);
         });
 
@@ -1883,6 +1925,10 @@ function initPitchLab() {
         });
 
         playBtn.addEventListener("click", () => {
+            if (activePlayButtons.includes(playBtn)) {
+                stopAllPlayback();
+                return;
+            }
             playPitchRecording(state);
         });
 
@@ -2350,8 +2396,8 @@ function stopPitchRecording(state) {
 
 async function playPitchModel(state) {
     if (p2Busy() || state.isAnalyzing || !state.modelText) return;
+    setPlayingStateMultiple([state.listenBtn]);
     ++p2.version;
-    setPlayingStateMultiple([state.listenBtn], "Playing...");
     activePitchPlayingState = state;
     const token = DrillAudio.beginModel(state, () => {
         state.isAnalyzing = false;
@@ -2541,12 +2587,9 @@ function playPitchRecording(state, autoplay = false) {
         return;
     }
 
-    const version = ++p2.version;
+    setPlayingStateMultiple([state.playBtn]);
 
-    setPlayingStateMultiple(
-        [state.playBtn],
-        "Playing..."
-    );
+    const version = ++p2.version;
 
 
     activePitchPlayingState = state;
