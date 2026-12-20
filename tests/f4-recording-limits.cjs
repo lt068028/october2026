@@ -1,6 +1,6 @@
 // tests/f4-recording-limits.cjs
 // F4 日本語学習ページの共通録音制限・Autostop統一検証テスト
-// ① 発話開始前：5秒（Autostop ON/OFF共通、発話検知で解除）
+// ① 発話開始前：5秒（Autostop ONのみ。Manualは発話前無音で自動停止しない）
 // ② 発話後：2.0秒連続無音（Autostop ON時のみ、マイク音量監視、2秒未満で復帰時はリセット、Manual時は無音停止なし、recognition.onend代用不可）
 // ③ 絶対上限：20秒（ON/OFF、発話有無問わず必ず停止、重複停止なし）
 // リソース管理：停止・エラー時のタイマー解除、音量監視終了、AudioContext・マイク解放
@@ -384,7 +384,7 @@ async function runTestsForPage(browser, pageName) {
 
     // -------------------------------------------------------------------------
     // Session 2: Manual mode
-    // Tests: Scenario 8 & 11 (no speech stops at 5s, precedes 20s),
+    // Tests: Scenario 8 & 11 (no-speech remains active past 5s),
     //        Scenario 7 (no silence stop after speech), Scenario 9 (stops at 20s),
     //        Scenario 13 (stop button click and track cleanup)
     // -------------------------------------------------------------------------
@@ -399,17 +399,12 @@ async function runTestsForPage(browser, pageName) {
 
         await advanceToElapsed(page, 5100);
         await page.clock.runFor(100);
-        if (pageName === 'practice8.2' || pageName === 'practice8.1' || pageName === 'practice7.1' || pageName === 'practice7.2' || pageName === 'practice7.3') {
-            check(await isRecordingActive(page), `${pageName}: Scenario 8&11 - Manual mode continues past 5.0s without speech`);
-            check(!(await hasStopMessage(page, 'No speech detected within 5 seconds.')), `${pageName}: Scenario 8&11 - No 5s stop-reason message in Manual mode`);
-            const stopBtn = page.locator('button.stop-btn-active').first();
-            if (await stopBtn.count() > 0) {
-                await stopBtn.click();
-                await page.clock.runFor(100);
-            }
-        } else {
-            check(!(await isRecordingActive(page)), `${pageName}: Scenario 8&11 - Manual mode auto-stops at 5.0s without speech (precedes 20s)`);
-            check(await hasStopMessage(page, 'No speech detected within 5 seconds.'), `${pageName}: Scenario 8&11 - Displays exact 5s stop-reason message in Manual mode`);
+        check(await isRecordingActive(page), `${pageName}: Scenario 8&11 - Manual mode continues past 5.0s without speech`);
+        check(!(await hasStopMessage(page, 'No speech detected within 5 seconds.')), `${pageName}: Scenario 8&11 - No 5s stop-reason message in Manual mode`);
+        const stopBtn = page.locator('button.stop-btn-active').first();
+        if (await stopBtn.count() > 0) {
+            await stopBtn.click();
+            await page.clock.runFor(100);
         }
 
         // --- Scenario 7 & 9: Manual does NOT auto-stop on silence; stops at 20s absolute upper limit ---

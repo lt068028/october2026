@@ -2583,6 +2583,9 @@ function practice21UpdateRetryWrap(view) {
     const actions = controls?.querySelector('.recording-actions');
     const feedback = view.correctionBox;
     const label = view.corrTextSpan;
+    const notices = Array.from(
+        resultSpan.querySelectorAll(':scope > .lesson2-recording-notice')
+    );
     const hasFire =
         Boolean(label.querySelector('.p21-retry-fire'))
         || Boolean(resultSpan.querySelector('.p21-feedback-transcript-group > .p21-retry-fire'));
@@ -2614,7 +2617,7 @@ function practice21UpdateRetryWrap(view) {
         group.className = 'p21-feedback-transcript-group';
 
         let nodes = Array.from(resultSpan.childNodes).filter(
-            child => !child.matches?.('.play-recording-btn')
+            child => !child.matches?.('.play-recording-btn, .lesson2-recording-notice')
         );
         const last = nodes.at(-1);
         if (last?.nodeType === Node.TEXT_NODE && last.textContent === ' ') {
@@ -2627,11 +2630,11 @@ function practice21UpdateRetryWrap(view) {
         group.append(fire, transcript);
 
         const recordedPlayback = resultSpan.querySelector('.play-recording-btn');
-        resultSpan.replaceChildren(group, label);
+        resultSpan.replaceChildren(...notices, group, label);
         if (recordedPlayback) resultSpan.appendChild(recordedPlayback);
     } else {
         const recordedPlayback = resultSpan.querySelector('.play-recording-btn');
-        const ordered = [existingGroup, label, recordedPlayback].filter(Boolean);
+        const ordered = [...notices, existingGroup, label, recordedPlayback].filter(Boolean);
         const current = Array.from(resultSpan.children);
         if (current.length !== ordered.length || current.some((el, i) => el !== ordered[i])) {
             resultSpan.replaceChildren(...ordered);
