@@ -2641,7 +2641,7 @@ async function runPageCheck(browser, port, pageFile) {
     check(contentChecks.d15Ok && contentChecks.d15NoNa && contentChecks.d15OldRejected, 'P5.1 Dr1-5 accepts すてきなまち and rejects missing な or old きれいなまち');
     check(contentChecks.d25qOk && contentChecks.d25yOk && contentChecks.d25yNaRejected && contentChecks.d25nOk, 'P5.1 Dr2-5 accepts すてき predicate forms and rejects すてきなです');
     check(contentChecks.ex1TipCount === 3 && contentChecks.ex2TipCount === 3, 'P5.1 Ex1 has 3 grammar tooltips and Ex2 has 3 grammar tooltips');
-    check(contentChecks.ex3Tip === 'Although いい is commonly used today, its formal form is よい and its negative form has to be based on よい: よくない.', 'P5.1 Ex3 よ has exact specified tooltip');
+    check(contentChecks.ex3Tip === 'Although いい is more commonly used today, its formal base form is よい, which gives the negative form よくない.', 'P5.1 Ex3 よ has exact specified tooltip');
     check(contentChecks.kakkoiiTip.includes('handsome'), 'P5.1 かっこいい tooltip uses handsome');
     check(!contentChecks.ex5Text.includes('それとも') && contentChecks.ex5Text.includes('やすいですか') && contentChecks.ex5Text.includes('たかいですか'), 'P5.1 Ex5 uses やすいですか。たかいですか。 without それとも');
     check(contentChecks.dr5QTexts.every(t => !t.includes('それとも')), 'P5.1 Dr5-1..4 questions omit それとも');

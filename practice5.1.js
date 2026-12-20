@@ -1646,7 +1646,7 @@ function exampleModelHTML(r) {
         return escape(text).replace('いい', '<strong class="grammar-highlight">いい</strong>');
     }
     if (kind === 'ex3-yo') {
-        const yoTip = 'Although いい is commonly used today, its formal form is よい and its negative form has to be based on よい: よくない.';
+        const yoTip = 'Although いい is more commonly used today, its formal base form is よい, which gives the negative form よくない.';
         return escape(text).replace('よくない', `<strong class="grammar-highlight">${tipSpan('<span class="p51-na-highlight">よ</span>', yoTip)}</strong><strong class="degree-negative">くない</strong>`);
     }
     if (kind === 'ex4-nasakenai') {
