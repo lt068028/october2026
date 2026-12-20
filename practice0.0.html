@@ -291,6 +291,62 @@
         body[data-practice="0.0"] #drill4 > .example-box::before { content: "Example 4"; }
         body[data-practice="0.0"] #drill5 > .example-box::before { content: "Example 5"; }
         body[data-practice="0.0"] #drill6 > .example-box::before { content: "Example 6"; }
+        body[data-practice="0.0"] #drill7 > .example-box::before { content: "Example 7"; }
+        body[data-practice="0.0"] #drill8 > .example-box::before { content: "Example 8"; }
+        body[data-practice="0.0"] #drill9 > .example-box::before { content: "Example 9"; }
+        body[data-practice="0.0"] #drill10 > .example-box::before { content: "Example 10"; }
+
+        /* P5.3 template controls scoped to P0.0. */
+        body[data-practice="0.0"] .p00-tense-select {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-left: 8px;
+            padding: 2px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary, rgba(127, 127, 127, 0.08));
+            vertical-align: middle;
+        }
+        body[data-practice="0.0"] .p00-tense-btn {
+            appearance: none;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.78em;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 3px 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        body[data-practice="0.0"] .p00-tense-btn[aria-pressed="true"] {
+            background: var(--accent-primary, #1f6feb);
+            color: #ffffff;
+            border-color: var(--accent-primary, #1f6feb);
+        }
+        body[data-practice="0.0"] .p00-tense-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        body[data-practice="0.0"] .p00-p53-select {
+            width: auto;
+            min-width: 112px;
+            max-width: 100%;
+            margin-right: 4px;
+        }
+        body[data-practice="0.0"] .p00-p53-note {
+            display: inline-block;
+            font-weight: 600;
+            line-height: 1.45;
+            white-space: normal;
+        }
+        body[data-practice="0.0"] .p00-ex-tense-pair {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
 
         /* P9.6-ported Ex/Dr 5 & 6 styles scoped to P0.0. */
         body[data-practice="0.0"] .p81-model:has(.p96-ex3-model-line) {
