@@ -303,7 +303,9 @@
             gap: 2px;
             margin-left: 8px;
             padding: 2px;
-            border-radius: 6px;
+            min-height: 34px;
+            box-sizing: border-box;
+            border-radius: 8px;
             border: 1px solid var(--border-color);
             background: var(--bg-secondary, rgba(127, 127, 127, 0.08));
             vertical-align: middle;
@@ -311,13 +313,14 @@
         body[data-practice="0.0"] .p00-tense-btn {
             appearance: none;
             border: 1px solid transparent;
-            border-radius: 4px;
+            border-radius: 6px;
             background: transparent;
             color: var(--text-secondary);
-            font-size: 0.78em;
+            font-size: 0.82rem;
             font-weight: 700;
             line-height: 1.2;
-            padding: 3px 8px;
+            padding: 4px 10px;
+            min-height: 28px;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -334,7 +337,23 @@
             width: auto;
             min-width: 112px;
             max-width: 100%;
+            min-height: 34px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            line-height: 1.2;
             margin-right: 4px;
+            vertical-align: middle;
+        }
+        body[data-practice="0.0"] #drill7 .drill-cue-cell {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+        }
+        body[data-practice="0.0"] #drill7 .p00-p53-select {
+            margin-left: 0;
         }
         body[data-practice="0.0"] .p00-p53-note {
             display: inline-block;

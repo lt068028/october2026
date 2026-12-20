@@ -166,6 +166,9 @@ W('mumei','無名','むめい','mumei','unknown','むめい');
 W('mondai','問題','もんだい','mondai','problem','もんだい');
 W('kantan','簡単','かんたん','kantan','easy','かんたん');
 W('muzukashii','難しい','むずかしい','muzukashii','difficult','むずかしい');
+W('douga','動画','どうが','dōga','video','どうが');
+W('omoshiroi','おもしろい','おもしろい','omoshiroi','interesting; funny');
+W('tsumaranai','つまらない','つまらない','tsumaranai','boring');
 const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
 const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
 STTDisplay.register('飲みました','のみました');
@@ -470,8 +473,8 @@ const sections=[
   instruction:'Select a degree adverb and Present or Past to describe how you feel.',
   copyFocus:'Degree adverb select with Present/Past tense',
   examples:[
-   {id:'p00-ex8-1',p53Ex:'dr8',tense:'present',cueIds:['ima','sabishii'],cueSelectLabel:'Select（程度副詞6種）',model:'今、寂しいです。'},
-   {id:'p00-ex8-2',p53Ex:'dr8',tense:'past',cueIds:['sonotoki','sabishii'],cueSelectLabel:'Select（程度副詞6種）',model:'その時、寂しかったです。'}
+   {id:'p00-ex8-1',p53Ex:'dr8-fixed',tense:'present',cueIds:['ima','sugoku','sabishii'],model:'今、すごく寂しいです。'},
+   {id:'p00-ex8-2',p53Ex:'dr8-fixed',tense:'past',cueIds:['sonotoki','zenzen','sabishii'],model:'その時、ぜんぜん寂しくなかったです。'}
   ],
   cards:[
    [
@@ -480,33 +483,36 @@ const sections=[
   ]
  },
  {
-  title:'Drill 9: Modifying Nouns with Adjectives (Present / Past)',
-  instruction:'Ask what kind of room it is and answer by selecting an adjective.',
-  copyFocus:'Noun-modifying adjective select with Present/Past tense',
+  title:'Drill 9: Modifying Nouns with Adjectives',
+  instruction:'Use the adjective and noun cues to describe each picture.',
+  copyFocus:'Noun-modifying adjectives (Present)',
   examples:[
-   {id:'p00-ex9-q',p53Ex:'dr9-q',kind:'Q',qa:'question',cueIds:['sore','donna','e'],presentModel:'それは、どんな絵ですか。',pastModel:'それは、どんな絵でしたか。'},
-   {id:'p00-ex9-a',p53Ex:'dr9-a',kind:'A',qa:'answer',cueChoices:['あかるい / え','あかい / え'],presentModel:'明るい絵です。',presentAlt:'赤い絵です。',pastModel:'明るい絵でした。',pastAlt:'赤い絵でした。'}
+   {id:'p00-ex9-1',p53Ex:'dr9-fixed',tense:'present',cueIds:['akarui','e'],model:'明るい絵です。'},
+   {id:'p00-ex9-2',p53Ex:'dr9-fixed',tense:'present',cueIds:['akai','e'],model:'赤い絵です。'}
   ],
   cards:[
    [
-    {id:'p00-dr9-1-q',cardId:'p00-dr9-1',p53:'dr9-q',kind:'Q',qa:'question',question:true,showTenseSelect:true,cueIds:['sore','donna','heya']},
-    {id:'p00-dr9-1-a',cardId:'p00-dr9-1',p53:'dr9-a',kind:'A',qa:'answer',hasSelect:true,cueIds:[]}
+    {id:'p00-dr9-1-1',cardId:'p00-dr9-1-1',cueIds:['akarui','e'],model:'明るい絵です。',answerRule:{type:'exact',accepted:['明るい絵です。']}},
+    {id:'p00-dr9-1-2',cardId:'p00-dr9-1-2',cueIds:['akai','e'],model:'赤い絵です。',answerRule:{type:'exact',accepted:['赤い絵です。']}}
    ]
   ]
  },
  {
-  title:'Drill 10: Contrastive Y/N Questions (Present / Past)',
-  instruction:'Ask the two-choice question and answer Yes or No in Present or Past.',
-  copyFocus:'Y/N contrastive adjectives with Present/Past tense',
+  title:'Drill 10: Contrastive Y/N Questions',
+  instruction:'Ask the two-choice question and answer Yes or No.',
+  copyFocus:'Y/N contrastive adjectives (Present)',
   examples:[
-   {id:'p00-ex10-q',p53Ex:'dr10-q',kind:'Q',qa:'question',cueIds:['sono_channel','yuumei','mumei'],presentModel:'そのチャンネルは、有名ですか。無名ですか。',pastModel:'そのチャンネルは、有名でしたか。無名でしたか。'},
-   {id:'p00-ex10-y',p53Ex:'dr10-y',kind:'Y',qa:'answer',presentModel:'有名です。無名じゃないです。',pastModel:'有名でした。無名じゃなかったです。'},
-   {id:'p00-ex10-n',p53Ex:'dr10-n',kind:'N',qa:'answer',presentModel:'有名じゃないです。無名です。',pastModel:'有名じゃなかったです。無名でした。'}
+   {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
+   {id:'p00-ex10-y',p53Ex:'dr10-fixed',kind:'Y',qa:'answer',tense:'present',model:'おもしろいです。つまらなくないです。'},
+   {id:'p00-ex10-n',p53Ex:'dr10-fixed',kind:'N',qa:'answer',tense:'present',model:'おもしろくないです。つまらないです。'}
   ],
   cards:[
    [
-    {id:'p00-dr10-1-q',cardId:'p00-dr10-1',p53:'dr10-q',kind:'Q',qa:'question',question:true,showTenseSelect:true,cueIds:['mondai','kantan','muzukashii']},
-    {id:'p00-dr10-1-a',cardId:'p00-dr10-1',p53:'dr10-a',kind:'A',qa:'response',yn:true,cueIds:[]}
+    {id:'p00-dr10-1-q',kind:'Q',qa:'question',question:true,cueIds:['mondai','kantan','muzukashii'],model:'問題は、簡単ですか。難しいですか。',answerRule:{type:'exact',accepted:['問題は、簡単ですか。難しいですか。','問題、簡単ですか。難しいですか。','簡単ですか。難しいですか。']}},
+    {id:'p00-dr10-1-a',kind:'A',qa:'response',cueIds:[],yn:true,unselected:true,responseRules:{
+     yes:{model:'簡単です。難しくないです。',answerRule:{type:'exact',accepted:['簡単です。難しくないです。','はい、簡単です。難しくないです。']}},
+     no:{model:'簡単じゃないです。難しいです。',answerRule:{type:'exact',accepted:['簡単じゃないです。難しいです。','いいえ、簡単じゃないです。難しいです。']}}
+    }}
    ]
   ]
  }
@@ -1736,40 +1742,24 @@ function addExample(root,si){
     row.append(node('span','example-label-title p81-kind',kindText));
    }
    const cue=node('span','p81-example-cue');
-   if(spec.p53Ex==='dr8'){
-    const ids=spec.cueIds||[];
-    const w0=word(ids[0]),w1=word(ids[1]);
-    cue.innerHTML=`${w0} / <span class="target-word">${escape(spec.cueSelectLabel||'Select（程度副詞6種）')}</span> / ${w1}`;
-    cue.insertAdjacentHTML('beforeend',' '+p96TenseBadgeHtml(spec.tense||'present'));
-   }else if(spec.cueChoices){
-    cue.innerHTML=spec.cueChoices.map(c=>`<span class="target-word">${escape(c)}</span>`).join('、');
-   }else if(spec.cueIds?.length){
+   if(spec.cueIds?.length){
     cue.innerHTML=cues({cueIds:spec.cueIds},false);
    }
    const arrow=node('span','p81-arrow');
    arrow.append(createExampleArrowSvg());
-   const speakSrc=spec.model||[spec.presentModel,spec.pastModel].filter(Boolean).join(' ');
+   const speakSrc=spec.model||'';
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(speakSrc,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');
-   const modelText=node('span','p00-model-text p00-ex-tense-pair');
-   const addExLine=(txt,tenseKind)=>{
-    if(!txt)return;
-    const shown=scriptMode==='kanji'?txt:displayKana(txt);
-    const line=node('span','p96-ex3-model-line');
-    line.append(document.createTextNode(shown));
-    if(tenseKind)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(tenseKind));
-    modelText.append(line);
-   };
-   if(spec.model){
-    addExLine(spec.model,null);
-   }else{
-    addExLine(spec.presentModel+(spec.presentAlt?`（別解：${spec.presentAlt}）`:''),'present');
-    addExLine(spec.pastModel+(spec.pastAlt?`（別解：${spec.pastAlt}）`:''),'past');
-   }
-   const translation=createTranslationControl(spec.id,language=>P00_TRANSLATIONS[spec.id]?.[language]||'',true);
-   model.append(modelText,translation);
+   const modelText=node('span','p00-model-text');
+   const shown=scriptMode==='kanji'?spec.model:displayKana(spec.model);
+   const line=node('span','p96-ex3-model-line');
+   line.append(document.createTextNode(shown));
+   if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
+   line.append(createTranslationControl(spec.id,language=>P00_TRANSLATIONS[spec.id]?.[language]||'',true));
+   modelText.append(line);
+   model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
@@ -2165,7 +2155,7 @@ function render(){
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);
  if(r.p53==='dr7'){
-  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);addP53TenseSelect(cue,r);
+  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);const neg=node('span','p96-neg-symbol','⊖');cue.append(neg);addP53TenseSelect(cue,r);
  }else if(r.p53==='dr8'){
   const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:[r.cueIds[0]]},true);
   const w1=node('span','p81-cue-words');w1.innerHTML=cues({cueIds:[r.cueIds[1]]},true);
