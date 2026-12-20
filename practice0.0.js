@@ -73,9 +73,18 @@ const P00_TRANSLATIONS={
  'p00-dr9-1-a:kurai:past':{en:'It was a dark room.',de:'Es war ein dunkles Zimmer.',it:'Era una stanza buia.',fr:'C’était une pièce sombre.',es:'Era una habitación oscura.'},
  'p00-dr9-1-a:kuroi:present':{en:'It is a black room.',de:'Es ist ein schwarzes Zimmer.',it:'È una stanza nera.',fr:'C’est une pièce noire.',es:'Es una habitación negra.'},
  'p00-dr9-1-a:kuroi:past':{en:'It was a black room.',de:'Es war ein schwarzes Zimmer.',it:'Era una stanza nera.',fr:'C’était une pièce noire.',es:'Era una habitación negra.'},
- 'p00-ex10-q':{en:'Is that channel famous or unknown?',de:'Ist dieser Kanal berühmt oder unbekannt?',it:'Quel canale è famoso o sconosciuto?',fr:'Cette chaîne est-elle célèbre ou inconnue ?',es:'¿Ese canal es famoso o desconocido?'},
- 'p00-ex10-y':{en:'It is famous. It is not unknown.',de:'Er ist berühmt. Er ist nicht unbekannt.',it:'È famoso. Non è sconosciuto.',fr:'Elle est célèbre. Elle n’est pas inconnue.',es:'Es famoso. No es desconocido.'},
- 'p00-ex10-n':{en:'It is not famous. It is unknown.',de:'Er ist nicht berühmt. Er ist unbekannt.',it:'Non è famoso. È sconosciuto.',fr:'Elle n’est pas célèbre. Elle est inconnue.',es:'No es famoso. Es desconocido.'},
+ 'p00-ex10-q:present':{en:'Is the video fun or boring?',de:'Ist das Video lustig oder langweilig?',it:'Is the video fun or boring?',fr:'Is the video fun or boring?',es:'Is the video fun or boring?'},
+ 'p00-ex10-q:past':{en:'Was the video fun or boring?',de:'War das Video lustig oder langweilig?',it:'Was the video fun or boring?',fr:'Was the video fun or boring?',es:'Was the video fun or boring?'},
+ 'p00-ex10-a:present:yes':{en:'It is fun. It is not boring.',de:'Es ist lustig. Es ist nicht langweilig.',it:'It is fun. It is not boring.',fr:'It is fun. It is not boring.',es:'It is fun. It is not boring.'},
+ 'p00-ex10-a:present:no':{en:'It is not fun. It is boring.',de:'Es ist nicht lustig. Es ist langweilig.',it:'It is not fun. It is boring.',fr:'It is not fun. It is boring.',es:'It is not fun. It is boring.'},
+ 'p00-ex10-a:past:yes':{en:'It was fun. It was not boring.',de:'Es war lustig. Es war nicht langweilig.',it:'It was fun. It was not boring.',fr:'It was fun. It was not boring.',es:'It was fun. It was not boring.'},
+ 'p00-ex10-a:past:no':{en:'It was not fun. It was boring.',de:'Es war nicht lustig. Es war langweilig.',it:'It was not fun. It was boring.',fr:'It was not fun. It was boring.',es:'It was not fun. It was boring.'},
+ 'p00-dr9-2-q:present':{en:'What kind of bicycle is it?',de:'Was für ein Fahrrad ist das?',it:'What kind of bicycle is it?',fr:'What kind of bicycle is it?',es:'What kind of bicycle is it?'},
+ 'p00-dr9-2-q:past':{en:'What kind of bicycle was it?',de:'Was für ein Fahrrad war das?',it:'What kind of bicycle was it?',fr:'What kind of bicycle was it?',es:'What kind of bicycle was it?'},
+ 'p00-dr9-2-1:present':{en:'It is a black bicycle.',de:'Es ist ein schwarzes Fahrrad.',it:'It is a black bicycle.',fr:'It is a black bicycle.',es:'It is a black bicycle.'},
+ 'p00-dr9-2-1:past':{en:'It was a black bicycle.',de:'Es war ein schwarzes Fahrrad.',it:'It was a black bicycle.',fr:'It was a black bicycle.',es:'It was a black bicycle.'},
+ 'p00-dr9-2-2:present':{en:'It is a light bicycle.',de:'Es ist ein leichtes Fahrrad.',it:'It is a light bicycle.',fr:'It is a light bicycle.',es:'It is a light bicycle.'},
+ 'p00-dr9-2-2:past':{en:'It was a light bicycle.',de:'Es war ein leichtes Fahrrad.',it:'It was a light bicycle.',fr:'It was a light bicycle.',es:'It was a light bicycle.'},
  'p00-dr10-1-q:present':{en:'Is the problem easy or difficult?',de:'Ist das Problem einfach oder schwierig?',it:'Il problema è facile o difficile?',fr:'Le problème est-il facile ou difficile ?',es:'¿El problema es fácil o difícil?'},
  'p00-dr10-1-q:past':{en:'Was the problem easy or difficult?',de:'War das Problem einfach oder schwierig?',it:'Il problema era facile o difficile?',fr:'Le problème était-il facile ou difficile ?',es:'¿El problema era fácil o difícil?'},
  'p00-dr10-1-a:present:yes':{en:'It is easy. It is not difficult.',de:'Es ist einfach. Es ist nicht schwierig.',it:'È facile. Non è difficile.',fr:'C’est facile. Ce n’est pas difficile.',es:'Es fácil. No es difícil.'},
@@ -499,8 +508,9 @@ const sections=[
     {id:'p00-dr9-1-2',cardId:'p00-dr9-1-2',cueIds:['akai','e'],model:'赤い絵です。',answerRule:{type:'exact',accepted:['赤い絵です。']}}
    ],
    [
-    {id:'p00-dr9-2-1',cardId:'p00-dr9-2-1',cueIds:['kuroi','jitensha'],model:'黒い自転車です。',answerRule:{type:'exact',accepted:['黒い自転車です。']}},
-    {id:'p00-dr9-2-2',cardId:'p00-dr9-2-2',cueIds:['karui','jitensha'],model:'軽い自転車です。',answerRule:{type:'exact',accepted:['軽い自転車です。']}}
+    {id:'p00-dr9-2-q',cardId:'p00-dr9-2',kind:'Q',qa:'question',question:true,p53:'dr9-q-bike',showTenseSelect:true,cueIds:['sore','donna','jitensha']},
+    {id:'p00-dr9-2-1',cardId:'p00-dr9-2',kind:'A',qa:'answer',p53:'dr9-a-bike',adj:'kuroi',showTenseSelect:true,cueIds:['kuroi','jitensha']},
+    {id:'p00-dr9-2-2',cardId:'p00-dr9-2',kindSpacer:'A',qa:'answer',p53:'dr9-a-bike',adj:'karui',showTenseSelect:true,cueIds:['karui','jitensha']}
    ]
   ]
  },
@@ -509,19 +519,13 @@ const sections=[
   instruction:'Ask the two-choice question and answer Yes or No.',
   copyFocus:'Y/N contrastive adjectives (Present)',
   examples:[
-   {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
-   {id:'p00-ex10-a',p53Ex:'dr10-fixed',kind:'A',qa:'response',yn:true,tense:'present',responseRules:{
-    yes:{model:'おもしろいです。つまらなくないです。'},
-    no:{model:'おもしろくないです。つまらないです。'}
-   }}
+    {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
+    {id:'p00-ex10-a',p53Ex:'dr10-fixed',kind:'A',qa:'response',yn:true,tense:'present'}
   ],
   cards:[
    [
-    {id:'p00-dr10-1-q',kind:'Q',qa:'question',question:true,cueIds:['mondai','kantan','muzukashii'],model:'問題は、簡単ですか。難しいですか。',answerRule:{type:'exact',accepted:['問題は、簡単ですか。難しいですか。','問題、簡単ですか。難しいですか。','簡単ですか。難しいですか。']}},
-    {id:'p00-dr10-1-a',kind:'A',qa:'response',cueIds:[],yn:true,unselected:true,responseRules:{
-     yes:{model:'簡単です。難しくないです。',answerRule:{type:'exact',accepted:['簡単です。難しくないです。','はい、簡単です。難しくないです。']}},
-     no:{model:'簡単じゃないです。難しいです。',answerRule:{type:'exact',accepted:['簡単じゃないです。難しいです。','いいえ、簡単じゃないです。難しいです。']}}
-    }}
+    {id:'p00-dr10-1-q',cardId:'p00-dr10-1',kind:'Q',qa:'question',question:true,p53:'dr10-q',showTenseSelect:true,cueIds:['mondai','kantan','muzukashii']},
+    {id:'p00-dr10-1-a',cardId:'p00-dr10-1',kind:'A',qa:'response',p53:'dr10-a',showTenseSelect:true,yn:true,unselected:true,cueIds:[]}
    ]
   ]
  }
@@ -724,14 +728,14 @@ function buildP53RowContent(r,style=speechStyle){
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
    :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな自転車だったか？':'どんな自転車か？'}`];
-  return {text,question:true,accepted,translationKey:r.id};
+  return {text,question:true,accepted,translationKey:`${r.id}:${tense}`};
  }
  if(r.p53==='dr9-a-bike'){
   const adj=r.adj==='karui'?'軽い':'黒い';
   const pred=style==='formal'?(past?'自転車でした':'自転車です'):style==='casual'?(past?'自転車だったよ':'自転車だよ'):(past?'自転車だった':'自転車だ');
   const text=`${adj}${pred}。`;
   const accepted=[`${adj}${pred}。`,`それは、${adj}${pred}。`,`それ、${adj}${pred}。`];
-  return {text,question:false,accepted,translationKey:r.id};
+  return {text,question:false,accepted,translationKey:`${r.id}:${tense}`};
  }
  if(r.p53==='dr9-q'){
   const subj=style==='casual'?'それ':'それは';
@@ -1760,6 +1764,42 @@ function addExample(root,si){
  const ex=node('div','example-box example-text-layout p81-example');
  const hasKinds=exSpecs.some(spec=>spec.kind||spec.qa);
  exSpecs.forEach(spec=>{
+  if(spec.p53Ex==='dr10-fixed'){
+   const tn=choices.get('tense:p00-ex10')||'present',past=tn==='past';
+   const yn=spec.yn?(choices.get(spec.id)||''):'';
+   const MODELS={q:['動画は、おもしろいですか。つまらないですか。','動画は、おもしろかったですか。つまらなかったですか。'],yes:['おもしろいです。つまらなくないです。','おもしろかったです。つまらなくなかったです。'],no:['おもしろくないです。つまらないです。','おもしろくなかったです。つまらなかったです。']};
+   const modelStr=spec.yn?(yn?MODELS[yn][past?1:0]:''):MODELS.q[past?1:0];
+   const row=node('div','p81-example-row p51-has-kind');
+   row.append(node('span','example-label-title p81-kind',spec.kind+':'));
+   const cue=node('span','p81-example-cue');
+   if(spec.cueIds?.length)cue.innerHTML=cues({cueIds:spec.cueIds},false);
+   if(spec.yn){
+    for(const value of ['yes','no']){
+     const label=value==='yes'?'Affirmative response':'Negative response';
+     const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback();choices.set(spec.id,value);render();},'');
+     choose.classList.add('answer-choice');choose.dataset.answer=value;choose.setAttribute('aria-label',label);choose.setAttribute('aria-pressed',String(yn===value));cue.append(choose);
+    }
+   }else{
+    addP53TenseSelect(cue,{showTenseSelect:true,cardId:'p00-ex10'});
+   }
+   const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
+   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
+   const listen=button(icon,()=>{if(session||preparing||!modelStr)return;if(activeExButton===listen){stopPlayback();return;}speak(modelStr,listen);},'Listen to the model sentence.');
+   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+   if(!modelStr)listen.disabled=true;
+   const model=node('span','p81-model');const modelText=node('span','p00-model-text');
+   if(modelStr){
+    const line=node('span','p96-ex3-model-line');
+    line.append(document.createTextNode(scriptMode==='kanji'?modelStr:displayKana(modelStr)));
+    line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(tn));
+    const tKey=spec.yn?`${spec.id}:${tn}:${yn}`:`${spec.id}:${tn}`;
+    line.append(createTranslationControl(tKey,language=>P00_TRANSLATIONS[tKey]?.[language]||'',true));
+    modelText.append(line);
+   }
+   model.append(modelText);
+   row.append(cue,arrow,listen,model);ex.append(row);
+   return;
+  }
   if(spec.p53Ex){
    const row=node('div','p81-example-row'+(hasKinds?' p51-has-kind':' p81-no-kind'));
    if(hasKinds){
