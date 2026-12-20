@@ -3707,7 +3707,7 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
     .site-scale.practice81-page .p81-card .p81-table .p81-controls { grid-column: 2; }
     .site-scale.practice81-page .p81-card .p81-table .prompt-label { grid-column: 2; }
     .practice81-page .recording-controls > .recording-result { flex-basis: 100%; text-align: left; }
-    .practice81-page #drill5 .recording-controls > .recording-result { flex-basis: 0; text-align: right; }
+    .practice81-page[data-practice="8.1"] #drill5 .recording-controls > .recording-result { flex-basis: 0; text-align: right; }
     .practice81-page .p81-degree-scale { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 12px; }
 }
 .practice81-page .correction-box:not([hidden]) { display: block; }
@@ -3915,12 +3915,12 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
     font-family: 'Lato', sans-serif;
 }
 /* D5 buttons already live in the cue flex row; this separate cell is feedback. */
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .prompt-label,
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-table td.prompt-label { padding-right: 0; }
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-table td.p81-controls { padding-left: 0; }
-.site-scale.practice81-page:not(.practice96-page) #drill5 .p81-select { margin-right: 0; }
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table .prompt-label,
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-table td.prompt-label { padding-right: 0; }
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-table td.p81-controls { padding-left: 0; }
+.site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-select { margin-right: 0; }
 
 /* Keep Japanese cue starts aligned within each Practice 8.1 comparison pair. */
 .practice81-page .p81-card .prompt-label:has(> .p81-cue-body) > .p81-kind { display: inline-block; width: var(--p81-kind-width,max-content); white-space: nowrap; }
@@ -3945,9 +3945,9 @@ body[data-practice="2.3"] .tooltip-tip { position: fixed; left: 12px; top: 12px;
 
 
 @media(max-width:600px) {
- .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
- .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .prompt-label,
- .site-scale.practice81-page:not(.practice96-page) #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
+ .site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table { grid-template-columns: minmax(0,1fr); }
+ .site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table .prompt-label,
+ .site-scale.practice81-page[data-practice="8.1"] #drill5 .p81-card .p81-table .p81-controls { grid-column: 1; }
 }
 
 /* Practice 8.1: make each disabled row control visibly and consistently locked, even inside selection-help-wrap. */
