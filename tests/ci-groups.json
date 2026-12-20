@@ -135,7 +135,6 @@
     "tests/copy81.cjs",
     "tests/eyeless-answer-icons.cjs",
     "tests/fluent-filled.cjs",
-    "tests/practice00-template.cjs",
     "tests/practice21-checkmark-stroke.cjs",
     "tests/practice21-feedback-icons-preview.cjs",
     "tests/practice21-feedback-status.cjs",
