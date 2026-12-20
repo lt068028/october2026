@@ -666,8 +666,9 @@ function cues(r,isDrill=false){
   const sep=r.compactSep?'/':' / ';
   const negIdx=r.negCueLast?ids.length-1:(Number.isInteger(r.negCueIndex)?r.negCueIndex:-1);
   const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
-  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(sep);
-  return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(hintMode==='paren'?'':sep);
+  const joinCues=(arr,j)=>r.id==='p00-ex6-q'?'<span class="p96-ex3-cue-line">'+arr.slice(0,3).join(j)+'</span><span class="p96-ex3-cue-line">'+arr.slice(3).join(j)+'</span>':arr.join(j);
+  if(isDrill&&englishCues)return joinCues(ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)),sep);
+  return joinCues(ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}),hintMode==='paren'?'':sep);
  }
  if(r.negCueAnswer){
   if(speechStyle==='formal')ids=['iie',r.adj];
@@ -1765,15 +1766,41 @@ function measureDrinkGrid(){
  for(const t of tables)t.dataset.p51Dr6Layout=layout;
 }
 window.addEventListener('resize',scheduleDrinkGridMeasure);
+function addDegreeScale(root){
+ const scale=node('div','p81-degree-scale');
+ scale.setAttribute('aria-label','Degree guide: strong affirmative to negative forms');
+ const groups=[
+  ['sugoku','＋＋＋','positive'],
+  ['totemo','＋＋＋','positive'],
+  ['maamaa','＋＋','positive'],
+  ['chotto','＋','positive'],
+  ['amari','−','negative'],
+  ['zenzen','−−−','negative']
+ ];
+ groups.forEach(([id,marks,sign])=>{
+  const point=node('div','p81-degree-point degree-'+sign);
+  const mark=node('span','p81-degree-marks',marks);
+  mark.setAttribute('aria-hidden','true');
+  const label=node('span','p81-degree-label');
+  if(id==='amari'||id==='zenzen'){
+   label.innerHTML=word(id)+'<strong class="degree-negative">〜ない</strong>';
+  }else{
+   label.innerHTML=word(id);
+  }
+  point.append(mark,label);
+  scale.append(point);
+ });
+ root.append(scale);
+}
 function render(){
  translationControls.clear();
  createTranslationControl.sequence=0;
  updateUnlearnedLexicon();
  const root=$('drill1Container');views.clear();
  const frag=document.createDocumentFragment();
- sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
+ sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);if(si===3){group.append(panel);addDegreeScale(group);addExample(group,si);}else{addExample(group,si);group.append(panel);}
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
- rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);if(r.p96&&r.p96Group==='dr3'&&r.tense){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
+ rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);if(r.p96&&r.p96Group==='dr3'&&r.tense&&!String(r.id).startsWith('p00-dr6-')){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();measureDrinkGrid();renderEnglishCuePanel();sync();
