@@ -169,6 +169,8 @@ W('muzukashii','難しい','むずかしい','muzukashii','difficult','むずか
 W('douga','動画','どうが','dōga','video','どうが');
 W('omoshiroi','おもしろい','おもしろい','omoshiroi','interesting; funny');
 W('tsumaranai','つまらない','つまらない','tsumaranai','boring');
+W('jitensha','自転車','じてんしゃ','jitensha','bicycle','じてんしゃ');
+W('karui','軽い','かるい','karui','light','かるい');
 const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
 const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
 STTDisplay.register('飲みました','のみました');
