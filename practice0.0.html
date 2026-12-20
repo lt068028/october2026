@@ -337,22 +337,20 @@
             width: auto;
             min-width: 112px;
             max-width: 100%;
-            min-height: 34px;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            line-height: 1.2;
+            text-align: left;
             margin-right: 4px;
             vertical-align: middle;
         }
-        body[data-practice="0.0"] #drill7 .drill-cue-cell {
+        body[data-practice="0.0"] #drill7 .drill-cue-cell,
+        body[data-practice="0.0"] #drill8 .drill-cue-cell {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: center;
             justify-content: flex-start;
             gap: 6px;
         }
-        body[data-practice="0.0"] #drill7 .p00-p53-select {
+        body[data-practice="0.0"] #drill7 .p00-p53-select,
+        body[data-practice="0.0"] #drill8 .p00-p53-select {
             margin-left: 0;
         }
         body[data-practice="0.0"] .p00-p53-note {

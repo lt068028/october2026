@@ -487,13 +487,18 @@ const sections=[
   instruction:'Use the adjective and noun cues to describe each picture.',
   copyFocus:'Noun-modifying adjectives (Present)',
   examples:[
-   {id:'p00-ex9-1',p53Ex:'dr9-fixed',tense:'present',cueIds:['akarui','e'],model:'明るい絵です。'},
-   {id:'p00-ex9-2',p53Ex:'dr9-fixed',tense:'present',cueIds:['akai','e'],model:'赤い絵です。'}
+   {id:'p00-ex9-q',p53Ex:'dr9-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['sore','donna','e'],model:'それは、どんな絵ですか。'},
+   {id:'p00-ex9-1',p53Ex:'dr9-fixed',kind:'A',qa:'answer',tense:'present',cueIds:['akarui','e'],model:'明るい絵です。'},
+   {id:'p00-ex9-2',p53Ex:'dr9-fixed',kind:'',qa:'answer',tense:'present',cueIds:['akai','e'],model:'赤い絵です。'}
   ],
   cards:[
    [
     {id:'p00-dr9-1-1',cardId:'p00-dr9-1-1',cueIds:['akarui','e'],model:'明るい絵です。',answerRule:{type:'exact',accepted:['明るい絵です。']}},
     {id:'p00-dr9-1-2',cardId:'p00-dr9-1-2',cueIds:['akai','e'],model:'赤い絵です。',answerRule:{type:'exact',accepted:['赤い絵です。']}}
+   ],
+   [
+    {id:'p00-dr9-2-1',cardId:'p00-dr9-2-1',cueIds:['kuroi','jitensha'],model:'黒い自転車です。',answerRule:{type:'exact',accepted:['黒い自転車です。']}},
+    {id:'p00-dr9-2-2',cardId:'p00-dr9-2-2',cueIds:['karui','jitensha'],model:'軽い自転車です。',answerRule:{type:'exact',accepted:['軽い自転車です。']}}
    ]
   ]
  },
@@ -503,8 +508,10 @@ const sections=[
   copyFocus:'Y/N contrastive adjectives (Present)',
   examples:[
    {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
-   {id:'p00-ex10-y',p53Ex:'dr10-fixed',kind:'Y',qa:'answer',tense:'present',model:'おもしろいです。つまらなくないです。'},
-   {id:'p00-ex10-n',p53Ex:'dr10-fixed',kind:'N',qa:'answer',tense:'present',model:'おもしろくないです。つまらないです。'}
+   {id:'p00-ex10-a',p53Ex:'dr10-fixed',kind:'A',qa:'response',yn:true,tense:'present',responseRules:{
+    yes:{model:'おもしろいです。つまらなくないです。'},
+    no:{model:'おもしろくないです。つまらないです。'}
+   }}
   ],
   cards:[
    [
@@ -1897,7 +1904,7 @@ function addP53Select(cueCell,r){
  if(r.p53==='dr7'){
   for(const id of ['atsui','atatakai']){
    const w=words[id];
-   const lbl=englishCues?`${w.english}⊖`:`${scriptMode==='kanji'?w.cue:w.hira}⊖`;
+   const lbl=englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira);
    const opt=node('option','',lbl);
    opt.value=id;
    select.append(opt);
