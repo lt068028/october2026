@@ -1247,7 +1247,7 @@ window.DrillAudio = (() => {
         },
         // Ordinary grammar rows: keep both labels throughout a single relay.
         // The toggle is sampled by the recorder, never by this running sequence.
-        playRelay({ recordButton, result, speak, url, keepButtons = false }) {
+        playRelay({ recordButton, result, speak, url, keepButtons = false, onStart, onEnd }) {
             const tipToken = window.DrillTooltips?.beginAudioAction?.();
             adapter?.stop?.();
             let row = recordButton?.parentElement;
@@ -1258,8 +1258,9 @@ window.DrillAudio = (() => {
                 button => button.dataset.audioRole === 'listen' || button.textContent.trim().startsWith('🔊きく')
             );
             const own = result?.querySelector?.('.play-recording-btn, .recorded-play-button');
+            const skipDefaultButtons = keepButtons || typeof onStart === 'function';
             const current = {
-                buttons: keepButtons ? [] : [listen, own].filter(Boolean).map(button => ({
+                buttons: skipDefaultButtons ? [] : [listen, own].filter(Boolean).map(button => ({
                     button, nodes: [...button.childNodes], disabled: button.disabled
                 }))
             };
@@ -1268,9 +1269,16 @@ window.DrillAudio = (() => {
                 button.textContent = 'Playing...';
                 button.disabled = true;
             });
+            try { onStart?.(); } catch (_) {}
+            let ended = false;
             const finish = () => {
+                if (ended) return;
+                ended = true;
                 window.DrillTooltips?.endAudioAction?.(tipToken);
-                if (relay === current) adapter?.stop?.();
+                if (relay === current) {
+                    adapter?.stop?.();
+                    try { onEnd?.(); } catch (_) {}
+                }
             };
             try {
                 speak(() => {
