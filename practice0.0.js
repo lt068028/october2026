@@ -62,7 +62,7 @@ const P00_TRANSLATIONS={
  'p00-dr7-1:present':{en:'April is not warm.',de:'Der April ist nicht warm.',it:'Aprile non è caldo.',fr:'Avril n’est pas doux.',es:'Abril no es cálido.'},
  'p00-dr7-1:past':{en:'April was not warm.',de:'Der April war nicht warm.',it:'Aprile non era caldo.',fr:'Avril n’était pas doux.',es:'Abril no fue cálido.'},
  'p00-ex8-1':{en:'I am really lonely now.',de:'Ich bin jetzt richtig einsam.',it:'Ora mi sento davvero solo.',fr:'Je me sens vraiment seul maintenant.',es:'Ahora me siento muy solo.'},
- 'p00-ex8-2':{en:'I was not lonely at all at that time.',de:'Damals war ich überhaupt nicht einsam.',it:'Allora non mi sentivo affatto solo.',fr:'À ce moment-là, je ne me sentais pas seul du tout.',es:'En ese momento no me sentía solo en absoluto.'},
+ 'p00-ex8-2':{en:'I was not lonely.',de:'Ich war nicht einsam.',it:'Non ero solo.',fr:'Je n’étais pas seul.',es:'No estaba solo.'},
  'p00-dr8-1:present':{en:'I am having fun now.',de:'Ich habe jetzt Spaß.',it:'Ora mi sto divertendo.',fr:'Je m’amuse maintenant.',es:'Ahora me divierto.'},
  'p00-dr8-1:past':{en:'I was having fun at that time.',de:'Damals hatte ich Spaß.',it:'Allora mi sono divertito.',fr:'À ce moment-là, je me suis amusé.',es:'En ese momento me divertí.'},
  'p00-ex9-q':{en:'What kind of picture is that?',de:'Was für ein Bild ist das?',it:'Che tipo di quadro è quello?',fr:'Quel genre de tableau est-ce ?',es:'¿Qué tipo de cuadro es ese?'},
@@ -476,7 +476,7 @@ const sections=[
   copyFocus:'Degree adverb select with Present/Past tense',
   examples:[
    {id:'p00-ex8-1',p53Ex:'dr8-fixed',tense:'present',cueIds:['ima','sugoku','sabishii'],model:'今、すごく寂しいです。'},
-   {id:'p00-ex8-2',p53Ex:'dr8-fixed',tense:'past',cueIds:['sonotoki','zenzen','sabishii'],model:'その時、ぜんぜん寂しくなかったです。'}
+   {id:'p00-ex8-2',p53Ex:'dr8-fixed',tense:'past',cueIds:['sonotoki','zenzen','sabishii'],model:'寂しくなかったです。'}
   ],
   cards:[
    [
