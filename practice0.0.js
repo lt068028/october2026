@@ -1764,7 +1764,7 @@ function addExample(root,si){
    const cue=node('span','p81-example-cue');
    if(spec.cueIds?.length)cue.innerHTML=cues({cueIds:spec.cueIds},false);
    if(spec.answer)cue.append(window.AnswerIcons.create(spec.answer,true));
-   const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
+   const arrow=node('span','p81-arrow');if(!spec.answer)arrow.append(createExampleArrowSvg());
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
