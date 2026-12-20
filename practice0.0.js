@@ -73,12 +73,9 @@ const P00_TRANSLATIONS={
  'p00-dr9-1-a:kurai:past':{en:'It was a dark room.',de:'Es war ein dunkles Zimmer.',it:'Era una stanza buia.',fr:'C’était une pièce sombre.',es:'Era una habitación oscura.'},
  'p00-dr9-1-a:kuroi:present':{en:'It is a black room.',de:'Es ist ein schwarzes Zimmer.',it:'È una stanza nera.',fr:'C’est une pièce noire.',es:'Es una habitación negra.'},
  'p00-dr9-1-a:kuroi:past':{en:'It was a black room.',de:'Es war ein schwarzes Zimmer.',it:'Era una stanza nera.',fr:'C’était une pièce noire.',es:'Era una habitación negra.'},
- 'p00-ex10-q:present':{en:'Is the video fun or boring?',de:'Ist das Video lustig oder langweilig?',it:'Is the video fun or boring?',fr:'Is the video fun or boring?',es:'Is the video fun or boring?'},
- 'p00-ex10-q:past':{en:'Was the video fun or boring?',de:'War das Video lustig oder langweilig?',it:'Was the video fun or boring?',fr:'Was the video fun or boring?',es:'Was the video fun or boring?'},
- 'p00-ex10-a:present:yes':{en:'It is fun. It is not boring.',de:'Es ist lustig. Es ist nicht langweilig.',it:'It is fun. It is not boring.',fr:'It is fun. It is not boring.',es:'It is fun. It is not boring.'},
- 'p00-ex10-a:present:no':{en:'It is not fun. It is boring.',de:'Es ist nicht lustig. Es ist langweilig.',it:'It is not fun. It is boring.',fr:'It is not fun. It is boring.',es:'It is not fun. It is boring.'},
- 'p00-ex10-a:past:yes':{en:'It was fun. It was not boring.',de:'Es war lustig. Es war nicht langweilig.',it:'It was fun. It was not boring.',fr:'It was fun. It was not boring.',es:'It was fun. It was not boring.'},
- 'p00-ex10-a:past:no':{en:'It was not fun. It was boring.',de:'Es war nicht lustig. Es war langweilig.',it:'It was not fun. It was boring.',fr:'It was not fun. It was boring.',es:'It was not fun. It was boring.'},
+ 'p00-ex10-q':{en:'Is the video fun or boring?',de:'Ist das Video lustig oder langweilig?',it:'Is the video fun or boring?',fr:'Is the video fun or boring?',es:'Is the video fun or boring?'},
+ 'p00-ex10-y':{en:'It is fun. It is not boring.',de:'Es ist lustig. Es ist nicht langweilig.',it:'It is fun. It is not boring.',fr:'It is fun. It is not boring.',es:'It is fun. It is not boring.'},
+ 'p00-ex10-n':{en:'It is not fun. It is boring.',de:'Es ist nicht lustig. Es ist langweilig.',it:'It is not fun. It is boring.',fr:'It is not fun. It is boring.',es:'It is not fun. It is boring.'},
  'p00-dr9-2-q:present':{en:'What kind of bicycle is it?',de:'Was für ein Fahrrad ist das?',it:'What kind of bicycle is it?',fr:'What kind of bicycle is it?',es:'What kind of bicycle is it?'},
  'p00-dr9-2-q:past':{en:'What kind of bicycle was it?',de:'Was für ein Fahrrad war das?',it:'What kind of bicycle was it?',fr:'What kind of bicycle was it?',es:'What kind of bicycle was it?'},
  'p00-dr9-2-1:present':{en:'It is a black bicycle.',de:'Es ist ein schwarzes Fahrrad.',it:'It is a black bicycle.',fr:'It is a black bicycle.',es:'It is a black bicycle.'},
@@ -504,13 +501,9 @@ const sections=[
   ],
   cards:[
    [
-    {id:'p00-dr9-1-1',cardId:'p00-dr9-1-1',cueIds:['akarui','e'],model:'明るい絵です。',answerRule:{type:'exact',accepted:['明るい絵です。']}},
-    {id:'p00-dr9-1-2',cardId:'p00-dr9-1-2',cueIds:['akai','e'],model:'赤い絵です。',answerRule:{type:'exact',accepted:['赤い絵です。']}}
-   ],
-   [
     {id:'p00-dr9-2-q',cardId:'p00-dr9-2',kind:'Q',qa:'question',question:true,p53:'dr9-q-bike',showTenseSelect:true,cueIds:['sore','donna','jitensha']},
-    {id:'p00-dr9-2-1',cardId:'p00-dr9-2',kind:'A',qa:'answer',p53:'dr9-a-bike',adj:'kuroi',showTenseSelect:true,cueIds:['kuroi','jitensha']},
-    {id:'p00-dr9-2-2',cardId:'p00-dr9-2',kindSpacer:'A',qa:'answer',p53:'dr9-a-bike',adj:'karui',showTenseSelect:true,cueIds:['karui','jitensha']}
+    {id:'p00-dr9-2-1',cardId:'p00-dr9-2',kind:'A',qa:'answer',p53:'dr9-a-bike',adj:'kuroi',cueIds:['kuroi','jitensha']},
+    {id:'p00-dr9-2-2',cardId:'p00-dr9-2',kindSpacer:'A',qa:'answer',p53:'dr9-a-bike',adj:'karui',cueIds:['karui','jitensha']}
    ]
   ]
  },
@@ -519,13 +512,14 @@ const sections=[
   instruction:'Ask the two-choice question and answer Yes or No.',
   copyFocus:'Y/N contrastive adjectives (Present)',
   examples:[
-    {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',tense:'present',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
-    {id:'p00-ex10-a',p53Ex:'dr10-fixed',kind:'A',qa:'response',yn:true,tense:'present'}
+    {id:'p00-ex10-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
+   {id:'p00-ex10-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'おもしろいです。つまらなくないです。'},
+   {id:'p00-ex10-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'おもしろくないです。つまらないです。'}
   ],
   cards:[
    [
     {id:'p00-dr10-1-q',cardId:'p00-dr10-1',kind:'Q',qa:'question',question:true,p53:'dr10-q',showTenseSelect:true,cueIds:['mondai','kantan','muzukashii']},
-    {id:'p00-dr10-1-a',cardId:'p00-dr10-1',kind:'A',qa:'response',p53:'dr10-a',showTenseSelect:true,yn:true,unselected:true,cueIds:[]}
+    {id:'p00-dr10-1-a',cardId:'p00-dr10-1',kind:'A',qa:'response',p53:'dr10-a',yn:true,unselected:true,cueIds:[]}
    ]
   ]
  }
@@ -1765,38 +1759,20 @@ function addExample(root,si){
  const hasKinds=exSpecs.some(spec=>spec.kind||spec.qa);
  exSpecs.forEach(spec=>{
   if(spec.p53Ex==='dr10-fixed'){
-   const tn=choices.get('tense:p00-ex10')||'present',past=tn==='past';
-   const yn=spec.yn?(choices.get(spec.id)||''):'';
-   const MODELS={q:['動画は、おもしろいですか。つまらないですか。','動画は、おもしろかったですか。つまらなかったですか。'],yes:['おもしろいです。つまらなくないです。','おもしろかったです。つまらなくなかったです。'],no:['おもしろくないです。つまらないです。','おもしろくなかったです。つまらなかったです。']};
-   const modelStr=spec.yn?(yn?MODELS[yn][past?1:0]:''):MODELS.q[past?1:0];
    const row=node('div','p81-example-row p51-has-kind');
-   row.append(node('span','example-label-title p81-kind',spec.kind+':'));
+   row.append(node('span','example-label-title p81-kind',spec.kind?spec.kind+':':''));
    const cue=node('span','p81-example-cue');
    if(spec.cueIds?.length)cue.innerHTML=cues({cueIds:spec.cueIds},false);
-   if(spec.yn){
-    for(const value of ['yes','no']){
-     const label=value==='yes'?'Affirmative response':'Negative response';
-     const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback();choices.set(spec.id,value);render();},'');
-     choose.classList.add('answer-choice');choose.dataset.answer=value;choose.setAttribute('aria-label',label);choose.setAttribute('aria-pressed',String(yn===value));cue.append(choose);
-    }
-   }else{
-    addP53TenseSelect(cue,{showTenseSelect:true,cardId:'p00-ex10'});
-   }
+   if(spec.answer)cue.append(window.AnswerIcons.create(spec.answer,true));
    const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
-   const listen=button(icon,()=>{if(session||preparing||!modelStr)return;if(activeExButton===listen){stopPlayback();return;}speak(modelStr,listen);},'Listen to the model sentence.');
+   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
-   if(!modelStr)listen.disabled=true;
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
-   if(modelStr){
-    const line=node('span','p96-ex3-model-line');
-    line.append(document.createTextNode(scriptMode==='kanji'?modelStr:displayKana(modelStr)));
-    line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(tn));
-    const tKey=spec.yn?`${spec.id}:${tn}:${yn}`:`${spec.id}:${tn}`;
-    line.append(createTranslationControl(tKey,language=>P00_TRANSLATIONS[tKey]?.[language]||'',true));
-    modelText.append(line);
-   }
-   model.append(modelText);
+   const line=node('span','p96-ex3-model-line');
+   line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
+   line.append(createTranslationControl(spec.id,language=>P00_TRANSLATIONS[spec.id]?.[language]||'',true));
+   modelText.append(line);model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
@@ -2189,7 +2165,6 @@ function addDegreeScale(root){
  scale.setAttribute('aria-label','Degree guide: strong affirmative to negative forms');
  const groups=[
   ['sugoku','＋＋＋','positive'],
-  ['totemo','＋＋＋','positive'],
   ['maamaa','＋＋','positive'],
   ['chotto','＋','positive'],
   ['amari','−','negative'],
@@ -2200,7 +2175,9 @@ function addDegreeScale(root){
   const mark=node('span','p81-degree-marks',marks);
   mark.setAttribute('aria-hidden','true');
   const label=node('span','p81-degree-label');
-  if(id==='amari'||id==='zenzen'){
+  if(id==='sugoku'){
+   label.innerHTML=word('sugoku')+'<span class="semantic-punctuation">・</span>'+word('totemo');
+  }else if(id==='amari'||id==='zenzen'){
    label.innerHTML=word(id)+'<strong class="degree-negative">〜ない</strong>';
   }else{
    label.innerHTML=word(id);
