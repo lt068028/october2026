@@ -301,7 +301,7 @@ const mimeTypes = {
         },
         languages: window.audit00.TRANSLATION_LANGUAGES.map(language => language.id)
     }));
-    eq(p00TranslationState.examples.length, 1, 'P0.0 retains its existing Example translation control');
+    eq(p00TranslationState.examples.length, 10, 'P0.0 has Example translation controls for Ex1(1), Ex3(2), and Ex4(7)');
     eq(p00TranslationState.examples.every(example => !example.hidden), true, 'P0.0 Ex translations are initially visible');
     eq(p00TranslationState.examples[0].tooltip, 'This is a test.', 'P0.0 Ex tooltip shows translated text only without language label');
     eq(p00TranslationState.examples[0].icon, 'dictionary', 'P0.0 Example uses Google Material Symbols Dictionary');
@@ -914,6 +914,135 @@ const mimeTypes = {
     await d00Page.evaluate(() => { localStorage.removeItem(window.auditD00.TRANSLATION_STORAGE_KEY); });
     await d00Page.close();
     await sharedLanguageContext.close();
+
+    // -----------------------------------------------------------------
+    // 3. Practice 0.0 Phase 1: P5.1-ported Ex/Dr 3 & 4 verification
+    // -----------------------------------------------------------------
+    const { page: p00P1, errors: p00P1Errors } = await openWithHook(
+        'practice0.0.html',
+        'practice0.0.js',
+        'auditP00P1',
+        '{rowsFor,keyFor,saved,choices,matchesAnswer,evaluateAnswer,entriesFor82}'
+    );
+    const p00P1ConsoleErrors = [];
+    p00P1.on('console', msg => { if (msg.type() === 'error') p00P1ConsoleErrors.push(msg.text()); });
+
+    // Card & example counts
+    eq(await p00P1.locator('#drill1Container section.p81-section').count(), 4, 'P0.0 has 4 drill sections');
+    eq(await p00P1.locator('#drill3 .p81-example-row').count(), 2, 'P0.0 Ex3 has 2 rows (Q/A)');
+    eq(await p00P1.locator('#drill3 .p81-card').count(), 2, 'P0.0 Dr3 has 2 cards');
+    eq(await p00P1.locator('#drill4 .p81-example-row').count(), 7, 'P0.0 Ex4 (P5.1 Ex6) has 7 rows');
+    eq(await p00P1.locator('#drill4 .p81-card').count(), 2, 'P0.0 Dr4 (P5.1 Dr6) has 2 cards');
+
+    // Existing Dr2 Y/N lock regression
+    eq(await p00P1.locator('#drill2 tr[data-row="dr2-1-a"] .drill-record-btn').isDisabled(), true, 'P0.0 Dr2-1-a locked when unselected');
+    await p00P1.locator('#drill2 button.answer-choice[data-response="dr2-1-a"][data-answer="yes"]').click();
+    eq(await p00P1.locator('#drill2 tr[data-row="dr2-1-a"] .drill-record-btn').isDisabled(), false, 'P0.0 Dr2-1-a unlocked after Y choice');
+
+    // Ex3 tooltip, underline, bg, negative color (Light & Dark)
+    const ex3Tip = await p00P1.locator('#drill3 .optional-particle .tooltip-tip').textContent();
+    eq(ex3Tip, 'Although いい is more commonly used today, its formal base form is よい, which gives the negative form よくない.', 'P0.0 Ex3 よ tooltip matches P5.1');
+    eq(await p00P1.locator('#drill3 .optional-particle .p51-na-highlight').count(), 1, 'P0.0 Ex3 よ highlight span exists');
+    eq(await p00P1.locator('#drill3 .degree-negative').count(), 1, 'P0.0 Ex3 くない negative span exists');
+    const ex3Light = await p00P1.locator('#drill3 .optional-particle .tooltip-tip').evaluate(el => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color }));
+    eq(ex3Light.color, 'rgb(255, 255, 255)', 'P0.0 Ex3 tooltip text is white in Light mode');
+    const p00P1Dark = await openWithHook('practice0.0.html', 'practice0.0.js', 'auditP00P1Dark', '{rowsFor}');
+    await p00P1Dark.page.emulateMedia({ colorScheme: 'dark' });
+    await p00P1Dark.page.evaluate(() => document.body.classList.add('dark-mode'));
+    const ex3Dark = await p00P1Dark.page.locator('#drill3 .optional-particle .tooltip-tip').evaluate(el => {
+        el.style.transition = 'none';
+        return { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color };
+    });
+    eq(ex3Dark.color, 'rgb(0, 0, 0)', 'P0.0 Ex3 tooltip text is black in Dark mode');
+    await p00P1Dark.page.close();
+
+    // Dr3: P5.1 yn:false fixed negative answer, no Y/N buttons, style switching & judgment
+    eq(await p00P1.locator('#drill3 .answer-choice').count(), 0, 'P0.0 Dr3 has no Y/N buttons (yn:false)');
+    eq(await p00P1.locator('#drill3 tr[data-row="p00-dr3-1-a"] .drill-record-btn').isDisabled(), false, 'P0.0 Dr3-1-a is immediately recordable');
+    const dr3Formal = await p00P1.evaluate(() => {
+        const st = window.auditP00P1;
+        const a1 = st.rowsFor(2)[0][1];
+        const a2 = st.rowsFor(2)[1][1];
+        return {
+            t1: a1.text,
+            t2: a2.text,
+            ok1: st.matchesAnswer('いいえ、かっこよくないです。', a1),
+            ok2: st.matchesAnswer('いいえ、きもちよくないです。', a2)
+        };
+    });
+    eq(dr3Formal, { t1: 'いいえ、かっこよくないです。', t2: 'いいえ、きもちよくないです。', ok1: true, ok2: true }, 'P0.0 Dr3 Formal fixed negative models and judgment');
+
+    // Ex4 (P5.1 Ex6) exact 7-line text
+    const ex4Models = await p00P1.locator('#drill4 .p81-example-row .p00-model-text').allTextContents();
+    eq(ex4Models, [
+        'きぶんが、すごく、いいです。',
+        'きぶんが、とても、いいです。',
+        'きぶんが、まぁまぁ、いいです。',
+        'きぶんが、ちょっと、いいです。',
+        'きぶんが、あまりよくないです。',
+        'きぶんが、ぜんぜんよくないです。',
+        'きぶんが、わるいです。'
+    ], 'P0.0 Ex4 matches P5.1 Ex6 7 lines verbatim');
+
+    // Dr4 Select lock, 6 drinks, exclusion, restore, tooltip Hover/Display/Off
+    eq(await p00P1.locator('#drill4 tr[data-row="p00-dr4-1"] .drill-record-btn').isDisabled(), true, 'P0.0 Dr4-1 locked when unselected');
+    eq(await p00P1.locator('#drill4 tr[data-row="p00-dr4-2"] .drill-record-btn').isDisabled(), true, 'P0.0 Dr4-2 locked when unselected');
+    const dr4InitialOpts = await p00P1.locator('#drill4 select[data-choice="p00-dr4-1"] option').evaluateAll(els => els.map(e => e.value));
+    eq(dr4InitialOpts, ['', 'ocha', 'koohii', 'koora', 'wain', 'biiru', 'omizu'], 'P0.0 Dr4-1 offers all 6 P5.1 drinks');
+
+    await p00P1.locator('#drill4 select[data-choice="p00-dr4-1"]').selectOption('koohii');
+    await settle(p00P1);
+    eq(await p00P1.locator('#drill4 tr[data-row="p00-dr4-1"] .drill-record-btn').isDisabled(), false, 'P0.0 Dr4-1 unlocked after Select');
+    const dr42OptsAfter = await p00P1.locator('#drill4 select[data-choice="p00-dr4-2"] option').evaluateAll(els => els.map(e => e.value));
+    eq(dr42OptsAfter.includes('koohii'), false, 'P0.0 Dr4-2 excludes koohii selected in Dr4-1');
+    eq(await p00P1.locator('#drill4 .p51-drink-select-slot .tooltip-tip').count(), 1, 'P0.0 Dr4 Hover mode shows tooltip on selected drink');
+
+    // Display mode (paren) & Off mode
+    await p00P1.locator('#hintModeControl button[data-value="paren"]').click();
+    await settle(p00P1);
+    eq(await p00P1.locator('#drill4 .p51-drink-select-slot .vocab-inline').count(), 1, 'P0.0 Dr4 Display mode shows inline vocab');
+    await p00P1.locator('#hintModeControl button[data-value="off"]').click();
+    await settle(p00P1);
+    eq(await p00P1.locator('#drill4 .p51-drink-select-slot .tooltip-tip, #drill4 .p51-drink-select-slot .vocab-inline').count(), 0, 'P0.0 Dr4 Off mode hides drink hint');
+    await p00P1.locator('#hintModeControl button[data-value="hover"]').click();
+    await settle(p00P1);
+
+    // Save result for Dr4-1:koohii and switch speech styles
+    await p00P1.evaluate(() => {
+        const st = window.auditP00P1;
+        const r = st.rowsFor(3)[0][0];
+        st.saved.set(st.keyFor(r), { raw: 'コーヒーが、すごく、すきです。', style: 'formal', judgment: 'accepted', status: 'accepted', answerCandidates: r.answerRule.accepted });
+    });
+    await p00P1.locator('#speechStyleControl button[data-value="informal"]').click();
+    await settle(p00P1);
+    eq(await p00P1.locator('#drill3 tr[data-row="p00-dr3-1-a"] .p51-neg-mark').count(), 1, 'P0.0 Dr3 Informal shows ⊖ mark');
+    eq(await p00P1.evaluate(() => window.auditP00P1.rowsFor(2)[0][1].text), 'かっこよくない。', 'P0.0 Dr3 Informal model');
+    eq(await p00P1.locator('#drill4 select[data-choice="p00-dr4-1"]').inputValue(), 'koohii', 'P0.0 Dr4-1 selection preserved in Informal');
+    await p00P1.locator('#speechStyleControl button[data-value="casual"]').click();
+    await settle(p00P1);
+    eq(await p00P1.evaluate(() => window.auditP00P1.rowsFor(2)[0][1].text), 'ううん、かっこよくないよ。', 'P0.0 Dr3 Casual model');
+    eq(await p00P1.locator('#drill4 select[data-choice="p00-dr4-1"]').inputValue(), 'koohii', 'P0.0 Dr4-1 selection preserved in Casual');
+    const savedRawAfterSwitch = await p00P1.evaluate(() => window.auditP00P1.saved.get('p00-dr4-1:koohii')?.raw);
+    eq(savedRawAfterSwitch, 'コーヒーが、すごく、すきです。', 'P0.0 Dr4-1 saved result preserved across style switch');
+
+    // Deselect restores candidate in Dr4-2
+    await p00P1.locator('#drill4 select[data-choice="p00-dr4-1"]').selectOption('');
+    await settle(p00P1);
+    const dr42OptsRestored = await p00P1.locator('#drill4 select[data-choice="p00-dr4-2"] option').evaluateAll(els => els.map(e => e.value));
+    eq(dr42OptsRestored.includes('koohii'), true, 'P0.0 Dr4-2 restores koohii after Dr4-1 deselected');
+
+    // Responsive check at 600 / 800 / 1440px (no horizontal overflow)
+    for (const width of [600, 800, 1440]) {
+        await p00P1.setViewportSize({ width, height: 900 });
+        await p00P1.evaluate(() => window.dispatchEvent(new Event('resize')));
+        await settle(p00P1);
+        const overflow = await p00P1.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        eq(overflow <= 1, true, `P0.0 no horizontal overflow at ${width}px (got ${overflow}px)`);
+    }
+
+    eq(p00P1Errors, [], 'P0.0 Phase 1 has no pageerror');
+    eq(p00P1ConsoleErrors, [], 'P0.0 Phase 1 has no console error');
+    await p00P1.close();
 
     await browser.close();
     console.log('PASS p00-d00-template', count);

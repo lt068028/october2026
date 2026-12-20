@@ -18,7 +18,32 @@ const P00_TRANSLATIONS={
  'dr2-1-a-yes':{en:'Yes, I have already had some.',de:'Ja, ich habe schon welchen getrunken.',it:'Sì, ne ho già bevuto.',fr:'Oui, j’en ai déjà bu.',es:'Sí, ya he tomado.'},
  'dr2-1-a-no':{en:'No, not yet.',de:'Nein, noch nicht.',it:'No, non ancora.',fr:'Non, pas encore.',es:'No, todavía no.'},
  'dr2-2-q':{en:'Since when have you lived in Vienna?',de:'Seit wann lebst du in Wien?',it:'Da quando vivi a Vienna?',fr:'Depuis quand habites-tu à Vienne ?',es:'¿Desde cuándo vives en Viena?'},
- 'dr2-2-a':{en:'I have lived in Vienna since 2020.',de:'Ich lebe seit 2020 in Wien.',it:'Vivo a Vienna dal 2020.',fr:'J’habite à Vienne depuis 2020.',es:'Vivo en Viena desde 2020.'}
+ 'dr2-2-a':{en:'I have lived in Vienna since 2020.',de:'Ich lebe seit 2020 in Wien.',it:'Vivo a Vienna dal 2020.',fr:'J’habite à Vienne depuis 2020.',es:'Vivo en Viena desde 2020.'},
+ 'p00-ex3-q':{en:'Is the weather good?',de:'Ist das Wetter gut?',it:'Il tempo è bello?',fr:'Fait-il beau ?',es:'¿Hace buen tiempo?'},
+ 'p00-ex3-a':{en:'No, it is not good.',de:'Nein, es ist nicht gut.',it:'No, non è bello.',fr:'Non, il ne fait pas beau.',es:'No, no hace buen tiempo.'},
+ 'p00-dr3-1-q':{en:'Is the teacher cool?',de:'Ist der Lehrer cool?',it:'L’insegnante è in gamba?',fr:'Le professeur est-il cool ?',es:'¿Es genial el profesor?'},
+ 'p00-dr3-1-a':{en:'No, they are not cool.',de:'Nein, er ist nicht cool.',it:'No, non è in gamba.',fr:'Non, il n’est pas cool.',es:'No, no es genial.'},
+ 'p00-dr3-2-q':{en:'Does the bath feel good?',de:'Ist das Bad angenehm?',it:'Il bagno è piacevole?',fr:'Le bain est-il agréable ?',es:'¿Es agradable el baño?'},
+ 'p00-dr3-2-a':{en:'No, it does not feel good.',de:'Nein, es ist nicht angenehm.',it:'No, non è piacevole.',fr:'Non, ce n’est pas agréable.',es:'No, no es agradable.'},
+ 'p00-ex4-1':{en:'I am in a really good mood.',de:'Ich habe richtig gute Laune.',it:'Sono davvero di buon umore.',fr:'Je suis de très bonne humeur.',es:'Estoy de muy buen humor.'},
+ 'p00-ex4-2':{en:'I am in a very good mood.',de:'Ich habe sehr gute Laune.',it:'Sono di ottimo umore.',fr:'Je suis de fort bonne humeur.',es:'Estoy de muy buen humor.'},
+ 'p00-ex4-3':{en:'I am in a fairly good mood.',de:'Ich habe ziemlich gute Laune.',it:'Sono di umore abbastanza buono.',fr:'Je suis d’assez bonne humeur.',es:'Estoy de bastante buen humor.'},
+ 'p00-ex4-4':{en:'I am in a slightly good mood.',de:'Ich habe etwas gute Laune.',it:'Sono di umore un po’ buono.',fr:'Je suis d’humeur un peu bonne.',es:'Estoy de un humor algo bueno.'},
+ 'p00-ex4-5':{en:'I am not in a very good mood.',de:'Ich habe keine besonders gute Laune.',it:'Non sono di umore molto buono.',fr:'Je ne suis pas de très bonne humeur.',es:'No estoy de muy buen humor.'},
+ 'p00-ex4-6':{en:'I am not in a good mood at all.',de:'Ich habe überhaupt keine gute Laune.',it:'Non sono affatto di buon umore.',fr:'Je ne suis pas de bonne humeur du tout.',es:'No estoy de buen humor en absoluto.'},
+ 'p00-ex4-7':{en:'I am in a bad mood.',de:'Ich habe schlechte Laune.',it:'Sono di cattivo umore.',fr:'Je suis de mauvaise humeur.',es:'Estoy de mal humor.'},
+ 'p00-dr4-1:ocha':{en:'I really like tea.',de:'Ich mag Tee sehr gern.',it:'Mi piace moltissimo il tè.',fr:'J’aime vraiment le thé.',es:'Me gusta mucho el té.'},
+ 'p00-dr4-2:ocha':{en:'I fairly like tea.',de:'Ich mag Tee ziemlich gern.',it:'Mi piace abbastanza il tè.',fr:'J’aime assez le thé.',es:'Me gusta bastante el té.'},
+ 'p00-dr4-1:koohii':{en:'I really like coffee.',de:'Ich mag Kaffee sehr gern.',it:'Mi piace moltissimo il caffè.',fr:'J’aime vraiment le café.',es:'Me gusta mucho el café.'},
+ 'p00-dr4-2:koohii':{en:'I fairly like coffee.',de:'Ich mag Kaffee ziemlich gern.',it:'Mi piace abbastanza il caffè.',fr:'J’aime assez le café.',es:'Me gusta bastante el café.'},
+ 'p00-dr4-1:koora':{en:'I really like cola.',de:'Ich mag Cola sehr gern.',it:'Mi piace moltissimo la cola.',fr:'J’aime vraiment le cola.',es:'Me gusta mucho la cola.'},
+ 'p00-dr4-2:koora':{en:'I fairly like cola.',de:'Ich mag Cola ziemlich gern.',it:'Mi piace abbastanza la cola.',fr:'J’aime assez le cola.',es:'Me gusta bastante la cola.'},
+ 'p00-dr4-1:wain':{en:'I really like wine.',de:'Ich mag Wein sehr gern.',it:'Mi piace moltissimo il vino.',fr:'J’aime vraiment le vin.',es:'Me gusta mucho el vino.'},
+ 'p00-dr4-2:wain':{en:'I fairly like wine.',de:'Ich mag Wein ziemlich gern.',it:'Mi piace abbastanza il vino.',fr:'J’aime assez le vin.',es:'Me gusta bastante el vino.'},
+ 'p00-dr4-1:biiru':{en:'I really like beer.',de:'Ich mag Bier sehr gern.',it:'Mi piace moltissimo la birra.',fr:'J’aime vraiment la bière.',es:'Me gusta mucho la cerveza.'},
+ 'p00-dr4-2:biiru':{en:'I fairly like beer.',de:'Ich mag Bier ziemlich gern.',it:'Mi piace abbastanza la birra.',fr:'J’aime assez la birra.',es:'Me gusta bastante la cerveza.'},
+ 'p00-dr4-1:omizu':{en:'I really like water.',de:'Ich mag Wasser sehr gern.',it:'Mi piace moltissimo l’acqua.',fr:'J’aime vraiment l’eau.',es:'Me gusta mucho el agua.'},
+ 'p00-dr4-2:omizu':{en:'I fairly like water.',de:'Ich mag Wasser ziemlich gern.',it:'Mi piace abbastanza l’acqua.',fr:'J’aime assez l’eau.',es:'Me gusta bastante el agua.'}
 };
 let translationLanguage='en';
 const translationControls=new Set(),translationEligible=new Set();
@@ -43,6 +68,31 @@ W('when','いつ','いつ','itsu','when');
 W('vienna','ウィーン','ウィーン','wīn','Vienna');
 W('live','住む','すむ','sumu','to live');
 W('year2020','2020年','2020ねん','nisen nijūnen','2020');
+W('iie','いいえ','いいえ','iie','no');
+W('uun','ううん','ううん','uun','no (casual)');
+W('tenki','天気','てんき','tenki','weather');
+W('ii','いい','いい','ii','good');
+W('sensei','先生','せんせい','sensei','teacher','せんせい');
+W('kakkoii','かっこいい','かっこいい','kakkoii','handsome');
+W('ofuro','お風呂','おふろ','ofuro','bath','おふろ');
+W('kimochiii','きもちいい','きもちいい','kimochiii','feels good');
+W('kibun','きぶん','きぶん','kibun','mood');
+W('warui','わるい','わるい','warui','bad');
+W('ocha','おちゃ','おちゃ','ocha','tea');
+W('koohii','コーヒー','コーヒー','kōhī','coffee');
+W('koora','コーラ','コーラ','kōra','cola');
+W('wain','ワイン','ワイン','wain','wine');
+W('biiru','ビール','ビール','bīru','beer');
+W('omizu','お水','おみず','omizu','water');
+W('suki','すき','すき','suki','like');
+W('sugoku','すごく','すごく','sugoku','really');
+W('totemo','とても','とても','totemo','very');
+W('maamaa','まぁまぁ','まぁまぁ','māmā','so-so');
+W('chotto','ちょっと','ちょっと','chotto','a little');
+W('amari','あまり','あまり','amari','not very');
+W('zenzen','ぜんぜん','ぜんぜん','zenzen','not at all');
+const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
+const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
 STTDisplay.register('飲みました','のみました');
 STTDisplay.register('飲んでいません','のんでいません');
 STTDisplay.register('飲んだ','のんだ');
@@ -51,8 +101,17 @@ STTDisplay.register('飲んでない','のんでない');
 STTDisplay.register('住んでいます','すんでいます');
 STTDisplay.register('住んでいる','すんでいる');
 STTDisplay.register('住んでる','すんでる');
-const dictionary=[['これ','これ'],['する','する'],['はじめる','はじめる'],['飲','の'],['住','す'],['2020年','2020ねん']];
-const comparisonReadings=[['2020年','2020ねん']];
+const dictionary=[
+ ['これ','これ'],['する','する'],['はじめる','はじめる'],['飲','の'],['住','す'],['2020年','2020ねん'],
+ ['天気','てんき'],['先生','せんせい'],['お風呂','おふろ'],['お水','おみず'],['気分','きぶん'],
+ ['好き','すき'],['悪い','わるい'],['お茶','おちゃ']
+];
+const comparisonReadings=[
+ ['2020年','2020ねん'],['気持ちいい','きもちいい'],['気持ちよく','きもちよく'],['気持ち良く','きもちよく'],
+ ['格好いい','かっこいい'],['格好よく','かっこよく'],['格好良く','かっこよく'],
+ ['良い','いい'],['よくない','よくない'],['良くない','よくない'],
+ ['気分','きぶん'],['好き','すき'],['悪い','わるい'],['お茶','おちゃ'],['お水','おみず'],['先生','せんせい'],['お風呂','おふろ']
+];
 const JA_FILLER_PREFIX_RE = new RegExp(
  '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
 );
@@ -75,6 +134,134 @@ function makeOptionalAnswerCandidates(required, optionalParts) {
   normalizedParts.filter((_,index)=>mask&(1<<index)).join('')+normalizedRequired
  );
 }
+const P51_ADJ={
+ ii:{type:'ii',disp:'いい',tts:'いい'},
+ kakkoii:{type:'ii',disp:'かっこいい',tts:'格好いい'},
+ kimochiii:{type:'ii',disp:'きもちいい',tts:'気持ちいい'},
+ warui:{type:'i',disp:'わるい',tts:'悪い'},
+ suki:{type:'na',disp:'すき',tts:'好き'}
+};
+const P51_SUBJ={
+ tenki:{disp:'天気',tts:'天気'},
+ sensei:{disp:'せんせい',tts:'先生'},
+ ofuro:{disp:'おふろ',tts:'お風呂'},
+ kibun:{disp:'きぶん',tts:'気分'},
+ ocha:{disp:'おちゃ',tts:'お茶'},
+ koohii:{disp:'コーヒー',tts:'コーヒー'},
+ koora:{disp:'コーラ',tts:'コーラ'},
+ wain:{disp:'ワイン',tts:'ワイン'},
+ biiru:{disp:'ビール',tts:'ビール'},
+ omizu:{disp:'お水',tts:'お水'}
+};
+const P51_POS_RESPONSE_BY_STYLE={
+ formal:['','はい、'],
+ informal:['','はい、','うん、'],
+ casual:['','うん、','はい、']
+};
+const P51_NEG_RESPONSE_BY_STYLE={
+ formal:['','いいえ、','いいや、'],
+ informal:['','いいえ、','いや、'],
+ casual:['','ううん、','いや、']
+};
+function p51ResponseLeadModel(polarity,style){
+ if(style==='informal')return '';
+ if(polarity==='yes')return style==='casual'?'うん、':'はい、';
+ return style==='casual'?'ううん、':'いいえ、';
+}
+function p51AdjQuestionClause(adjId,style,forTts=false){
+ const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
+ return style==='formal'?base+'ですか。':base+'？';
+}
+function p51AdjPositiveClause(adjId,style,forTts=false){
+ const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
+ if(style==='formal')return base+'です';
+ if(a.type==='na')return style==='casual'?base+'だよ':base+'だ';
+ return style==='casual'?base+'よ':base;
+}
+function p51AdjNegativeClause(adjId,style,forTts=false){
+ const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
+ const negCore=a.type==='na'?base+'じゃない':a.type==='ii'?base.slice(0,-2)+'よくない':base.slice(0,-1)+'くない';
+ if(style==='formal')return negCore+'です';
+ return style==='casual'?negCore+'よ':negCore;
+}
+function p51AdjPositiveCandidateCores(adjId,style){
+ const a=P51_ADJ[adjId],base=a.disp;
+ if(style==='formal')return [base+'です'];
+ if(a.type==='na')return [base+'だ'];
+ return [base];
+}
+function p51AdjNegativeCandidateCores(adjId,style){
+ const a=P51_ADJ[adjId],base=a.disp;
+ if(a.type==='na'){
+  if(style==='formal')return [base+'じゃないです',base+'じゃありません',base+'ではありません',base+'ではないです'];
+  return [base+'じゃない',base+'ではない'];
+ }
+ const stem=a.type==='ii'?base.slice(0,-2)+'よく':base.slice(0,-1)+'く';
+ if(style==='formal')return [stem+'ないです',stem+'ありません'];
+ return [stem+'ない'];
+}
+function buildP51RowContent(spec,style=speechStyle){
+ const kind=spec.p51Pattern;
+ if(kind==='pred-q'){
+  const s=P51_SUBJ[spec.subj];
+  const text=`${s.disp}は、${p51AdjQuestionClause(spec.adj,style,false)}`;
+  const ttsText=`${s.tts}は、${p51AdjQuestionClause(spec.adj,style,true)}`;
+  const base=`${s.disp}は、${P51_ADJ[spec.adj].disp}`;
+  const accepted=style==='formal'?[base+'ですか',base+'ですか？']:style==='informal'?[base,base+'？',base+'か',base+'か？']:[base,base+'？'];
+  return {text,ttsText,question:true,accepted};
+ }
+ if(kind==='pred-a'){
+  const polarity=spec.polarity,s=P51_SUBJ[spec.subj];
+  const lead=p51ResponseLeadModel(polarity,style);
+  const dispPred=polarity==='yes'?p51AdjPositiveClause(spec.adj,style,false):p51AdjNegativeClause(spec.adj,style,false);
+  const ttsPred=polarity==='yes'?p51AdjPositiveClause(spec.adj,style,true):p51AdjNegativeClause(spec.adj,style,true);
+  const text=`${lead}${dispPred}。`,ttsText=`${lead}${ttsPred}。`;
+  const cores=polarity==='yes'?p51AdjPositiveCandidateCores(spec.adj,style):p51AdjNegativeCandidateCores(spec.adj,style);
+  const leads=polarity==='yes'?P51_POS_RESPONSE_BY_STYLE[style]:P51_NEG_RESPONSE_BY_STYLE[style];
+  const subjs=['',`${s.disp}は、`];
+  const particles=style==='casual'?['','よ']:[''];
+  const accepted=[];
+  for(const l of leads)for(const sb of subjs)for(const core of cores)for(const pt of particles)accepted.push(`${l}${sb}${core}${pt}。`);
+  return {text,ttsText,question:false,accepted};
+ }
+ if(kind==='degree'){
+  const s=P51_SUBJ[spec.subj];
+  const adv=spec.adverb?words[spec.adverb].kanji:'';
+  const isNeg=spec.adverb==='amari'||spec.adverb==='zenzen';
+  const sep=spec.ex4Comma===false?'':'、';
+  const dispPred=isNeg?p51AdjNegativeClause(spec.adj,style,false):p51AdjPositiveClause(spec.adj,style,false);
+  const ttsPred=isNeg?p51AdjNegativeClause(spec.adj,style,true):p51AdjPositiveClause(spec.adj,style,true);
+  const text=`${s.disp}が、${adv}${spec.adverb?sep:''}${dispPred}。`;
+  const ttsText=`${s.tts}が、${adv}${spec.adverb?sep:''}${ttsPred}。`;
+  const cores=isNeg?p51AdjNegativeCandidateCores(spec.adj,style):p51AdjPositiveCandidateCores(spec.adj,style);
+  const prefixes=spec.allowWatashi?['','私は、']:[''];
+  const particles=style==='casual'?['','よ']:[''];
+  const accepted=[];
+  for(const pf of prefixes)for(const core of cores)for(const pt of particles)accepted.push(`${pf}${s.disp}が、${adv}${core}${pt}。`);
+  return {text,ttsText,question:false,accepted};
+ }
+ return {text:'',ttsText:'',question:false,accepted:[]};
+}
+function p51FixedNoQaPair(prefix,index,subj,adj){
+ const baseId=`${prefix}-${index}`;
+ return [
+  {id:`${baseId}-q`,kind:'Q',qa:'question',p51Pattern:'pred-q',subj,adj,cueIds:[subj,adj]},
+  {id:`${baseId}-a`,kind:'A',qa:'answer',p51Pattern:'pred-a',polarity:'no',subj,adj,cueIds:[adj],negCueAnswer:true}
+ ];
+}
+const EX4_LEVELS=[
+ {id:'p00-ex4-1',subj:'kibun',adverb:'sugoku',adj:'ii',cueIds:['kibun','sugoku','ii']},
+ {id:'p00-ex4-2',subj:'kibun',adverb:'totemo',adj:'ii',cueIds:['kibun','totemo','ii']},
+ {id:'p00-ex4-3',subj:'kibun',adverb:'maamaa',adj:'ii',cueIds:['kibun','maamaa','ii']},
+ {id:'p00-ex4-4',subj:'kibun',adverb:'chotto',adj:'ii',cueIds:['kibun','chotto','ii']},
+ {id:'p00-ex4-5',subj:'kibun',adverb:'amari',adj:'ii',cueIds:['kibun','amari','ii'],ex4Comma:false},
+ {id:'p00-ex4-6',subj:'kibun',adverb:'zenzen',adj:'ii',cueIds:['kibun','zenzen','ii'],ex4Comma:false},
+ {id:'p00-ex4-7',subj:'kibun',adverb:null,adj:'warui',cueIds:['kibun','warui']}
+];
+const DR4_LEVELS=[
+ {id:'p00-dr4-1',adverb:'sugoku',adj:'suki',cueIds:['sugoku','suki']},
+ {id:'p00-dr4-2',adverb:'maamaa',adj:'suki',cueIds:['maamaa','suki']}
+];
 const sections=[
  {
   title:'Drill 1: Test Sentences',
@@ -102,6 +289,26 @@ const sections=[
     {id:'dr2-2-a',kind:'A',cueIds:['year2020','vienna','live'],model:'2020年から、ウィーンに住んでいます。',answerRule:{type:'exact',accepted:['2020年から、ウィーンに住んでいます。','2020年から住んでいます。','2020年からです。']}}
    ]
   ]
+ },
+ {
+  title:'Drill 3: Irregular "〜いい" Adjectives',
+  instruction:'Answer "No" to every question—change いい to よくない.',
+  copyFocus:'Irregular いい negative answers',
+  examples:[
+   {id:'p00-ex3-q',kind:'Q',qa:'question',p51Pattern:'pred-q',subj:'tenki',adj:'ii',cueIds:['tenki','ii'],highlightKind:'ex3-ii'},
+   {id:'p00-ex3-a',kind:'A',qa:'answer',p51Pattern:'pred-a',polarity:'no',subj:'tenki',adj:'ii',cueIds:['ii'],negCueAnswer:true,replyRow:true,highlightKind:'ex3-yo'}
+  ],
+  cards:[
+   ['sensei','kakkoii'],
+   ['ofuro','kimochiii']
+  ].map(([subj,adj],i)=>p51FixedNoQaPair('p00-dr3',i+1,subj,adj))
+ },
+ {
+  title:'Drill 4: Degrees of Intensity',
+  instruction:'Select an item and express different levels of feeling or preference.',
+  copyFocus:'Degree expressions and Drink Select',
+  examples:EX4_LEVELS.map(level=>({...level,p51Pattern:'degree',highlightKind:'ex6-degree'})),
+  cards:DR4_LEVELS.map(level=>[{...level,selectDrink:true}])
  }
 ];
 const P00_PLAIN_ENDINGS=[
@@ -187,8 +394,30 @@ function styleAnswerCandidates(spec,style){
 function sentenceFor(spec,style=speechStyle){return styledModelText(spec,style);}
 function makeRow(id,spec,extra={}){
  const r={id,...spec,...extra};
- r.translationKey=spec.translationKey||(spec.responsePolarity?`${spec.id}-${spec.responsePolarity}`:spec.id);
  r.style=speechStyle;
+ if(r.p51Pattern||r.selectDrink){
+  if(r.unselected){
+   r.question=false;
+   r.text='';
+   r.hira='';
+   r.ttsText='';
+   r.translationKey='';
+   r.answerRule=null;
+   r.refs=[];
+   return r;
+  }
+  const built=buildP51RowContent(r,r.style);
+  r.question=built.question;
+  r.text=built.text;
+  r.hira=displayKana(r.text);
+  r.ttsText=built.ttsText;
+  r.translationKey=r.selectDrink?`${r.id}:${r.drinkId}`:r.id;
+  r.answerRule={type:'exact',accepted:built.accepted};
+  r.refs=r.text?[r.text,r.hira,...built.accepted]:[];
+  if(r.text)STTDisplay.register(r.text,r.hira);
+  return r;
+ }
+ r.translationKey=spec.translationKey||(spec.responsePolarity?`${spec.id}-${spec.responsePolarity}`:spec.id);
  r.question=Boolean(spec.question);
  r.text=sentenceFor(r,r.style);
  r.hira=displayKana(r.text);
@@ -198,6 +427,11 @@ function makeRow(id,spec,extra={}){
  return r;
 }
 function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
+ if(spec.selectDrink){
+  const drinkId=choices.get(spec.id)||'';
+  if(!drinkId)return makeRow(spec.id,spec,{drinkId:'',unselected:true});
+  return makeRow(spec.id,{...spec,p51Pattern:'degree',subj:drinkId,drinkId,allowWatashi:true},{unselected:false});
+ }
  if(!spec.yn)return makeRow(spec.id,spec);
  const answer=choices.get(spec.id);
  if(!answer)return makeRow(spec.id,{...spec,model:'',answer:null},{unselected:true});
@@ -225,16 +459,69 @@ function classifyAnswer(raw,r){
 }
 function evaluateAnswer(raw,r){return classifyAnswer(raw,r)?.judgment||null;}
 function matchesAnswer(raw,r){return evaluateAnswer(raw,r)==='accepted';}
-function keyFor(r){return r.id+':'+(r.yn?(r.unselected?'unselected':r.answer):'fixed');}
-function word(id,shown,markup){const w=words[id],text=markup??escape(shown??w[scriptMode==='kanji'?'cue':'hira']),tip=escape(w.romaji+', '+w.meaning);if(hintMode==='off')return '<span class="target-word">'+text+'</span>';if(hintMode==='paren')return '<span class="target-word">'+text+'</span><span class="vocab-inline">('+tip+')</span>';return '<span class="tooltip-wrap"><span class="target-word">'+text+'</span><span class="tooltip-tip">'+tip+'</span></span>';}
+function keyFor(r){
+ if(r.yn)return r.id+':'+(r.unselected?'unselected':r.answer);
+ if(r.selectDrink)return r.id+':'+(r.unselected?'unselected':r.drinkId);
+ return r.id+':fixed';
+}
+function word(id,shown,markup){
+ const w=words[id],baseText=shown??w[scriptMode==='kanji'?'cue':'hira'];
+ const isAdv=DEGREE_ADVERBS.includes(id);
+ const tone=(id==='amari'||id==='zenzen')?'negative':'positive';
+ const inner=markup??(isAdv?`<strong class="degree-adverb degree-${tone}">${escape(baseText)}</strong>`:escape(baseText));
+ const tip=escape(w.romaji+', '+w.meaning);
+ if(hintMode==='off')return '<span class="target-word">'+inner+'</span>';
+ if(hintMode==='paren')return '<span class="target-word">'+inner+'</span><span class="vocab-inline">('+tip+')</span>';
+ return '<span class="tooltip-wrap"><span class="target-word">'+inner+'</span><span class="tooltip-tip">'+tip+'</span></span>';
+}
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
+ if(r.negCueAnswer){
+  if(speechStyle==='formal')ids=['iie',r.adj];
+  else if(speechStyle==='casual')ids=['uun',r.adj];
+  else ids=[r.adj];
+  const negSuffix=speechStyle==='informal'?'<span class="p51-neg-mark">⊖</span>':'';
+  if(isDrill&&englishCues)return ids.map(id=>'<span class="target-word">'+escape(words[id]?.english||id)+'</span>').join(' / ')+negSuffix;
+  return ids.map(id=>{const w=word(id);return hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w;}).join(hintMode==='paren'?'':'/')+negSuffix;
+ }
  const isInfNeg=speechStyle==='informal'&&r.responsePolarity==='no'&&ids[0]==='iie';
  if(isInfNeg)ids=ids.slice(1);
  const negIdx=isInfNeg?ids.length-1:-1;
  const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
- if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(' / ');
+ if(isDrill&&englishCues)return ids.map((id,idx)=>{
+  const eng=escape(words[id]?.english||id);
+  if(DEGREE_ADVERBS.includes(id)){
+   const tone=(id==='amari'||id==='zenzen')?'negative':'positive';
+   return addNeg(`<span class="target-word"><strong class="degree-adverb degree-${tone}">${eng}</strong></span>`,idx);
+  }
+  return addNeg('<span class="target-word">'+eng+'</span>',idx);
+ }).join(' / ');
  return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(hintMode==='paren'?'':' / ');
+}
+function p51ExampleModelHTML(r){
+ const text=scriptMode==='kanji'?r.text:r.hira;
+ const kind=r.highlightKind;
+ const tipSpan=(inner,tip,extraClass='')=>'<span class="tooltip-wrap optional-particle'+(extraClass?' '+extraClass:'')+'" tabindex="0">'+inner+'<span class="tooltip-tip" role="tooltip">'+escape(tip)+'</span></span>';
+ if(kind==='ex3-ii'){
+  return escape(text).replace('いい','<strong class="grammar-highlight">いい</strong>');
+ }
+ if(kind==='ex3-yo'){
+  const yoTip='Although いい is more commonly used today, its formal base form is よい, which gives the negative form よくない.';
+  return escape(text).replace('よくない',`<strong class="grammar-highlight">${tipSpan('<span class="p51-na-highlight">よ</span>',yoTip)}</strong><strong class="degree-negative">くない</strong>`);
+ }
+ if(kind==='ex6-degree'){
+  let html=escape(text);
+  if(r.adverb){
+   const advText=escape(words[r.adverb].kanji);
+   const tone=(r.adverb==='amari'||r.adverb==='zenzen')?'negative':'positive';
+   html=html.replace(advText,`<strong class="degree-adverb degree-${tone}">${advText}</strong>`);
+   if(tone==='negative'){
+    html=html.replace('よくない','よ<strong class="degree-negative">くない</strong>');
+   }
+  }
+  return html;
+ }
+ return escape(text);
 }
 function modelHTML(r,{withWordTooltips=true}={}) {
  const text=scriptMode==='kanji'?r.text:r.hira;
@@ -984,20 +1271,53 @@ function createExampleArrowSvg(){
 }
 
 function addExample(root,si){
- if(si!==0)return;
+ if(si===0){
+  const ex=node('div','example-box example-text-layout p81-example');
+  const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。',translationKey:'example-model'});
+  const row=node('div','p81-example-row');
+  const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
+  const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
+  const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
+  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
+  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+  const model=node('span','p81-model');
+  const modelText=node('span','p00-model-text');modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
+  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+  model.append(modelText,translation);
+  row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
+  return;
+ }
+ const exSpecs=sections[si]?.examples;
+ if(!Array.isArray(exSpecs)||!exSpecs.length)return;
  const ex=node('div','example-box example-text-layout p81-example');
- const r=makeRow('example-model',{cueIds:['this','test'],model:'これは、テストです。',translationKey:'example-model'});
- const row=node('div','p81-example-row');
- const cue=node('span','p81-example-cue');cue.innerHTML=cues(r);
- const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
- const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
- const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
- listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
- const model=node('span','p81-model');
- const modelText=node('span','p00-model-text');modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
- const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
- model.append(modelText,translation);
- row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
+ const hasKinds=exSpecs.some(spec=>spec.kind||spec.qa);
+ exSpecs.forEach(spec=>{
+  const r=makeRow(spec.id,spec);
+  const row=node('div','p81-example-row'+(hasKinds?' p51-has-kind':' p81-no-kind'));
+  if(hasKinds){
+   const kindText=r.kind?(r.kind+(r.qa?':':'')):'';
+   row.append(node('span','example-label-title p81-kind',kindText));
+  }
+  const cue=node('span','p81-example-cue');
+  if(si===3){
+   const ids=['kibun',...(r.adverb?[r.adverb]:[]),r.adj];
+   cue.classList.add('p51-ex6-singleline-cue');
+   cue.innerHTML=ids.map(id=>hintMode==='paren'?'<span class="display-cue-unit">'+word(id)+'</span>':word(id)).join(hintMode==='paren'?'':'/');
+  }else{
+   cue.innerHTML=cues(r,false);
+  }
+  const arrow=node('span','p81-arrow');
+  if(!r.replyRow)arrow.append(createExampleArrowSvg());
+  const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
+  const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.ttsText||r.text,listen);},'Listen to the model sentence.');
+  listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+  const model=node('span','p81-model');
+  const modelText=node('span','p00-model-text');modelText.innerHTML=p51ExampleModelHTML(r);
+  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+  model.append(modelText,translation);
+  row.append(cue,arrow,listen,model);ex.append(row);
+ });
+ root.append(ex);
 }
 function updateUnlearnedLexicon(){
  const counts=$('unlearnedCounts'),isKanji=scriptMode==='kanji';
@@ -1057,6 +1377,172 @@ function updateYnChoice(rowId, value) {
  showResult(newKey);
  sync();
 }
+function addDrinkSelect(cueCell,r){
+ const currentDrink=choices.get(r.id)||'';
+ const usedDrinks=new Set(DR4_LEVELS.map(l=>choices.get(l.id)).filter(Boolean));
+ const availableDrinks=DRINK_IDS.filter(id=>!usedDrinks.has(id)||id===currentDrink);
+ const select=node('select','custom-select p81-select p81-activity-select p51-drink-select');
+ select.setAttribute('aria-label','Select');
+ select.dataset.choice=r.id;
+ const emptyOpt=node('option','','Select');
+ emptyOpt.value='';
+ select.append(emptyOpt);
+ for(const id of availableDrinks){
+  const w=words[id];
+  const labelText=englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira);
+  const opt=node('option','',labelText);
+  opt.value=id;
+  select.append(opt);
+ }
+ select.value=currentDrink;
+ const selectSlot=node('span','p51-drink-select-slot');
+ if(!englishCues&&currentDrink&&hintMode!=='off'){
+  const w=words[currentDrink];
+  const tipText=w.romaji+', '+w.meaning;
+  if(hintMode==='hover'){
+   const host=node('span','tooltip-wrap');
+   const tip=node('span','tooltip-tip',tipText);
+   host.append(select,tip);
+   selectSlot.append(host);
+  }else{
+   const unit=node('span','display-cue-unit');
+   unit.append(select,node('span','vocab-inline','('+tipText+')'));
+   selectSlot.append(unit);
+  }
+ }else{
+  selectSlot.append(select);
+ }
+ cueCell.append(selectSlot);
+ select.addEventListener('change',()=>{
+  if(session||preparing)return;
+  stopPlayback();
+  if(select.value)choices.set(r.id,select.value);
+  else choices.delete(r.id);
+  render();
+  document.querySelector(`#drill4 select[data-choice="${r.id}"]`)?.focus({preventScroll:true});
+ });
+}
+const drinkPickerSupported=typeof CSS!=='undefined'&&CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))');
+function fitDrinkPicker(select){
+ const rect=select.getBoundingClientRect();
+ const available=Math.max(rect.top-12,innerHeight-rect.bottom-12);
+ select.style.setProperty('--p51-picker-height',Math.max(0,Math.min(480,available))+'px');
+}
+function enhanceDrinkSelects(){
+ if(!drinkPickerSupported)return;
+ const selects=[...document.querySelectorAll('#drill4 select.p51-drink-select')];
+ if(!selects.length)return;
+ selects.forEach(select=>{
+  const value=select.value;
+  const btn=node('button');
+  btn.type='button';
+  btn.append(document.createElement('selectedcontent'));
+  select.prepend(btn);
+  for(const option of select.options){
+   const label=option.textContent;
+   const jp=node('span','p81-option-japanese',label);
+   option.replaceChildren(jp);
+   const w=option.value?words[option.value]:null;
+   if(!englishCues&&w&&hintMode!=='off'){
+    const en=node('span','p81-option-english',w.meaning);
+    option.append(en);
+    option.setAttribute('aria-label',`${label} — ${w.meaning}`);
+   }
+  }
+  select.classList.add('p81-base-select');
+  select.dataset.vocab=englishCues?'off':hintMode;
+  select.value=value;
+  select.addEventListener('pointerdown',()=>fitDrinkPicker(select));
+  select.addEventListener('keydown',()=>fitDrinkPicker(select));
+ });
+}
+let dr4MeasureRaf=0;
+const dr4ProbeCache=new Map();
+function scheduleDrinkGridMeasure(){
+ if(dr4MeasureRaf)return;
+ dr4MeasureRaf=requestAnimationFrame(()=>{dr4MeasureRaf=0;measureDrinkGrid();});
+}
+function measureDrinkGrid(){
+ const drill4=document.getElementById('drill4');
+ if(!drill4)return;
+ const tables=[...drill4.querySelectorAll('.p81-card table.recording-table')];
+ if(!tables.length)return;
+ const firstCueCell=drill4.querySelector('.p51-drink-cue-cell');
+ if(!firstCueCell)return;
+ const probeKey=`${englishCues?1:0}|${scriptMode}|${hintMode}`;
+ let cached=dr4ProbeCache.get(probeKey);
+ if(!cached){
+  const probe=document.createElement('div');
+  probe.className='prompt-label drill-cue-cell p51-drink-cue-cell';
+  probe.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;display:inline-block !important;width:max-content;white-space:nowrap;';
+  const probeSelect=node('select','custom-select p81-select p81-activity-select p51-drink-select');
+  probeSelect.style.width='auto';
+  probeSelect.append(node('option','','Select'));
+  for(const id of DRINK_IDS){
+   const w=words[id];
+   probeSelect.append(node('option','',englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira)));
+  }
+  probe.append(probeSelect);
+  let maxVocabW=0;
+  const vocabNodes=[];
+  if(!englishCues&&hintMode==='paren'){
+   for(const id of DRINK_IDS){
+    const w=words[id];
+    const v=node('span','vocab-inline','('+w.romaji+', '+w.meaning+')');
+    v.style.display='inline-block';
+    v.style.marginLeft='0';
+    probe.append(v);
+    vocabNodes.push(v);
+   }
+  }
+  drill4.append(probe);
+  const selectWidth=Math.ceil(probeSelect.getBoundingClientRect().width);
+  for(const v of vocabNodes){
+   const vw=Math.ceil(v.getBoundingClientRect().width);
+   if(vw>maxVocabW)maxVocabW=vw;
+  }
+  probe.remove();
+  cached={selectWidth,slotWidth:Math.max(selectWidth,maxVocabW)};
+  dr4ProbeCache.set(probeKey,cached);
+ }
+ const {selectWidth,slotWidth}=cached;
+ drill4.style.setProperty('--p51-dr6-words-width','max-content');
+ const wordsEls=[...drill4.querySelectorAll('.p51-drink-cue-cell .p81-cue-words')];
+ let wordsWidth=0;
+ for(const el of wordsEls){
+  const w=Math.ceil(el.getBoundingClientRect().width);
+  if(w>wordsWidth)wordsWidth=w;
+ }
+ const colGap=parseFloat(getComputedStyle(firstCueCell).columnGap)||10;
+ const cueWidth=Math.ceil(slotWidth+colGap+wordsWidth);
+ drill4.style.setProperty('--p51-dr6-select-width',selectWidth+'px');
+ drill4.style.setProperty('--p51-dr6-slot-width',slotWidth+'px');
+ drill4.style.setProperty('--p51-dr6-words-width',wordsWidth+'px');
+ drill4.style.setProperty('--p51-dr6-cue-width',cueWidth+'px');
+ const available=Math.min(...tables.map(t=>t.clientWidth));
+ const tableGap=Math.max(...tables.map(t=>parseFloat(getComputedStyle(t).columnGap)||4));
+ const numberWidth=Math.max(...tables.map(t=>{
+  const num=t.querySelector('.drill-number-cell');
+  return num?Math.ceil(num.getBoundingClientRect().width):0;
+ }));
+ const controlsPadLeft=12;
+ let maxControlsNeeded=0;
+ for(const t of tables){
+  const actions=t.querySelector('.recording-actions');
+  const recControls=t.querySelector('.recording-controls');
+  const sttActions=t.querySelector('.stt-result-actions');
+  const actW=actions?Math.ceil(actions.getBoundingClientRect().width):96;
+  const cGap=recControls?(parseFloat(getComputedStyle(recControls).columnGap)||10):10;
+  const sttActW=sttActions?Math.ceil(sttActions.getBoundingClientRect().width):0;
+  const resultMin=Math.max(84,sttActW+56);
+  const needed=controlsPadLeft+actW+cGap+resultMin;
+  if(needed>maxControlsNeeded)maxControlsNeeded=needed;
+ }
+ const totalInlineNeeded=numberWidth+2*tableGap+cueWidth+maxControlsNeeded;
+ const layout=totalInlineNeeded<=available+0.25?'inline':'stacked';
+ for(const t of tables)t.dataset.p51Dr6Layout=layout;
+}
+window.addEventListener('resize',scheduleDrinkGridMeasure);
 function render(){
  translationControls.clear();
  createTranslationControl.sequence=0;
@@ -1065,10 +1551,10 @@ function render(){
  const frag=document.createDocumentFragment();
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
- rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell');if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();renderEnglishCuePanel();sync();
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();measureDrinkGrid();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
  const container=$('drill5Container');
