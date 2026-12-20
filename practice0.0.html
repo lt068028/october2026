@@ -285,6 +285,120 @@
                 opacity: 0 !important;
             }
         }
+
+        /* Explicit Example labels (display only; internal IDs/keys unchanged). */
+        body[data-practice="0.0"] #drill3 > .example-box::before { content: "Example 3"; }
+        body[data-practice="0.0"] #drill4 > .example-box::before { content: "Example 4"; }
+        body[data-practice="0.0"] #drill5 > .example-box::before { content: "Example 5"; }
+        body[data-practice="0.0"] #drill6 > .example-box::before { content: "Example 6"; }
+
+        /* P9.6-ported Ex/Dr 5 & 6 styles scoped to P0.0. */
+        body[data-practice="0.0"] .p81-model:has(.p96-ex3-model-line) {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            min-width: 0;
+        }
+        body[data-practice="0.0"] .p81-model:has(.p96-ex3-model-line) > .p00-model-text {
+            display: flex;
+            width: 100%;
+            min-width: 0;
+            flex-direction: column;
+            gap: 6px;
+        }
+        body[data-practice="0.0"] .p96-ex3-model-line {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) max-content max-content;
+            width: 100%;
+            align-items: start;
+            column-gap: 6px;
+            min-width: 0;
+            line-height: 1.4;
+        }
+        body[data-practice="0.0"] .p96-ex3-model-line > span:first-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        body[data-practice="0.0"] .p96-ex3-model-line .tense-badge,
+        body[data-practice="0.0"] #drill6 .p00-dr6-tense {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 8px;
+            line-height: 1.3;
+            margin: 0;
+            font-family: 'Lato', sans-serif;
+            white-space: nowrap;
+        }
+        body[data-practice="0.0"] .p96-ex3-model-line .tense-badge {
+            justify-self: end;
+            align-self: start;
+        }
+        body[data-practice="0.0"] #drill6 .p00-dr6-tense {
+            margin-top: 4px;
+            justify-self: start;
+            align-self: center;
+        }
+        body[data-practice="0.0"] .p96-ex3-model-line > .translation-control {
+            justify-self: end;
+            align-self: start;
+        }
+        body[data-practice="0.0"] .tense-badge--past {
+            background: #bae6fd;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+        body[data-practice="0.0"] .tense-badge--present {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #6ee7b7;
+        }
+        body[data-practice="0.0"] .tense-badge--present-state {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] .tense-badge--past {
+                background: #164e63;
+                color: #bae6fd;
+                border: 1px solid #0284c7;
+            }
+            body[data-practice="0.0"] .tense-badge--present {
+                background: #064e3b;
+                color: #a7f3d0;
+                border: 1px solid #059669;
+            }
+            body[data-practice="0.0"] .tense-badge--present-state {
+                background: #14532d;
+                color: #bbf7d0;
+                border: 1px solid #16a34a;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] .tense-badge--past {
+            background: #164e63;
+            color: #bae6fd;
+            border: 1px solid #0284c7;
+        }
+        body.dark-mode[data-practice="0.0"] .tense-badge--present {
+            background: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #059669;
+        }
+        body.dark-mode[data-practice="0.0"] .tense-badge--present-state {
+            background: #14532d;
+            color: #bbf7d0;
+            border: 1px solid #16a34a;
+        }
+        body[data-practice="0.0"] .p96-neg-highlight {
+            color: var(--semantic-negative-color, var(--error-text, #E11D48));
+            font-weight: 600;
+        }
+        body[data-practice="0.0"] .p96-kind-spacer {
+            visibility: hidden;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice00-page" data-practice="0.0">

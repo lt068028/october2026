@@ -43,7 +43,22 @@ const P00_TRANSLATIONS={
  'p00-dr4-1:biiru':{en:'I really like beer.',de:'Ich mag Bier sehr gern.',it:'Mi piace moltissimo la birra.',fr:'J’aime vraiment la bière.',es:'Me gusta mucho la cerveza.'},
  'p00-dr4-2:biiru':{en:'I fairly like beer.',de:'Ich mag Bier ziemlich gern.',it:'Mi piace abbastanza la birra.',fr:'J’aime assez la birra.',es:'Me gusta bastante la cerveza.'},
  'p00-dr4-1:omizu':{en:'I really like water.',de:'Ich mag Wasser sehr gern.',it:'Mi piace moltissimo l’acqua.',fr:'J’aime vraiment l’eau.',es:'Me gusta mucho el agua.'},
- 'p00-dr4-2:omizu':{en:'I fairly like water.',de:'Ich mag Wasser ziemlich gern.',it:'Mi piace abbastanza l’acqua.',fr:'J’aime assez l’eau.',es:'Me gusta bastante el agua.'}
+ 'p00-dr4-2:omizu':{en:'I fairly like water.',de:'Ich mag Wasser ziemlich gern.',it:'Mi piace abbastanza l’acqua.',fr:'J’aime assez l’eau.',es:'Me gusta bastante el agua.'},
+ 'p00-ex5-q':{en:'Have you already made breakfast?',de:'Hast du schon Frühstück gemacht?',it:'Hai già preparato la colazione?',fr:'As-tu déjà préparé le petit-déjeuner ?',es:'¿Ya has preparado el desayuno?'},
+ 'p00-ex5-a':{en:'No, not yet. I will make it now.',de:'Nein, noch nicht. Ich mache es jetzt.',it:'No, non ancora. Lo preparo adesso.',fr:'Non, pas encore. Je le prépare maintenant.',es:'No, todavía no. Lo preparo ahora.'},
+ 'p00-dr5-1-q':{en:'Have you already called your friend?',de:'Hast du deinen Freund schon angerufen?',it:'Hai già chiamato il tuo amico?',fr:'As-tu déjà appelé ton ami ?',es:'¿Ya has llamado a tu amigo?'},
+ 'p00-dr5-1-a':{en:'No, not yet. I will call now.',de:'Nein, noch nicht. Ich rufe jetzt an.',it:'No, non ancora. Chiamo adesso.',fr:'Non, pas encore. J’appelle maintenant.',es:'No, todavía no. Llamo ahora.'},
+ 'p00-dr5-2-q':{en:'Have you already closed the window?',de:'Hast du das Fenster schon zugemacht?',it:'Hai già chiuso la finestra?',fr:'As-tu déjà fermé la fenêtre ?',es:'¿Ya has cerrado la ventana?'},
+ 'p00-dr5-2-a':{en:'No, not yet. I will close it now.',de:'Nein, noch nicht. Ich mache es jetzt zu.',it:'No, non ancora. La chiudo adesso.',fr:'Non, pas encore. Je la ferme maintenant.',es:'No, todavía no. La cierro ahora.'},
+ 'p00-ex6-q-1':{en:'You didn’t drink coffee yesterday, did you?',de:'Du hast gestern keinen Kaffee getrunken, oder?',it:'Ieri non hai bevuto il caffè, vero?',fr:'Tu n’as pas bu de café hier, n’est-ce pas ?',es:'Ayer no tomaste café, ¿verdad?'},
+ 'p00-ex6-q-2':{en:'Have you already drunk it today?',de:'Hast du ihn heute schon getrunken?',it:'L’hai già bevuto oggi?',fr:'En as-tu déjà bu aujourd’hui ?',es:'¿Ya lo has tomado hoy?'},
+ 'p00-ex6-a':{en:'No, I haven’t drunk it yet.',de:'Nein, ich habe noch keinen getrunken.',it:'No, non l’ho ancora bevuto.',fr:'Non, je n’en ai pas encore bu.',es:'No, todavía no lo he tomado.'},
+ 'p00-dr6-1-q1':{en:'You didn’t read the newspaper yesterday, did you?',de:'Du hast gestern keine Zeitung gelesen, oder?',it:'Ieri non hai letto il giornale, vero?',fr:'Tu n’as pas lu le journal hier, n’est-ce pas ?',es:'Ayer no leíste el periódico, ¿verdad?'},
+ 'p00-dr6-1-q2':{en:'Have you already read it today?',de:'Hast du sie heute schon gelesen?',it:'L’hai già letto oggi?',fr:'L’as-tu déjà lu aujourd’hui ?',es:'¿Ya lo has leído hoy?'},
+ 'p00-dr6-1-a':{en:'No, I haven’t read it yet.',de:'Nein, ich habe sie noch nicht gelesen.',it:'No, non l’ho ancora letto.',fr:'Non, je ne l’ai pas encore lu.',es:'No, todavía no lo he leído.'},
+ 'p00-dr6-2-q1':{en:'You didn’t walk the dog yesterday, did you?',de:'Du bist gestern nicht mit dem Hund spazieren gegangen, oder?',it:'Ieri non hai portato a spasso il cane, vero?',fr:'Tu n’as pas promené le chien hier, n’est-ce pas ?',es:'Ayer no paseaste al perro, ¿verdad?'},
+ 'p00-dr6-2-q2':{en:'Have you already done it today?',de:'Hast du es heute schon gemacht?',it:'L’hai già fatto oggi?',fr:'L’as-tu déjà fait aujourd’hui ?',es:'¿Ya lo has hecho hoy?'},
+ 'p00-dr6-2-a':{en:'No, I haven’t walked it yet.',de:'Nein, ich bin noch nicht spazieren gegangen.',it:'No, non l’ho ancora portato a spasso.',fr:'Non, je n’ai pas encore promené le chien.',es:'No, todavía no lo he paseado.'}
 };
 let translationLanguage='en';
 const translationControls=new Set(),translationEligible=new Set();
@@ -91,6 +106,23 @@ W('maamaa','まぁまぁ','まぁまぁ','māmā','so-so');
 W('chotto','ちょっと','ちょっと','chotto','a little');
 W('amari','あまり','あまり','amari','not very');
 W('zenzen','ぜんぜん','ぜんぜん','zenzen','not at all');
+W('mou','もう','もう','mō','already');
+W('asagohan','あさごはん','あさごはん','asagohan','breakfast');
+W('tsukuru','作る','つくる','tsukuru','to make');
+W('mada_notyet','まだ','まだ','mada','not yet');
+W('ima','今','いま','ima','now');
+W('tomodachi','友だち','ともだち','tomodachi','friend');
+W('denwa_suru','電話する','でんわする','denwa suru','to call');
+W('mado','まど','まど','mado','window');
+W('shimeru','しめる','しめる','shimeru','to close');
+W('kinou','きのう','きのう','kinō','yesterday');
+W('kyou','今日','きょう','kyō','today');
+W('nomu','飲む','のむ','nomu','to drink');
+W('shinbun','新聞','しんぶん','shinbun','newspaper');
+W('yomu','読む','よむ','yomu','to read');
+W('inu_sanpo','いぬのさんぽ','いぬのさんぽ','inu no sanpo','walking the dog');
+W('suru','する','する','suru','to do');
+W('sanpo_suru','さんぽする','さんぽする','sanpo suru','to take a walk');
 const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
 const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
 STTDisplay.register('飲みました','のみました');
@@ -101,16 +133,30 @@ STTDisplay.register('飲んでない','のんでない');
 STTDisplay.register('住んでいます','すんでいます');
 STTDisplay.register('住んでいる','すんでいる');
 STTDisplay.register('住んでる','すんでる');
+STTDisplay.register('作りました','つくりました');
+STTDisplay.register('作った','つくった');
+STTDisplay.register('電話しました','でんわしました');
+STTDisplay.register('電話した','でんわした');
+STTDisplay.register('読みませんでした','よみませんでした');
+STTDisplay.register('読みました','よみました');
+STTDisplay.register('読まなかった','よまなかった');
+STTDisplay.register('読んだ','よんだ');
+STTDisplay.register('読んでいません','よんでいません');
+STTDisplay.register('読んでません','よんでません');
+STTDisplay.register('読んでいない','よんでいない');
+STTDisplay.register('読んでない','よんでない');
 const dictionary=[
  ['これ','これ'],['する','する'],['はじめる','はじめる'],['飲','の'],['住','す'],['2020年','2020ねん'],
  ['天気','てんき'],['先生','せんせい'],['お風呂','おふろ'],['お水','おみず'],['気分','きぶん'],
- ['好き','すき'],['悪い','わるい'],['お茶','おちゃ']
+ ['好き','すき'],['悪い','わるい'],['お茶','おちゃ'],
+ ['作る','つくる'],['作','つく'],['今','いま'],['友だち','ともだち'],['電話','でんわ'],['今日','きょう'],['新聞','しんぶん'],['読む','よむ'],['読','よ']
 ];
 const comparisonReadings=[
  ['2020年','2020ねん'],['気持ちいい','きもちいい'],['気持ちよく','きもちよく'],['気持ち良く','きもちよく'],
  ['格好いい','かっこいい'],['格好よく','かっこよく'],['格好良く','かっこよく'],
  ['良い','いい'],['よくない','よくない'],['良くない','よくない'],
- ['気分','きぶん'],['好き','すき'],['悪い','わるい'],['お茶','おちゃ'],['お水','おみず'],['先生','せんせい'],['お風呂','おふろ']
+ ['気分','きぶん'],['好き','すき'],['悪い','わるい'],['お茶','おちゃ'],['お水','おみず'],['先生','せんせい'],['お風呂','おふろ'],
+ ['友達','ともだち'],['友だち','ともだち'],['電話','でんわ'],['新聞','しんぶん'],['読む','よむ'],['読','よ'],['作','つく'],['今','いま'],['今日','きょう']
 ];
 const JA_FILLER_PREFIX_RE = new RegExp(
  '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
@@ -309,8 +355,135 @@ const sections=[
   copyFocus:'Degree expressions and Drink Select',
   examples:EX4_LEVELS.map(level=>({...level,p51Pattern:'degree',highlightKind:'ex6-degree'})),
   cards:DR4_LEVELS.map(level=>[{...level,selectDrink:true}])
+ },
+ {
+  title:'Drill 5: もう〜ましたか / まだです',
+  instruction:'Use もう to ask if something is already done. Use まだです to say it is not done yet.',
+  copyFocus:'Already/not-yet multi-sentence answers',
+  examples:[
+   {id:'p00-ex5-q',p96:true,p96Group:'dr2',kind:'Q',qa:'question',question:true,tense:'past',cueIds:['mou','asagohan','tsukuru'],cueMarkup:'[もう] / あさごはん / 作る',model:'[もう]、あさごはんを、作りましたか。',answerRule:{type:'exact',accepted:['もう、あさごはんを、作りましたか。']}},
+   {id:'p00-ex5-a',p96:true,p96Group:'dr2',kind:'A',qa:'answer',tense:'present',cueIds:['iie','mada_notyet','ima','tsukuru'],cueMarkup:'いいえ / [まだ] / 今 / 作る',model:'いいえ、[まだです]。今、作ります。',answerRule:{type:'exact',accepted:['いいえ、まだです。今、作ります。']}}
+  ],
+  cards:[
+   [
+    {id:'p00-dr5-1-q',p96:true,p96Group:'dr2',kind:'Q',qa:'question',question:true,cueIds:['mou','tomodachi','denwa_suru'],model:'もう、友だちに、電話しましたか。',answerRule:{type:'exact',accepted:['もう、友だちに、電話しましたか。']}},
+    {id:'p00-dr5-1-a',p96:true,p96Group:'dr2',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','ima','denwa_suru'],model:'いいえ、まだです。今、電話します。',answerRule:{type:'exact',accepted:['いいえ、まだです。今、電話します。']}}
+   ],
+   [
+    {id:'p00-dr5-2-q',p96:true,p96Group:'dr2',kind:'Q',qa:'question',question:true,cueIds:['mou','mado','shimeru'],model:'もう、まどを、しめましたか。',answerRule:{type:'exact',accepted:['もう、まどを、しめましたか。']}},
+    {id:'p00-dr5-2-a',p96:true,p96Group:'dr2',kind:'A',qa:'answer',cueIds:['iie','mada_notyet','ima','shimeru'],model:'いいえ、まだです。今、しめます。',answerRule:{type:'exact',accepted:['いいえ、まだです。今、しめます。']}}
+   ]
+  ]
+ },
+ {
+  title:'Drill 6: Vませんでした (Past) vs Vていません (ているPresent)',
+  instruction:'Use Vませんでした for yesterday and まだVていません for something not done today.',
+  copyFocus:'Past vs ているPresent, ていません, diff & Copy',
+  examples:[
+   {id:'p00-ex6-q',p96:true,p96Group:'dr3',kind:'Q',qa:'question',question:true,compactSep:true,negCueIndex:2,tenseLines:['past','past'],cueIds:['kinou','coffee','nomu','kyou','mou','nomu'],cueMarkup:'きのう/コーヒー/飲む[⊖]/今日/[もう]/飲む',model:'きのう、コーヒーを、飲み[ませんでした]ね。今日は、[もう]、飲みましたか。',answerRule:{type:'exact',accepted:['きのう、コーヒーを、飲みませんでしたね。今日は、もう、飲みましたか。']}},
+   {id:'p00-ex6-a',p96:true,p96Group:'dr3',kind:'A',qa:'answer',compactSep:true,negCueLast:true,tense:'presentState',cueIds:['iie','mada_notyet','nomu'],cueMarkup:'いいえ/[まだ]/飲む[⊖]',model:'いいえ、[まだ]、飲ん[でいません]。',answerRule:{type:'exact',accepted:['いいえ、まだ、飲んでいません。','いいえ、まだ、飲んでません。','いいえ、まだです。','まだです。']}}
+  ],
+  cards:[
+   [
+    {id:'p00-dr6-1-q1',p96:true,p96Group:'dr3',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,tense:'past',cueIds:['kinou','shinbun','yomu'],cueMarkup:'きのう/新聞/読む⊖',model:'きのう、新聞を、読みませんでしたね。',answerRule:{type:'exact',accepted:['きのう、新聞を、読みませんでしたね。']}},
+    {id:'p00-dr6-1-q2',p96:true,p96Group:'dr3',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,tense:'past',cueIds:['kyou','mou','yomu'],cueMarkup:'今日/もう/読む',model:'今日は、もう、読みましたか。',answerRule:{type:'exact',accepted:['今日は、もう、読みましたか。']}},
+    {id:'p00-dr6-1-a',p96:true,p96Group:'dr3',kind:'A',qa:'answer',compactSep:true,negCueLast:true,tense:'presentState',cueIds:['iie','mada_notyet','yomu'],cueMarkup:'いいえ/まだ/読む⊖',model:'いいえ、まだ、読んでいません。',answerRule:{type:'exact',accepted:['いいえ、まだ、読んでいません。','いいえ、まだ、読んでません。','いいえ、まだです。','まだです。']}}
+   ],
+   [
+    {id:'p00-dr6-2-q1',p96:true,p96Group:'dr3',kind:'Q',qa:'question',question:true,confirmation:true,compactSep:true,negCueIndex:2,tense:'past',cueIds:['kinou','inu_sanpo','suru'],cueMarkup:'きのう/いぬのさんぽ/する⊖',model:'きのう、いぬのさんぽを、しませんでしたね。',answerRule:{type:'exact',accepted:['きのう、いぬのさんぽを、しませんでしたね。']}},
+    {id:'p00-dr6-2-q2',p96:true,p96Group:'dr3',kind:'',kindSpacer:'Q',copyKind:'Q',qa:'question',question:true,compactSep:true,tense:'past',cueIds:['kyou','mou','suru'],cueMarkup:'今日/もう/する',model:'今日は、もう、しましたか。',answerRule:{type:'exact',accepted:['今日は、もう、しましたか。']}},
+    {id:'p00-dr6-2-a',p96:true,p96Group:'dr3',kind:'A',qa:'answer',compactSep:true,negCueLast:true,tense:'presentState',cueIds:['iie','mada_notyet','sanpo_suru'],cueMarkup:'いいえ/まだ/さんぽする⊖',model:'いいえ、まだ、さんぽしていません。',answerRule:{type:'exact',accepted:['いいえ、まだ、さんぽしていません。','いいえ、まだ、さんぽしてません。','いいえ、まだです。','まだです。']}}
+   ]
+  ]
  }
 ];
+const P96_PLAIN_REPLACEMENTS=[
+ ['飲みませんでしたね。','飲まなかった。'],['飲み[ませんでした]ね。','飲まなかった。'],['読みませんでしたね。','読まなかった。'],['しませんでしたね。','しなかった。'],
+ ['飲みましたか。','飲んだ？'],['読みましたか。','読んだ？'],['しましたか。','した？'],
+ ['作りましたか。','作った？'],['電話しましたか。','電話した？'],['しめましたか。','しめた？'],
+ ['作ります。','作る。'],['電話します。','電話する。'],['しめます。','しめる。'],
+ ['飲んでいません。','飲んでいない。'],['飲ん[でいません]。','飲ん[でいない]。'],['読んでいません。','読んでいない。'],['さんぽしていません。','さんぽしていない。'],
+ ['ていません。','ていない。'],['でいません。','でいない。'],
+ ['[まだです]。','[まだだ]。'],['まだです。','まだだ。']
+];
+function p96ApplyPlainReplacements(text){
+ let v=String(text||'');
+ for(const [a,b] of P96_PLAIN_REPLACEMENTS)v=v.split(a).join(b);
+ return v;
+}
+function p96ApplyCasualEndParticles(spec,body){
+ if(spec?.p96Group==='dr2'&&!spec.question&&spec.qa==='answer'){
+  body=body.replace(/\[?まだだ\]?。/u,'まだだよ。');
+  body=body.replace(/今、([^。]+)。$/u,'今、$1ね。');
+ }
+ return body;
+}
+function p96StyledModelText(spec,style=speechStyle){
+ const source=String(spec?.model||'');
+ if(style==='formal'||!source)return source;
+ let body=p96ApplyPlainReplacements(source);
+ if(style==='casual'){
+  body=body.replace(/(?:飲ま|読ま|し)なかった。/u,m=>m.slice(0,-1)+'ね。');
+  body=body.replace(/([てで])(\[?)い(ない|る|た|なかった)/u,'$1$2$3');
+  body=body.replace(/^いいえ[、,]?/u,'ううん、');
+  body=body.replace(/(?<!何)を(、?)(?=作|しめ|飲|読|し)/u,'$1');
+  body=p96ApplyCasualEndParticles(spec,body);
+  if(!spec.question&&!body.endsWith('ね。'))body=body.replace(/。$/u,'よ。');
+  return body;
+ }
+ body=body.replace(/^いいえ[、,]?/u,'');
+ return body;
+}
+function p96StyledCandidate(candidate,style,spec){
+ let value=String(candidate||'');
+ if(style==='formal')return value;
+ value=p96ApplyPlainReplacements(value);
+ if(style==='casual'){
+  value=value.replace(/(?:飲ま|読ま|し)なかった。/u,m=>m.slice(0,-1)+'ね。');
+  value=value.replace(/([てで])い(ない|る|た|なかった)([。？]?)/u,'$1$2$3');
+  value=value.replace(/^いいえ[、,]?/u,'ううん、');
+  value=p96ApplyCasualEndParticles(spec,value);
+  if(!spec.question&&!value.endsWith('ね。'))value=value.replace(/。$/u,'よ。');
+  return value;
+ }
+ value=value.replace(/^いいえ[、,]?/u,'');
+ return value;
+}
+function p96StyleAnswerCandidates(spec,style){
+ const source=spec.answerRule?.accepted||[];
+ let candidates=source.map(candidate=>p96StyledCandidate(candidate,style,spec));
+ if(spec.question&&!spec.confirmation&&style==='informal'){
+  candidates.push(...candidates.map(v=>v.replace(/？$/u,'か？')));
+ }
+ if(style==='formal'&&spec.p96Group==='dr2'&&spec.qa==='answer'){
+  candidates=candidates.flatMap(value=>{
+   const firstClause=value.match(/^([^。]+です)(?:よね|よ|ね)?(。.+)$/u);
+   if(!firstClause)return [value];
+   return ['','よ','ね','よね'].map(particle=>firstClause[1]+particle+firstClause[2]);
+  });
+ }
+ if(spec.p96Group==='dr2'&&spec.qa==='answer'&&style!=='formal'){
+  const expanded=[];
+  for(const v of candidates){
+   expanded.push(v);
+   if(/まだ(?:だよ|だ)?。/u.test(v)){
+    const firstClauses=style==='informal'?['まだ。','まだだ。']:['まだ。','まだだ。','まだだよ。'];
+    for(const first of firstClauses)expanded.push(v.replace(/まだ(?:だよ|だ)?。/u,first));
+   }
+  }
+  candidates=expanded;
+ }
+ if(style==='casual'){
+  candidates.push(...candidates.map(v=>v.replace(/(?<!何)を[、,]?(?=作|しめ|飲|読|し)/gu,'')));
+ }
+ if(spec.qa==='answer'&&spec.cueIds?.[0]==='iie'){
+  candidates=candidates.flatMap(value=>{
+   const body=value.replace(LEADING_NEG_RESPONSE_RE,'');
+   return body?[body,...NEG_RESPONSE_WORDS[style].map(word=>word+'、'+body)]:[];
+  });
+ }
+ return [...new Set(candidates.filter(Boolean))];
+}
 const P00_PLAIN_ENDINGS=[
  ['飲んでいません','飲んでいない'],['住んでいます','住んでいる'],
  ['飲みました','飲んだ'],['はじめます','はじめる'],['します','する'],['です','だ']
@@ -395,6 +568,17 @@ function sentenceFor(spec,style=speechStyle){return styledModelText(spec,style);
 function makeRow(id,spec,extra={}){
  const r={id,...spec,...extra};
  r.style=speechStyle;
+ if(r.p96){
+  r.translationKey=spec.translationKey||spec.id;
+  r.question=Boolean(spec.question);
+  r.text=p96StyledModelText(r,r.style);
+  r.hira=displayKana(r.text);
+  if(r.answerRule)r.answerRule={...r.answerRule,accepted:p96StyleAnswerCandidates(r,r.style)};
+  r.refs=r.text?[r.text,r.hira,...(r.answerRule?.accepted||[])]:[];
+  const plainText=r.text.replace(/[[\]]/g,'');
+  if(plainText)STTDisplay.register(plainText,displayKana(plainText));
+  return r;
+ }
  if(r.p51Pattern||r.selectDrink){
   if(r.unselected){
    r.question=false;
@@ -476,6 +660,15 @@ function word(id,shown,markup){
 }
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
+ if(r.p96){
+  const isInfDropIie=speechStyle==='informal'&&r.qa==='answer'&&ids[0]==='iie';
+  if(isInfDropIie)ids=ids.slice(1);
+  const sep=r.compactSep?'/':' / ';
+  const negIdx=r.negCueLast?ids.length-1:(Number.isInteger(r.negCueIndex)?r.negCueIndex:-1);
+  const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
+  if(isDrill&&englishCues)return ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)).join(sep);
+  return ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}).join(hintMode==='paren'?'':sep);
+ }
  if(r.negCueAnswer){
   if(speechStyle==='formal')ids=['iie',r.adj];
   else if(speechStyle==='casual')ids=['uun',r.adj];
@@ -1270,6 +1463,11 @@ function createExampleArrowSvg(){
  return svg;
 }
 
+function p96TenseBadgeHtml(kind){
+ if(kind==='past')return '<span class="tense-badge tense-badge--past"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>Past</span>';
+ if(kind==='present')return '<span class="tense-badge tense-badge--present"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Present</span>';
+ return '<span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>';
+}
 function addExample(root,si){
  if(si===0){
   const ex=node('div','example-box example-text-layout p81-example');
@@ -1312,9 +1510,33 @@ function addExample(root,si){
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.ttsText||r.text,listen);},'Listen to the model sentence.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
   const model=node('span','p81-model');
-  const modelText=node('span','p00-model-text');modelText.innerHTML=p51ExampleModelHTML(r);
-  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
-  model.append(modelText,translation);
+  const modelText=node('span','p00-model-text');
+  if(r.p96){
+   const rawM=scriptMode==='kanji'?r.text:r.hira;
+   const brM=r.tenseLines?.length?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');
+   const styledM=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
+   const addTenseLine=(textHtml,kind,tKey)=>{
+    const line=node('span','p96-ex3-model-line');
+    const txt=node('span');txt.innerHTML=textHtml;
+    line.append(txt);
+    line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(kind));
+    line.append(createTranslationControl(tKey,language=>P00_TRANSLATIONS[tKey]?.[language]||'',true));
+    modelText.append(line);
+   };
+   if(r.tenseLines?.length){
+    styledM.split('<br>').forEach((part,idx)=>addTenseLine(part,r.tenseLines[idx]||'past',`${r.id}-${idx+1}`));
+   }else if(r.tense){
+    addTenseLine(styledM,r.tense,r.id);
+   }else{
+    modelText.innerHTML=styledM;
+   }
+   model.append(modelText);
+   if(!modelText.querySelector('.p96-ex3-model-line'))model.append(createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||'',true));
+  }else{
+   modelText.innerHTML=p51ExampleModelHTML(r);
+   const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+   model.append(modelText,translation);
+  }
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  root.append(ex);
@@ -1551,7 +1773,7 @@ function render(){
  const frag=document.createDocumentFragment();
  sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);group.append(panel);
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
- rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
+ rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);if(r.p96&&r.p96Group==='dr3'&&r.tense){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();measureDrinkGrid();renderEnglishCuePanel();sync();
@@ -1921,7 +2143,8 @@ function entriesFor82(si) {
             const copyRaw = status === 'mismatch'
                 ? copyRawWithMissingMarkers(raw, findDiff(raw, candidates, entry.style || r.style))
                 : raw;
-            entries.push(rowNum + '. ' + (r.kind ? r.kind + ': ' : '') + mark + copyRaw);
+            const label = r.copyKind || r.kind;
+            entries.push(rowNum + '. ' + (label ? label + ': ' : '') + mark + copyRaw);
         });
     });
     return entries;
