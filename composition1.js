@@ -232,15 +232,27 @@ let currentPlayTimeoutId = null;
 let activePlayButtons = [];
 let currentUtteranceRef = null;
 
-function setPlayingStateMultiple(buttons, text) {
+function setPlayingStateMultiple(buttons) {
     stopAllPlayback();
     activePlayButtons = buttons;
 
     buttons.forEach(btn => {
         if (!btn) return;
         if (!btn.dataset.originalHtml) btn.dataset.originalHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.textContent = text;
+        if (btn.dataset.originalAriaLabel === undefined) {
+            btn.dataset.originalAriaLabel = btn.getAttribute("aria-label") || "";
+        }
+        if (btn.dataset.originalTitle === undefined) {
+            btn.dataset.originalTitle = btn.getAttribute("title") || "";
+        }
+        btn.disabled = false;
+        btn.setAttribute("aria-label", "Stop playback");
+        btn.setAttribute("title", "Stop playback");
+        if (typeof FluentIcons !== "undefined" && FluentIcons.create) {
+            btn.replaceChildren(FluentIcons.create("stop", 24, "", "regular"));
+        } else {
+            btn.textContent = "Stop";
+        }
     });
 }
 
@@ -254,12 +266,27 @@ function restorePlayButtons() {
         } else {
             btn.innerHTML = "Play";
         }
+        if (btn.dataset.originalAriaLabel !== undefined) {
+            if (btn.dataset.originalAriaLabel) {
+                btn.setAttribute("aria-label", btn.dataset.originalAriaLabel);
+            } else {
+                btn.removeAttribute("aria-label");
+            }
+        }
+        if (btn.dataset.originalTitle !== undefined) {
+            if (btn.dataset.originalTitle) {
+                btn.setAttribute("title", btn.dataset.originalTitle);
+            } else {
+                btn.removeAttribute("title");
+            }
+        }
     });
 
     activePlayButtons = [];
 }
 
 function stopAllPlayback() {
+    compositionState.playback++;
     DrillAudio.invalidatePlayback();
     // Detach callbacks before cancel: browsers may deliver an error synchronously.
     if (currentUtteranceRef) {
@@ -597,12 +624,12 @@ function compositionPlay(rowIndex, model = "", onlyModel = false, autoplay = fal
     if (compositionBusy()) return;
     const view = compositionState.views[rowIndex];
     if (!view) return;
-    const version = ++compositionState.playback;
     const ownButton = view.resultSpan.querySelector('.play-recording-btn');
     const buttons = autoplay && model
         ? [view.listenBtn, ownButton]
         : [model ? view.listenBtn : ownButton];
-    setPlayingStateMultiple(buttons.filter(Boolean), 'Playing...');
+    setPlayingStateMultiple(buttons.filter(Boolean));
+    const version = ++compositionState.playback;
     const url = savedAudioUrls[rowIndex];
     let completed = false;
     const finish = () => {
@@ -966,7 +993,13 @@ function compositionShow(view, message = "") {
         tip.textContent = "Play your recorded voice";
 
         play.append(tip);
-        play.onclick = () => compositionPlay(rowIndex);
+        play.onclick = () => {
+            if (activePlayButtons.includes(play)) {
+                stopAllPlayback();
+                return;
+            }
+            compositionPlay(rowIndex);
+        };
 
         resultSpan.append(play);
     }
@@ -1114,8 +1147,13 @@ function compositionCreateRow(
             "Listen to the model sentence."
         );
 
-        listen.onclick = () =>
+        listen.onclick = () => {
+            if (activePlayButtons.includes(listen)) {
+                stopAllPlayback();
+                return;
+            }
             compositionPlay(rowIndex, item.jaKanji, true);
+        };
 
         actions.append(listen);
         listenBtn = listen;
