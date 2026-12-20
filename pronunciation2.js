@@ -1341,10 +1341,20 @@ async function p2Record(key) {
             activeRecognitionSession = null;
         }
 
+        const rawTranscript = (session.final + session.interim).trim();
+        const strippedTranscript = typeof DrillAnswer?.stripSpeechFillers === "function"
+            ? DrillAnswer.stripSpeechFillers(rawTranscript, "ja")
+            : rawTranscript;
+        const hasValidStt = Boolean(
+            strippedTranscript &&
+            strippedTranscript.replace(/[\p{P}\p{Z}\p{S}\s]/gu, "")
+        );
+
         const valid =
             !session.discard &&
             session.speech &&
-            session.chunks.some(chunk => chunk.size);
+            session.chunks.some(chunk => chunk.size) &&
+            hasValidStt;
 
         if (valid) {
             const blob = new Blob(session.chunks, {
@@ -1371,8 +1381,9 @@ async function p2Record(key) {
             p2.views[key],
             session.notice ||
                 (
-                    valid &&
-                    !savedResults[key]?.rawTranscript
+                    !session.discard &&
+                    session.speech &&
+                    !hasValidStt
                         ? "No transcription available."
                         : ""
                 )
