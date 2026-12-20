@@ -49,18 +49,19 @@ function mock(){
   await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく')).click());
   ok(await p.evaluate(()=>t.spoken.length>0),name+' actual TTS entry point started');
   await p.clock.fastForward(20001);
-  ok(await p.evaluate(()=>![...document.querySelectorAll('button')].some(b=>b.textContent==='Playing...')),name+' TTS watchdog restores labels');
+  ok(await p.evaluate(()=>![...document.querySelectorAll('button')].some(b=>b.getAttribute('aria-label')==='Stop playback'||b.textContent==='Playing...')),name+' TTS watchdog restores labels');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' watchdog releases setting controls');
   assert.deepEqual(p.errors,[],name+' timeout runtime errors');await p.close();
  }
  const seedP2=p=>p.evaluate(()=>{savedAudioUrls[0]='blob:saved';savedResults[0]={rawTranscript:'天気がいいです'};p2Show(p2.views[0])});
  const pair=p=>p.evaluate(()=>[p2.views[0].listen.textContent,p2.views[0].result.querySelector('.play-recording-btn').textContent]);
+ const stopPair=p=>p.evaluate(()=>[p2.views[0].listen,p2.views[0].result.querySelector('.play-recording-btn')].map(b=>Boolean(b&&!b.disabled&&b.getAttribute('aria-label')==='Stop playback'&&(b.querySelector('svg')||b.textContent.trim()==='Stop'))));
  // Timed-out TTS cancels the whole relay; late completion cannot affect a new task.
  {
   const p=await open('pronunciation2');await p.clock.install();await p.clock.pauseAt(Date.now()+1000);await seedP2(p);
   await p.evaluate(()=>{p2Play(0,true,true);t.oldEnd=t.spoken.at(-1).onend});
   await p.clock.fastForward(20001);
-  ok((await pair(p)).every(s=>s!=='Playing...'),'TTS deadline restores both labels');
+  ok((await pair(p)).every(s=>s!=='Playing...')&&(await stopPair(p)).every(v=>!v),'TTS deadline restores both labels');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),'TTS deadline releases Autoplay');
   ok(await p.evaluate(()=>t.audios.length===0),'TTS timeout does not start own audio');
   ok(await p.evaluate(()=>savedAudioUrls[0]==='blob:saved'),'TTS timeout keeps recording');
@@ -77,7 +78,7 @@ function mock(){
   const p=await open('pronunciation2');await p.clock.install();await p.clock.pauseAt(Date.now()+1000);await seedP2(p);
   await p.evaluate(()=>{p2Play(0,false);const a=t.audios.at(-1);a.duration=4;a.dispatchEvent(new Event('loadedmetadata'));t.oldAudioEnd=a.onended});
   await p.clock.fastForward(6999);
-  ok((await pair(p))[1]==='Playing...','known duration does not expire before margin');
+  ok((await stopPair(p))[1],'known duration does not expire before margin');
   await p.clock.fastForward(2);
   ok(await p.evaluate(()=>t.audios.at(-1).paused),'duration + 3 seconds pauses Audio');
   ok((await pair(p))[1].startsWith('▶️'),'Audio timeout restores button');
@@ -85,7 +86,7 @@ function mock(){
   await p.evaluate(()=>{p2Play(0,false);t.newAudio=t.audios.at(-1);t.oldAudioEnd()});
   ok(await p.evaluate(()=>!t.newAudio.paused),'late Audio completion cannot stop a new task');
   await p.clock.fastForward(22999);
-  ok((await pair(p))[1]==='Playing...','unknown duration permits 23 seconds');
+  ok((await stopPair(p))[1],'unknown duration permits 23 seconds');
   await p.clock.fastForward(2);
   ok((await pair(p))[1].startsWith('▶️'),'unknown duration fallback expires');
   await p.evaluate(()=>{t.rejectPlay=true;p2Play(0,false)});await p.waitForTimeout(10);
@@ -98,20 +99,21 @@ function mock(){
   const p=await open('composition1');
   await p.evaluate(()=>{savedAudioUrls[0]='blob:composition';savedResults[0]={rawTranscript:'天気がいいです'};compositionShow(compositionState.views[0])});
   const labels=()=>p.evaluate(()=>{const v=compositionState.views[0];return[v.listenBtn.textContent,v.resultSpan.querySelector('.play-recording-btn').textContent]});
+  const stopLabels=()=>p.evaluate(()=>{const v=compositionState.views[0];return[v.listenBtn,v.resultSpan.querySelector('.play-recording-btn')].map(b=>Boolean(b&&!b.disabled&&b.getAttribute('aria-label')==='Stop playback'&&(b.querySelector('svg')||b.textContent.trim()==='Stop')))});
   await p.evaluate(()=>compositionState.views[0].listenBtn.click());
-  ok((await labels())[0]==='Playing...'&&(await labels())[1].startsWith('▶️'),'composition manual model marks only listen');
+  ok((await stopLabels())[0]&&!(await stopLabels())[1]&&(await labels())[1].startsWith('▶️'),'composition manual model marks only listen with Stop icon');
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok((await labels())[0].startsWith('🔊きく'),'composition model restores label');
   await p.evaluate(()=>compositionState.views[0].resultSpan.querySelector('.play-recording-btn').click());
-  ok((await labels())[0].startsWith('🔊きく')&&(await labels())[1]==='Playing...','composition manual own marks only own');
+  ok((await labels())[0].startsWith('🔊きく')&&(await stopLabels())[1],'composition manual own marks only own with Stop icon');
   await p.evaluate(()=>t.audios.at(-1).onended());
   await p.evaluate(()=>compositionPlay(0,'天気がいいです',false,true));
-  ok((await labels()).every(s=>s==='Playing...'),'composition relay marks both during model');
+  ok((await stopLabels()).every(Boolean),'composition relay marks both with Stop icon during model');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),'composition relay permits Autoplay changes');
   await p.evaluate(()=>t.spoken.at(-1).onend());
-  ok((await labels()).every(s=>s==='Playing...'),'composition relay marks both during own');
+  ok((await stopLabels()).every(Boolean),'composition relay marks both with Stop icon during own');
   await p.evaluate(()=>t.audios.at(-1).onended());
-  ok((await labels()).every(s=>s!=='Playing...'),'composition completion restores both');
+  ok((await stopLabels()).every(v=>!v)&&(await labels())[0].startsWith('🔊きく')&&(await labels())[1].startsWith('▶️'),'composition completion restores both');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),'composition relay unlocks Autoplay');
   assert.deepEqual(p.errors,[]);await p.close();
  }
