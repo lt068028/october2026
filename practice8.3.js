@@ -1499,6 +1499,16 @@ function entriesFor83(si) {
     });
     return entries;
 }
+function buildCumulativeCopyText83(targetSi) {
+    const date = getCopy83Date();
+    const blocks = [];
+    for (let si = 0; si <= targetSi; si += 1) {
+        const entries = entriesFor83(si);
+        if (!entries.length) continue;
+        blocks.push(COPY83_HEADERS[si] + ' — ' + date + '\n' + entries.join('\n'));
+    }
+    return blocks.join('\n\n');
+}
 function updateCopyButtons83() {
     document.querySelectorAll('.p83-copy-area').forEach(area => {
         const button = area.querySelector('.p83-copy-button');
@@ -1534,11 +1544,10 @@ function mountCopyAreas83() {
             let timer = null;
             button.addEventListener('click', async () => {
                 if (session || preparing) return;
-                const entries = entriesFor83(si);
-                if (!entries.length) return;
+                if (!entriesFor83(si).length) return;
                 const labelSpan = button.querySelector('span');
                 try {
-                    await navigator.clipboard.writeText(COPY83_HEADERS[si] + ' — ' + getCopy83Date() + '\n' + entries.join('\n'));
+                    await navigator.clipboard.writeText(buildCumulativeCopyText83(si));
                     if (labelSpan) labelSpan.textContent = 'Copied';
                     clearTimeout(timer);
                     timer = setTimeout(() => {

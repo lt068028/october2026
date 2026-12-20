@@ -113,6 +113,22 @@ const mock = audio.slice(audio.indexOf('function mock()'), audio.indexOf('(async
 
         await page.evaluate(() => {
             const s = window.practice83State;
+            const row = s.rowsFor(1)[0][0];
+            s.saved.set(s.keyFor(row), { raw: '何が、便利ですか。', correct: true, status: 'accepted', url: 'blob:d2' });
+            s.sync();
+        });
+        eq(await page.locator('#drill2 .p83-copy-button').isEnabled(), true, 'Drill 2 Copy is enabled by its own saved response');
+        await page.locator('#drill2 .p83-copy-button').click();
+        const cumulativeCopied = await page.evaluate(() => window.copied.at(-1));
+        const d1Header = 'Practice 8.3 — Drill 1: Subject Questions — だれ／何 (Verb Predicate) — 2026-11-12';
+        const d2Header = 'Practice 8.3 — Drill 2: Subject Questions — だれ／何 (Adjective Predicate) — 2026-11-12';
+        ok(cumulativeCopied.includes(d1Header) && cumulativeCopied.includes('1. Q: ✅ だれが、料理しますか。'), 'Drill 2 Copy includes earlier saved Drill 1 result');
+        ok(cumulativeCopied.includes(d2Header) && cumulativeCopied.includes('1. Q: ✅ 何が、便利ですか。'), 'Drill 2 Copy includes its saved result');
+        ok(cumulativeCopied.indexOf(d1Header) < cumulativeCopied.indexOf(d2Header), 'cumulative Copy keeps page Drill order');
+        ok(!cumulativeCopied.includes('Drill 3:') && !cumulativeCopied.includes('Drill 4:'), 'cumulative Copy excludes later Drills');
+
+        await page.evaluate(() => {
+            const s = window.practice83State;
             const rowIncomplete = s.rowsFor(0)[0][1];
             const rowMismatch = s.rowsFor(0)[0][2];
             s.saved.set(s.keyFor(rowIncomplete), { raw: 'いいえ', correct: false, judgment: 'incomplete', status: 'incomplete', url: 'blob:inc' });
