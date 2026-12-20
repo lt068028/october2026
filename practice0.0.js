@@ -717,6 +717,22 @@ function buildP53RowContent(r,style=speechStyle){
   const accepted=altPreds.flatMap(p=>[`${time}、${adv}${p}。`,`${adv}${p}。`]);
   return {text,question:false,accepted,translationKey:`p00-dr8-1:${tense}`};
  }
+ if(r.p53==='dr9-q-bike'){
+  const subj=style==='casual'?'それ':'それは';
+  const pred=style==='formal'?(past?'どんな自転車でしたか。':'どんな自転車ですか。'):(past?'どんな自転車だった？':'どんな自転車？');
+  const text=`${subj}、${pred}`;
+  const accepted=style==='formal'
+   ?[`それは、${pred}`,`それ、${pred}`,pred]
+   :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな自転車だったか？':'どんな自転車か？'}`];
+  return {text,question:true,accepted,translationKey:r.id};
+ }
+ if(r.p53==='dr9-a-bike'){
+  const adj=r.adj==='karui'?'軽い':'黒い';
+  const pred=style==='formal'?(past?'自転車でした':'自転車です'):style==='casual'?(past?'自転車だったよ':'自転車だよ'):(past?'自転車だった':'自転車だ');
+  const text=`${adj}${pred}。`;
+  const accepted=[`${adj}${pred}。`,`それは、${adj}${pred}。`,`それ、${adj}${pred}。`];
+  return {text,question:false,accepted,translationKey:r.id};
+ }
  if(r.p53==='dr9-q'){
   const subj=style==='casual'?'それ':'それは';
   const pred=style==='formal'?(past?'どんな部屋でしたか。':'どんな部屋ですか。'):(past?'どんな部屋だった？':'どんな部屋？');
