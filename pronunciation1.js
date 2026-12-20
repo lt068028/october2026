@@ -1224,14 +1224,16 @@ async function pronunciationCaptureStart(key, state) {
             }
         }, 20));
 
-        session.timers.push(setTimeout(() => {
-            if (!session.speech) {
-                session.stop(
-                    "No speech detected within 5 seconds.",
-                    true
-                );
-            }
-        }, 5000));
+        if (!session.manual) {
+            session.timers.push(setTimeout(() => {
+                if (!session.speech) {
+                    session.stop(
+                        "No speech detected within 5 seconds.",
+                        true
+                    );
+                }
+            }, 5000));
+        }
 
         session.timers.push(setTimeout(() => {
             session.stop("Auto-stopped after 20 seconds.");

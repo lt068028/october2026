@@ -1745,11 +1745,13 @@ async function compositionRecord(rowIndex) {
             return;
         }
 
-        session.timers.push(setTimeout(() => {
-            if (!session.speech) {
-                stop("No speech detected within 5 seconds.", true);
-            }
-        }, 5000));
+        if (!manual) {
+            session.timers.push(setTimeout(() => {
+                if (!session.speech) {
+                    stop("No speech detected within 5 seconds.", true);
+                }
+            }, 5000));
+        }
 
         session.timers.push(setTimeout(() => {
             stop("Auto-stopped after 20 seconds.");
