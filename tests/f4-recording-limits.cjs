@@ -255,7 +255,8 @@ async function clickRecord(page, isManual = false) {
         }
 
         const candidates = [...document.querySelectorAll('button')].filter(b =>
-            /^(🎙️|⏺️)とる/.test(b.textContent.trim()) && !b.disabled && !b.closest('.selection-help-wrap') && !b.dataset.selectionHelp
+            (/^(🎙️|⏺️)とる/.test(b.textContent.trim()) || b.matches('button.drill-record-btn, button[data-audio-role="record"]'))
+            && !b.disabled && !b.closest('.selection-help-wrap') && !b.dataset.selectionHelp
         );
         if (candidates.length === 0) throw new Error('No enabled record button found');
         const chosen = candidates.find(b => b.closest('table, tr, td, .practice-row, .card, .drill-row, .drill-item')) || candidates[0];
