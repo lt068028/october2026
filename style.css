@@ -2093,25 +2093,14 @@ input:checked + .slider:before {
     white-space: nowrap;
 }
 
-.tense-badge--present {
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 2px solid #3b82f6;
-}
-.tense-badge--present-state {
-    background: #bfdbfe;
-    color: #1e40af;
-    border: 2px solid #3b82f6;
-}
 .tense-badge--past {
-    background: #fff7ed;
-    color: #c2410c;
-    border: 2px solid #ea580c;
+    background: #bae6fd;
+    color: #0369a1;
 }
-.tense-badge--past-state {
-    background: #fed7aa;
-    color: #9a3412;
-    border: 2px solid #ea580c;
+
+.tense-badge--present-state {
+    background: #dcfce7;
+    color: #15803d;
 }
 
 /* 意味の変化を示す補足 */
@@ -2176,27 +2165,21 @@ input:checked + .slider:before {
 
 /* ダークモード */
 @media (prefers-color-scheme: dark) {
-    .tense-badge--present {
-        background: #172554;
-        color: #dbeafe;
-        border: 2px solid #60a5fa;
-    }
-    .tense-badge--present-state {
-        background: #1e40af;
-        color: #eff6ff;
-        border: 2px solid #60a5fa;
-    }
     .tense-badge--past {
-        background: #431407;
-        color: #ffedd5;
-        border: 2px solid #fb923c;
-    }
-    .tense-badge--past-state {
-        background: #9a3412;
-        color: #fff7ed;
-        border: 2px solid #fb923c;
+        background: #164e63;
+        color: #bae6fd;
     }
 
+    .tense-badge--present-state {
+        background: #14532d;
+        color: #bbf7d0;
+    }
+
+    .meaning-change-comparison,
+    .p7-shirt-note strong {
+        color: #c084fc;
+    }
+}
 /* =========================================================
    Index：PC・スマホ共通メニュー
    ========================================================= */
@@ -2206,31 +2189,6 @@ input:checked + .slider:before {
     max-width: 980px;
     margin: 0 auto;
     padding: 36px 24px 56px;
-}
-body.dark-mode .tense-badge--present {
-    background: #172554;
-    color: #dbeafe;
-    border: 2px solid #60a5fa;
-}
-body.dark-mode .tense-badge--present-state {
-    background: #1e40af;
-    color: #eff6ff;
-    border: 2px solid #60a5fa;
-}
-body.dark-mode .tense-badge--past {
-    background: #431407;
-    color: #ffedd5;
-    border: 2px solid #fb923c;
-}
-body.dark-mode .tense-badge--past-state {
-    background: #9a3412;
-    color: #fff7ed;
-    border: 2px solid #fb923c;
-}
-
-.meaning-change-comparison,
-.p7-shirt-note strong {
-    color: #c084fc;
 }
 
 .index-page .index-hero {
@@ -7729,6 +7687,21 @@ body.site-scale.practice96-page .p81-example-row .p81-model > .translation-contr
     align-self: start;
 }
 
+.practice96-page .tense-badge--past {
+    background: #bae6fd;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+}
+.practice96-page .tense-badge--present {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #6ee7b7;
+}
+.practice96-page .tense-badge--present-state {
+    background: #dcfce7;
+    color: #15803d;
+    border: 1px solid #86efac;
+}
 @media (prefers-color-scheme: dark) {
     .practice96-page .tense-badge--past {
         background: #164e63;
