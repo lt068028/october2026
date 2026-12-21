@@ -1346,9 +1346,11 @@ function addExample(root,si){
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(r.text,listen);},'Listen to the example.');
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
   const tenseBadgeHtml=(kind)=>{
+   const hg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>';
    if(kind==='past')return '<span class="tense-badge tense-badge--past"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>Past</span>';
+   if(kind==='past-state')return '<span class="tense-badge tense-badge--past-state">'+hg+'ているPast</span>';
    if(kind==='present')return '<span class="tense-badge tense-badge--present"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Present</span>';
-   return '<span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>';
+   return '<span class="tense-badge tense-badge--present-state">'+hg+'ているPresent</span>';
   };
   const model=node('span','p81-model');const modelText=node('span','p00-model-text');const rawM=scriptMode==='kanji'?r.text:r.hira;const brM=(r.id==='dr3-ex-q')?String(rawM||'').replace(/。(?=今日は|きょうは)/,'。<br>'):String(rawM||'');const styledM=brM.replace(/\[([^\]]+)\]/g,(_,m)=>/^(?:ませんでした|なかった|でいません|ていません|でいない|ていない|てない|でない|⊖)$/.test(m)?'<span class="p96-neg-highlight">'+escape(m)+'</span>':'<span class="grammar-highlight">'+escape(m)+'</span>');
   const addTenseLine=(textHtml,kind,translationKey)=>{const line=node('span','p96-ex3-model-line');const text=node('span');text.innerHTML=textHtml;line.append(text);line.insertAdjacentHTML('beforeend',tenseBadgeHtml(kind));line.append(createTranslationControl(translationKey,language=>P96_TRANSLATIONS[translationKey]?.[language]||'',true));modelText.append(line);};

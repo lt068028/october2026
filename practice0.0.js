@@ -1732,9 +1732,11 @@ function createExampleArrowSvg(){
 }
 
 function p96TenseBadgeHtml(kind){
+ const hg='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>';
  if(kind==='past')return '<span class="tense-badge tense-badge--past"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>Past</span>';
+ if(kind==='past-state')return '<span class="tense-badge tense-badge--past-state">'+hg+'ているPast</span>';
  if(kind==='present')return '<span class="tense-badge tense-badge--present"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Present</span>';
- return '<span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>';
+ return '<span class="tense-badge tense-badge--present-state">'+hg+'ているPresent</span>';
 }
 function addExample(root,si){
  if(si===0){

@@ -368,3 +368,13 @@
 - STT表示変換： [STT_DISPLAY_RULES.md](STT_DISPLAY_RULES.md)
 - 展開・実装・検証の履歴： [UI_ROLLOUT_REVIEW.md](UI_ROLLOUT_REVIEW.md)
 
+### 恒常時制バッジ4種（Present／ているPresent／Past／ているPast）の共通仕様（2026-12-21確定）
+
+- **対象と配置**: 例文右端に配置する恒常時制バッジ 4 種（`.tense-badge--present` / `.tense-badge--present-state` / `.tense-badge--past` / `.tense-badge--past-state`）に適用する。操作用の `Present`／`Past` ボタンには SVG を付けず、選択中の配色のみ対応するバッジに合わせる。`Habit`／`Ongoing`（P7.1）や `Past Ongoing`／`Past State`（P7.3）など文法説明用の一時ラベルは対象外とする。
+- **枠線**: 4 種とも `2px solid` とし、Present 系は青枠線（Light `#3b82f6`／Dark `#60a5fa`）、Past 系は橙枠線（Light `#ea580c`／Dark `#fb923c`）に統一する。
+- **配色（Light／Dark）**:
+  - `Present`: Light `#eff6ff`／文字 `#1d4ed8`、Dark `#172554`／文字 `#dbeafe`
+  - `ているPresent`: Light `#bfdbfe`／文字 `#1e40af`、Dark `#1e40af`／文字 `#eff6ff`
+  - `Past`: Light `#fff7ed`／文字 `#c2410c`、Dark `#431407`／文字 `#ffedd5`
+  - `ているPast`: Light `#fed7aa`／文字 `#9a3412`、Dark `#9a3412`／文字 `#fff7ed`
+- **SVG（ラベル左側・14px）**: `Present`＝時計、`ているPresent`＝砂時計、`Past`＝巻き戻し（`◀◀`）、`ているPast`＝砂時計。
