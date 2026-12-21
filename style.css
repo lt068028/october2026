@@ -2355,19 +2355,14 @@ input:checked + .slider:before {
     }
 }
 
-/* Disabled buttons use grayed-out state without not-allowed cursor; preserve form/toggle lock cursor compatibility. */
-button:disabled {
-    cursor: default !important;
-}
+/* Disabled interactive controls use grayed-out state with default cursor. */
+button:disabled,
 input:disabled,
 select:disabled,
 textarea:disabled,
 label:has(> input:disabled),
 label:has(> input:disabled) .slider {
-    cursor: not-allowed !important;
-}
-body:has(#pitchLab) #voiceDropdownBtn:disabled {
-    cursor: not-allowed !important;
+    cursor: default !important;
 }
 
 /* Pronunciation 2 offers Formal and Informal only. */
