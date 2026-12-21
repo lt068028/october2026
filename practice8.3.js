@@ -1299,6 +1299,7 @@ function record(key, r) {
                     result: view.result,
                     speak: done => speak(r.text, null, done, true),
                     url: () => saved.get(key)?.url,
+                    keepButtons: true,
                     onStart: () => markPlaying(view.listen, playBtn),
                     onEnd: () => stopPlayback()
                 });
