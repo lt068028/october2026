@@ -1763,11 +1763,14 @@ function addExample(root,si){
    row.append(node('span','example-label-title p81-kind',spec.kind?spec.kind+':':''));
    const cue=node('span','p81-example-cue');
    if(spec.cueIds?.length)cue.innerHTML=cues({cueIds:spec.cueIds},false);
-   if(spec.answer)cue.append(window.AnswerIcons.create(spec.answer,true));
    const arrow=node('span','p81-arrow');if(!spec.answer)arrow.append(createExampleArrowSvg());
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
-   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
-   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
+   const frag=document.createDocumentFragment();frag.append(icon);
+   if(spec.answer&&window.AnswerIcons)frag.append(window.AnswerIcons.create(spec.answer,true));
+   const listen=button(frag,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
+   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';
+   if(spec.answer){listen.dataset.answer=spec.answer;listen.setAttribute('aria-label',spec.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');}
+   else listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
    const line=node('span','p96-ex3-model-line');
    line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
