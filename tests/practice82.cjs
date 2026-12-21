@@ -97,7 +97,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>({text:el.textContent.trim(),brCount:el.querySelectorAll('br').length})),{text:'ON: Stops automatically after 2s of silence.OFF: Uses the stop button.',brCount:1},'Autostop tooltip text and explicit line break are present in the DOM');
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>getComputedStyle(el).textAlign),'left','Autostop hover tooltip text is left-aligned');
  eq(await p.locator('.example-box').count(),4,'four Example groups');
- eq(await p.locator('#drill3 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip,.p82-model-translation,.translation-control').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
+ eq(await p.locator('#drill3 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
  eq(await p.locator('#unlearnedCounts').textContent(),'ことば(1語) 漢字(3字)','Beyond L8 updated counts');
  eq(await p.locator('.optional-particle-label').textContent(),'を','optional particle is individually marked');
  eq(await p.locator('.optional-particle .tooltip-tip').textContent(),'The particle を is optional and usually omitted after 何か.','optional particle explanation');
@@ -126,7 +126,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  eq(models.d4[0],['どんな料理を、作りますか。','何でも、作ります。'],'Drill 4 models');
  const answerChecks=await p.evaluate(()=>{const a=audit82,d1=a.rowsFor(0)[0][0],d2=a.rowsFor(1)[0][0],no=a.rowsFor(2)[0][1],any=a.rowsFor(3)[0][1];return [
   a.matchesAnswer('授業で何か話します',d1),a.matchesAnswer('何か授業で話します',d1),a.matchesAnswer('授業で話します何か',d1),a.matchesAnswer('誕生日に何かしますか',d1),
-  a.matchesAnswer('何を読みますか',a.rowsFor(1)[0][1]),a.matchesAnswer('何か読みますか',d2),
+  a.matchesAnswer('何を読みますか',d2),a.matchesAnswer('何か読みますか',a.rowsFor(1)[0][1]),
   a.matchesAnswer('いいえ、何もします',no),a.matchesAnswer('いいえ、します',no),
   a.matchesAnswer('何でも作ります',any),a.matchesAnswer('何でもを作ります',any),a.matchesAnswer('何でもいいです',any)
  ];});
@@ -212,7 +212,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   if(mode==='hiragana')eq(await p.locator('.p81-model,.info-panel-desc').evaluateAll(es=>es.every(e=>!/\p{Script=Han}/u.test(e.textContent))),true,'Hiragana Only models and instructions');
  }
  await p.locator('#scriptModeControl [data-value="kanji"]').click();await p.locator('#hintModeControl [data-value="hover"]').click();
- const exButtons=await p.locator('.example-box button:visible').all();
+ const exButtons=await p.locator('.example-box button').all();
  for(const [i,b]of exButtons.entries()){await b.click();eq(await p.evaluate(()=>Boolean(t.spoken.at(-1)?.text)),true,`Example group ${i+1} playable`);await p.evaluate(()=>t.spoken.at(-1).onend());}
  // Record a selected D3 No response, preserve raw STT, then check the next recording stops relay.
  await p.locator('label.switch').first().click();
@@ -275,8 +275,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
      unspecUncropped:txt0.scrollWidth<=txt0.clientWidth+1,
      specUncropped:txt1.scrollWidth<=txt1.clientWidth+1,
      unspecWiderThanSpec:en0Rect.width>en1Rect.width+10,
-     anchorGap6:Math.abs((en0Rect.left-ja0Rect.right)-6)<1,
-     secondGapAtLeast6:(en1Rect.left-ja1Rect.right)>=5.5,
+     anchorGap12:Math.abs((en0Rect.left-ja0Rect.right)-12)<1,
+     secondGapAtLeast12:(en1Rect.left-ja1Rect.right)>=11.5,
      rightAligned:Math.abs(en0Rect.right-en1Rect.right)<1
     };
    });
@@ -286,10 +286,10 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     unspecUncropped:true,
     specUncropped:true,
     unspecWiderThanSpec:true,
-    anchorGap6:true,
-    secondGapAtLeast6:true,
+    anchorGap12:true,
+    secondGapAtLeast12:true,
     rightAligned:true
-  },`Ex2 Unspecified uncropped and 6px anchor aligned at ${mode}/${width}px`);
+   },`Ex2 Unspecified uncropped and 12px anchor aligned at ${mode}/${width}px`);
   }
  }
  await p.locator('#scriptModeControl [data-value="kanji"]').click();
