@@ -856,6 +856,7 @@ function rowsFor(si){return (sections[si]?.cards||[]).map(card=>card.map(spec=>{
   if(spec.hasSelect){
    if(!selectedChoice)return makeRow(spec.id,{...spec,cueIds,tense,selectedChoice:''},{unselected:true,invalidChoice:false});
    if(spec.p53==='dr7'&&selectedChoice==='atsui'){
+    choices.set('dr7-note:'+spec.cardId,true);
     return makeRow(spec.id,{...spec,cueIds,tense,selectedChoice},{
      unselected:false,
      invalidChoice:true,
@@ -1627,10 +1628,13 @@ function showResult(key,notice='') {
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
  if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
- if(v.r.invalidChoice&&v.r.invalidNote){
+ if(v.r.p53==='dr7' && !v.r.invalidChoice && !v.r.unselected &&
+    (value?.raw?.trim() || value?.url)) choices.set('dr7-note:'+v.r.cardId,true);
+ const keepDr7Note = v.r.p53==='dr7' && Boolean(choices.get('dr7-note:'+v.r.cardId));
+ if(keepDr7Note){
   v.feedback.dataset.tone='caution';
   v.feedback.classList.add('p00-p53-note');
-  v.feedback.textContent=v.r.invalidNote;
+  v.feedback.textContent='あつい describes an absolute temperature. April is warm, but not hot, so use あたたかい in contrast to さむい.';
   v.feedback.hidden=false;
  }
  v.translationControl?.setVisible(false);
@@ -1941,7 +1945,7 @@ function addP53Select(cueCell,r){
  if(r.p53==='dr7'){
   for(const id of ['atsui','atatakai']){
    const w=words[id];
-   const lbl=englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira);
+   const lbl=englishCues?w.english+' ⊖':(scriptMode==='kanji'?w.cue:w.hira)+' ⊖';
    const opt=node('option','',lbl);
    opt.value=id;
    select.append(opt);

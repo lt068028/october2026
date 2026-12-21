@@ -288,6 +288,20 @@ window.DrillAnswer = (() => {
     ].sort((a, b) => b[0].length - a[0].length).map(pair => Object.freeze(pair)));
     function normalizeJapaneseReadings(text) {
         let value = String(text ?? '');
+        // Month names are a closed, unambiguous context. Convert only complete
+        // numeric/kanji month tokens; do not generalize to numbers or 月 alone.
+        const monthReadings = [
+            ['12月', 'じゅうにがつ'], ['11月', 'じゅういちがつ'], ['10月', 'じゅうがつ'],
+            ['1月', 'いちがつ'], ['2月', 'にがつ'], ['3月', 'さんがつ'], ['4月', 'しがつ'],
+            ['5月', 'ごがつ'], ['6月', 'ろくがつ'], ['7月', 'しちがつ'], ['8月', 'はちがつ'], ['9月', 'くがつ'],
+            ['十二月', 'じゅうにがつ'], ['十一月', 'じゅういちがつ'], ['十月', 'じゅうがつ'],
+            ['一月', 'いちがつ'], ['二月', 'にがつ'], ['三月', 'さんがつ'], ['四月', 'しがつ'],
+            ['五月', 'ごがつ'], ['六月', 'ろくがつ'], ['七月', 'しちがつ'], ['八月', 'はちがつ'], ['九月', 'くがつ'],
+        ].sort((a, b) => b[0].length - a[0].length);
+        // Normalize only full-width digits immediately attached to 月. Keep
+        // punctuation, spaces, and other raw characters out of this rewrite.
+        value = value.replace(/[０-９]{1,2}月/gu, month => month.normalize('NFKC'));
+        for (const [month, reading] of monthReadings) value = value.split(month).join(reading);
         for (const [kanji, reading] of JAPANESE_READINGS) {
             value = value.split(kanji).join(reading);
         }
