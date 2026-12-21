@@ -216,7 +216,7 @@ const dictionary=[
  ['四月','しがつ'],['暖かい','あたたかい'],['暖かく','あたたかく'],['暖かかった','あたたかかった'],['その時','そのとき'],['寂しい','さびしい'],['寂しかった','さびしかった'],['楽しい','たのしい'],['楽しく','たのしく'],['楽しかった','たのしかった'],
  ['明るい','あかるい'],['赤い','あかい'],['絵','え'],['暗い','くらい'],['黒い','くろい'],['部屋','へや'],
  ['そのチャンネル','そのちゃんねる'],['チャンネル','ちゃんねる'],['有名','ゆうめい'],['無名','むめい'],['問題','もんだい'],['簡単','かんたん'],['難しい','むずかしい'],['難しく','むずかしく'],['難しかった','むずかしかった']
-];
+].sort((a,b)=>b[0].length-a[0].length);
 const comparisonReadings=[
  ['2020年','2020ねん'],['気持ちいい','きもちいい'],['気持ちよく','きもちよく'],['気持ち良く','きもちよく'],
  ['格好いい','かっこいい'],['格好よく','かっこよく'],['格好良く','かっこよく'],
@@ -227,7 +227,7 @@ const comparisonReadings=[
  ['その時','そのとき'],['寂しい','さびしい'],['楽しい','たのしい'],['楽しく','たのしく'],
  ['明るい','あかるい'],['赤い','あかい'],['絵','え'],['暗い','くらい'],['黒い','くろい'],['部屋','へや'],
  ['チャンネル','ちゃんねる'],['有名','ゆうめい'],['無名','むめい'],['問題','もんだい'],['簡単','かんたん'],['難しい','むずかしい'],['難しく','むずかしく']
-];
+].sort((a,b)=>b[0].length-a[0].length);
 const JA_FILLER_PREFIX_RE = new RegExp(
  '^(?:(?:'+[...DrillAnswer.SPEECH_FILLERS.ja].sort((a,b)=>b.length-a.length).join('|')+')[、,。.?？!！\\s]*)+'
 );
@@ -236,7 +236,7 @@ function leadingFillerLength(text){
  return match?Array.from(match[0]).length:0;
 }
 function displayKana(text){let value=String(text);for(const [k,h] of dictionary)value=value.split(k).join(h);return value;}
-function comparisonKana(text){let value=DrillAnswer.normalizeJapaneseReadings(text);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
+function comparisonKana(text){let value=String(text||'').replace(/今日/gu,'きょう');value=DrillAnswer.normalizeJapaneseReadings(value);for(const [k,h] of comparisonReadings)value=value.split(k).join(h);return value;}
 function hira(text){return comparisonKana(String(text).normalize('NFKC')).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
 function normalizeToken(text, style) {
  const normalized = DrillAnswer.stripSpeechFillers(hira(text).replace(/(?![?？])[\p{P}\p{Z}\s]/gu, ''), 'ja');

@@ -849,6 +849,9 @@ for (const style of ['formal', 'informal', 'casual']) {
     for (let si = 0; si < p00.sections.length; si++) {
       for (const card of p00.rowsFor(si)) {
         for (const r of card) {
+          // Dynamic rows can intentionally be locked until a learner selects
+          // an answer. They have no answerRule and are covered by selection tests.
+          if (!r.answerRule) continue;
           const cands = r.answerRule.accepted;
           const cleanKanji = r.text;
           const cleanHira = r.hira;

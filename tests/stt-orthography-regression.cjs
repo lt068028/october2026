@@ -1,0 +1,143 @@
+// Manual cross-page regression for confirmed Japanese STT orthography variants.
+// This checks the page judges, not the speech recognizer's possible outputs.
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+
+const root = path.resolve(__dirname, '..');
+const browserPath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+const pages = ['practice0.0', 'practice5.1', 'practice7.6', 'practice8.2', 'practice9.6'];
+const styleNames = ['formal', 'informal', 'casual'];
+const variants = {
+  'practice0.0': [
+    ['p00-dr6-1-q2', 'きょうはもうよみましたか', 'きのうはもうよみましたか'],
+    ['p00-dr6-2-q2', 'きょうはもうしましたか', 'きのうはもうしましたか'],
+    ['p00-dr9-2-q', 'それはどんなじてんしゃですか', 'それはどんなじどうしゃですか'],
+    ['p00-dr9-2-1', 'くろいじてんしゃです', 'くろいじどうしゃです'],
+    ['p00-dr9-2-2', 'かるいじてんしゃです', 'かるいじどうしゃです']
+  ],
+  'practice7.6': [
+    ['d1-5-1', '妹と街に行きます', '妹と学校に行きます'],
+    ['d1-5-3', '妹と街にご飯に行きます', '妹と学校にご飯に行きます'],
+    ['d2-1-3', '喫茶店に友達と話に行きます', '喫茶店に友達と花に行きます'],
+    ['d2-2-2', '映画館で映画を観ます', '映画館で映画を食べます'],
+    ['d4-7', '今朝家にスマホを取りに帰りました', '今夜家にスマホを取りに帰りました']
+  ]
+};
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: browserPath, headless: true, args: ['--no-sandbox'] });
+  let baselineCount = 0;
+  let positiveCount = 0;
+  let negativeCount = 0;
+  const summary = [];
+  try {
+    for (const pageName of pages) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('http://stt-audit.test/**', route => {
+        const file = path.join(root, new URL(route.request().url()).pathname);
+        if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+        let source = fs.readFileSync(file, 'utf8');
+        if (file.endsWith(`/${pageName}.js`)) {
+          const end = source.lastIndexOf('})();');
+          assert.notEqual(end, -1, `${pageName}: page script closure found`);
+          const expose = `window.__sttAudit={sections:typeof sections==='undefined'?null:sections,choices:typeof choices==='undefined'?new Map():choices,rowsFor,evaluateAnswer,setStyle:s=>{speechStyle=s;},saved:typeof saved==='undefined'?null:saved,keyFor:typeof keyFor==='function'?keyFor:null};`;
+          source = source.slice(0, end) + expose + source.slice(end);
+        }
+        return route.fulfill({ body: source, contentType: file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' });
+      });
+      await page.goto(`http://stt-audit.test/${pageName}.html`, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => !!window.__sttAudit);
+      let pageBaseline = 0;
+      let pagePositives = 0;
+      let pageNegatives = 0;
+      for (const style of styleNames) {
+        await page.evaluate(style => {
+          const audit = window.__sttAudit;
+          audit.setStyle(style);
+          for (const section of audit.sections || []) for (const card of section.cards || []) for (const spec of card) {
+            if (spec.yn) audit.choices.set(spec.id, 'yes');
+            if (spec.selectDrink) audit.choices.set(spec.id, 'ocha');
+            if (spec.hasSelect) audit.choices.set(`select:${spec.cardId}`, spec.p53 === 'dr7' ? 'atatakai' : spec.p53 === 'dr8' ? 'sugoku' : '');
+          }
+          if (location.pathname.endsWith('practice8.2.html')) for (let i = 0; i < 5; i++) audit.choices.set(`yn-${i}-a`, 'yes');
+        }, style);
+        const check = await page.evaluate(({ pageName, style }) => {
+          const audit = window.__sttAudit;
+          const sectionCount = pageName === 'practice8.2' ? 4 : audit.sections.length;
+          const rows = [];
+          for (let si = 0; si < sectionCount; si++) for (const card of audit.rowsFor(si)) for (const row of card) rows.push(row);
+          const checks = [];
+          for (const row of rows) {
+            if (row.unselected || (!row.answerRule && !Array.isArray(row.refs))) continue;
+            for (const [kind, input] of [['model', row.text], ['generated-kana', row.hira]]) {
+              if (!input) continue;
+              checks.push({ id: row.id, kind, input, result: audit.evaluateAnswer(input, row) });
+            }
+          }
+          return { checks, rowCount: rows.length, style };
+        }, { pageName, style });
+        const badBaseline = check.checks.filter(item => item.result !== 'accepted');
+        assert.deepEqual(badBaseline, [], `${pageName} ${style}: every row model and generated kana should be accepted`);
+        pageBaseline += check.checks.length;
+
+        const negativeStateChecks = await page.evaluate(pageName => {
+          const audit = window.__sttAudit;
+          const sectionCount = pageName === 'practice8.2' ? 4 : audit.sections.length;
+          if (pageName === 'practice8.2') for (let i = 0; i < 5; i++) audit.choices.set(`yn-${i}-a`, 'no');
+          else for (const section of audit.sections || []) for (const card of section.cards || []) for (const spec of card) if (spec.yn) audit.choices.set(spec.id, 'no');
+          const checks = [];
+          for (let si = 0; si < sectionCount; si++) for (const card of audit.rowsFor(si)) for (const row of card) {
+            if (!row.yn || row.unselected || (!row.answerRule && !Array.isArray(row.refs))) continue;
+            for (const [kind, input] of [['model', row.text], ['generated-kana', row.hira]]) if (input) checks.push({ id: row.id, kind, input, result: audit.evaluateAnswer(input, row) });
+          }
+          return checks;
+        }, pageName);
+        assert.deepEqual(negativeStateChecks.filter(item => item.result !== 'accepted'), [], `${pageName} ${style}: negative Y/N selection models and generated kana should be accepted`);
+        pageBaseline += negativeStateChecks.length;
+
+        const known = variants[pageName] || [];
+        // Human-confirmed transcripts were captured from the page's default
+        // formal speech style. Keep those literal raw cases tied to that style.
+        if (known.length && style === 'formal') {
+          const results = await page.evaluate(({ style, known }) => {
+            const audit = window.__sttAudit;
+            const byId = new Map();
+            for (let si = 0; si < audit.sections.length; si++) for (const card of audit.rowsFor(si)) for (const row of card) byId.set(row.id, row);
+            return known.map(([id, positive, negative]) => {
+              const row = byId.get(id);
+              if (!row) return { id, missing: true };
+              const rawBefore = positive;
+              const key = audit.keyFor ? audit.keyFor(row) : row.id;
+              if (audit.saved instanceof Map) audit.saved.set(key, { raw: positive });
+              const positiveResult = audit.evaluateAnswer(positive, row);
+              const negativeResult = audit.evaluateAnswer(negative, row);
+              const rawAfter = audit.saved instanceof Map ? audit.saved.get(key)?.raw : positive;
+              return { id, positive, positiveResult, negative, negativeResult, rawPreserved: rawBefore === rawAfter };
+            });
+          }, { style, known });
+          for (const result of results) {
+            assert.equal(result.missing, undefined, `${pageName} ${style}: case row ${result.id} exists`);
+            assert.equal(result.positiveResult, 'accepted', `${pageName} ${style} ${result.id}: confirmed raw STT accepted: ${result.positive}`);
+            assert.equal(result.negativeResult, 'mismatch', `${pageName} ${style} ${result.id}: negative control rejected: ${result.negative}`);
+            assert.equal(result.rawPreserved, true, `${pageName} ${style} ${result.id}: raw STT unchanged`);
+          }
+          pagePositives += results.length;
+          pageNegatives += results.length;
+        }
+      }
+      assert.deepEqual(errors, [], `${pageName}: no page errors`);
+      baselineCount += pageBaseline;
+      positiveCount += pagePositives;
+      negativeCount += pageNegatives;
+      summary.push({ page: pageName, baselineModelAndKanaPerStyle: pageBaseline / styleNames.length, confirmedRawCases: pagePositives, negativeControlCases: pageNegatives, pageErrors: errors.length });
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+  console.log(JSON.stringify({ summary, totals: { baselineModelAndKana: baselineCount, confirmedPositive: positiveCount, negativeControls: negativeCount } }, null, 2));
+})().catch(error => { console.error(error); process.exitCode = 1; });

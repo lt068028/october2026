@@ -141,6 +141,7 @@
     "tests/practice21-feedback-wrap.cjs",
     "tests/practice21-keep-going.cjs",
     "tests/qa-role-policy.cjs",
-    "tests/recording-session-engine.cjs"
+    "tests/recording-session-engine.cjs",
+    "tests/stt-orthography-regression.cjs"
   ]
 }

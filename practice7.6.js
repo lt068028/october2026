@@ -358,6 +358,10 @@ function answerCandidates(spec,style,model) {
    partOptions(part,style).map(text=>[...value,text].filter(Boolean))),[[]]);
   for(const prefix of prefixes) candidates.push(prefix.join('、')+(prefix.length?'、':'')+ending);
  }
+ // Approved STT orthography aliases are row-scoped: both forms preserve the
+ // same spoken sentence and purpose in these specific prompts.
+ if(spec.id==='d2-1-3') candidates.push(...candidates.map(text=>text.replace('話しに','話に')));
+ if(spec.id==='d2-2-2') candidates.push(...candidates.map(text=>text.replace(/映画を見(ます|る|た|て|ない|ません|ました)/u,'映画を観$1')));
  if(spec.question) {
   for(const text of [...candidates]) {
    const body = text.replace(/[。？]$/u,'');
