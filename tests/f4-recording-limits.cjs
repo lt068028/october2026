@@ -531,10 +531,11 @@ async function runRecognitionSeparationTests(browser) {
         await page.goto(`http://f4.test${urlPath}`, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(300);
 
-        const recSelector = urlPath.includes('practice8.') || urlPath === '/practice7.3.html'
-            ? '.drill-record-btn, .record-btn'
-            : '.record-btn';
-        const recBtn = page.locator(recSelector).first();
+        const recBtn = urlPath === '/practice1.1.html'
+            ? page.locator('button.example-button', { hasText: /^(🎙️|⏺️)とる/ }).first()
+            : page.locator(urlPath.includes('practice8.') || urlPath === '/practice7.3.html'
+                ? '.drill-record-btn, .record-btn'
+                : '.record-btn').first();
 
         // 1. 5秒未発話判定の独立性：P8.2は5秒以内の有効STTを保護し、その他ページまたはSTT空・未取得時は5秒で停止すること
         await page.evaluate(() => { window.t.speaking = false; });
