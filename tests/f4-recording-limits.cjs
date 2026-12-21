@@ -531,7 +531,7 @@ async function runRecognitionSeparationTests(browser) {
         await page.goto(`http://f4.test${urlPath}`, { waitUntil: 'domcontentloaded' });
         await page.waitForTimeout(300);
 
-        const recBtn = urlPath === '/practice1.1.html'
+        const recBtn = ['/practice1.1.html', '/practice1.2.html', '/practice2.1.html', '/practice2.2.html', '/practice2.3.html', '/practice7.1.html', '/practice7.2.html', '/practice8.1.html', '/practice8.3.html'].includes(urlPath)
             ? page.locator('button.example-button', { hasText: /^(🎙️|⏺️)とる/ }).first()
             : page.locator(urlPath.includes('practice8.') || urlPath === '/practice7.3.html'
                 ? '.drill-record-btn, .record-btn'
