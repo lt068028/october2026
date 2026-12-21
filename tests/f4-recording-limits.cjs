@@ -517,10 +517,10 @@ async function runRecognitionSeparationTests(browser) {
     for (const urlPath of targets) {
         console.log(`\n=== Testing Recognition/Mic Separation on ${urlPath} ===`);
         const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-        await page.addInitScript(mockScript);
+        await page.addInitScript(injectMock);
         await page.route('http://f4.test/**', r => {
             const u = new URL(r.request().url());
-            const f = path.join(rootDir, u.pathname);
+            const f = path.join(root, u.pathname);
             if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
             return r.fulfill({
                 body: fs.readFileSync(f),
