@@ -404,6 +404,50 @@
             text-align: left;
             white-space: normal;
         }
+        /* Dr7 note: <900px = actions / STT result / note stacked, result and note share the same left edge and full width. */
+        body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            row-gap: 6px;
+            align-items: center;
+        }
+        body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) > .recording-controls {
+            display: contents;
+        }
+        body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) .recording-actions {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: start;
+        }
+        body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) .recording-result {
+            grid-column: 1;
+            grid-row: 2;
+            justify-self: stretch;
+            width: auto;
+            margin: 0;
+        }
+        body[data-practice="0.0"] td.p81-controls > .p00-p53-note {
+            grid-column: 1;
+            grid-row: 3;
+            margin-top: 0;
+        }
+        /* >=900px: STT result right of the mic, note directly beneath it. */
+        @media (min-width: 900px) {
+            body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {
+                grid-template-columns: auto minmax(0, 1fr);
+                column-gap: 8px;
+                row-gap: 0;
+            }
+            body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) .recording-result {
+                grid-column: 2;
+                grid-row: 1;
+            }
+            body[data-practice="0.0"] td.p81-controls > .p00-p53-note {
+                grid-column: 2;
+                grid-row: 2;
+                margin-top: 6px;
+            }
+        }
         body[data-practice="0.0"] .p00-ex-tense-pair {
             display: flex;
             flex-direction: column;
