@@ -402,6 +402,7 @@ window.DrillAudio = (() => {
 
         const key = options.key !== undefined ? options.key : null;
         const manual = Boolean(options.manual);
+        const protectValidStt5s = Boolean(options.protectValidStt5s);
         const audioOnly = Boolean(options.audioOnly);
         const lang = String(options.lang || 'ja-JP');
         const continuous = options.continuous !== undefined ? Boolean(options.continuous) : true;
@@ -911,7 +912,7 @@ window.DrillAudio = (() => {
                             if (firstRecognizedAt === null) {
                                 firstRecognizedAt = now;
                             }
-                            if (now - recordingStartedAt <= acousticConfig.preSpeechTimeoutMs) {
+                            if (protectValidStt5s && now - recordingStartedAt <= acousticConfig.preSpeechTimeoutMs) {
                                 protectedBy5sStt = true;
                             }
                         }

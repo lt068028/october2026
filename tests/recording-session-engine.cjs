@@ -368,6 +368,7 @@ async function createTestPage(browser) {
                 window.session = DrillAudio.startRecordingSession({
                     key: 'a2',
                     manual: false,
+                    protectValidStt5s: true,
                     isValidStt: window.fillerExcludedValidStt,
                     onComplete: res => { window.lastResult = res; }
                 });

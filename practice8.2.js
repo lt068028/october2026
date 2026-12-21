@@ -1480,6 +1480,7 @@ function record(key, r) {
         key,
         manual,
         lang: "ja-JP",
+        protectValidStt5s: true,
         mediaConstraints: {
             audio: true,
             skipSpeechWait: true

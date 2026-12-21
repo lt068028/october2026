@@ -2355,7 +2355,7 @@ function record(key,r) {
  if(targetResult){targetResult.classList.remove('not-recorded-yet');targetResult.classList.add('recording-status');targetResult.textContent='Preparing microphone...';}
  const hasValidSttText=text=>{const raw=String(text||'').trim();return Boolean(raw&&normalizeToken(raw).replace(/[\p{S}]/gu,''));};
  DrillAudio.startRecordingSession({
-  key,manual,lang:'ja-JP',mediaConstraints:{audio:true,skipSpeechWait:true},isValidStt:hasValidSttText,
+  key,manual,lang:'ja-JP',protectValidStt5s:true,mediaConstraints:{audio:true,skipSpeechWait:true},isValidStt:hasValidSttText,
   shouldCreateBlob:({hasValidStt})=>hasValidStt,
   restartErrorNotice:'Could not restart recognition.',
   onStart(handle){preparing=false;session=handle;showResult(key);sync();},

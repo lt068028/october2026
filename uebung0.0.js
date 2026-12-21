@@ -1376,6 +1376,7 @@ function initGermanDrill() {
             key,
             manual: isManual,
             lang: targetLocaleForVariety(currentVariety),
+            protectValidStt5s: true,
             mediaConstraints: { audio: true },
             restartRecognitionOnEnd: false,
             isValidStt: hasValidSttText,
