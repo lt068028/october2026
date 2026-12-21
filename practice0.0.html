@@ -326,10 +326,37 @@
             cursor: pointer;
             white-space: nowrap;
         }
-        body[data-practice="0.0"] .p00-tense-btn[aria-pressed="true"] {
-            background: var(--accent-primary, #1f6feb);
-            color: #ffffff;
-            border-color: var(--accent-primary, #1f6feb);
+        body[data-practice="0.0"] .p00-tense-btn[data-tense="present"][aria-pressed="true"] {
+            background: #ecfdf5;
+            color: #047857;
+            border-color: #6ee7b7;
+        }
+        body[data-practice="0.0"] .p00-tense-btn[data-tense="past"][aria-pressed="true"] {
+            background: #bae6fd;
+            color: #0369a1;
+            border-color: #7dd3fc;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] .p00-tense-btn[data-tense="present"][aria-pressed="true"] {
+                background: #064e3b;
+                color: #a7f3d0;
+                border-color: #059669;
+            }
+            body[data-practice="0.0"] .p00-tense-btn[data-tense="past"][aria-pressed="true"] {
+                background: #164e63;
+                color: #bae6fd;
+                border-color: #0284c7;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] .p00-tense-btn[data-tense="present"][aria-pressed="true"] {
+            background: #064e3b;
+            color: #a7f3d0;
+            border-color: #059669;
+        }
+        body.dark-mode[data-practice="0.0"] .p00-tense-btn[data-tense="past"][aria-pressed="true"] {
+            background: #164e63;
+            color: #bae6fd;
+            border-color: #0284c7;
         }
         body[data-practice="0.0"] .p00-tense-btn:disabled {
             opacity: 0.55;
