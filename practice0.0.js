@@ -518,7 +518,7 @@ const sections=[
   ],
   cards:[
    [
-    {id:'p00-dr10-1-q',cardId:'p00-dr10-1',kind:'Q',qa:'question',question:true,p53:'dr10-q',showTenseSelect:true,cueIds:['mondai','kantan','muzukashii']},
+    {id:'p00-dr10-1-q',cardId:'p00-dr10-1',kind:'Q',qa:'question',question:true,p53:'dr10-q',cueIds:['mondai','kantan','muzukashii']},
     {id:'p00-dr10-1-a',cardId:'p00-dr10-1',kind:'A',qa:'response',p53:'dr10-a',yn:true,unselected:true,cueIds:[]}
    ]
   ]
