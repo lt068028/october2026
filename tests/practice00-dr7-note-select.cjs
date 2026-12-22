@@ -44,14 +44,11 @@ function check(value,label){assert.ok(value,label);}
      if(pickerMode==='forced-fallback')check(!picker,`fallback enhancement absent ${colorScheme}/${width}`);
      else check(picker===await page.evaluate(()=>CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))')),`enhancement matches feature support ${colorScheme}/${width}`);
      const optionTexts=await select.locator('option').allTextContents();
-     check(optionTexts[1].includes('⊖')&&optionTexts[2].includes('⊖'),`both options include negative marker ${pickerMode}/${colorScheme}/${width}`);count++;
+     check(optionTexts[1].includes('あつい⊖')&&optionTexts[2].includes('あたたかい⊖')&&!optionTexts[2].includes('あたたかい ⊖'),`options show negative marker without a gap ${pickerMode}/${colorScheme}/${width}`);count++;
      const outside=await page.locator('#drill7 .p96-neg-symbol').count();check(outside===0,`no duplicate external negative glyph ${pickerMode}/${colorScheme}/${width}`);count++;
+     check(await page.locator('#drill7 .p00-dr7-neg-trigger').count()===0,`no unrequested question-mark control ${pickerMode}/${colorScheme}/${width}`);count++;
      const widths=await select.evaluate(e=>({width:e.getBoundingClientRect().width,scroll:e.scrollWidth,client:e.clientWidth,selected:e.selectedOptions[0]?.textContent,tip:e.getAttribute('aria-describedby')}));
      check(widths.width>0&&widths.width+1>=widths.scroll,`Select fits its content ${pickerMode}/${colorScheme}/${width}: ${JSON.stringify(widths)}`);count++;
-     const help=page.locator('#drill7 .p00-dr7-neg-trigger'),tip=page.locator('#p00-dr7-neg-tip');
-     await help.hover();check(await tip.isVisible(),`tooltip visible on hover ${pickerMode}/${colorScheme}/${width}`);count++;
-     await page.mouse.move(0,0);await help.focus();check(await tip.isVisible(),`tooltip visible on focus ${pickerMode}/${colorScheme}/${width}`);count++;
-     await help.click();check(await tip.isVisible()&&await help.evaluate(e=>e.parentElement.classList.contains('p00-tip-open')),`tooltip toggles for touch/click ${pickerMode}/${colorScheme}/${width}`);count++;
 
      await select.selectOption('atsui');check(await page.locator('#drill7 .p00-p53-note').isVisible(),`atsui immediately shows note ${pickerMode}/${colorScheme}/${width}`);count++;
      await page.locator('#drill7 select.p00-p53-select').selectOption('atatakai');check(await page.locator('#drill7 .p00-p53-note').isVisible(),`note persists after valid selection ${pickerMode}/${colorScheme}/${width}`);count++;

@@ -390,45 +390,6 @@
             box-sizing: border-box;
             text-align: left;
         }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help {
-            display: inline-flex;
-            position: relative;
-            border: 0;
-            cursor: help;
-            vertical-align: middle;
-        }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-trigger {
-            appearance: none;
-            border: 1px solid var(--border-color);
-            border-radius: 50%;
-            background: transparent;
-            color: var(--text-secondary);
-            font: inherit;
-            font-size: .7em;
-            font-weight: 500;
-            line-height: 1.15;
-            width: 18px;
-            height: 18px;
-            padding: 0;
-            cursor: help;
-        }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-trigger:focus-visible {
-            outline: 2px solid var(--accent-primary, #1f6feb);
-            outline-offset: 2px;
-        }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help .tooltip-tip {
-            width: max-content;
-            max-width: min(240px, calc(100vw - 24px));
-            white-space: normal;
-            overflow-wrap: anywhere;
-            text-align: left;
-            z-index: 1000;
-        }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help:is(:hover, :focus-within, .p00-tip-open) > .tooltip-tip {
-            visibility: visible;
-            opacity: 1;
-        }
-        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help .p00-option-neg,
         body[data-practice="0.0"] #drill7 .p00-p53-select .p00-option-neg {
             color: var(--semantic-negative-color, #e11d48);
             font-weight: 700;
@@ -449,7 +410,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 8px;
+                gap: 0;
                 width: 100%;
                 min-width: 0;
                 padding: 0;
@@ -485,7 +446,7 @@
             body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select option {
                 display: flex;
                 align-items: center;
-                gap: 8px;
+                gap: 0;
                 padding: 6px;
                 white-space: nowrap;
                 color: var(--text-primary);

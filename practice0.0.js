@@ -1945,7 +1945,7 @@ function addP53Select(cueCell,r){
  if(r.p53==='dr7'){
   for(const id of ['atsui','atatakai']){
    const w=words[id];
-   const lbl=(englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira))+' ⊖';
+   const lbl=(englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira))+'⊖';
    const opt=node('option','',lbl);
    opt.value=id;
    select.append(opt);
@@ -1968,16 +1968,7 @@ function addP53Select(cueCell,r){
   }
  }
  select.value=current;
- if(r.p53==='dr7'){
-  const help=node('span','tooltip-wrap p00-dr7-neg-help');
-  const trigger=node('button','p00-dr7-neg-trigger','?');
-  trigger.type='button';trigger.setAttribute('aria-label','Help: negative-form marker.');trigger.setAttribute('aria-describedby','p00-dr7-neg-tip');trigger.setAttribute('aria-expanded','false');
-  const tip=node('span','tooltip-tip','⊖ marks the negative form.');tip.id='p00-dr7-neg-tip';tip.setAttribute('role','tooltip');
-  select.setAttribute('aria-describedby',tip.id);
-  trigger.addEventListener('click',()=>{const open=help.classList.toggle('p00-tip-open');trigger.setAttribute('aria-expanded',String(open));});
-  help.append(trigger,tip);
-  cueCell.append(select,help);
- }else cueCell.append(select);
+ cueCell.append(select);
  select.addEventListener('change',()=>{
   if(session||preparing)return;
   stopPlayback();
