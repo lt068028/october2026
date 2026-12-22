@@ -1628,8 +1628,8 @@ function showResult(key,notice='') {
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
  if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
- if(v.r.p53==='dr7' && !v.r.invalidChoice && !v.r.unselected &&
-    (value?.raw?.trim() || value?.url)) choices.set('dr7-note:'+v.r.cardId,true);
+ if(v.r.p53==='dr7' && !v.r.invalidChoice && !v.r.unselected && value?.raw?.trim())
+  choices.set('dr7-note:'+v.r.cardId,true);
  const keepDr7Note = v.r.p53==='dr7' && Boolean(choices.get('dr7-note:'+v.r.cardId));
  if(keepDr7Note){
   v.feedback.dataset.tone='caution';
@@ -1945,7 +1945,7 @@ function addP53Select(cueCell,r){
  if(r.p53==='dr7'){
   for(const id of ['atsui','atatakai']){
    const w=words[id];
-   const lbl=englishCues?w.english+' ⊖':(scriptMode==='kanji'?w.cue:w.hira)+' ⊖';
+   const lbl=(englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira))+' ⊖';
    const opt=node('option','',lbl);
    opt.value=id;
    select.append(opt);
@@ -1968,6 +1968,16 @@ function addP53Select(cueCell,r){
   }
  }
  select.value=current;
+ if(r.p53==='dr7'){
+  const help=node('span','tooltip-wrap p00-dr7-neg-help');
+  const trigger=node('button','p00-dr7-neg-trigger','?');
+  trigger.type='button';trigger.setAttribute('aria-label','Help: negative-form marker.');trigger.setAttribute('aria-describedby','p00-dr7-neg-tip');trigger.setAttribute('aria-expanded','false');
+  const tip=node('span','tooltip-tip','⊖ marks the negative form.');tip.id='p00-dr7-neg-tip';tip.setAttribute('role','tooltip');
+  select.setAttribute('aria-describedby',tip.id);
+  trigger.addEventListener('click',()=>{const open=help.classList.toggle('p00-tip-open');trigger.setAttribute('aria-expanded',String(open));});
+  help.append(trigger,tip);
+  cueCell.append(select,help);
+ }else cueCell.append(select);
  select.addEventListener('change',()=>{
   if(session||preparing)return;
   stopPlayback();
@@ -1976,7 +1986,6 @@ function addP53Select(cueCell,r){
   render();
   document.querySelector(`.p00-p53-select[data-p53-card="${r.cardId}"]`)?.focus({preventScroll:true});
  });
- cueCell.append(select);
 }
 function addP53TenseSelect(cueCell,r){
  if(!r.showTenseSelect)return;
@@ -2079,6 +2088,46 @@ function enhanceDrinkSelects(){
   select.addEventListener('pointerdown',()=>fitDrinkPicker(select));
   select.addEventListener('keydown',()=>fitDrinkPicker(select));
  });
+}
+const p53PickerSupported=typeof CSS!=='undefined'&&CSS.supports('appearance','base-select')&&CSS.supports('selector(::picker(select))');
+function fitDr7Picker(select){
+ const rect=select.getBoundingClientRect();
+ const available=Math.max(rect.top-12,innerHeight-rect.bottom-12);
+ select.style.setProperty('--p00-dr7-picker-height',Math.max(0,Math.min(480,available))+'px');
+}
+function enhanceDr7Selects(){
+ const selects=[...document.querySelectorAll('#drill7 select.p00-p53-select')];
+ if(!selects.length)return;
+ if(p53PickerSupported){
+  selects.forEach(select=>{
+   const value=select.value;
+   const button=node('button');button.type='button';button.append(document.createElement('selectedcontent'));select.prepend(button);
+   for(const option of select.options){
+    const raw=option.textContent.trim();
+    if(option.value){
+     const label=raw.replace(/\s*⊖$/,'');
+     option.replaceChildren(node('span','p00-option-label',label),node('span','p00-option-neg','⊖'));
+     option.setAttribute('aria-label',label+' — negative form');
+    }else option.replaceChildren(node('span','p00-option-label',raw));
+   }
+   select.classList.add('p00-base-select');select.value=value;
+   select.addEventListener('pointerdown',()=>fitDr7Picker(select));
+   select.addEventListener('keydown',()=>fitDr7Picker(select));
+  });
+ }
+ const drill=document.querySelector('#drill7');if(!drill)return;
+ const probe=document.createElement('div');probe.className='prompt-label drill-cue-cell';
+ probe.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;display:block;width:max-content;white-space:nowrap;';
+ const measure=node('select','custom-select p81-select p00-p53-select');measure.style.cssText='width:auto;min-width:0;max-width:none;';
+ const labels=['Select',...['atsui','atatakai'].map(id=>{
+  const w=words[id],label=englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira);return label+' ⊖';
+ })];
+ labels.forEach(label=>measure.append(node('option','',label)));
+ probe.append(measure);drill.append(probe);
+ let width=0;
+ for(const option of measure.options){measure.value=option.value;width=Math.max(width,measure.getBoundingClientRect().width);}
+ width=Math.ceil(width);probe.remove();
+ drill.style.setProperty('--p00-dr7-select-width',width+'px');
 }
 let dr4MeasureRaf=0;
 const dr4ProbeCache=new Map();
@@ -2204,7 +2253,7 @@ function render(){
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);
  if(r.p53==='dr7'){
-  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);const neg=node('span','p96-neg-symbol','⊖');cue.append(neg);addP53TenseSelect(cue,r);
+  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);addP53TenseSelect(cue,r);
  }else if(r.p53==='dr8'){
   const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:[r.cueIds[0]]},true);
   const w1=node('span','p81-cue-words');w1.innerHTML=cues({cueIds:[r.cueIds[1]]},true);
@@ -2218,7 +2267,7 @@ function render(){
  if(r.p96&&r.p96Group==='dr3'&&r.tense&&!String(r.id).startsWith('p00-dr6-')){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();measureDrinkGrid();renderEnglishCuePanel();sync();
+ });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();enhanceDr7Selects();measureDrinkGrid();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
  const container=$('drill5Container');

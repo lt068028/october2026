@@ -383,7 +383,118 @@
             margin-left: 0;
         }
         body[data-practice="0.0"] #drill7 .p00-p53-select {
-            min-width: 154px;
+            width: var(--p00-dr7-select-width, max-content);
+            min-width: 0;
+            max-width: 100%;
+            flex: 0 0 var(--p00-dr7-select-width, max-content);
+            box-sizing: border-box;
+            text-align: left;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help {
+            display: inline-flex;
+            position: relative;
+            border: 0;
+            cursor: help;
+            vertical-align: middle;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-trigger {
+            appearance: none;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--text-secondary);
+            font: inherit;
+            font-size: .7em;
+            font-weight: 500;
+            line-height: 1.15;
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            cursor: help;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-trigger:focus-visible {
+            outline: 2px solid var(--accent-primary, #1f6feb);
+            outline-offset: 2px;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help .tooltip-tip {
+            width: max-content;
+            max-width: min(240px, calc(100vw - 24px));
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-align: left;
+            z-index: 1000;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help:is(:hover, :focus-within, .p00-tip-open) > .tooltip-tip {
+            visibility: visible;
+            opacity: 1;
+        }
+        body[data-practice="0.0"] #drill7 .p00-dr7-neg-help .p00-option-neg,
+        body[data-practice="0.0"] #drill7 .p00-p53-select .p00-option-neg {
+            color: var(--semantic-negative-color, #e11d48);
+            font-weight: 700;
+        }
+        @supports (appearance: base-select) and (selector(::picker(select))) {
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select,
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select::picker(select) {
+                appearance: base-select;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select {
+                width: var(--p00-dr7-select-width, max-content);
+                min-width: 0;
+                max-width: 100%;
+                flex: 0 0 var(--p00-dr7-select-width, max-content);
+                padding-right: 12px;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select > button {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                min-width: 0;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select selectedcontent,
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select .p00-option-label {
+                white-space: nowrap;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select::picker(select) {
+                display: grid;
+                grid-template-columns: max-content;
+                width: max-content;
+                min-width: anchor-size(width);
+                max-width: calc(100vw - 24px);
+                max-height: min(480px, var(--p00-dr7-picker-height, calc(100dvh - 24px)));
+                overflow: auto;
+                padding: 4px;
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                background: var(--bg-main);
+                color: var(--text-primary);
+                position-area: block-end span-all;
+                position-try-fallbacks: flip-block;
+                position-try-order: most-height;
+                justify-self: anchor-center;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select option {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 6px;
+                white-space: nowrap;
+                color: var(--text-primary);
+                background: var(--bg-main);
+                text-align: left;
+            }
+            body[data-practice="0.0"] #drill7 .p00-p53-select.p00-base-select option:is(:hover, :focus) {
+                background: var(--bg-panel);
+            }
         }
         body[data-practice="0.0"] :is(#drill7, #drill8, #drill9, #drill10) .recording-table td {
             vertical-align: middle;
