@@ -553,24 +553,93 @@
             flex: 0 0 132px;
             align-items: center;
             justify-content: flex-end;
-            gap: 4px;
+            gap: 0;
             position: relative;
             top: 4px;
         }
-        body[data-practice="0.0"] #drill10 .p00-dr10-yn-group > .answer-choice {
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control {
             box-sizing: border-box;
-            width: 34px;
-            min-width: 34px;
-            height: 34px;
-            min-height: 34px;
-            padding: 0;
-            margin: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 0;
+            width: 70px;
+            height: 34px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
         }
-        body[data-practice="0.0"] #drill10 .p00-dr10-yn-group > .answer-choice:last-child {
-            margin-right: 1px;
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control {
+                background: #374151;
+                border-color: #4b5563;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] #drill10 .p00-dr10-segmented-control {
+            background: #374151;
+            border-color: #4b5563;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice {
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 34px;
+            width: 34px;
+            min-width: 34px;
+            height: 32px;
+            min-height: 32px;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            outline: 0;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice + .answer-choice {
+            border-left: 1px solid #d1d5db;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
+            background: #4ade80;
+            color: #14532d;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
+            background: #fca5a5;
+            color: #7f1d1d;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice:hover:not(:disabled):not([aria-pressed="true"]) {
+            background: transparent;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice:focus-visible {
+            position: relative;
+            z-index: 1;
+            outline: 2px solid var(--accent-primary, #1f6feb);
+            outline-offset: -3px;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice + .answer-choice {
+                border-left-color: #4b5563;
+            }
+            body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
+                background: #14532d;
+                color: #bbf7d0;
+            }
+            body[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
+                background: #7f1d1d;
+                color: #fecaca;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice + .answer-choice {
+            border-left-color: #4b5563;
+        }
+        body.dark-mode[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+        body.dark-mode[data-practice="0.0"] #drill10 .p00-dr10-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
+            background: #7f1d1d;
+            color: #fecaca;
         }
         /* Dr7 note: <900px = actions / STT result / note stacked, result and note share the same left edge and full width. */
         body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {
