@@ -300,29 +300,31 @@
         body[data-practice="0.0"] .p00-tense-select {
             display: inline-flex;
             align-items: center;
-            gap: 2px;
-            margin-left: 6px;
-            padding: 3px;
-            min-height: 34px;
-            height: 34px;
-            box-sizing: border-box;
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-secondary, rgba(127, 127, 127, 0.08));
+            gap: 4px;
+            margin-left: 0;
+            position: relative;
+            top: 4px;
             vertical-align: middle;
         }
         body[data-practice="0.0"] .p00-tense-btn {
             appearance: none;
-            border: 1px solid transparent;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            min-width: 64px;
+            height: 34px;
+            min-height: 34px;
+            padding: 4px 8px;
+            border: 1px solid var(--border-color);
             border-radius: 4px;
-            background: transparent;
-            color: var(--text-secondary);
+            background: var(--button-bg, #f8f9fa);
+            color: var(--text-primary);
             font-size: 0.78rem;
             font-weight: 600;
-            line-height: 1.2;
-            padding: 0 8px;
-            min-height: 26px;
-            height: 26px;
+            line-height: 1;
+            text-align: center;
             cursor: pointer;
             white-space: nowrap;
         }

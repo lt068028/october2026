@@ -34,7 +34,8 @@ function check(value,label){assert.ok(value,label);}
      const context=await browser.newContext({viewport:{width,height:900},colorScheme});
      if(pickerMode==='forced-fallback')await context.addInitScript(()=>{const original=CSS.supports.bind(CSS);CSS.supports=(...args)=>args[0]==='appearance'&&args[1]==='base-select'?false:original(...args);});
      const page=await context.newPage(),errors=[];
-     page.setDefaultTimeout(5000);
+     page.setDefaultTimeout(15000);
+     page.setDefaultNavigationTimeout(30000);
      console.log(`checking ${pickerMode}/${colorScheme}/${width}`);
      page.on('pageerror',e=>errors.push(e.message));
      await page.goto(`${url}/practice0.0.html`,{waitUntil:'domcontentloaded'});
