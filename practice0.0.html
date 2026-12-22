@@ -319,14 +319,27 @@
             padding: 4px 8px;
             border: 1px solid var(--border-color);
             border-radius: 4px;
-            background: var(--button-bg, #f8f9fa);
-            color: var(--text-primary);
+            background: #e2e8f0;
+            color: #475569;
+            border-color: #94a3b8;
             font-size: 14px;
             font-weight: 600;
             line-height: 1;
             text-align: center;
             cursor: pointer;
             white-space: nowrap;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] .p00-tense-btn[aria-pressed="false"] {
+                background: #334155;
+                color: #cbd5e1;
+                border-color: #64748b;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] .p00-tense-btn[aria-pressed="false"] {
+            background: #334155;
+            color: #cbd5e1;
+            border-color: #64748b;
         }
         body[data-practice="0.0"] .p00-tense-btn[data-tense="present"][aria-pressed="true"] {
             background: #ecfdf5;
@@ -482,13 +495,34 @@
             white-space: normal;
         }
         body[data-practice="0.0"] .p00-p53-note-label {
-            display: inline-block;
-            margin-right: 6px;
+            display: block;
+            margin: 0 0 2px;
             color: var(--text-secondary) !important;
-            font-size: 0.78em;
+            font-size: 0.72em;
             font-weight: 600;
             letter-spacing: 0.08em;
-            vertical-align: baseline;
+            line-height: 1.2;
+        }
+        /* Dr9/10: reserve the same leading action width on each Q/A row. */
+        body[data-practice="0.0"] :is(#drill9, #drill10) .p00-qa-choice-slot {
+            box-sizing: border-box;
+            display: inline-flex;
+            flex: 0 0 132px;
+            width: 132px;
+            align-items: center;
+            justify-content: flex-end;
+            white-space: nowrap;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-yn-group {
+            display: inline-flex;
+            width: 132px;
+            flex: 0 0 132px;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+        body[data-practice="0.0"] #drill10 .p00-dr10-yn-group > .answer-choice:last-child {
+            margin-right: 0;
         }
         /* Dr7 note: <900px = actions / STT result / note stacked, result and note share the same left edge and full width. */
         body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {
