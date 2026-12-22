@@ -300,11 +300,15 @@
         body[data-practice="0.0"] .p00-tense-select {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 0;
             margin-left: 0;
+            padding: 2px;
             position: relative;
             top: 4px;
             vertical-align: middle;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--button-bg, #f8f9fa);
         }
         body[data-practice="0.0"] .p00-tense-btn {
             appearance: none;
@@ -340,6 +344,15 @@
             background: #334155;
             color: #cbd5e1;
             border-color: #64748b;
+        }
+        body[data-practice="0.0"] .p00-tense-btn + .p00-tense-btn {
+            border-left-color: var(--border-color);
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+        body[data-practice="0.0"] .p00-tense-btn:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
         }
         body[data-practice="0.0"] .p00-tense-btn[data-tense="present"][aria-pressed="true"] {
             background: #ecfdf5;
@@ -384,6 +397,22 @@
             text-align: left;
             margin-right: 4px;
             vertical-align: middle;
+        }
+        body[data-practice="0.0"] :is(#drill9, #drill10) .answer-choice {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            height: 34px;
+            min-height: 34px;
+            padding: 4px 8px;
+            line-height: 1;
+            vertical-align: middle;
+        }
+        body[data-practice="0.0"] :is(#drill9, #drill10) .answer-choice svg,
+        body[data-practice="0.0"] :is(#drill9, #drill10) .answer-choice .yn-answer-icon {
+            display: block;
+            flex: 0 0 auto;
         }
         body[data-practice="0.0"] #drill7 .drill-cue-cell,
         body[data-practice="0.0"] #drill8 .drill-cue-cell {
