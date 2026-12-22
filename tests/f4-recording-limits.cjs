@@ -539,6 +539,14 @@ async function runRecognitionSeparationTests(browser) {
 
         // 1. 5秒未発話判定の独立性：P8.2は5秒以内の有効STTを保護し、その他ページまたはSTT空・未取得時は5秒で停止すること
         await page.evaluate(() => { window.t.speaking = false; });
+        if (urlPath === '/pronunciation2.html') {
+            const autostopOn = await page.evaluate(() => {
+                const toggle = document.querySelector('#toggleRecordMode');
+                if (toggle && !toggle.checked) toggle.click();
+                return Boolean(toggle?.checked);
+            });
+            check(autostopOn, `${urlPath}: Autostop is ON before recognition/mic separation scenario`);
+        }
         await recBtn.click();
         await page.waitForTimeout(1000);
         await triggerRecognitionOnly(page, 'テスト発話');
