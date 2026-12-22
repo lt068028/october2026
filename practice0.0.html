@@ -641,6 +641,20 @@
             background: #7f1d1d;
             color: #fecaca;
         }
+        /* Ex10 Y/N icons stay inside their independent P8.2-style playback buttons. */
+        body[data-practice="0.0"] #drill10 > .example-box .ex-audio-btn[data-answer] {
+            box-sizing: border-box;
+            min-width: 62px;
+            border: 1px solid #94a3b8;
+        }
+        @media (prefers-color-scheme: dark) {
+            body[data-practice="0.0"] #drill10 > .example-box .ex-audio-btn[data-answer] {
+                border-color: #64748b;
+            }
+        }
+        body.dark-mode[data-practice="0.0"] #drill10 > .example-box .ex-audio-btn[data-answer] {
+            border-color: #64748b;
+        }
         /* Dr7 note: <900px = actions / STT result / note stacked, result and note share the same left edge and full width. */
         body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {
             display: grid;
