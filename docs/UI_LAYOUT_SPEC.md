@@ -370,3 +370,33 @@
 - STT表示変換： [STT_DISPLAY_RULES.md](STT_DISPLAY_RULES.md)
 - 展開・実装・検証の履歴： [UI_ROLLOUT_REVIEW.md](UI_ROLLOUT_REVIEW.md)
 
+## 15. 恒常時制・アスペクト表示バッジ
+
+この節は、例文・モデル文に添えて文の時制／アスペクト形を示す恒常バッジに適用する。文法上の意味差を説明するために一時表示するページ固有ラベル（P7.1の`Habit`／`Ongoing`、P7.3の`Past Ongoing`／`Past State`等）は対象外とする。
+
+### 15.1 種類・ラベル・SVG
+
+| 意味 | CSSクラス | 表示ラベル | 左側SVG |
+|---|---|---|---|
+| 通常の現在 | `.tense-badge--present` | `Present` | 時計 |
+| ている形の現在 | `.tense-badge--present-state` | `ているPresent` | 砂時計 |
+| 通常の過去 | `.tense-badge--past` | `Past` | 巻き戻し（左右の三角形） |
+| ている形の過去 | `.tense-badge--past-state` | `ているPast` | 砂時計 |
+
+SVGは14×14px、装飾として`aria-hidden="true"`とする。例文・モデル文の右端バッジにはSVGを付ける。Present／Pastを選択する操作ボタンにはSVGを付けず、選択中の背景色・文字色だけ対応するバッジ色にする。習慣・進行中など個別の文法用法ラベルは、この4種へ機械的に置き換えない。
+
+### 15.2 配色・枠線
+
+| バッジ | Light：背景／文字／枠線 | Dark：背景／文字／枠線 |
+|---|---|---|
+| Present | `#eff6ff`／`#1d4ed8`／`#3b82f6` | `#172554`／`#dbeafe`／`#60a5fa` |
+| ているPresent | `#bfdbfe`／`#1e40af`／`#3b82f6` | `#1e40af`／`#eff6ff`／`#60a5fa` |
+| Past | `#fff7ed`／`#c2410c`／`#ea580c` | `#431407`／`#ffedd5`／`#fb923c` |
+| ているPast | `#fed7aa`／`#9a3412`／`#ea580c` | `#9a3412`／`#fff7ed`／`#fb923c` |
+
+全種`2px solid`。Present系は同じ青枠、Past系は同じ橙枠を使う。`prefers-color-scheme: dark`とアプリの`body.dark-mode`の双方でDark値を適用する。P0.0のPresent／Past操作ボタンは、選択中のみそれぞれのバッジ背景色・文字色を使い、未選択色・共通外枠・中央仕切りの現行寸法を維持する。
+
+### 15.3 適用・確認
+
+まずP0.0へ先行適用し、4種の表示、配色、枠線、SVG、Present／Past操作状態をLight／Darkで確認する。P0.0で確認した後、恒常バッジを使う他ページへ個別に展開する。ページ固有のCSS上書きが共通色を打ち消さないこと、テーマ切替後も色が一致することを確認する。4種すべてを教材行に常設する必要はなく、未使用種は確認用の一時DOMで検証できる。
+
