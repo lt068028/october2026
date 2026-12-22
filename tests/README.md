@@ -141,7 +141,7 @@ node tests/relay-zero-gap.cjs
 
 - **`node tests/audio-transitions.cjs`**
   - **対象**: 作文、発音1、発音2
-  - **検証内容**: 有効な録音→自動再生→次行、Labの左右切り替え、録音→再生→モデル音→再録音、マイク許可拒否からの復帰、Autostop ON/OFF、禁止カーソル、モデル収音の終了通知欠落、発音2のリレー／手動／LabのPlaying表示と再生中Autoplay切替許可、Casual無効化、案内表示の検証（80項目）。
+  - **検証内容**: 有効な録音→自動再生→次行、Labの左右切り替え、録音→再生→モデル音→再録音、マイク許可拒否からの復帰、Autostop ON/OFF、禁止カーソル、モデル収音の終了通知欠落、発音2のリレー／手動／Labで再生中ボタンがStop状態（SVG、またはSVG非対応時の`Stop`文字fallback）になることと再生中Autoplay切替許可、Casual無効化、案内表示の検証（84項目）。
   - **実行場面**: 作文・発音ページの音声状態遷移やAutostop/Autoplay設定の変更時。
 - **`node tests/audio-lifecycle.cjs`**
   - **対象**: 9ページ（Practice 1.1／1.2、7.1〜7.3、8.1、Composition 1、Pronunciation 1／2。`PRACTICE_PAGES` で絞り込み可能）
