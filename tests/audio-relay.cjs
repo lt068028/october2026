@@ -40,44 +40,44 @@ function mock(){
   });
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
  }
- const labels=p=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent==='Playing...'||b.querySelector('svg.fluent-icon-stop')).length);
+ const stopButtons=p=>p.evaluate(()=>[...document.querySelectorAll('button[aria-label="Stop playback"],button[aria-label="再生を停止"]')].filter(b=>!b.disabled&&(b.querySelector('svg.fluent-icon-stop')||b.textContent.trim()==='Stop')).length);
  for(const name of names){
   console.log("VERIFY",name);
   const p=await open(name);
   await record(p);
 
-  ok(await labels(p)===2,name+' both labels during automatic model');
+  ok(await stopButtons(p)===2,name+' both buttons show Stop and remain usable during automatic model');
   const rate=(name.startsWith('practice1.')||name.startsWith('practice2.'))?0.75:name.startsWith('practice7.')?0.8:0.9;
   assert.equal(await p.evaluate(()=>t.spoken.at(-1).rate),rate,name+' configured model TTS rate');checks++;
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle available');
   await p.evaluate(()=>t.spoken.at(-1).onerror({error:'synthesis-failed'}));
-  ok(await labels(p)===0,name+' error restores both labels');
+  ok(await stopButtons(p)===0,name+' error restores both buttons');
   ok(await p.evaluate(()=>t.audios.length===0),name+' TTS error cancels own stage');
   ok(await p.locator('.play-recording-btn, .recorded-play-button').count()>0,name+' error keeps recording');
   await record(p);
   await p.locator('label:has(#togglePlaybackMode)').click();
   ok(!await p.locator('#togglePlaybackMode').isChecked(),name+' OFF accepted during model');
-  ok(await labels(p)===2,name+' OFF keeps active relay labels');
+  ok(await stopButtons(p)===2,name+' OFF keeps active relay Stop buttons');
   await p.evaluate(()=>{t.oldEnd=t.spoken.at(-1).onend;t.oldEnd()});
   ok(await p.evaluate(()=>t.audios.length===1&&!t.audios[0].paused),name+' OFF still proceeds to own stage');
-  ok(await labels(p)===2,name+' both labels during own stage');
+  ok(await stopButtons(p)===2,name+' both buttons show Stop during own stage');
   ok(await p.evaluate(()=>t.audios.at(-1).playbackRate===1),name+' own audio rate is 1.0');
   await p.locator('label:has(#togglePlaybackMode)').click();
   ok(await p.locator('#togglePlaybackMode').isChecked(),name+' ON accepted during own stage');
   await p.locator('label:has(#togglePlaybackMode)').click();
-  ok(await labels(p)===2,name+' own stage keeps both labels after mode changes');
+  ok(await stopButtons(p)===2,name+' own stage keeps both Stop buttons after mode changes');
   await p.evaluate(()=>t.audios.at(-1).onended());
-  ok(await labels(p)===0,name+' completion restores both labels');
+  ok(await stopButtons(p)===0,name+' completion restores both buttons');
   const counts=await p.evaluate(()=>[t.spoken.length,t.audios.length]);
   await record(p);
   assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),counts,name+' next recording respects OFF');checks++;
   await p.locator('.play-recording-btn, .recorded-play-button').first().click();
-  ok(await labels(p)===1,name+' manual own marks one button');
+  ok(await stopButtons(p)===1,name+' manual own marks one usable Stop button');
   await p.evaluate(()=>t.audios.at(-1).onended());
   const listen=p.locator('button:not(.p23-dialogue-play-button)').filter({hasText:/^🔊きく/}).first();
-  await listen.click();ok(await labels(p)===1,name+' manual model marks one button');
+  await listen.click();ok(await stopButtons(p)===1,name+' manual model marks one usable Stop button');
   await p.evaluate(()=>t.spoken.at(-1).onend());
-  ok(await labels(p)===0,name+' manual model restores label');
+  ok(await stopButtons(p)===0,name+' manual model restores button');
   // A new recording cancels the old relay, including late completion callbacks.
   await p.locator('label:has(#togglePlaybackMode)').click();await record(p);
   await p.evaluate(()=>{t.late=t.spoken.at(-1).onend});
@@ -88,7 +88,7 @@ function mock(){
   });
   if(hasOther){
    ok(await p.evaluate(n=>t.audios.length===n,counts[1]+1),name+' old relay cannot revive after another model');
-   ok(await labels(p)===1,name+' replacement model has only its own label');
+   ok(await stopButtons(p)===1,name+' replacement model has only its own Stop button');
   }
   // Starting a new recording must cancel a relay's queued own playback too.
   await p.evaluate(()=>t.spoken.at(-1).onend());
@@ -101,7 +101,7 @@ function mock(){
    const r=t.recognitions.at(-1),result=[{transcript:'私は学生です'}];result.isFinal=true;
    r?.onresult?.({resultIndex:0,results:[result]});r?.onspeechstart?.();
   });
-  ok(await labels(p)===0,name+' new recording restores old relay labels');
+  ok(await stopButtons(p)===0,name+' new recording restores old relay buttons');
   ok(await p.evaluate(n=>t.audios.length===n,before),name+' new recording blocks old continuation');
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
   await p.evaluate(()=>t.spoken.at(-1).onend());
@@ -119,7 +119,7 @@ function mock(){
    r?.onresult?.({resultIndex:0,results:[result]});r?.onspeechstart?.();
   });
   ok(await p.evaluate(()=>t.oldAudio.paused),name+' recording stops old own audio');
-  ok(await labels(p)===0,name+' late own completion cannot affect new recording');
+  ok(await stopButtons(p)===0,name+' late own completion cannot affect new recording');
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
   if(name.startsWith('pronunciation')){
    ok((await p.locator('.pitch-lab-description').textContent()).includes('Copy the model’s pronunciation, rhythm, and timing.'),name+' adopted instruction');
@@ -127,7 +127,7 @@ function mock(){
    await p.evaluate(()=>t.spoken.at(-1).onerror({error:'synthesis-failed'}));
    ok(await p.evaluate(()=>t.tracks.every(track=>track.readyState==='ended')),name+' model TTS error releases microphone');
    ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' model TTS error releases settings');
-   ok(await labels(p)===0,name+' model TTS error restores label');
+  ok(await stopButtons(p)===0,name+' model TTS error restores button');
   }
   assert.deepEqual(p.errors,[],name+' runtime errors');await p.close();
  }
@@ -149,7 +149,7 @@ function mock(){
   await next.click();
   ok(await p.evaluate(()=>t.old?.paused??true),'specified row: own stops before mic permission');
   if(phase==='model')ok(await p.evaluate(()=>t.spoken.at(-1).onend===null),'specified row: TTS detached before mic permission');
-  ok(await labels(p)===0,'specified row: relay labels restored');
+  ok(await stopButtons(p)===0,'specified row: relay buttons restored');
   await p.close();
  }
 
