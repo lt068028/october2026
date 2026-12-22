@@ -321,7 +321,7 @@
             border-radius: 4px;
             background: var(--button-bg, #f8f9fa);
             color: var(--text-primary);
-            font-size: 0.78rem;
+            font-size: 14px;
             font-weight: 600;
             line-height: 1;
             text-align: center;
@@ -480,6 +480,15 @@
             margin-top: 6px;
             text-align: left;
             white-space: normal;
+        }
+        body[data-practice="0.0"] .p00-p53-note-label {
+            display: inline-block;
+            margin-right: 6px;
+            color: var(--text-secondary) !important;
+            font-size: 0.78em;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            vertical-align: baseline;
         }
         /* Dr7 note: <900px = actions / STT result / note stacked, result and note share the same left edge and full width. */
         body[data-practice="0.0"] td.p81-controls:has(> .p00-p53-note) {

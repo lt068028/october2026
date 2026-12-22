@@ -1634,7 +1634,7 @@ function showResult(key,notice='') {
  if(keepDr7Note){
   v.feedback.dataset.tone='caution';
   v.feedback.classList.add('p00-p53-note');
-  v.feedback.textContent='あつい describes an absolute temperature. April is warm, but not hot, so use あたたかい in contrast to さむい.';
+  v.feedback.innerHTML='<span class="p00-p53-note-label">NOTE</span><span>あつい describes an absolute temperature. April is warm, but not hot, so use あたたかい in contrast to さむい.</span>';
   v.feedback.hidden=false;
  }
  v.translationControl?.setVisible(false);
