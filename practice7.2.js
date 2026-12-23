@@ -4,6 +4,16 @@ function joinDisplayCues(parts, separator) {
     return parts.join(parts.some(part => String(part).includes('display-cue-unit')) ? '' : separator);
 }
 
+function createPersistentTenseBadge(kind, label) {
+    const badge = document.createElement('span');
+    badge.className = `tense-badge tense-badge--${kind}`;
+    const icon = kind === 'past'
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>';
+    badge.innerHTML = `${icon}${label}`;
+    return badge;
+}
+
 // Practice 7.2：Example 2・Drill 2（肯定・否定の質問応答）
 document.addEventListener('DOMContentLoaded', () => {
     const states = Array.from({ length: 5 }, () => ({
@@ -345,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sound.append(listen(() => model(example, 'q')));
 
         const type = node('td');
-        type.append(node('span', 'tense-badge tense-badge--present-state', '⏳Present State'));
+        type.append(createPersistentTenseBadge('present-state', 'ているPresent'));
 
         const text = node('td');
         text.append(
@@ -1380,7 +1390,7 @@ function renderDrill1Section() {
                 type="button"
                 class="example-button"
             >🔊きく</button>
-            <span class="tense-badge tense-badge--past">⏪Past</span>
+            <span class="tense-badge tense-badge--past"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>Past</span>
             <span>${modelTime}に${stem}<strong class="grammar-highlight">ました</strong>。</span>
         </div>
 
@@ -1393,7 +1403,7 @@ function renderDrill1Section() {
                 type="button"
                 class="example-button"
             >🔊きく</button>
-            <span class="tense-badge tense-badge--present-state">⏳Present State</span>
+            <span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>
             <span>${modelTime}<strong class="grammar-highlight">から</strong>${stem}<strong class="grammar-highlight">ています</strong>。</span>
         </div>
     `;
@@ -1520,7 +1530,7 @@ function createPractice7TableCard(
             'past',
             'pastSentence',
             'pastSentenceHira',
-            '⏪Past',
+            'Past',
             'tense-badge--past',
             'past tense'
         ],
@@ -1528,7 +1538,7 @@ function createPractice7TableCard(
             'perf',
             'perfectSentence',
             'perfectSentenceHira',
-            '⏳Present State',
+            'ているPresent',
             'tense-badge--present-state',
             'Present State'
         ]
@@ -1559,9 +1569,7 @@ function createPractice7TableCard(
             `Listen to ${description}.`
         );
 
-        const badge = document.createElement('span');
-        badge.className = `tense-badge ${badgeClass}`;
-        badge.textContent = label;
+        const badge = createPersistentTenseBadge(badgeClass.replace('tense-badge--', ''), label);
 
         const record = makeButton(
             '🎙️とる',

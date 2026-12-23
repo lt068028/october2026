@@ -2083,7 +2083,9 @@ input:checked + .slider:before {
 
 /* 共通の時制ラベル */
 .tense-badge {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
     padding: 4px 8px;
     margin: 0 6px;
     border-radius: 4px;
@@ -2093,14 +2095,28 @@ input:checked + .slider:before {
     white-space: nowrap;
 }
 
-.tense-badge--past {
-    background: #bae6fd;
-    color: #0369a1;
+.tense-badge--present {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 2px solid #3b82f6;
 }
 
 .tense-badge--present-state {
-    background: #dcfce7;
-    color: #15803d;
+    background: #bfdbfe;
+    color: #1e40af;
+    border: 2px solid #3b82f6;
+}
+
+.tense-badge--past {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 2px solid #ea580c;
+}
+
+.tense-badge--past-state {
+    background: #fed7aa;
+    color: #9a3412;
+    border: 2px solid #ea580c;
 }
 
 /* 意味の変化を示す補足 */
@@ -2165,20 +2181,52 @@ input:checked + .slider:before {
 
 /* ダークモード */
 @media (prefers-color-scheme: dark) {
-    .tense-badge--past {
-        background: #164e63;
-        color: #bae6fd;
+    .tense-badge--present {
+        background: #172554;
+        color: #dbeafe;
+        border-color: #60a5fa;
     }
-
     .tense-badge--present-state {
-        background: #14532d;
-        color: #bbf7d0;
+        background: #1e40af;
+        color: #eff6ff;
+        border-color: #60a5fa;
+    }
+    .tense-badge--past {
+        background: #431407;
+        color: #ffedd5;
+        border-color: #fb923c;
+    }
+    .tense-badge--past-state {
+        background: #9a3412;
+        color: #fff7ed;
+        border-color: #fb923c;
     }
 
     .meaning-change-comparison,
     .p7-shirt-note strong {
         color: #c084fc;
     }
+}
+
+body.dark-mode .tense-badge--present {
+    background: #172554;
+    color: #dbeafe;
+    border-color: #60a5fa;
+}
+body.dark-mode .tense-badge--present-state {
+    background: #1e40af;
+    color: #eff6ff;
+    border-color: #60a5fa;
+}
+body.dark-mode .tense-badge--past {
+    background: #431407;
+    color: #ffedd5;
+    border-color: #fb923c;
+}
+body.dark-mode .tense-badge--past-state {
+    background: #9a3412;
+    color: #fff7ed;
+    border-color: #fb923c;
 }
 /* =========================================================
    Index：PC・スマホ共通メニュー
@@ -7685,39 +7733,6 @@ body.site-scale.practice96-page .p81-example-row .p81-model > .translation-contr
 .practice96-page .p96-ex3-model-line > .translation-control {
     justify-self: end;
     align-self: start;
-}
-
-.practice96-page .tense-badge--past {
-    background: #bae6fd;
-    color: #0369a1;
-    border: 1px solid #7dd3fc;
-}
-.practice96-page .tense-badge--present {
-    background: #ecfdf5;
-    color: #047857;
-    border: 1px solid #6ee7b7;
-}
-.practice96-page .tense-badge--present-state {
-    background: #dcfce7;
-    color: #15803d;
-    border: 1px solid #86efac;
-}
-@media (prefers-color-scheme: dark) {
-    .practice96-page .tense-badge--past {
-        background: #164e63;
-        color: #bae6fd;
-        border: 1px solid #0284c7;
-    }
-    .practice96-page .tense-badge--present {
-        background: #064e3b;
-        color: #a7f3d0;
-        border: 1px solid #059669;
-    }
-    .practice96-page .tense-badge--present-state {
-        background: #14532d;
-        color: #bbf7d0;
-        border: 1px solid #16a34a;
-    }
 }
 
 .practice96-page .p96-neg-highlight {

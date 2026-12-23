@@ -7,9 +7,13 @@
         const groups = new Map();
         document.querySelectorAll(selector).forEach(badge => {
             const text = badge.textContent;
+            badge._categorySvg ||= badge.querySelector(':scope > svg')?.cloneNode(true) || null;
             badge.classList.remove('practice7-category');
             badge.style.removeProperty('--category-width');
-            badge.replaceChildren(document.createTextNode(text));
+            badge.replaceChildren(
+                ...(badge._categorySvg ? [badge._categorySvg.cloneNode(true)] : []),
+                document.createTextNode(text)
+            );
             const group = badge.closest('.example-box')
                 || badge.closest('#drill1List, #drill1Container');
             if (group) {
@@ -21,7 +25,9 @@
         groups.forEach(badges => {
             if (new Set(badges.map(b => b.textContent)).size < 2) return;
             measurements.push(badges.map(badge => {
-                const [icon, ...letters] = [...segmenter.segment(badge.textContent)].map(s => s.segment);
+                const segments = [...segmenter.segment(badge.textContent)].map(s => s.segment);
+                const icon = badge._categorySvg || segments.shift();
+                const letters = segments;
                 const probes = [letters.join(''), ...letters].map(text => {
                     const probe = document.createElement('span');
                     probe.style.cssText = 'position:absolute;display:inline-block;width:max-content;visibility:hidden';
@@ -44,8 +50,8 @@
         });
         layouts.forEach(({ badges, width }) => {
             badges.forEach(({ badge, icon, letters, natural, textWidth, characterWidth }) => {
-                const mark = document.createElement('span');
-                mark.textContent = icon;
+                const mark = icon instanceof SVGElement ? icon.cloneNode(true) : document.createElement('span');
+                if (!(icon instanceof SVGElement)) mark.textContent = icon;
                 const label = document.createElement('span');
                 label.className = 'practice7-category-label';
                 // Add at most 3.5px between letters; leave the longest label natural.
