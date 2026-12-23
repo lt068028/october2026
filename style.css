@@ -30,12 +30,100 @@
 }
 
 /* Y/N controls stay right-aligned in their cue cell and share a vertical center with the row controls. */
-table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :is(.drill-cue-cell, .prompt-label) > .answer-choice) > :is(.drill-cue-cell, .prompt-label) {
+table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :is(.drill-cue-cell, .prompt-label) > .yn-segmented-control) > :is(.drill-cue-cell, .prompt-label) {
     display: flex;
     align-items: center;
     justify-content: flex-end;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
+}
+
+/* Segmented Yes/No response control for common-spec supported practice pages. */
+.yn-segmented-control {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 96px;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    width: 96px;
+    height: 34px;
+    min-height: 34px;
+    overflow: hidden;
+    border: 1px solid #94a3b8;
+    border-radius: 4px;
+    background: #e2e8f0;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+.yn-segmented-control > .example-button.answer-choice {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 47px;
+    align-items: center;
+    justify-content: center;
+    width: 47px;
+    height: 32px;
+    min-height: 32px;
+    margin: 0;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: transparent;
+    line-height: 1;
+}
+.yn-segmented-control > .answer-choice + .answer-choice {
+    border-left: 1px solid #94a3b8;
+}
+.yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+    background: #4ade80;
+    color: #14532d;
+}
+.yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+    background: #fca5a5;
+    color: #7f1d1d;
+}
+.yn-segmented-control > .answer-choice:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--accent-primary, #1f6feb);
+    outline-offset: -3px;
+}
+.yn-segmented-control > .answer-choice:hover:not(:disabled):not([aria-pressed="true"]) {
+    background: transparent;
+}
+@media (prefers-color-scheme: dark) {
+    .yn-segmented-control {
+        border-color: #64748b;
+        background: #334155;
+    }
+    .yn-segmented-control > .answer-choice + .answer-choice {
+        border-left-color: #64748b;
+    }
+    .yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+        background: #14532d;
+        color: #bbf7d0;
+    }
+    .yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+        background: #7f1d1d;
+        color: #fecaca;
+    }
+}
+body.dark-mode .yn-segmented-control {
+    border-color: #64748b;
+    background: #334155;
+}
+body.dark-mode .yn-segmented-control > .answer-choice + .answer-choice {
+    border-left-color: #64748b;
+}
+body.dark-mode .yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+    background: #14532d;
+    color: #bbf7d0;
+}
+body.dark-mode .yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+    background: #7f1d1d;
+    color: #fecaca;
 }
 
 :is(.example-button.answer-choice, .yn-inline-icon, .p71-inline-icon) :is(.yn-answer-icon, .p71-answer-icon) {

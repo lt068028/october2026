@@ -2612,6 +2612,9 @@ function render() {
                 cue.append(content);
 
                 if (r.yn) {
+                    const ynControl = node('span', 'yn-segmented-control');
+                    ynControl.setAttribute('role', 'group');
+                    ynControl.setAttribute('aria-label', 'Yes or no response');
                     for (const value of ['yes', 'no']) {
                         const ynLabel = value === 'yes' ? 'Affirmative response' : 'Negative response';
                         const choose = button(window.AnswerIcons.create(value), () => {
@@ -2624,8 +2627,9 @@ function render() {
                         choose.dataset.response = r.id;
                         choose.setAttribute('aria-label', ynLabel);
                         choose.setAttribute('aria-pressed', String(!r.unselected && r.answer === value));
-                        cue.append(choose);
+                        ynControl.append(choose);
                     }
+                    cue.append(ynControl);
                 }
 
                 const cell = node('td', 'p81-controls');
