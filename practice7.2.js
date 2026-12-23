@@ -627,6 +627,9 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             const choices = node('td', 'drill-cue-cell');
+            const ynControl = node('span', 'yn-segmented-control');
+            ynControl.setAttribute('role', 'group');
+            ynControl.setAttribute('aria-label', 'Yes or no response');
             let answerCell;
 
             const selectAnswer = kind => {
@@ -681,8 +684,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     choice.classList.add('is-selected');
                 }
 
-                choices.append(choice);
+                ynControl.append(choice);
             });
+            choices.append(ynControl);
 
             answerCell = recordingRow(
                 body,

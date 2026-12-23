@@ -2189,6 +2189,10 @@ render = function () {
                 cue.innerHTML = cueWords(cues);
                 cue.prepend(ConversationDisplay.roleLabel('Q'), document.createTextNode(' '));
             } else {
+                const ynControl = document.createElement('span');
+                ynControl.className = 'yn-segmented-control';
+                ynControl.setAttribute('role', 'group');
+                ynControl.setAttribute('aria-label', 'Yes or no response');
                 ['yes', 'no'].forEach(answer => {
                     const choice = button(
                         window.AnswerIcons.create(answer),
@@ -2219,8 +2223,9 @@ render = function () {
                         answer === 'yes' ? 'Affirmative response' : 'Negative response'
                     );
 
-                    cue.append(choice);
+                    ynControl.append(choice);
                 });
+                cue.append(ynControl);
             }
 
             const cell = document.createElement('td');

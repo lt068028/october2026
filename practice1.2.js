@@ -1794,7 +1794,9 @@ let processResult, practice2ShowResult, preparePractice2Answer;
                 true
             );
 
-            const choices = node("span");
+            const choices = node("span", "yn-segmented-control");
+            choices.setAttribute("role", "group");
+            choices.setAttribute("aria-label", "Yes or no response");
 
             for (
                 const mode

@@ -29,8 +29,8 @@
     margin: 0 4px 0 0;
 }
 
-/* Y/N controls stay right-aligned in their cue cell and share a vertical center with the row controls. */
-table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :is(.drill-cue-cell, .prompt-label) > .yn-segmented-control) > :is(.drill-cue-cell, .prompt-label) {
+/* Non-stacked Y/N groups stay right-aligned in their Cue cell. */
+table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :is(.drill-cue-cell, .prompt-label) .yn-segmented-control) > :is(.drill-cue-cell, .prompt-label) {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -124,6 +124,18 @@ body.dark-mode .yn-segmented-control > .answer-choice[data-answer="yes"]:is([ari
 body.dark-mode .yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
     background: #7f1d1d;
     color: #fecaca;
+}
+
+/* Legacy table rows place Cue controls lower than their audio controls; align the group center. */
+body.practice12-page table.recording-table:not([data-content-layout="stacked"]) .yn-segmented-control,
+body.practice7-page:not(.practice73-page) table.recording-table:not([data-content-layout="stacked"]) .yn-segmented-control,
+body.practice81-page:not(.practice82-page):not(.practice96-page) table.recording-table:not([data-content-layout="stacked"]) .yn-segmented-control {
+    position: relative;
+    top: -8.5px;
+}
+body.practice73-page table.recording-table:not([data-content-layout="stacked"]) .yn-segmented-control {
+    position: relative;
+    top: 1.5px;
 }
 
 :is(.example-button.answer-choice, .yn-inline-icon, .p71-inline-icon) :is(.yn-answer-icon, .p71-answer-icon) {
