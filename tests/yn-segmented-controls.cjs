@@ -1,0 +1,98 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const expected = {
+  '0.0': 2, '1.2': 5, '5.1': 12, '7.1': 5, '7.2': 5,
+  '7.3': 5, '8.1': 4, '8.2': 5, '8.3': 0, '9.6': 0
+};
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const file = path.resolve(root, `.${pathname}`);
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    res.writeHead(404); res.end('not found'); return;
+  }
+  res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
+  let checks = 0;
+  try {
+    for (const [pageName, expectedGroups] of Object.entries(expected)) {
+      for (const theme of ['light', 'dark']) {
+        for (const width of [600, 800, 1440]) {
+          const page = await browser.newPage({ viewport: { width, height: 1100 }, colorScheme: theme });
+          const errors = [];
+          page.on('pageerror', error => errors.push(error.message));
+          await page.goto(`http://127.0.0.1:${server.address().port}/practice${pageName}.html`, { waitUntil: 'networkidle' });
+          const result = await page.evaluate(() => {
+            const groups = [...document.querySelectorAll('.yn-segmented-control')];
+            const rect = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
+            return {
+              groups: groups.map(group => {
+                const buttons = [...group.querySelectorAll(':scope > .answer-choice')];
+                const row = group.closest('tr');
+                const audio = row?.querySelector('.drill-listen-btn');
+                const gr = rect(group), ar = audio ? rect(audio) : null;
+                return {
+                  answers: buttons.map(button => button.dataset.answer),
+                  pressed: buttons.map(button => button.getAttribute('aria-pressed')),
+                  labels: buttons.map(button => button.getAttribute('aria-label')),
+                  role: group.getAttribute('role'), label: group.getAttribute('aria-label'),
+                  box: gr, audio: ar,
+                  centerDelta: ar ? Math.abs((gr.y + gr.h / 2) - (ar.y + ar.h / 2)) : null,
+                  cue: !!group.closest('.drill-cue-cell, .prompt-label'),
+                  width: getComputedStyle(group).width,
+                  height: getComputedStyle(group).height
+                };
+              }),
+              looseButtons: [...document.querySelectorAll('.answer-choice')].filter(button => !button.closest('.yn-segmented-control')).length,
+              overflow: document.documentElement.scrollWidth > innerWidth
+            };
+          });
+          assert.equal(result.groups.length, expectedGroups, `${pageName} ${theme} ${width}: active group count`); checks++;
+          assert.equal(result.looseButtons, 0, `${pageName} ${theme} ${width}: no loose Y/N buttons`); checks++;
+          for (const [index, group] of result.groups.entries()) {
+            assert.deepEqual(group.answers, ['yes', 'no'], `${pageName} group ${index}: Yes then No`); checks++;
+            assert.deepEqual(group.pressed, ['false', 'false'], `${pageName} group ${index}: initially unselected`); checks++;
+            assert.equal(group.role, 'group', `${pageName} group ${index}: role`); checks++;
+            assert.equal(group.label, 'Yes or no response', `${pageName} group ${index}: accessible label`); checks++;
+            assert(group.labels.every(Boolean), `${pageName} group ${index}: button accessible names`); checks++;
+            assert.equal(group.width, '96px', `${pageName} group ${index}: width`); checks++;
+            assert.equal(group.height, '34px', `${pageName} group ${index}: height`); checks++;
+            if (pageName !== '0.0' && pageName !== '8.3' && pageName !== '9.6') {
+              assert(group.cue, `${pageName} group ${index}: in response cue`); checks++;
+              if (width >= 800) assert(group.centerDelta <= 1, `${pageName} group ${index}: vertical center within 1px`), checks++;
+            }
+            if (pageName === '0.0' && width >= 800) assert(group.centerDelta <= 1, `P0.0 group ${index}: vertical center within 1px`), checks++;
+          }
+          assert.equal(result.overflow, false, `${pageName} ${theme} ${width}: no horizontal overflow`); checks++;
+          assert.deepEqual(errors, [], `${pageName} ${theme} ${width}: no JS errors`); checks++;
+
+          if (result.groups.length) {
+            const first = page.locator('.yn-segmented-control').first();
+            await first.locator('[data-answer="yes"]').click();
+            assert.equal(await first.locator('[data-answer="yes"]').getAttribute('aria-pressed'), 'true', `${pageName}: selecting Yes`); checks++;
+            assert.equal(await first.locator('[data-answer="no"]').getAttribute('aria-pressed'), 'false', `${pageName}: selecting Yes keeps No false`); checks++;
+            await first.locator('[data-answer="no"]').click();
+            assert.equal(await first.locator('[data-answer="yes"]').getAttribute('aria-pressed'), 'false', `${pageName}: switching to No clears Yes`); checks++;
+            assert.equal(await first.locator('[data-answer="no"]').getAttribute('aria-pressed'), 'true', `${pageName}: selecting No`); checks++;
+          }
+          await page.close();
+        }
+      }
+      console.log(`PASS P${pageName}: ${expectedGroups} active groups`);
+    }
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+  console.log(`PASS Y/N segmented control regression: ${checks} checks`);
+})().catch(error => { console.error(error); process.exitCode = 1; });
