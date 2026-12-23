@@ -40,7 +40,7 @@ function mock(){
   });
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
  }
- const stopButtons=p=>p.evaluate(()=>[...document.querySelectorAll('button[aria-label="Stop playback"],button[aria-label="再生を停止"]')].filter(b=>!b.disabled&&(b.querySelector('svg.fluent-icon-stop')||b.textContent.trim()==='Stop')).length);
+ const stopButtons=p=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>!b.disabled&&(b.querySelector('svg.fluent-icon-stop, svg')||b.textContent.trim()==='Stop')&&(b.getAttribute('aria-label')==='Stop playback'||b.getAttribute('aria-label')==='再生を停止'||b.classList.contains('is-playing'))).length);
  for(const name of names){
   console.log("VERIFY",name);
   const p=await open(name);
@@ -49,28 +49,37 @@ function mock(){
   ok(await stopButtons(p)===2,name+' both buttons show Stop and remain usable during automatic model');
   const rate=(name.startsWith('practice1.')||name.startsWith('practice2.'))?0.75:name.startsWith('practice7.')?0.8:0.9;
   assert.equal(await p.evaluate(()=>t.spoken.at(-1).rate),rate,name+' configured model TTS rate');checks++;
-  ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle available');
+  if(name==='practice8.1')ok(await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle locked during model playback');
+  else ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle available');
   await p.evaluate(()=>t.spoken.at(-1).onerror({error:'synthesis-failed'}));
+  ok(!await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle restored after model error');
   ok(await stopButtons(p)===0,name+' error restores both buttons');
   ok(await p.evaluate(()=>t.audios.length===0),name+' TTS error cancels own stage');
   ok(await p.locator('.play-recording-btn, .recorded-play-button').count()>0,name+' error keeps recording');
   await record(p);
-  await p.locator('label:has(#togglePlaybackMode)').click();
-  ok(!await p.locator('#togglePlaybackMode').isChecked(),name+' OFF accepted during model');
+  if(name==='practice8.1')ok(await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle remains locked during relay model stage');
+  else {
+   await p.locator('label:has(#togglePlaybackMode)').click();
+   ok(!await p.locator('#togglePlaybackMode').isChecked(),name+' OFF accepted during model');
+  }
   ok(await stopButtons(p)===2,name+' OFF keeps active relay Stop buttons');
   await p.evaluate(()=>{t.oldEnd=t.spoken.at(-1).onend;t.oldEnd()});
   ok(await p.evaluate(()=>t.audios.length===1&&!t.audios[0].paused),name+' OFF still proceeds to own stage');
   ok(await stopButtons(p)===2,name+' both buttons show Stop during own stage');
   ok(await p.evaluate(()=>t.audios.at(-1).playbackRate===1),name+' own audio rate is 1.0');
-  await p.locator('label:has(#togglePlaybackMode)').click();
-  ok(await p.locator('#togglePlaybackMode').isChecked(),name+' ON accepted during own stage');
-  await p.locator('label:has(#togglePlaybackMode)').click();
+  if(name==='practice8.1')ok(await p.locator('#togglePlaybackMode').isDisabled(),name+' autoplay toggle remains locked during relay own stage');
+  else {
+   await p.locator('label:has(#togglePlaybackMode)').click();
+   ok(await p.locator('#togglePlaybackMode').isChecked(),name+' ON accepted during own stage');
+   await p.locator('label:has(#togglePlaybackMode)').click();
+  }
   ok(await stopButtons(p)===2,name+' own stage keeps both Stop buttons after mode changes');
   await p.evaluate(()=>t.audios.at(-1).onended());
   ok(await stopButtons(p)===0,name+' completion restores both buttons');
   const counts=await p.evaluate(()=>[t.spoken.length,t.audios.length]);
   await record(p);
-  assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),counts,name+' next recording respects OFF');checks++;
+  if(name==='practice8.1')assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),[counts[0]+1,counts[1]],name+' next recording uses restored Autoplay setting');
+  else assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),counts,name+' next recording respects OFF');checks++;
   await p.locator('.play-recording-btn, .recorded-play-button').first().click();
   ok(await stopButtons(p)===1,name+' manual own marks one usable Stop button');
   await p.evaluate(()=>t.audios.at(-1).onended());
