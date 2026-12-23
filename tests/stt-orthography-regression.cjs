@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const browserPath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
-const pages = ['practice0.0', 'practice5.1', 'practice7.6', 'practice8.2', 'practice9.6'];
+const pages = ['practice0.0', 'practice5.1', 'practice5.2', 'practice7.6', 'practice8.2', 'practice9.6'];
 const styleNames = ['formal', 'informal', 'casual'];
 const variants = {
   'practice0.0': [
@@ -31,6 +31,7 @@ const variants = {
   let baselineCount = 0;
   let positiveCount = 0;
   let negativeCount = 0;
+  let orthographyCount = 0;
   const summary = [];
   try {
     for (const pageName of pages) {
@@ -54,7 +55,9 @@ const variants = {
       let pageBaseline = 0;
       let pagePositives = 0;
       let pageNegatives = 0;
-      for (const style of styleNames) {
+      let pageOrthography = 0;
+      const pageStyles = pageName === 'practice5.2' ? ['formal'] : styleNames;
+      for (const style of pageStyles) {
         await page.evaluate(style => {
           const audit = window.__sttAudit;
           audit.setStyle(style);
@@ -73,7 +76,9 @@ const variants = {
           const checks = [];
           for (const row of rows) {
             if (row.unselected || (!row.answerRule && !Array.isArray(row.refs))) continue;
-            for (const [kind, input] of [['model', row.text], ['generated-kana', row.hira]]) {
+            const forms = [['model', row.text], ['generated-kana', row.hira]];
+            if (pageName === 'practice5.2') forms.push(...(row.answerRule?.accepted || []).map(input => ['registered-accepted', input]));
+            for (const [kind, input] of forms) {
               if (!input) continue;
               checks.push({ id: row.id, kind, input, result: audit.evaluateAnswer(input, row) });
             }
@@ -98,6 +103,25 @@ const variants = {
         }, pageName);
         assert.deepEqual(negativeStateChecks.filter(item => item.result !== 'accepted'), [], `${pageName} ${style}: negative Y/N selection models and generated kana should be accepted`);
         pageBaseline += negativeStateChecks.length;
+
+        if (pageName === 'practice5.2' && style === 'formal') {
+          const controls = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const cases = [
+              ['p52-d2-1-q', '3月は、寒かったですか。', '三月は、暑かったですか。'],
+              ['p52-d2-2-q', '4月は、暖かかったですか。', '四月は、寒かったですか。'],
+              ['p52-d2-3-q', '8月は、暑かったですか。', '八月は、涼しかったですか。'],
+              ['p52-d2-4-q', '9月は、涼しかったですか。', '九月は、暑かったですか。']
+            ];
+            const rows = new Map(audit.rowsFor(1).flat().map(row => [row.id, row]));
+            return cases.map(([id, positive, negative]) => ({id, positive: audit.evaluateAnswer(positive, rows.get(id)), negative: audit.evaluateAnswer(negative, rows.get(id))}));
+          });
+          for (const item of controls) {
+            assert.equal(item.positive, 'accepted', `practice5.2 ${item.id}: numeral month orthography accepted`);
+            assert.equal(item.negative, 'mismatch', `practice5.2 ${item.id}: wrong month adjective rejected`);
+          }
+          pageOrthography += controls.length;
+        }
 
         const known = variants[pageName] || [];
         // Human-confirmed transcripts were captured from the page's default
@@ -133,11 +157,12 @@ const variants = {
       baselineCount += pageBaseline;
       positiveCount += pagePositives;
       negativeCount += pageNegatives;
-      summary.push({ page: pageName, baselineModelAndKanaPerStyle: pageBaseline / styleNames.length, confirmedRawCases: pagePositives, negativeControlCases: pageNegatives, pageErrors: errors.length });
+      orthographyCount += pageOrthography;
+      summary.push({ page: pageName, baselineModelAndKanaPerStyle: pageBaseline / pageStyles.length, confirmedRawCases: pagePositives, negativeControlCases: pageNegatives, orthographyAcceptedAndRejected: pageOrthography, pageErrors: errors.length });
       await page.close();
     }
   } finally {
     await browser.close();
   }
-  console.log(JSON.stringify({ summary, totals: { baselineModelAndKana: baselineCount, confirmedPositive: positiveCount, negativeControls: negativeCount } }, null, 2));
+  console.log(JSON.stringify({ summary, totals: { baselineModelAndKana: baselineCount, confirmedPositive: positiveCount, negativeControls: negativeCount, orthographyAcceptedAndRejected: orthographyCount } }, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });
