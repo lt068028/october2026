@@ -468,8 +468,8 @@ const sections=[
  ]},
  {title:'Drill 2: い-Adjectives — Past Affirmative and Negative',instruction:'Notice how 〜い changes to 〜かった in both affirmative and negative.',examples:[
   {id:'p52-ex2-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-ramen','p52-oishii'],model:'ラーメンは、おいしかったですか。',highlight:'かった'},
-  {id:'p52-ex2-y',p53Ex:'dr10-fixed',kind:'Y',qa:'response',answer:'yes',model:'はい、おいしかったです。',highlight:'かった'},
-  {id:'p52-ex2-n',p53Ex:'dr10-fixed',kind:'N',qa:'response',answer:'no',model:'いいえ、おいしくなかったです。',highlight:'なかった'}],cards:[
+  {id:'p52-ex2-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、おいしかったです。',highlight:'かった'},
+  {id:'p52-ex2-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、おいしくなかったです。',highlight:'なかった'}],cards:[
   ['三月','さんがつ','寒い','さむい','寒かった','寒くなかった'],['四月','しがつ','暖かい','あたたかい','暖かかった','暖かくなかった'],['八月','はちがつ','暑い','あつい','暑かった','暑くなかった'],['九月','くがつ','涼しい','すずしい','涼しかった','涼しくなかった']
  ].map(([month,reading,adj,adjHira,past,negative],i)=>[{id:`p52-d2-${i+1}-q`,kind:'Q',qa:'question',question:true,cueText:`${month} / ${adjHira}`,model:`${month}は、${past}ですか。`,answerRule:{type:'exact',accepted:[`${month}は、${past}ですか。`,...(month==='三月'?[`3月は、${past}ですか。`]:[]),...(month==='四月'?[`4月は、${past}ですか。`,`しがつは、あたたかかったですか。`,`四月は、温かかったですか。`]:[]),...(month==='八月'?[`8月は、${past}ですか。`]:[]),...(month==='九月'?[`9月は、${past}ですか。`]:[]),`${reading}は、${past=== '暖かかった'?'あたたかかった':past=== '寒かった'?'さむかった':past=== '暑かった'?'あつかった':'すずしかった'}ですか。`]}},{id:`p52-d2-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${past}です。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${past}です。`,`${past}です。`]}},no:{model:`いいえ、${negative}です。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${negative}です。`,`${negative}です。`]}}}}])},
  {title:'Drill 3: な-Adjectives — Past Affirmative',instruction:'Notice how the present です changes to the past でした.',examples:[
@@ -479,8 +479,8 @@ const sections=[
  ].map(([noun,adj,pres,past],i)=>[{id:`p52-d3-${i+1}a`,cueIds:[noun,adj],model:pres,answerRule:{type:'exact',accepted:[pres]}},{id:`p52-d3-${i+1}b`,cueIds:['p52-kodomo-koro',noun,adj],model:past,answerRule:{type:'exact',accepted:[past]}}])},
  {title:'Drill 4: な-Adjectives — Past Affirmative and Negative',instruction:'Notice that the affirmative uses でした and the past negative uses じゃなかったです.',examples:[
   {id:'p52-ex4-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-kodomo-koro','p52-game','p52-heta'],model:'子供のころ、ビデオゲームが下手でしたか。',highlight:'でした'},
-  {id:'p52-ex4-y',p53Ex:'dr10-fixed',kind:'Y',qa:'response',answer:'yes',model:'はい、下手でした。',highlight:'でした'},
-  {id:'p52-ex4-n',p53Ex:'dr10-fixed',kind:'N',qa:'response',answer:'no',model:'いいえ、下手じゃなかったです。',highlight:'なかった'}],cards:[
+  {id:'p52-ex4-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、下手でした。',highlight:'でした'},
+  {id:'p52-ex4-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、下手じゃなかったです。',highlight:'なかった'}],cards:[
   ['p52-test','p52-tokui','テスト','得意'],['p52-sports','p52-nigate','スポーツ','苦手'],['p52-yasai','p52-kirai','野菜','嫌い'],['p52-cola','p52-suki','コーラ','好き']
  ].map(([noun,adj,nounText,adjText],i)=>[{id:`p52-d4-${i+1}-q`,kind:'Q',qa:'question',question:true,cueIds:['p52-kodomo-koro',noun,adj],model:`子供のころ、${nounText}が${adjText}でしたか。`,answerRule:{type:'exact',accepted:[`子供のころ、${nounText}が${adjText}でしたか。`]}},{id:`p52-d4-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${adjText}でした。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${adjText}でした。`,`${adjText}でした。`]}},no:{model:`いいえ、${adjText}じゃなかったです。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${adjText}じゃなかったです。`,`${adjText}じゃなかったです。`]}}}}])},
  {title:'Drill 5: Opposite Taste Pairs',instruction:'Deny the first taste (⊖), then confirm the second in two past-tense sentences.',examples:[{id:'p52-ex5',cueText:'その パン / まずい⊖ / おいしい',model:'そのパンは、まずくなかったです。おいしかったです。'}],cards:[
@@ -488,8 +488,8 @@ const sections=[
  ].map(([noun,first,second,nounText,firstText,secondText,negativeStem,pastSecond],i)=>[{id:`p52-d5-${i+1}`,cueText:`${nounText} / ${firstText}⊖ / ${secondText}`,model:`${nounText.replace(' ','')}は、${negativeStem}なかったです。${pastSecond}です。`,answerRule:{type:'exact',accepted:[`${nounText}は、${negativeStem}なかったです。${pastSecond}です。`]}}])},
  {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです.',examples:[
   {id:'p52-ex6-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-park','p52-kirei'],model:'公園は、きれいでしたか。'},
-  {id:'p52-ex6-y',p53Ex:'dr10-fixed',kind:'Y',qa:'response',answer:'yes',model:'はい、きれいでした。'},
-  {id:'p52-ex6-n',p53Ex:'dr10-fixed',kind:'N',qa:'response',answer:'no',model:'いいえ、きれいじゃなかったです。'}],cards:[
+  {id:'p52-ex6-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、きれいでした。'},
+  {id:'p52-ex6-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、きれいじゃなかったです。'}],cards:[
   ['p52-sono-company','p52-yuumei','その会社','有名'],['p52-setsumei','p52-teinei','説明','丁寧'],['p52-tenin','p52-shitsurei','店員さん','失礼'],['p52-sakana','p52-kirai','魚','嫌い'],['p52-kanji','p52-tokui','漢字','得意']
  ].map(([noun,adj,nounText,adjText],i)=>[{id:`p52-d6-${i+1}-q`,kind:'Q',qa:'question',question:true,cueIds:[noun,adj],model:`${nounText}${['p52-sakana','p52-kanji'].includes(noun)?'が':'は'}、${adjText}でしたか。`,answerRule:{type:'exact',accepted:[`${nounText}${['p52-sakana','p52-kanji'].includes(noun)?'が':'は'}、${adjText}でしたか。`]}},{id:`p52-d6-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${adjText}でした。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${adjText}でした。`,`${adjText}でした。`]}},no:{model:`いいえ、${adjText}じゃなかったです。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${adjText}じゃなかったです。`,`${adjText}じゃなかったです。`]}}}}])}
 ];
@@ -891,13 +891,13 @@ function word(id,shown,markup){
 }
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
- if(r.cueText)return escape(scriptMode==='kanji'?r.cueText:displayKana(r.cueText)).replace(/⊖/gu,'<span class="p96-neg-symbol">⊖</span>');
+ if(r.cueText)return escape(scriptMode==='kanji'?r.cueText:displayKana(r.cueText)).replace(/⊖/gu,'<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span>');
  if(r.p96){
   const isInfDropIie=speechStyle==='informal'&&r.qa==='answer'&&ids[0]==='iie';
   if(isInfDropIie)ids=ids.slice(1);
   const sep=r.compactSep?'/':' / ';
   const negIdx=r.negCueLast?ids.length-1:(Number.isInteger(r.negCueIndex)?r.negCueIndex:-1);
-  const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
+  const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span></span>':html;
   const joinCues=(arr,j)=>r.id==='p00-ex6-q'?'<span class="p96-ex3-cue-line">'+arr.slice(0,3).join(j)+'</span><span class="p96-ex3-cue-line">'+arr.slice(3).join(j)+'</span>':arr.join(j);
   if(isDrill&&englishCues)return joinCues(ids.map((id,idx)=>addNeg('<span class="target-word">'+escape(words[id]?.english||id)+'</span>',idx)),sep);
   return joinCues(ids.map((id,idx)=>{const w=(speechStyle==='casual'&&id==='iie')?word('iie','ううん'):word(id);return addNeg(hintMode==='paren'?'<span class="display-cue-unit">'+w+'</span>':w,idx);}),hintMode==='paren'?'':sep);
@@ -913,7 +913,7 @@ function cues(r,isDrill=false){
  const isInfNeg=speechStyle==='informal'&&r.responsePolarity==='no'&&ids[0]==='iie';
  if(isInfNeg)ids=ids.slice(1);
  const negIdx=isInfNeg?ids.length-1:-1;
- const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="p96-neg-symbol">⊖</span></span>':html;
+ const addNeg=(html,idx)=>idx===negIdx?'<span class="cue-neg-unit">'+html+'<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span></span>':html;
  if(isDrill&&englishCues)return ids.map((id,idx)=>{
   const eng=escape(words[id]?.english||id);
   if(DEGREE_ADVERBS.includes(id)){
@@ -2098,7 +2098,19 @@ let dr4MeasureRaf=0;
 const dr4ProbeCache=new Map();
 function scheduleDrinkGridMeasure(){
  if(dr4MeasureRaf)return;
- dr4MeasureRaf=requestAnimationFrame(()=>{dr4MeasureRaf=0;measureDrinkGrid();});
+ dr4MeasureRaf=requestAnimationFrame(()=>{dr4MeasureRaf=0;measureDrinkGrid();alignP52CueColumns();});
+}
+function alignP52CueColumns(){
+ if(!P52_MODE)return;
+ for(const drillNo of [3,4,6]){
+  const section=document.getElementById('drill'+drillNo);
+  if(!section)continue;
+  const tables=[...section.querySelectorAll('.p81-card .recording-table')];
+  tables.forEach(table=>table.style.removeProperty('--drill-cue-width'));
+  const cells=[...section.querySelectorAll('.p81-card .drill-cue-cell')];
+  const width=Math.ceil(Math.max(0,...cells.map(cell=>cell.getBoundingClientRect().width)));
+  if(width) tables.forEach(table=>table.style.setProperty('--drill-cue-width',width+'px'));
+ }
 }
 function measureDrinkGrid(){
  const drill4=document.getElementById('drill4');
@@ -2232,8 +2244,8 @@ function render(){
  if(r.p96&&r.p96Group==='dr3'&&r.tense&&!String(r.id).startsWith('p00-dr6-')){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  if(r.id==='dr2-1-a'){const ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));cue.append(ynControl);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1';let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
- });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();enhanceDr7Selects();measureDrinkGrid();renderEnglishCuePanel();sync();
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1';let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);const p52HasYnPair=P52_MODE&&(r.yn||Boolean(r.question&&sections[si]?.cards?.[index]?.some(spec=>spec.yn)));if(p52HasYnPair){const ynSlot=node('span','p52-yn-choice-slot');if(r.yn){const ynControl=node('span','yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynSlot.append(ynControl);}actions.append(ynSlot);}actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();enhanceDr7Selects();measureDrinkGrid();alignP52CueColumns();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
  if(P52_MODE)return;
