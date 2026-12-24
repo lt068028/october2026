@@ -536,8 +536,8 @@ W('p52-kanji','漢字','かんじ','kanji','kanji','かんじ');
 
 const P52_MODE=true;
 const sections=[
- {title:'Drill 1: い-Adjectives — Past Affirmative',instruction:'Notice how 〜い changes to 〜かった.',examples:[
-  {id:'p52-ex1-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-kyou','p52-jikan','p52-nai'],model:'今日は、時間がないです。',highlight:'ない'},
+ {title:'Drill 1: い-Adjectives — Past Affirmative',instruction:'Notice how 〜い changes to 〜かった, and pay attention to using が before these adjectives.',examples:[
+  {id:'p52-ex1-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-kyou','p52-jikan','p52-nai'],model:'今日は、時間がないです。',highlight:'ない',gaTip:'Some particular い-adjectives, which describe existence, quantity, desire, etc., use the が particle instead of は.'},
   {id:'p52-ex1-past',p53Ex:'dr8-fixed',tense:'past',cueIds:['p52-kinou','p52-jikan','p52-nai'],model:'昨日も、時間がなかったです。',highlight:'なかった'}],cards:[
   [{id:'p52-d1-1a',cueIds:['p52-kyou','p52-tenki','p52-ii'],model:'今日は、天気がいいです。',answerRule:{type:'exact',accepted:['今日は、天気がいいです。']}},{id:'p52-d1-1b',cueIds:['p52-kinou','p52-tenki','p52-ii'],model:'昨日は、天気がよかったです。',answerRule:{type:'exact',accepted:['昨日は、天気がよかったです。']}}],
   [{id:'p52-d1-2a',cueIds:['p52-ima','p52-new-sumaho','p52-hoshii'],model:'今、新しいスマホがほしいです。',answerRule:{type:'exact',accepted:['今、新しいスマホがほしいです。']}},{id:'p52-d1-2b',cueIds:['p52-kyonen','p52-new-pasokon','p52-hoshii'],model:'去年、新しいパソコンがほしかったです。',answerRule:{type:'exact',accepted:['去年、新しいパソコンがほしかったです。']}}],
@@ -565,7 +565,7 @@ const sections=[
  {title:'Drill 5: Opposite Taste Pairs',instruction:'Deny the first taste (⊖), then confirm the second in two past-tense sentences.',examples:[{id:'p52-ex5',cueText:'その パン / まずい⊖ / おいしい',model:'そのパンは、まずくなかったです。おいしかったです。'}],cards:[
   ['p52-coffee','p52-amai','p52-nigai','そのコーヒー','あまい','にがい','あまく','にがかった'],['p52-curry','p52-karai','p52-amai','そのカレー','からい','あまい','からく','あまかった'],['p52-apple','p52-oishii','p52-suppai','そのリンゴ','おいしい','すっぱい','おいしく','すっぱかった'],['p52-senbei','p52-amai','p52-shoppai','せんべい','あまい','しょっぱい','あまく','しょっぱかった']
  ].map(([noun,first,second,nounText,firstText,secondText,negativeStem,pastSecond],i)=>[{id:`p52-d5-${i+1}`,cueText:`${nounText} / ${firstText}⊖ / ${secondText}`,model:`${nounText.replace(' ','')}は、${negativeStem}なかったです。${pastSecond}です。`,answerRule:{type:'exact',accepted:[`${nounText}は、${negativeStem}なかったです。${pastSecond}です。`]}}])},
- {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです.',examples:[
+ {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです, and choose between は and が depending on the adjective.',examples:[
   {id:'p52-ex6-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-park','p52-kirei'],model:'公園は、きれいでしたか。'},
   {id:'p52-ex6-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、きれいでした。'},
   {id:'p52-ex6-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、きれいじゃなかったです。'}],cards:[
@@ -1867,7 +1867,7 @@ function addExample(root,si){
    const modelText=node('span','p00-model-text');
    const shown=scriptMode==='kanji'?spec.model:displayKana(spec.model);
    const line=node('span','p96-ex3-model-line');
-   if(P52_MODE&&spec.highlight){const at=shown.indexOf(spec.highlight);const focus=node('span');if(at>=0)focus.innerHTML=escape(shown.slice(0,at))+'<strong class="grammar-highlight">'+escape(spec.highlight)+'</strong>'+escape(shown.slice(at+spec.highlight.length));else focus.textContent=shown;line.append(focus);}else line.append(document.createTextNode(shown));
+   if(P52_MODE&&(spec.highlight||spec.gaTip)){let html=escape(shown);if(spec.highlight){const hl=escape(spec.highlight);const at=html.indexOf(hl);if(at>=0)html=html.slice(0,at)+'<strong class="grammar-highlight">'+hl+'</strong>'+html.slice(at+hl.length);}if(spec.gaTip){const gaAt=html.indexOf('が');if(gaAt>=0)html=html.slice(0,gaAt)+'<span class="tooltip-wrap p52-ga-tip" tabindex="0">が<span class="tooltip-tip" role="tooltip">'+escape(spec.gaTip)+'</span></span>'+html.slice(gaAt+1);}const focus=node('span');focus.innerHTML=html;line.append(focus);}else line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);
