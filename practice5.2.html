@@ -15,6 +15,51 @@
       body[data-practice="5.2"] .p81-example-row .tense-badge { justify-self:end; white-space:nowrap; }
       body[data-practice="5.2"] .p81-example-cue { min-width:0; }
       body[data-practice="5.2"] .p52-neg-cue { color:var(--semantic-negative-color,#e11d48); font-weight:700; }
+      body[data-practice="5.2"] .p51-na-highlight {
+        background: rgba(245, 127, 23, 0.16);
+        color: var(--grammar-highlight-color);
+        border-radius: 4px;
+        padding: 0 3px;
+        font-weight: 700;
+      }
+      @media (prefers-color-scheme: dark) {
+        body[data-practice="5.2"] .p51-na-highlight { background: rgba(255, 209, 102, 0.22); }
+      }
+      body.dark-mode[data-practice="5.2"] .p51-na-highlight { background: rgba(255, 209, 102, 0.22); }
+      body[data-practice="5.2"] .optional-particle {
+        position: relative;
+        display: inline-block;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        text-decoration: none;
+        cursor: help;
+      }
+      body[data-practice="5.2"] .optional-particle::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 1px;
+        height: 3px;
+        background: var(--grammar-highlight-color);
+        pointer-events: none;
+      }
+      body[data-practice="5.2"] .tooltip-wrap.optional-particle .tooltip-tip {
+        background-color: var(--grammar-highlight-color);
+        color: #fff;
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      @media (prefers-color-scheme: dark) {
+        body[data-practice="5.2"] .tooltip-wrap.optional-particle .tooltip-tip { color: #000; }
+      }
+      body.dark-mode[data-practice="5.2"] .tooltip-wrap.optional-particle .tooltip-tip {
+        background-color: var(--grammar-highlight-color);
+        color: #000;
+      }
       body.site-scale.practice81-page.practice82-page.practice52-page[data-practice="5.2"] #drill3 .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(2) > .drill-cue-cell { display:block; justify-content:initial; padding-block:5px 0; }
       body.site-scale.practice81-page.practice82-page.practice52-page[data-practice="5.2"] #drill3 .p81-card table.recording-table.p81-table[data-content-layout] > tbody > tr:nth-of-type(2) > .p81-controls { padding-block:0; }
       @media(max-width:760px){body[data-practice="5.2"] .p81-example-row .p96-ex3-model-line{grid-template-columns:minmax(0,1fr) max-content;}}

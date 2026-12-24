@@ -174,10 +174,11 @@ let manual=false,autoplay=true,session=null,preparing=false;
 let playingAudio=null,utterance=null,playButton=null;
 const views=new Map(),saved=new Map(),choices=new Map();
 const words={};
-function W(id,kanji,hira,romaji,meaning,cue,english) {
-    words[id]={kanji,hira,romaji,meaning,cue:cue||kanji,english:english||meaning.replace(/^to\s+/,'').split(';')[0].trim()};
+function W(id,kanji,hira,romaji,meaning,cue,english,suffix='') {
+    words[id]={kanji,hira,romaji,meaning,cue:cue||kanji,english:english||meaning.replace(/^to\s+/,'').split(';')[0].trim(),suffix};
     STTDisplay.register(kanji,hira,meaning);
     if(cue&&cue!==kanji)STTDisplay.register(cue,hira,meaning);
+    if(suffix)STTDisplay.register(kanji+suffix,hira+suffix,meaning);
 }
 
 W('this','これ','これ','kore','this','これ','this');
@@ -530,7 +531,7 @@ W('p52-sono-company','その会社','そのかいしゃ','sono kaisha','that com
 W('p52-yuumei','有名','ゆうめい','yūmei','famous','ゆうめい');
 W('p52-setsumei','説明','せつめい','setsumei','explanation','せつめい');
 W('p52-teinei','丁寧','ていねい','teinei','polite','ていねい');
-W('p52-tenin','店員さん','てんいんさん','tenin-san','shop clerk','てんいんさん');
+W('p52-tenin','店員','てんいん','tenin','shop clerk','てんいん','shop clerk','さん');
 W('p52-shitsurei','失礼','しつれい','shitsurei','rude','しつれい');
 W('p52-kanji','漢字','かんじ','kanji','kanji','かんじ');
 
@@ -538,7 +539,7 @@ const P52_MODE=true;
 const sections=[
  {title:'Drill 1: い-Adjectives — Past Affirmative',instruction:'Notice how 〜い changes to 〜かった, and pay attention to using が before these adjectives.',examples:[
   {id:'p52-ex1-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-kyou','p52-jikan','p52-nai'],model:'今日は、時間がないです。',highlight:'ない',gaTip:'Some particular い-adjectives, which describe existence, quantity, desire, etc., use the が particle instead of は.'},
-  {id:'p52-ex1-past',p53Ex:'dr8-fixed',tense:'past',cueIds:['p52-kinou','p52-jikan','p52-nai'],model:'昨日も、時間がなかったです。',highlight:'なかった'}],cards:[
+  {id:'p52-ex1-past',p53Ex:'dr8-fixed',tense:'past',cueIds:['p52-kinou','p52-jikan','p52-nai'],model:'昨日も、時間がなかったです。',highlight:'なかった',gaTip:'Some particular い-adjectives describing existence, quantity, or desire use が rather than は.'}],cards:[
   [{id:'p52-d1-1a',cueIds:['p52-kyou','p52-tenki','p52-ii'],model:'今日は、天気がいいです。',answerRule:{type:'exact',accepted:['今日は、天気がいいです。']}},{id:'p52-d1-1b',cueIds:['p52-kinou','p52-tenki','p52-ii'],model:'昨日は、天気がよかったです。',answerRule:{type:'exact',accepted:['昨日は、天気がよかったです。']}}],
   [{id:'p52-d1-2a',cueIds:['p52-ima','p52-new-sumaho','p52-hoshii'],model:'今、新しいスマホがほしいです。',answerRule:{type:'exact',accepted:['今、新しいスマホがほしいです。']}},{id:'p52-d1-2b',cueIds:['p52-kyonen','p52-new-pasokon','p52-hoshii'],model:'去年、新しいパソコンがほしかったです。',answerRule:{type:'exact',accepted:['去年、新しいパソコンがほしかったです。']}}],
   [{id:'p52-d1-3a',cueIds:['p52-christmas','p52-hito','p52-ooi'],model:'クリスマスは、人が多いです。',answerRule:{type:'exact',accepted:['クリスマスは、人が多いです。']}},{id:'p52-d1-3b',cueIds:['p52-kyonen','p52-hito','p52-ooi'],model:'去年も、人が多かったです。',answerRule:{type:'exact',accepted:['去年も、人が多かったです。']}}],
@@ -552,8 +553,8 @@ const sections=[
   ['三月','さんがつ','寒い','さむい','寒かった','寒くなかった'],['四月','しがつ','暖かい','あたたかい','暖かかった','暖かくなかった'],['八月','はちがつ','暑い','あつい','暑かった','暑くなかった'],['九月','くがつ','涼しい','すずしい','涼しかった','涼しくなかった']
  ].map(([month,reading,adj,adjHira,past,negative],i)=>[{id:`p52-d2-${i+1}-q`,kind:'Q',qa:'question',question:true,cueText:`${month} / ${adjHira}`,model:`${month}は、${past}ですか。`,answerRule:{type:'exact',accepted:[`${month}は、${past}ですか。`,...(month==='三月'?[`3月は、${past}ですか。`]:[]),...(month==='四月'?[`4月は、${past}ですか。`,`しがつは、あたたかかったですか。`,`四月は、温かかったですか。`]:[]),...(month==='八月'?[`8月は、${past}ですか。`]:[]),...(month==='九月'?[`9月は、${past}ですか。`]:[]),`${reading}は、${past=== '暖かかった'?'あたたかかった':past=== '寒かった'?'さむかった':past=== '暑かった'?'あつかった':'すずしかった'}ですか。`]}},{id:`p52-d2-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${past}です。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${past}です。`,`${past}です。`]}},no:{model:`いいえ、${negative}です。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${negative}です。`,`${negative}です。`]}}}}])},
  {title:'Drill 3: な-Adjectives — Past Affirmative',instruction:'Notice how the present です changes to the past でした, and pay attention to using が before these adjectives.',examples:[
-  {id:'p52-ex3-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-ryouri','p52-heta'],model:'料理が、下手です。'},
-  {id:'p52-ex3-past',p53Ex:'dr8-fixed',tense:'past',cueIds:['p52-kodomo-koro','p52-ryouri','p52-heta'],model:'子供のころ、料理が下手でした。',highlight:'でした'}],cards:[
+  {id:'p52-ex3-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-ryouri','p52-heta'],model:'料理が、下手です。',gaTip:'With adjectives such as 下手, が marks the activity or skill someone is good or bad at.'},
+  {id:'p52-ex3-past',p53Ex:'dr8-fixed',tense:'past',cueIds:['p52-kodomo-koro','p52-ryouri','p52-heta'],model:'子供のころ、料理が下手でした。',highlight:'でした',gaTip:'With adjectives such as 下手, が marks the activity or skill someone is good or bad at.'}],cards:[
   ['p52-souji','p52-tokui','掃除が、得意です。','子供のころ、掃除が得意でした。'],['p52-undou','p52-nigate','運動が、苦手です。','子供のころ、運動が苦手でした。'],['p52-benkyou','p52-kirai','勉強が、嫌いです。','子供のころ、勉強が嫌いでした。'],['p52-shukudai','p52-suki','宿題が、好きです。','子供のころ、宿題が好きでした。']
  ].map(([noun,adj,pres,past],i)=>[{id:`p52-d3-${i+1}a`,cueIds:[noun,adj],model:pres,answerRule:{type:'exact',accepted:[pres]}},{id:`p52-d3-${i+1}b`,cueIds:['p52-kodomo-koro',noun,adj],model:past,answerRule:{type:'exact',accepted:[past]}}])},
  {title:'Drill 4: な-Adjectives — Past Affirmative and Negative',instruction:'Notice that the affirmative uses でした and the past negative uses じゃなかったです.',examples:[
@@ -963,10 +964,10 @@ function word(id,shown,markup){
  const isAdv=DEGREE_ADVERBS.includes(id);
  const tone=(id==='amari'||id==='zenzen')?'negative':'positive';
  const inner=markup??(isAdv?`<strong class="degree-adverb degree-${tone}">${escape(baseText)}</strong>`:escape(baseText));
- const tip=escape(w.romaji+', '+w.meaning);
- if(hintMode==='off')return '<span class="target-word">'+inner+'</span>';
- if(hintMode==='paren')return '<span class="target-word">'+inner+'</span><span class="vocab-inline">('+tip+')</span>';
- return '<span class="tooltip-wrap"><span class="target-word">'+inner+'</span><span class="tooltip-tip">'+tip+'</span></span>';
+ const tip=escape(w.romaji+', '+w.meaning),suffix=escape(w.suffix||'');
+ if(hintMode==='off')return '<span class="target-word">'+inner+'</span>'+suffix;
+ if(hintMode==='paren')return '<span class="target-word">'+inner+'</span>'+suffix+'<span class="vocab-inline">('+tip+')</span>';
+ return '<span class="tooltip-wrap"><span class="target-word">'+inner+'</span><span class="tooltip-tip">'+tip+'</span></span>'+suffix;
 }
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
@@ -1703,6 +1704,15 @@ function showResult(key,notice='') {
  v.translationControl?.setVisible(false);
 }
 function node(tag,className='',text=''){const e=document.createElement(tag);e.className=className;e.textContent=text;return e;}
+function appendInstructionText(desc,text,si){
+ if(!P52_MODE||![0,2,5].includes(si)){desc.append(document.createTextNode(text));return;}
+ const pattern=/(は|が)/g;let last=0,match;
+ while((match=pattern.exec(text))){
+  if(match.index>last)desc.append(document.createTextNode(text.slice(last,match.index)));
+  const mark=node('span','grammar-highlight',match[0]);desc.append(mark);last=pattern.lastIndex;
+ }
+ if(last<text.length)desc.append(document.createTextNode(text.slice(last)));
+}
 
 function selectedTranslationLanguage(){
  try{const saved=localStorage.getItem(TRANSLATION_STORAGE_KEY);if(TRANSLATION_LANGUAGES.some(language=>language.id===saved))translationLanguage=saved;}catch(_){}
@@ -2307,7 +2317,7 @@ function render(){
  updateUnlearnedLexicon();
  const root=$('drill1Container');views.clear();
  const frag=document.createDocumentFragment();
- sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);if(P52_MODE){addExample(group,si);group.append(panel);}else if(si===3){group.append(panel);addDegreeScale(group);addExample(group,si);}else{addExample(group,si);group.append(panel);}
+ sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon());appendInstructionText(desc,scriptMode==='kanji'?section.instruction:displayKana(section.instruction),si);panel.append(heading,desc);if(P52_MODE){addExample(group,si);group.append(panel);}else if(si===3){group.append(panel);addDegreeScale(group);addExample(group,si);}else{addExample(group,si);group.append(panel);}
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);
  if(r.p53==='dr7'){
