@@ -1870,7 +1870,7 @@ function addExample(root,si){
    const modelText=node('span','p00-model-text');
    const shown=scriptMode==='kanji'?spec.model:displayKana(spec.model);
    const line=node('span','p96-ex3-model-line');
-   if(P52_MODE&&(spec.highlight||spec.gaTip)){let html=escape(shown);if(spec.highlight){const hl=escape(spec.highlight);const at=html.indexOf(hl);if(at>=0)html=html.slice(0,at)+'<strong class="grammar-highlight">'+hl+'</strong>'+html.slice(at+hl.length);}if(spec.gaTip){const gaAt=html.indexOf('が');if(gaAt>=0)html=html.slice(0,gaAt)+'<span class="tooltip-wrap p52-ga-tip" tabindex="0">が<span class="tooltip-tip" role="tooltip">'+escape(spec.gaTip)+'</span></span>'+html.slice(gaAt+1);}const focus=node('span');focus.innerHTML=html;line.append(focus);}else line.append(document.createTextNode(shown));
+   if(P52_MODE&&(spec.highlight||spec.gaTip)){let html=escape(shown);if(spec.highlight){const hl=escape(spec.highlight);const at=html.indexOf(hl);if(at>=0)html=html.slice(0,at)+'<strong class="grammar-highlight">'+hl+'</strong>'+html.slice(at+hl.length);}if(spec.gaTip){const gaAt=html.indexOf('が');if(gaAt>=0)html=html.slice(0,gaAt)+'<strong class="grammar-highlight"><span class="tooltip-wrap optional-particle" tabindex="0"><span class="p51-na-highlight">が</span><span class="tooltip-tip" role="tooltip">'+escape(spec.gaTip)+'</span></span></strong>'+html.slice(gaAt+1);}const focus=node('span');focus.innerHTML=html;line.append(focus);}else line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);
