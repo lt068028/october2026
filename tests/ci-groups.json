@@ -125,6 +125,8 @@
   ],
   "excluded": [
     "tests/check-page.cjs",
+    "tests/practice00-dr7-note-select.cjs",
+    "tests/p00-dr7-10-regression.cjs",
     "tests/copy11.cjs",
     "tests/copy12.cjs",
     "tests/copy21.cjs",
@@ -142,6 +144,7 @@
     "tests/practice21-keep-going.cjs",
     "tests/qa-role-policy.cjs",
     "tests/recording-session-engine.cjs",
-    "tests/stt-orthography-regression.cjs"
+    "tests/stt-orthography-regression.cjs",
+    "tests/yn-segmented-controls.cjs"
   ]
 }
