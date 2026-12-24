@@ -67,6 +67,8 @@ const P00_TRANSLATIONS={
  'p00-dr8-1:past':{en:'I was having fun at that time.',de:'Damals hatte ich Spaß.',it:'Allora mi sono divertito.',fr:'À ce moment-là, je me suis amusé.',es:'En ese momento me divertí.'},
  'p00-ex9-q':{en:'What kind of picture is that?',de:'Was für ein Bild ist das?',it:'Che tipo di quadro è quello?',fr:'Quel genre de tableau est-ce ?',es:'¿Qué tipo de cuadro es ese?'},
  'p00-ex9-a':{en:'It is a bright picture.',de:'Es ist ein helles Bild.',it:'È un quadro luminoso.',fr:'C’est un tableau lumineux.',es:'Es un cuadro luminoso.'},
+ 'p00-ex9-1':{en:'It is a bright picture.',de:'Es ist ein helles Bild.',it:'È un quadro luminoso.',fr:'C’est un tableau lumineux.',es:'Es un cuadro luminoso.'},
+ 'p00-ex9-2':{en:'It is a red picture.',de:'Es ist ein rotes Bild.',it:'È un quadro rosso.',fr:'C’est un tableau rouge.',es:'Es un cuadro rojo.'},
  'p00-dr9-1-q:present':{en:'What kind of room is that?',de:'Was für ein Zimmer ist das?',it:'Che tipo di stanza è quella?',fr:'Quel genre de pièce est-ce ?',es:'¿Qué tipo de habitación es esa?'},
  'p00-dr9-1-q:past':{en:'What kind of room was that?',de:'Was für ein Zimmer war das?',it:'Che tipo di stanza era quella?',fr:'Quel genre de pièce était-ce ?',es:'¿Qué tipo de habitación era esa?'},
  'p00-dr9-1-a:kurai:present':{en:'It is a dark room.',de:'Es ist ein dunkles Zimmer.',it:'È una stanza buia.',fr:'C’est une pièce sombre.',es:'Es una habitación oscura.'},
