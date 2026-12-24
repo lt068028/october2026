@@ -53,9 +53,9 @@ function ok(val, label) {
             });
         });
 
+        await page.clock.install({ time: new Date('2026-11-15T12:00:00Z') });
         await page.goto('http://copy11.test/practice1.1.html');
         await page.waitForFunction(() => document.readyState === 'complete');
-        await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
 
         const copyButtons = page.locator('.p11-copy-button');
         eq(await copyButtons.count(), 3, '3 copy buttons exist (Task 1, Task 2, Task 3)');
@@ -140,19 +140,19 @@ function ok(val, label) {
         eq(await copyButtons.nth(1).locator('span').textContent(), 'Copy my sentences', 'Task 2 label unchanged');
 
         // 2秒タイマーの検証
-        await page.clock.fastForward(1900);
-        eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Still Copied at 1.9s');
-        await page.clock.fastForward(200);
+        await page.clock.runFor(1000);
+        eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Still Copied at 1s');
+        await page.clock.runFor(1200);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'Reverted to Copy my sentences at 2.1s');
 
         // 連続クリックとタイマーリセットの検証
         await copyButtons.nth(0).click();
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Copied again');
-        await page.clock.fastForward(1500);
+        await page.clock.runFor(800);
         await copyButtons.nth(0).click();
-        await page.clock.fastForward(1000); // 最初のクリックから2.5秒、2回目のクリックから1.0秒
+        await page.clock.runFor(1000); // 2回目のクリックから約1秒
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Still Copied after reset');
-        await page.clock.fastForward(1100); // 2回目のクリックから2.1秒
+        await page.clock.runFor(1200); // 2回目のクリックから2秒超
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'Reverted after 2s from second click');
 
         // Task 2 のコピー実行

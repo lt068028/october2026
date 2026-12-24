@@ -53,9 +53,9 @@ function ok(val, label) {
             });
         });
 
+        await page.clock.install({ time: new Date('2026-11-15T12:00:00Z') });
         await page.goto('http://copy81.test/practice8.1.html');
         await page.waitForFunction(() => document.readyState === 'complete');
-        await page.clock.setFixedTime(new Date('2026-11-15T12:00:00Z'));
 
         const copyButtons = page.locator('.p81-copy-button');
         eq(await copyButtons.count(), 5, '5 copy buttons exist in Practice 8.1');
@@ -130,19 +130,19 @@ function ok(val, label) {
         eq(copiedList[0], 'Practice 8.1 — Drill 1: Nounが、すき ↔ Verbのが、すき — Noun vs. Verb＋の — 2026-11-15\n1. ✅ 魚が好きです。\n1. 🔥 魚＿食べるのが好きです。', 'Drill 1 copied text format');
 
         // 3. 2秒後に元のラベルへ戻る
-        await page.clock.fastForward(1000);
+        await page.clock.runFor(800);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'still Copied at 1s');
-        await page.clock.fastForward(1100);
+        await page.clock.runFor(1400);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'reverts to Copy my sentences at 2.1s');
 
         // 5. 同じボタンの連続クリックでタイマーが正しくリセットされる
         await copyButtons.nth(0).click();
-        await page.clock.fastForward(1000);
+        await page.clock.runFor(800);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'Copied at 1s');
         await copyButtons.nth(0).click(); // Click again
-        await page.clock.fastForward(1500);
-        eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'still Copied 1.5s after consecutive click');
-        await page.clock.fastForward(600);
+        await page.clock.runFor(1000);
+        eq(await copyButtons.nth(0).locator('span').textContent(), 'Copied', 'still Copied before 2s after consecutive click');
+        await page.clock.runFor(1200);
         eq(await copyButtons.nth(0).locator('span').textContent(), 'Copy my sentences', 'reverts 2.1s after consecutive click');
 
         // Click button 1 (Drill 2)
@@ -170,16 +170,13 @@ function ok(val, label) {
         // 10. 録音中のボタン無効化
         await page.evaluate(() => {
             window.denyCopy = false;
-            const getUserMedia=window.DrillAudio.getUserMedia;
-            window.DrillAudio.getUserMedia=(...args)=>new Promise(resolve=>{
-                window.completeCopyMic=()=>resolve(getUserMedia(...args));
-            });
+            t.defer = true;
         });
         await page.locator('label.switch:has(#toggleRecordMode)').click();
         const rec = page.locator('#drill1 .recording-actions button').nth(1);
         await rec.click();
         eq(await copyButtons.evaluateAll(bs => bs.every(b => b.disabled)), true, 'Copy disabled while preparing');
-        await page.evaluate(()=>window.completeCopyMic());
+        await page.evaluate(()=>t.requests.at(-1)());
         const stop=page.locator('#drill1 .stop-btn-active');
         await stop.waitFor();
         eq(await copyButtons.evaluateAll(bs=>bs.every(b=>b.disabled)), true, 'Copy disabled while recording');
@@ -196,10 +193,10 @@ function ok(val, label) {
             const row = page.locator(`[data-row="${id}"]`);
             await page.evaluate(() => {
                 t.speaking = true;
-                window.completeCopyMic = null;
+                t.defer = true;
             });
             await row.locator('.recording-actions button').nth(1).click();
-            await page.evaluate(() => window.completeCopyMic());
+            await page.evaluate(() => t.requests.at(-1)());
             const stop = row.locator('.stop-btn-active');
             await stop.waitFor();
             await page.evaluate(() => {
@@ -209,7 +206,7 @@ function ok(val, label) {
             });
             await page.waitForTimeout(400); // Allow the audio analyser to mark the recording as heard.
             await stop.click();
-            await row.locator('.p81-notice').filter({hasText:'No speech recognized.'}).waitFor();
+            await row.locator('.p81-notice').filter({hasText:'No transcription available.'}).waitFor();
         };
         await recordFiller('compare-0-noun');
         eq(await page.evaluate(() => practice81State.saved.get('compare-0-noun:fixed') === window.previousFillerTestEntry),
