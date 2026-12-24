@@ -546,11 +546,11 @@ async function createTestPage(browser) {
         {
             const page = await createTestPage(browser);
 
-            // 4a. Recorder finishes at 20ms, delayed final STT arrives at 80ms, Recognition finishes at 120ms
+            // 4a. Recorder finishes first; delayed final STT arrives while Recognition remains pending.
             await page.evaluate(() => {
                 window.completions = [];
                 window.t.recorderStopDelayMs = 20;
-                window.t.recognitionStopDelayMs = 120;
+                window.t.recognitionStopDelayMs = 500;
                 window.t.speaking = false;
                 window.session = DrillAudio.startRecordingSession({
                     key: 's1',
@@ -573,7 +573,7 @@ async function createTestPage(browser) {
                 rec.onresult?.({ resultIndex: 0, results: [r] });
             });
 
-            await page.clock.runFor(100); // Recognition finishes at 120ms
+            await page.clock.runFor(500); // Recognition settles after the delayed final STT is delivered.
             const comp4a = await page.evaluate(() => window.completions);
             check(comp4a.length === 1, '4a: onComplete called exactly once after both settle');
             check(comp4a[0].raw === '遅延確定テキスト' && comp4a[0].hasValidStt === true && comp4a[0].discard === false, '4a: Delayed final STT while stopping is captured and rescues discard');
