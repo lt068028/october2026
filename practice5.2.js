@@ -562,7 +562,7 @@ const sections=[
   {id:'p52-ex4-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、下手じゃなかったです。',highlight:'なかった'}],cards:[
   ['p52-test','p52-tokui','テスト','得意'],['p52-sports','p52-nigate','スポーツ','苦手'],['p52-yasai','p52-kirai','野菜','嫌い'],['p52-cola','p52-suki','コーラ','好き']
  ].map(([noun,adj,nounText,adjText],i)=>[{id:`p52-d4-${i+1}-q`,kind:'Q',qa:'question',question:true,cueIds:['p52-kodomo-koro',noun,adj],model:`子供のころ、${nounText}が${adjText}でしたか。`,answerRule:{type:'exact',accepted:[`子供のころ、${nounText}が${adjText}でしたか。`]}},{id:`p52-d4-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${adjText}でした。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${adjText}でした。`,`${adjText}でした。`]}},no:{model:`いいえ、${adjText}じゃなかったです。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${adjText}じゃなかったです。`,`${adjText}じゃなかったです。`]}}}}])},
- {title:'Drill 5: Opposite Taste Pairs',instruction:'Deny the first taste (⊖), then confirm the second in two past-tense sentences.',examples:[{id:'p52-ex5',cueText:'その パン / まずい⊖ / おいしい',model:'そのパンは、まずくなかったです。おいしかったです。'}],cards:[
+ {title:'Drill 5: Opposite Taste Pairs',instruction:'Deny the first taste (⊖), then confirm the second in two past-tense sentences.',examples:[{id:'p52-ex5',cueText:'そのパン / まずい⊖ / おいしい',model:'そのパンは、まずくなかったです。おいしかったです。'}],cards:[
   ['p52-coffee','p52-amai','p52-nigai','そのコーヒー','あまい','にがい','あまく','にがかった'],['p52-curry','p52-karai','p52-amai','そのカレー','からい','あまい','からく','あまかった'],['p52-apple','p52-oishii','p52-suppai','そのリンゴ','おいしい','すっぱい','おいしく','すっぱかった'],['p52-senbei','p52-amai','p52-shoppai','せんべい','あまい','しょっぱい','あまく','しょっぱかった']
  ].map(([noun,first,second,nounText,firstText,secondText,negativeStem,pastSecond],i)=>[{id:`p52-d5-${i+1}`,cueText:`${nounText} / ${firstText}⊖ / ${secondText}`,model:`${nounText.replace(' ','')}は、${negativeStem}なかったです。${pastSecond}です。`,answerRule:{type:'exact',accepted:[`${nounText}は、${negativeStem}なかったです。${pastSecond}です。`]}}])},
  {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです, and choose between は and が depending on the adjective.',examples:[
@@ -972,7 +972,10 @@ function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
  if(r.cueText){
   const text=scriptMode==='kanji'?r.cueText:displayKana(r.cueText);
-  const candidates=Object.entries(words).filter(([id])=>id.startsWith('p52-')).map(([id,w])=>({id,text:scriptMode==='kanji'?(w.cue||w.kanji):w.hira})).filter(item=>item.text).sort((a,b)=>b.text.length-a.text.length);
+  const candidates=Object.entries(words).filter(([id])=>id.startsWith('p52-')).flatMap(([id,w])=>{
+   const preferred=scriptMode==='kanji'?(w.cue||w.kanji):w.hira;
+   return [...new Set([preferred,w.cue,w.kanji,w.hira].filter(Boolean))].map(text=>({id,text,preferred:text===preferred}));
+  }).sort((a,b)=>b.text.length-a.text.length||Number(b.preferred)-Number(a.preferred));
   let out='';
   for(let i=0;i<text.length;){
    if(text.startsWith('⊖',i)){out+='<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span>';i++;continue;}
