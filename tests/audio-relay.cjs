@@ -80,7 +80,17 @@ function mock(){
   await record(p);
   if(name==='practice8.1')assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),[counts[0]+1,counts[1]],name+' next recording uses restored Autoplay setting');
   else assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),counts,name+' next recording respects OFF');checks++;
-  await p.locator('.play-recording-btn, .recorded-play-button').first().click();
+  const ownPlayback=p.locator('.play-recording-btn, .recorded-play-button').first();
+  if(name==='practice8.1'){
+   await p.evaluate(()=>t.spoken.at(-1).onend());
+   await p.waitForTimeout(20);
+   await p.evaluate(()=>t.audios.at(-1).onended());
+   await p.waitForTimeout(20);
+   ok(await ownPlayback.evaluate(b=>({disabled:b.disabled,playing:b.classList.contains('is-playing')})).then(s=>!s.disabled&&!s.playing),name+' Auto-Compare completes before individual recording playback');
+  }
+  const audioCount=await p.evaluate(()=>t.audios.length);
+  await ownPlayback.click();
+  if(name==='practice8.1')ok(await p.evaluate(n=>t.audios.length===n+1,audioCount),name+' individual recording playback creates a new Audio');
   ok(await stopButtons(p)===1,name+' manual own marks one usable Stop button');
   await p.evaluate(()=>t.audios.at(-1).onended());
   const listen=p.locator('button:not(.p23-dialogue-play-button)').filter({hasText:/^🔊きく/}).first();
@@ -88,7 +98,10 @@ function mock(){
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok(await stopButtons(p)===0,name+' manual model restores button');
   // A new recording cancels the old relay, including late completion callbacks.
-  await p.locator('label:has(#togglePlaybackMode)').click();await record(p);
+  if(name==='practice8.1'){
+   if(!await p.locator('#togglePlaybackMode').isChecked())await p.locator('label:has(#togglePlaybackMode)').click();
+  }else await p.locator('label:has(#togglePlaybackMode)').click();
+  await record(p);
   await p.evaluate(()=>{t.late=t.spoken.at(-1).onend});
   const hasOther=await p.evaluate(()=>{
    const other=[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('🔊きく')&&!b.disabled);
