@@ -89,6 +89,85 @@ const P00_TRANSLATIONS={
  'p00-dr10-1-a:past:yes':{en:'It was easy. It was not difficult.',de:'Es war einfach. Es war nicht schwierig.',it:'Era facile. Non era difficile.',fr:'C’était facile. Ce n’était pas difficile.',es:'Era fácil. No era difícil.'},
  'p00-dr10-1-a:past:no':{en:'It was not easy. It was difficult.',de:'Es war nicht einfach. Es war schwierig.',it:'Non era facile. Era difficile.',fr:'Ce n’était pas facile. C’était difficile.',es:'No era fácil. Era difícil.'}
 };
+// P5.2 sentence translations: [key, English, German, Italian, French, Spanish].
+const P52_TRANSLATIONS=Object.fromEntries([
+ ['p52-ex1-present','Today, there is no time.','Heute habe ich keine Zeit.','Oggi non ho tempo.','Aujourd’hui, je n’ai pas le temps.','Hoy no tengo tiempo.'],
+ ['p52-ex1-past','Yesterday, too, there was no time.','Gestern hatte ich auch keine Zeit.','Anche ieri non ho avuto tempo.','Hier non plus, je n’avais pas le temps.','Ayer tampoco tuve tiempo.'],
+ ['p52-ex2-q','Was the ramen delicious?','War die Ramen-Suppe lecker?','Il ramen era buono?','Les ramen étaient-ils bons ?','¿Estaba rico el ramen?'],
+ ['p52-ex2-y','Yes, it was delicious.','Ja, es war lecker.','Sì, era buono.','Oui, c’était bon.','Sí, estaba rico.'],
+ ['p52-ex2-n','No, it was not delicious.','Nein, es war nicht lecker.','No, non era buono.','Non, ce n’était pas bon.','No, no estaba rico.'],
+ ['p52-ex3-present','I am bad at cooking.','Ich kann nicht gut kochen.','Non sono bravo a cucinare.','Je ne suis pas doué pour cuisiner.','No se me da bien cocinar.'],
+ ['p52-ex3-past','When I was a child, I was bad at cooking.','Als Kind konnte ich nicht gut kochen.','Da bambino non ero bravo a cucinare.','Quand j’étais enfant, je n’étais pas doué pour cuisiner.','De niño no se me daba bien cocinar.'],
+ ['p52-ex4-q','Were you bad at video games as a child?','Warst du als Kind schlecht in Videospielen?','Da bambino eri scarso ai videogiochi?','Tu étais mauvais aux jeux vidéo quand tu étais enfant ?','¿Se te daban mal los videojuegos de niño?'],
+ ['p52-ex4-y','Yes, I was.','Ja, das war ich.','Sì, lo ero.','Oui, je l’étais.','Sí, se me daban mal.'],
+ ['p52-ex4-n','No, I was not.','Nein, das war ich nicht.','No, non lo ero.','Non, je ne l’étais pas.','No, no se me daban mal.'],
+ ['p52-ex5','That bread was not bad. It was delicious.','Das Brot war nicht schlecht. Es war lecker.','Quel pane non era cattivo. Era buono.','Ce pain n’était pas mauvais. Il était bon.','Ese pan no estaba malo. Estaba rico.'],
+ ['p52-ex6-q','Was the park beautiful?','War der Park schön?','Il parco era bello?','Le parc était-il beau ?','¿Era bonito el parque?'],
+ ['p52-ex6-y','Yes, it was.','Ja, das war er.','Sì, lo era.','Oui, il l’était.','Sí, lo era.'],
+ ['p52-ex6-n','No, it was not.','Nein, das war er nicht.','No, non lo era.','Non, il ne l’était pas.','No, no lo era.'],
+ ['p52-d1-1a','The weather is good today.','Heute ist das Wetter schön.','Oggi il tempo è bello.','Aujourd’hui, il fait beau.','Hoy hace buen tiempo.'],
+ ['p52-d1-1b','The weather was good yesterday.','Gestern war das Wetter schön.','Ieri il tempo era bello.','Hier, il faisait beau.','Ayer hizo buen tiempo.'],
+ ['p52-d1-2a','I want a new smartphone now.','Ich möchte jetzt ein neues Smartphone.','Adesso voglio un nuovo smartphone.','Je veux un nouveau smartphone maintenant.','Ahora quiero un teléfono nuevo.'],
+ ['p52-d1-2b','I wanted a new computer last year.','Letztes Jahr wollte ich einen neuen Computer.','L’anno scorso volevo un nuovo computer.','L’année dernière, je voulais un nouvel ordinateur.','El año pasado quería un ordenador nuevo.'],
+ ['p52-d1-3a','There are many people at Christmas.','Zu Weihnachten sind viele Leute da.','A Natale ci sono molte persone.','À Noël, il y a beaucoup de monde.','En Navidad hay mucha gente.'],
+ ['p52-d1-3b','There were many people last year, too.','Letztes Jahr waren auch viele Leute da.','Anche l’anno scorso c’erano molte persone.','L’année dernière aussi, il y avait beaucoup de monde.','El año pasado también había mucha gente.'],
+ ['p52-d1-4a','There are few days off this month.','Diesen Monat gibt es nur wenige freie Tage.','Questo mese ci sono pochi giorni liberi.','Ce mois-ci, il y a peu de jours de congé.','Este mes hay pocos días libres.'],
+ ['p52-d1-4b','There were few days off last month.','Letzten Monat gab es nur wenige freie Tage.','Il mese scorso ci sono stati pochi giorni liberi.','Le mois dernier, il y avait peu de jours de congé.','El mes pasado hubo pocos días libres.'],
+ ['p52-d1-5a','There are no classes this week.','Diese Woche gibt es keinen Unterricht.','Questa settimana non ci sono lezioni.','Cette semaine, il n’y a pas cours.','Esta semana no hay clases.'],
+ ['p52-d1-5b','There were no classes last week.','Letzte Woche gab es keinen Unterricht.','La settimana scorsa non ci sono state lezioni.','La semaine dernière, il n’y avait pas cours.','La semana pasada no hubo clases.'],
+ ['p52-d2-1-q','Was March cold?','War es im März kalt?','A marzo faceva freddo?','Est-ce qu’il faisait froid en mars ?','¿Hizo frío en marzo?'],
+ ['p52-d2-1-a-yes','Yes, it was cold.','Ja, es war kalt.','Sì, faceva freddo.','Oui, il faisait froid.','Sí, hizo frío.'],
+ ['p52-d2-1-a-no','No, it was not cold.','Nein, es war nicht kalt.','No, non faceva freddo.','Non, il ne faisait pas froid.','No, no hizo frío.'],
+ ['p52-d2-2-q','Was April warm?','War es im April warm?','Ad aprile faceva caldo?','Est-ce qu’il faisait doux en avril ?','¿Hizo calor en abril?'],
+ ['p52-d2-2-a-yes','Yes, it was warm.','Ja, es war warm.','Sì, faceva caldo.','Oui, il faisait doux.','Sí, hizo calor.'],
+ ['p52-d2-2-a-no','No, it was not warm.','Nein, es war nicht warm.','No, non faceva caldo.','Non, il ne faisait pas doux.','No, no hizo calor.'],
+ ['p52-d2-3-q','Was August hot?','War es im August heiß?','Ad agosto faceva caldo?','Est-ce qu’il faisait chaud en août ?','¿Hizo calor en agosto?'],
+ ['p52-d2-3-a-yes','Yes, it was hot.','Ja, es war heiß.','Sì, faceva caldo.','Oui, il faisait chaud.','Sí, hizo calor.'],
+ ['p52-d2-3-a-no','No, it was not hot.','Nein, es war nicht heiß.','No, non faceva caldo.','Non, il ne faisait pas chaud.','No, no hizo calor.'],
+ ['p52-d2-4-q','Was September cool?','War es im September kühl?','A settembre era fresco?','Est-ce qu’il faisait frais en septembre ?','¿Hizo fresco en septiembre?'],
+ ['p52-d2-4-a-yes','Yes, it was cool.','Ja, es war kühl.','Sì, era fresco.','Oui, il faisait frais.','Sí, hizo fresco.'],
+ ['p52-d2-4-a-no','No, it was not cool.','Nein, es war nicht kühl.','No, non era fresco.','Non, il ne faisait pas frais.','No, no hizo fresco.'],
+ ['p52-d3-1a','I feel confident in cleaning.','Beim Putzen fühle ich mich sicher.','Mi sento sicuro nelle pulizie.','Je me sens à l’aise pour faire le ménage.','Me siento seguro limpiando.'],
+ ['p52-d3-1b','When I was a child, I felt confident in cleaning.','Als Kind fühlte ich mich beim Putzen sicher.','Da bambino mi sentivo sicuro nelle pulizie.','Quand j’étais enfant, je me sentais à l’aise pour faire le ménage.','De niño me sentía seguro limpiando.'],
+ ['p52-d3-2a','I am not comfortable with exercise.','Ich fühle mich beim Sport nicht sicher.','Non mi sento a mio agio con l’esercizio fisico.','Je ne suis pas à l’aise avec le sport.','No me siento cómodo haciendo ejercicio.'],
+ ['p52-d3-2b','When I was a child, I was not comfortable with exercise.','Als Kind fühlte ich mich beim Sport nicht sicher.','Da bambino non mi sentivo a mio agio con l’esercizio fisico.','Quand j’étais enfant, je n’étais pas à l’aise avec le sport.','De niño no me sentía cómodo haciendo ejercicio.'],
+ ['p52-d3-3a','I dislike studying.','Ich lerne nicht gern.','Non mi piace studiare.','Je n’aime pas étudier.','No me gusta estudiar.'],
+ ['p52-d3-3b','When I was a child, I disliked studying.','Als Kind lernte ich nicht gern.','Da bambino non mi piaceva studiare.','Quand j’étais enfant, je n’aimais pas étudier.','De niño no me gustaba estudiar.'],
+ ['p52-d3-4a','I like homework.','Ich mache gern Hausaufgaben.','Mi piacciono i compiti.','J’aime les devoirs.','Me gustan los deberes.'],
+ ['p52-d3-4b','When I was a child, I liked homework.','Als Kind machte ich gern Hausaufgaben.','Da bambino mi piacevano i compiti.','Quand j’étais enfant, j’aimais les devoirs.','De niño me gustaban los deberes.'],
+ ['p52-d4-1-q','Were you confident in tests as a child?','Warst du als Kind selbstbewusst bei Tests?','Da bambino ti sentivi sicuro durante i test?','Tu étais confiant pendant les tests quand tu étais enfant ?','¿Tenías confianza en los exámenes de niño?'],
+ ['p52-d4-1-a-yes','Yes, I was confident.','Ja, ich war selbstbewusst.','Sì, mi sentivo sicuro.','Oui, j’étais confiant.','Sí, tenía confianza.'],
+ ['p52-d4-1-a-no','No, I was not confident.','Nein, ich war nicht selbstbewusst.','No, non mi sentivo sicuro.','Non, je n’étais pas confiant.','No, no tenía confianza.'],
+ ['p52-d4-2-q','Were you comfortable with sports as a child?','Fühltest du dich als Kind beim Sport wohl?','Da bambino ti sentivi a tuo agio con lo sport?','Tu étais à l’aise avec le sport quand tu étais enfant ?','¿Te sentías cómodo con los deportes de niño?'],
+ ['p52-d4-2-a-yes','Yes, I was comfortable with them.','Ja, ich fühlte mich damit wohl.','Sì, mi sentivo a mio agio.','Oui, j’étais à l’aise.','Sí, me sentía cómodo.'],
+ ['p52-d4-2-a-no','No, I was not comfortable with them.','Nein, ich fühlte mich damit nicht wohl.','No, non mi sentivo a mio agio.','Non, je n’étais pas à l’aise.','No, no me sentía cómodo.'],
+ ['p52-d4-3-q','Did you dislike vegetables as a child?','Mochtest du als Kind kein Gemüse?','Da bambino non ti piacevano le verdure?','Tu n’aimais pas les légumes quand tu étais enfant ?','¿No te gustaban las verduras de niño?'],
+ ['p52-d4-3-a-yes','Yes, I disliked them.','Ja, ich mochte sie nicht.','Sì, non mi piacevano.','Oui, je ne les aimais pas.','Sí, no me gustaban.'],
+ ['p52-d4-3-a-no','No, I did not dislike them.','Nein, ich mochte sie.','No, mi piacevano.','Non, je les aimais bien.','No, sí me gustaban.'],
+ ['p52-d4-4-q','Did you like cola as a child?','Mochtest du als Kind Cola?','Da bambino ti piaceva la cola?','Tu aimais le cola quand tu étais enfant ?','¿Te gustaba la cola de niño?'],
+ ['p52-d4-4-a-yes','Yes, I liked it.','Ja, ich mochte sie.','Sì, mi piaceva.','Oui, je l’aimais bien.','Sí, me gustaba.'],
+ ['p52-d4-4-a-no','No, I did not like it.','Nein, ich mochte sie nicht.','No, non mi piaceva.','Non, je ne l’aimais pas.','No, no me gustaba.'],
+ ['p52-d5-1','That coffee was not sweet. It was bitter.','Der Kaffee war nicht süß. Er war bitter.','Quel caffè non era dolce. Era amaro.','Ce café n’était pas sucré. Il était amer.','Ese café no estaba dulce. Estaba amargo.'],
+ ['p52-d5-2','That curry was not spicy. It was sweet.','Das Curry war nicht scharf. Es war süß.','Quel curry non era piccante. Era dolce.','Ce curry n’était pas épicé. Il était sucré.','Ese curry no estaba picante. Estaba dulce.'],
+ ['p52-d5-3','That apple was not delicious. It was sour.','Der Apfel war nicht lecker. Er war sauer.','Quella mela non era buona. Era aspra.','Cette pomme n’était pas bonne. Elle était acide.','Esa manzana no estaba rica. Estaba ácida.'],
+ ['p52-d5-4','The rice cracker was not sweet. It was salty.','Der Reiscracker war nicht süß. Er war salzig.','Quel cracker di riso non era dolce. Era salato.','Ce cracker de riz n’était pas sucré. Il était salé.','Esa galleta de arroz no estaba dulce. Estaba salada.'],
+ ['p52-d6-1-q','Was that company famous?','War diese Firma berühmt?','Quell’azienda era famosa?','Cette entreprise était-elle célèbre ?','¿Era famosa esa empresa?'],
+ ['p52-d6-1-a-yes','Yes, it was famous.','Ja, sie war berühmt.','Sì, era famosa.','Oui, elle était célèbre.','Sí, era famosa.'],
+ ['p52-d6-1-a-no','No, it was not famous.','Nein, sie war nicht berühmt.','No, non era famosa.','Non, elle n’était pas célèbre.','No, no era famosa.'],
+ ['p52-d6-2-q','Was the explanation polite?','War die Erklärung höflich?','La spiegazione era cortese?','L’explication était-elle polie ?','¿Fue educada la explicación?'],
+ ['p52-d6-2-a-yes','Yes, it was polite.','Ja, sie war höflich.','Sì, era cortese.','Oui, elle était polie.','Sí, fue educada.'],
+ ['p52-d6-2-a-no','No, it was not polite.','Nein, sie war nicht höflich.','No, non era cortese.','Non, elle n’était pas polie.','No, no fue educada.'],
+ ['p52-d6-3-q','Was the shop clerk rude?','War der Verkäufer unhöflich?','Il commesso era scortese?','Le vendeur était-il impoli ?','¿Fue grosero el dependiente?'],
+ ['p52-d6-3-a-yes','Yes, the clerk was rude.','Ja, der Verkäufer war unhöflich.','Sì, il commesso era scortese.','Oui, le vendeur était impoli.','Sí, el dependiente fue grosero.'],
+ ['p52-d6-3-a-no','No, the clerk was not rude.','Nein, der Verkäufer war nicht unhöflich.','No, il commesso non era scortese.','Non, le vendeur n’était pas impoli.','No, el dependiente no fue grosero.'],
+ ['p52-d6-4-q','Did you dislike fish?','Mochtest du keinen Fisch?','Non ti piaceva il pesce?','Tu n’aimais pas le poisson ?','¿No te gustaba el pescado?'],
+ ['p52-d6-4-a-yes','Yes, I disliked fish.','Ja, ich mochte Fisch nicht.','Sì, non mi piaceva il pesce.','Oui, je n’aimais pas le poisson.','Sí, no me gustaba el pescado.'],
+ ['p52-d6-4-a-no','No, I did not dislike fish.','Nein, ich mochte Fisch.','No, mi piaceva il pesce.','Non, j’aimais le poisson.','No, sí me gustaba el pescado.'],
+ ['p52-d6-5-q','Were you confident in kanji?','Warst du sicher im Umgang mit Kanji?','Ti sentivi sicuro con i kanji?','Tu étais confiant en kanji ?','¿Tenías confianza con los kanji?'],
+ ['p52-d6-5-a-yes','Yes, I was confident in kanji.','Ja, ich war sicher im Umgang mit Kanji.','Sì, mi sentivo sicuro con i kanji.','Oui, j’étais confiant en kanji.','Sí, tenía confianza con los kanji.'],
+ ['p52-d6-5-a-no','No, I was not confident in kanji.','Nein, ich war nicht sicher im Umgang mit Kanji.','No, non mi sentivo sicuro con i kanji.','Non, je n’étais pas confiant en kanji.','No, no tenía confianza con los kanji.']
+].map(([key,en,de,it,fr,es])=>[key,{en,de,it,fr,es}]));
+function translationFor(key,language,alternateKey){return P52_TRANSLATIONS[key]?.[language]||P52_TRANSLATIONS[alternateKey]?.[language]||P00_TRANSLATIONS[key]?.[language]||P00_TRANSLATIONS[alternateKey]?.[language]||'';}
 let translationLanguage='en';
 const translationControls=new Set(),translationEligible=new Set();
 let manual=false,autoplay=true,session=null,preparing=false;
@@ -420,9 +499,9 @@ W('p52-kodomo','子供','こども','kodomo','child','こども');
 W('p52-kodomo-koro','子供のころ','こどものころ','kodomo no koro','childhood','こどものころ');
 W('p52-koro','ころ','ころ','koro','time/period');
 W('p52-souji','掃除','そうじ','sōji','cleaning','そうじ');
-W('p52-tokui','得意','とくい','tokui','good at','とくい');
+W('p52-tokui','得意','とくい','tokui','confident in','とくい','confident in');
 W('p52-undou','運動','うんどう','undō','exercise','うんどう');
-W('p52-nigate','苦手','にがて','nigate','not good at','にがて');
+W('p52-nigate','苦手','にがて','nigate','not comfortable','にがて','not comfortable');
 W('p52-benkyou','勉強','べんきょう','benkyō','study','べんきょう');
 W('p52-kirai','嫌い','きらい','kirai','dislike','きらい');
 W('p52-shukudai','宿題','しゅくだい','shukudai','homework','しゅくだい');
@@ -447,7 +526,7 @@ W('p52-park','公園','こうえん','kōen','park','こうえん');
 W('p52-kirei','きれい','きれい','kirei','beautiful/clean');
 W('p52-company','会社','かいしゃ','kaisha','company','かいしゃ');
 W('p52-sono','その','その','sono','that','その');
-W('p52-sono-company','その会社','そのかいしゃ','sono kaisha','that company','その かいしゃ');
+W('p52-sono-company','その会社','そのかいしゃ','sono kaisha','that company','そのかいしゃ');
 W('p52-yuumei','有名','ゆうめい','yūmei','famous','ゆうめい');
 W('p52-setsumei','説明','せつめい','setsumei','explanation','せつめい');
 W('p52-teinei','丁寧','ていねい','teinei','polite','ていねい');
@@ -484,7 +563,7 @@ const sections=[
   ['p52-test','p52-tokui','テスト','得意'],['p52-sports','p52-nigate','スポーツ','苦手'],['p52-yasai','p52-kirai','野菜','嫌い'],['p52-cola','p52-suki','コーラ','好き']
  ].map(([noun,adj,nounText,adjText],i)=>[{id:`p52-d4-${i+1}-q`,kind:'Q',qa:'question',question:true,cueIds:['p52-kodomo-koro',noun,adj],model:`子供のころ、${nounText}が${adjText}でしたか。`,answerRule:{type:'exact',accepted:[`子供のころ、${nounText}が${adjText}でしたか。`]}},{id:`p52-d4-${i+1}-a`,kind:'A',qa:'response',yn:true,unselected:true,responseRules:{yes:{model:`はい、${adjText}でした。`,responsePolarity:'yes',answerRule:{type:'exact',accepted:[`はい、${adjText}でした。`,`${adjText}でした。`]}},no:{model:`いいえ、${adjText}じゃなかったです。`,responsePolarity:'no',answerRule:{type:'exact',accepted:[`いいえ、${adjText}じゃなかったです。`,`${adjText}じゃなかったです。`]}}}}])},
  {title:'Drill 5: Opposite Taste Pairs',instruction:'Deny the first taste (⊖), then confirm the second in two past-tense sentences.',examples:[{id:'p52-ex5',cueText:'その パン / まずい⊖ / おいしい',model:'そのパンは、まずくなかったです。おいしかったです。'}],cards:[
-  ['p52-coffee','p52-amai','p52-nigai','その コーヒー','あまい','にがい','あまく','にがかった'],['p52-curry','p52-karai','p52-amai','その カレー','からい','あまい','からく','あまかった'],['p52-apple','p52-oishii','p52-suppai','その リンゴ','おいしい','すっぱい','おいしく','すっぱかった'],['p52-senbei','p52-amai','p52-shoppai','せんべい','あまい','しょっぱい','あまく','しょっぱかった']
+  ['p52-coffee','p52-amai','p52-nigai','そのコーヒー','あまい','にがい','あまく','にがかった'],['p52-curry','p52-karai','p52-amai','そのカレー','からい','あまい','からく','あまかった'],['p52-apple','p52-oishii','p52-suppai','そのリンゴ','おいしい','すっぱい','おいしく','すっぱかった'],['p52-senbei','p52-amai','p52-shoppai','せんべい','あまい','しょっぱい','あまく','しょっぱかった']
  ].map(([noun,first,second,nounText,firstText,secondText,negativeStem,pastSecond],i)=>[{id:`p52-d5-${i+1}`,cueText:`${nounText} / ${firstText}⊖ / ${secondText}`,model:`${nounText.replace(' ','')}は、${negativeStem}なかったです。${pastSecond}です。`,answerRule:{type:'exact',accepted:[`${nounText}は、${negativeStem}なかったです。${pastSecond}です。`]}}])},
  {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです.',examples:[
   {id:'p52-ex6-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-park','p52-kirei'],model:'公園は、きれいでしたか。'},
@@ -891,7 +970,18 @@ function word(id,shown,markup){
 }
 function cues(r,isDrill=false){
  let ids=[...(r.cueIds||[])];
- if(r.cueText)return escape(scriptMode==='kanji'?r.cueText:displayKana(r.cueText)).replace(/⊖/gu,'<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span>');
+ if(r.cueText){
+  const text=scriptMode==='kanji'?r.cueText:displayKana(r.cueText);
+  const candidates=Object.entries(words).filter(([id])=>id.startsWith('p52-')).map(([id,w])=>({id,text:scriptMode==='kanji'?(w.cue||w.kanji):w.hira})).filter(item=>item.text).sort((a,b)=>b.text.length-a.text.length);
+  let out='';
+  for(let i=0;i<text.length;){
+   if(text.startsWith('⊖',i)){out+='<span class="'+(P52_MODE?'p52-neg-cue':'p96-neg-symbol')+'">⊖</span>';i++;continue;}
+   const match=candidates.find(item=>text.startsWith(item.text,i));
+   if(match){out+=word(match.id,match.text);i+=match.text.length;continue;}
+   out+=escape(text[i++]);
+  }
+  return out;
+ }
  if(r.p96){
   const isInfDropIie=speechStyle==='informal'&&r.qa==='answer'&&ids[0]==='iie';
   if(isInfDropIie)ids=ids.slice(1);
@@ -1726,7 +1816,7 @@ function addExample(root,si){
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
   const model=node('span','p81-model');
   const modelText=node('span','p00-model-text');modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
-  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+  const translation=createTranslationControl(r.id,language=>translationFor(r.translationKey,language,r.id),true);
   model.append(modelText,translation);
   row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
   return;
@@ -1752,7 +1842,7 @@ function addExample(root,si){
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
    const line=node('span','p96-ex3-model-line');
    line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
-   line.append(createTranslationControl(spec.id,language=>P00_TRANSLATIONS[spec.id]?.[language]||'',true));
+   line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
@@ -1779,7 +1869,7 @@ function addExample(root,si){
    const line=node('span','p96-ex3-model-line');
    if(P52_MODE&&spec.highlight){const at=shown.indexOf(spec.highlight);const focus=node('span');if(at>=0)focus.innerHTML=escape(shown.slice(0,at))+'<strong class="grammar-highlight">'+escape(spec.highlight)+'</strong>'+escape(shown.slice(at+spec.highlight.length));else focus.textContent=shown;line.append(focus);}else line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
-   line.append(createTranslationControl(spec.id,language=>P00_TRANSLATIONS[spec.id]?.[language]||'',true));
+   line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);
    model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
@@ -1815,7 +1905,7 @@ function addExample(root,si){
     const txt=node('span');txt.innerHTML=textHtml;
     line.append(txt);
     line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(kind));
-    line.append(createTranslationControl(tKey,language=>P00_TRANSLATIONS[tKey]?.[language]||'',true));
+    line.append(createTranslationControl(tKey,language=>translationFor(tKey,language),true));
     modelText.append(line);
    };
    if(r.tenseLines?.length){
@@ -1826,10 +1916,10 @@ function addExample(root,si){
     modelText.innerHTML=styledM;
    }
    model.append(modelText);
-   if(!modelText.querySelector('.p96-ex3-model-line'))model.append(createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||'',true));
+   if(!modelText.querySelector('.p96-ex3-model-line'))model.append(createTranslationControl(r.id,language=>translationFor(r.id,language),true));
   }else{
    modelText.innerHTML=p51ExampleModelHTML(r);
-   const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+   const translation=createTranslationControl(r.id,language=>translationFor(r.id,language,r.translationKey),true);
    model.append(modelText,translation);
   }
   row.append(cue,arrow,listen,model);ex.append(row);
@@ -2232,7 +2322,7 @@ function render(){
  if(r.p96&&r.p96Group==='dr3'&&r.tense&&!String(r.id).startsWith('p00-dr6-')){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}if(P52_MODE&&r.yn){const ynControl=node('span','yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));cue.append(ynControl);}
  if(r.id==='dr2-1-a'){const ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));cue.append(ynControl);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1';let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>translationFor(viewRef.r.translationKey,language,viewRef.r.id),false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1';let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();enhanceDr7Selects();measureDrinkGrid();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
