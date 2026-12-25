@@ -1548,10 +1548,20 @@ async function compositionRecord(rowIndex) {
         current().stopBtn.classList.remove("stop-btn-active");
         compositionSync();
 
+        const strippedTranscript = DrillAnswer.stripSpeechFillers(
+            session.raw,
+            "ja"
+        );
+        const hasValidStt = Boolean(
+            strippedTranscript &&
+            strippedTranscript.replace(/[\p{P}\p{Z}\p{S}\s]/gu, "")
+        );
+
         const valid =
             !session.discard &&
             session.speech &&
-            session.chunks.some(chunk => chunk.size > 0);
+            session.chunks.some(chunk => chunk.size > 0) &&
+            (audioOnly || hasValidStt);
 
         if (valid) {
             const url = URL.createObjectURL(
@@ -1576,9 +1586,12 @@ async function compositionRecord(rowIndex) {
         compositionShow(
             current(),
             session.message || (
-                !valid || (!audioOnly && !session.raw.trim())
-                    ? "No speech recognized."
-                    : ""
+                !session.discard &&
+                session.speech &&
+                !audioOnly &&
+                !hasValidStt
+                    ? "No transcription available."
+                    : (!valid ? "No speech recognized." : "")
             )
         );
 
