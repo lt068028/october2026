@@ -2054,7 +2054,7 @@ function enhanceDr7Selects(){
      option.setAttribute('aria-label',`${label}${negative?' — negative form':''}${w?` — ${w.romaji}, ${w.meaning}`:''}`);
     }else option.replaceChildren(node('span','p00-option-label',raw));
    }
-   select.classList.add('p00-base-select');select.value=value;
+   select.classList.add('p00-base-select');select.dataset.vocab=englishCues?'off':hintMode;select.value=value;
    select.addEventListener('pointerdown',()=>fitDr7Picker(select));
    select.addEventListener('keydown',()=>fitDr7Picker(select));
   });
@@ -2193,7 +2193,7 @@ function render(){
  updateUnlearnedLexicon();
  const root=$('drill1Container');views.clear();
  const frag=document.createDocumentFragment();
- sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);if(si===3&&!P53_PAGE){group.append(panel);addDegreeScale(group);addExample(group,si);}else{addExample(group,si);group.append(panel);}
+ sections.forEach((section,si)=>{const group=node('section','p81-section');group.id='drill'+(si+1);const panel=node('div','info-panel info-panel-task1');const heading=node('span','info-panel-title');heading.textContent=scriptMode==='kanji'?section.title:displayKana(section.title);const desc=node('span','info-panel-desc');desc.append(createLightbulbIcon(),document.createTextNode(scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));panel.append(heading,desc);if(si===3&&!P53_PAGE){group.append(panel);addDegreeScale(group);addExample(group,si);}else{addExample(group,si);group.append(panel);if(P53_PAGE&&si===1)addDegreeScale(group);}
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);
  if(r.p53==='dr7'){
@@ -2202,10 +2202,17 @@ function render(){
   const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:[r.cueIds[0]]},true);
   const w1=node('span','p81-cue-words');w1.innerHTML=cues({cueIds:[r.cueIds[1]]},true);
   cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);cue.append(document.createTextNode(' / '),w1);addP53TenseSelect(cue,r);
+ }else if(r.p53==='dr9-q'){
+  const bodyCue=node('span','p53-qa-cue-body');
+  const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);bodyCue.append(content);
+  if(r.showTenseSelect)addP53TenseSelect(bodyCue,r);
+  cue.append(bodyCue);
  }else if(r.p53==='dr9-a'){
-  addP53Select(cue,r);
+  const bodyCue=node('span','p53-qa-cue-body');
+  addP53Select(bodyCue,r);
   const nounCue=node('span','p81-cue-words');nounCue.innerHTML=cues({cueIds:[r.nounId]},true);
-  cue.append(document.createTextNode(' / '),nounCue);
+  bodyCue.append(document.createTextNode(' / '),nounCue);
+  cue.append(bodyCue);
  }else{
   const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
   if(r.showTenseSelect)addP53TenseSelect(cue,r);

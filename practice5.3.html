@@ -206,6 +206,21 @@
             display: block;
             flex: 0 0 auto;
         }
+        body[data-practice="5.3"] #drill3 .drill-cue-cell:has(> .conversation-role) {
+            display: grid !important;
+            grid-template-columns: max-content minmax(0, 1fr);
+            column-gap: 8px;
+            align-items: center;
+            justify-content: start !important;
+        }
+        body[data-practice="5.3"] #drill3 .drill-cue-cell > .p53-qa-cue-body {
+            grid-column: 2;
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 6px;
+        }
         body[data-practice="5.3"] #drill1 .drill-cue-cell,
         body[data-practice="5.3"] #drill2 .drill-cue-cell {
             display: flex;
@@ -232,7 +247,7 @@
         }
         @supports (appearance: base-select) and (selector(::picker(select))) {
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select,
-            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select) {
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select):popover-open {
                 appearance: base-select;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select {
@@ -292,7 +307,7 @@
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select option:is(:hover, :focus) {
                 background: var(--bg-panel);
             }
-            body[data-practice="5.3"] .p00-p53-select.p00-base-select::picker(select) {
+            body[data-practice="5.3"] .p00-p53-select.p00-base-select::picker(select):popover-open {
                 display: grid;
                 grid-template-columns: max-content minmax(0, max-content);
                 width: max-content;
@@ -366,6 +381,9 @@
             font-weight: 600;
             letter-spacing: 0.08em;
             line-height: 1.2;
+        }
+        body[data-practice="5.3"] #drill2 > .p81-degree-scale {
+            margin: 10px 0 14px;
         }
         /* Dr9/10: reserve the same leading action width on each Q/A row. */
         body[data-practice="5.3"] :is(#drill3, #drill4) .p00-qa-choice-slot {

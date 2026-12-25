@@ -44,6 +44,11 @@ const server = http.createServer((request, response) => {
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll(':scope > .example-box .p81-example-row').length)), [0, 2, 3, 3], 'example row counts');
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 6, 9], 'drill card counts');
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
+    assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
+    if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
+      assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
+      assert.equal(await page.locator('.p00-p53-select .p00-option-meaning').first().evaluate(node => getComputedStyle(node).visibility), 'hidden', 'English glosses are not permanently shown in Japanese Select options');
+    }
 
     await page.locator('#drill2 .p81-example-row').nth(0).waitFor();
     assert.deepEqual(await page.locator('#drill2 .p81-example-row').evaluateAll(rows => rows.map(row => [...row.querySelector('.p96-ex3-model-line').childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())), [
@@ -78,6 +83,9 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.evaluate(() => { const state=window.practice00State,row=state.rowsFor(2)[0][1]; return state.matchesAnswer('暗い部屋でした。',row); }), false, 'Drill 3 rejects the unselected pair');
     assert.equal(await page.locator('#drill3 .p00-p53-select option').nth(1).getAttribute('title'), 'kurai, dark', 'Drill 3 pair option has vocabulary tooltip text');
     assert.equal(await page.locator('#drill3 .drill-cue-cell .tooltip-wrap').count() > 0, true, 'Drill 3 noun cue has tooltip');
+    const qaStarts = await page.locator('#drill3 .p81-card').first().locator('.p53-qa-cue-body').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().left)));
+    assert.equal(qaStarts.length, 2, 'Drill 3 Q and A have cue bodies');
+    assert.equal(qaStarts[0], qaStarts[1], 'Drill 3 Q and A cue bodies start in the same column');
 
     assert.equal(await page.locator('#drill4 .p81-card').first().locator('.recording-table tr').count(), 2, 'Drill 4 exercise has Q and Y/N response rows');
     assert.equal(await page.locator('#drill4 .yn-segmented-control').count(), 9, 'Drill 4 has one Y/N segment per item');
