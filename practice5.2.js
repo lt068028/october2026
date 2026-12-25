@@ -550,6 +550,31 @@ function p52InformalModel(spec,source=spec?.model){
  if(spec?.responsePolarity||spec?.answer==='yes'||spec?.answer==='no')text=text.replace(/^(?:はい|いいえ)、/u,'');
  return text;
 }
+function p52CasualModel(spec,source=spec?.model){
+ let text=p52InformalModel(spec,source);
+ if(!text||spec?.question||spec?.qa==='question')return text;
+ text=text.replace(/。/gu,'よ。');
+ const polarity=spec?.responsePolarity||(spec?.answer==='yes'?'yes':spec?.answer==='no'?'no':'');
+ if(polarity)text=(polarity==='yes'?'うん、':'ううん、')+text;
+ return text;
+}
+function p52CasualAnswerCandidates(spec,source){
+ const transformed=source.map(candidate=>p52CasualModel(spec,candidate));
+ if(spec.question)return [...new Set(transformed.filter(Boolean))];
+ const particleVariants=text=>{
+  let variants=[''];
+  for(const clause of text.match(/[^。]*。|[^。]+$/gu)||[]){
+   const ending=clause.endsWith('よ。');
+   const body=ending?clause.slice(0,-2):clause;
+   const endings=ending?['','よ','ね','よね']:[''];
+   variants=variants.flatMap(prefix=>endings.map(particle=>prefix+body+particle+(clause.endsWith('。')?'。':'')));
+  }
+  return variants;
+ };
+ const responses=spec.responsePolarity==='yes'||spec.answer==='yes'?['','うん、']:
+  spec.responsePolarity==='no'||spec.answer==='no'?['','ううん、','いや、']:[''];
+ return [...new Set(transformed.flatMap(text=>particleVariants(text).flatMap(body=>responses.map(lead=>lead+body))).filter(Boolean))];
+}
 const sections=[
  {title:'Drill 1: い-Adjectives — Past Affirmative',instruction:'Notice how 〜い changes to 〜かった, and pay attention to using が before these adjectives.',examples:[
   {id:'p52-ex1-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-kyou','p52-jikan','p52-nai'],model:'今日は、時間がないです。',highlight:'ない',gaTip:'Certain い-adjectives that express existence, quantity, or desire use が instead of は.'},
@@ -682,6 +707,7 @@ function styledModelText(spec,style=speechStyle){
  const source=String(spec?.model||'');
  if(style==='formal'||!source)return source;
  if(P52_MODE&&style==='informal')return p52InformalModel(spec,source);
+ if(P52_MODE&&style==='casual')return p52CasualModel(spec,source);
  let body=source.replace(/[。？！?]+$/u,'');
  const question=Boolean(spec.question);
  if(question)body=body.replace(/か$/u,'');
@@ -733,6 +759,7 @@ function styleAnswerCandidates(spec,style){
  const source=spec.destinationParticles?.length
   ? DrillAnswer.expandDestinationParticles(baseSource,spec.destinationParticles)
   : baseSource;
+ if(P52_MODE&&style==='casual')return p52CasualAnswerCandidates(spec,source);
  let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
  if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>P52_MODE?value.replace(/？$/u,'か？'):value+'か'));
  if(style==='casual'){
@@ -2567,14 +2594,14 @@ function init() {
                 'Informal',
                 'Plain forms used in writing.'
             ],
-            ...(!P52_MODE?[[
+            [
                 'casual',
                 'homeFilled',
                 'filled',
                 24,
                 'Casual',
                 'Relaxed speech with family and friends.'
-            ]]:[])
+            ]
         ];
         speechStyleOptions.forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
             const frag = document.createDocumentFragment();

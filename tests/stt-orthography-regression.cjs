@@ -56,7 +56,7 @@ const variants = {
       let pagePositives = 0;
       let pageNegatives = 0;
       let pageOrthography = 0;
-      const pageStyles = pageName === 'practice5.2' ? ['formal', 'informal'] : styleNames;
+      const pageStyles = styleNames;
       for (const style of pageStyles) {
         await page.evaluate(style => {
           const audit = window.__sttAudit;
@@ -125,13 +125,55 @@ const variants = {
           assert.ok(informalContract.responseChecks.length > 0 && informalContract.responseChecks.every(item => item.noPoliteResponseWord && item.modelAccepted && item.expectedResponseWordsAccepted), 'practice5.2 Informal: response models omit はい／いいえ while common Informal response words are accepted');
           assert.deepEqual(informalContract.presentNaModels, [true, true, true, true], 'practice5.2 Informal: present な-adjective models use だ');
           assert.deepEqual(informalContract.twoSentenceModels, [true, true, true, true], 'practice5.2 Informal: both clauses in Drill 5 use plain forms');
-          assert.deepEqual(informalContract.controls, ['formal', 'informal'], 'practice5.2 exposes Informal now and keeps Casual for its later stage');
+          assert.deepEqual(informalContract.controls, ['formal', 'informal', 'casual'], 'practice5.2 exposes all three completed speech styles');
           await page.evaluate(() => window.__sttAudit.setStyle('formal'));
           await page.click('#speechStyleControl [data-value="informal"]');
           const examples = await page.locator('.example-box .p81-example-row .p00-model-text').allTextContents();
           assert.ok(examples.some(text => text.includes('ラーメンは、おいしかった？')), 'practice5.2 Informal: Ex2 Q switches to plain question');
           assert.ok(examples.some(text => text.includes('子供のころ、ビデオゲームが下手だった？')), 'practice5.2 Informal: Ex4 Q switches to plain past question');
           assert.ok(examples.some(text => text.includes('おいしかった。')), 'practice5.2 Informal: Ex answers switch to plain response models');
+        }
+
+        if (pageName === 'practice5.2' && style === 'casual') {
+          const casualContract = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const rows = audit.sections.flatMap((_, si) => audit.rowsFor(si).flat());
+            const questions = rows.filter(row => row.question);
+            const responses = rows.filter(row => row.responsePolarity);
+            const byId = new Map(rows.map(row => [row.id, row]));
+            return {
+              questions: questions.map(row => ({
+                model: row.text,
+                terminalKaRejected: audit.evaluateAnswer(row.text.replace(/？$/u, 'か？'), row) === 'mismatch',
+                noYParticle: !/よ/u.test(row.text),
+                modelAccepted: audit.evaluateAnswer(row.text, row) === 'accepted'
+              })),
+              responses: responses.map(row => ({
+                polarity: row.responsePolarity,
+                model: row.text,
+                modelAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
+                casualResponseWords: (row.responsePolarity === 'yes' ? ['うん、'] : ['ううん、', 'いや、']).every(prefix => audit.evaluateAnswer(prefix + row.text.replace(/^(?:うん|ううん)、/u, ''), row) === 'accepted'),
+                formalResponseWordRejected: audit.evaluateAnswer((row.responsePolarity === 'yes' ? 'はい、' : 'いいえ、') + row.text.replace(/^(?:うん|ううん)、/u, ''), row) === 'mismatch',
+                particleVariantsAccepted: ['よ。', 'ね。', 'よね。'].every(end => audit.evaluateAnswer(row.text.replace(/よ。$/u, end), row) === 'accepted')
+              })),
+              d5: [1, 2, 3, 4].map(n => byId.get(`p52-d5-${n}`)?.text),
+              controls: [...document.querySelectorAll('#speechStyleControl [data-value]')].map(button => button.dataset.value)
+            };
+          });
+          assert.ok(casualContract.questions.length > 0 && casualContract.questions.every(item => item.model.endsWith('？') && item.terminalKaRejected && item.noYParticle && item.modelAccepted), 'practice5.2 Casual: question models use ？ without よ, and reject terminal か');
+          assert.ok(casualContract.responses.length > 0 && casualContract.responses.every(item => item.modelAccepted && item.casualResponseWords && item.formalResponseWordRejected && item.particleVariantsAccepted), 'practice5.2 Casual: response words and terminal particle variants follow common rules');
+          assert.deepEqual(casualContract.d5, [
+            'そのコーヒーは、あまくなかったよ。にがかったよ。',
+            'そのカレーは、からくなかったよ。あまかったよ。',
+            'そのリンゴは、おいしくなかったよ。すっぱかったよ。',
+            'せんべいは、あまくなかったよ。しょっぱかったよ。'
+          ], 'practice5.2 Casual: both clauses of each Drill 5 model use Casual forms');
+          await page.evaluate(() => window.__sttAudit.setStyle('formal'));
+          await page.click('#speechStyleControl [data-value="casual"]');
+          const examples = await page.locator('.example-box .p81-example-row .p00-model-text').allTextContents();
+          assert.ok(examples.some(text => text.includes('ラーメンは、おいしかった？')), 'practice5.2 Casual: Ex2 question uses plain question model');
+          assert.ok(examples.some(text => text.includes('うん、おいしかったよ。')), 'practice5.2 Casual: Ex positive response uses Casual form');
+          assert.ok(examples.some(text => text.includes('ううん、おいしくなかったよ。')), 'practice5.2 Casual: Ex negative response uses Casual form');
         }
 
         const negativeStateChecks = await page.evaluate(pageName => {
