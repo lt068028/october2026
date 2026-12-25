@@ -10,6 +10,7 @@
     "test:english-cues": "node tests/english-cues-expansion.cjs",
     "test:smoke": "node tests/smoke-p00-d00.cjs",
     "test:p00-dr7-10": "node tests/p00-dr7-10-regression.cjs",
+    "test:p53-stage1": "node tests/practice53-stage1.cjs",
     "test:unit": "node tests/unit-japanese-stt.cjs",
     "test:page": "node tests/check-page.cjs",
     "test:ci": "node scripts/run-ci-tests.cjs --all",

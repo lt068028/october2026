@@ -1,0 +1,109 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const pagePath = path.join(root, 'practice5.3.html');
+const executablePath = process.env.CHROMIUM_PATH && fs.existsSync(process.env.CHROMIUM_PATH)
+  ? process.env.CHROMIUM_PATH
+  : chromium.executablePath();
+
+const server = http.createServer((request, response) => {
+  const pathname = decodeURIComponent((request.url || '/').split('?')[0]);
+  const filePath = path.resolve(root, `.${pathname}`);
+  if (!filePath.startsWith(root + path.sep) && filePath !== root) {
+    response.writeHead(403).end();
+    return;
+  }
+  fs.readFile(filePath, (error, data) => {
+    if (error) {
+      response.writeHead(404).end();
+      return;
+    }
+    const type = filePath.endsWith('.html') ? 'text/html'
+      : filePath.endsWith('.js') ? 'text/javascript'
+        : filePath.endsWith('.css') ? 'text/css' : 'application/octet-stream';
+    response.writeHead(200, { 'content-type': type });
+    response.end(data);
+  });
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({ executablePath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 1000 } });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/practice5.3.html`);
+    await page.waitForSelector('#drill4 .recording-table');
+
+    assert.equal(await page.locator('.p81-section').count(), 4, 'four drills');
+    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll(':scope > .example-box .p81-example-row').length)), [0, 2, 3, 3], 'example row counts');
+    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 6, 9], 'drill card counts');
+    assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
+
+    await page.locator('#drill2 .p81-example-row').nth(0).waitFor();
+    assert.deepEqual(await page.locator('#drill2 .p81-example-row').evaluateAll(rows => rows.map(row => [...row.querySelector('.p96-ex3-model-line').childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())), [
+      '今、ちょっと寂しいです。', 'その時、あまり寂しくなかったです。'
+    ], 'Drill 2 example models');
+    assert.equal(await page.locator('#drill2 > .example-box .p00-tense-select').count(), 0, 'fixed examples use badges instead of controls');
+    assert.equal(await page.locator('#drill2 .translation-control:not([hidden])').count(), 0, 'translation controls are not exposed before their stage');
+    assert.deepEqual(await page.locator('#drill2 > .example-box .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 2 example rows have tense badges');
+
+    await page.selectOption('#drill1 .p00-p53-select', 'suzushii');
+    assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'wrong temperature choice shows its explanation');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'wrong temperature choice cannot be recorded as a model answer');
+    await page.selectOption('#drill1 .p00-p53-select', 'samui');
+    await page.click('#drill1 .p00-tense-btn[data-tense="past"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(0)[0][0].text), '四月は、寒かったです。', 'Drill 1 selected Past sentence');
+    await page.locator('#drill1 .p00-p53-select').nth(1).selectOption('atatakai');
+    await page.locator('#drill1 .p00-tense-btn[data-tense="past"]').nth(1).click();
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(0)[1][0].text), '四月は、暖かくなかったです。', 'negative choice creates negative model');
+
+    assert.equal(await page.locator('#drill2 .p00-p53-select').first().locator('option').count(), 7, 'Drill 2 has six adverbs plus placeholder');
+    await page.selectOption('#drill2 .p00-p53-select', 'amari');
+    await page.click('#drill2 .p00-tense-btn[data-tense="past"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(1)[0][0].text), 'その時、あまり楽しくなかったです。', 'Drill 2 negative adverb selects negative past');
+    await page.selectOption('#drill2 .p00-p53-select', 'totemo');
+    await page.click('#drill2 .p00-tense-btn[data-tense="present"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(1)[0][0].text), '今、とても楽しいです。', 'Drill 2 positive adverb selects present affirmative');
+
+    assert.deepEqual(await page.locator('#drill3 .p81-example-row .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 3 example A rows have tense badges');
+    await page.selectOption('#drill3 .p00-p53-select', 'kuroi');
+    await page.click('#drill3 .p00-tense-btn[data-tense="past"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(2)[0][1].text), '黒い部屋でした。', 'Drill 3 answer matches selected pair and tense');
+    assert.equal(await page.evaluate(() => { const state=window.practice00State,row=state.rowsFor(2)[0][1]; return state.matchesAnswer('暗い部屋でした。',row); }), false, 'Drill 3 rejects the unselected pair');
+    assert.equal(await page.locator('#drill3 .p00-p53-select option').nth(1).getAttribute('title'), 'kurai, dark', 'Drill 3 pair option has vocabulary tooltip text');
+    assert.equal(await page.locator('#drill3 .drill-cue-cell .tooltip-wrap').count() > 0, true, 'Drill 3 noun cue has tooltip');
+
+    assert.equal(await page.locator('#drill4 .p81-card').first().locator('.recording-table tr').count(), 2, 'Drill 4 exercise has Q and Y/N response rows');
+    assert.equal(await page.locator('#drill4 .yn-segmented-control').count(), 9, 'Drill 4 has one Y/N segment per item');
+    assert.equal(await page.locator('#drill4 .drill-cue-cell .tooltip-wrap').count() > 0, true, 'Drill 4 cue words have vocabulary tooltips');
+    await page.click('#drill4 .p81-card .answer-choice[data-answer="yes"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(3)[0][1].text), '簡単です。難しくないです。', 'Drill 4 affirmative response');
+    await page.click('#drill4 .p81-card .answer-choice[data-answer="no"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(3)[0][1].text), '簡単じゃないです。難しいです。', 'Drill 4 negative response');
+    await page.click('#drill4 .p81-card .p00-tense-btn[data-tense="past"]');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(3)[0][1].text), '簡単じゃなかったです。難しかったです。', 'Drill 4 Past response');
+
+    for (const width of [600, 1000, 1440]) {
+      for (const colorScheme of ['light', 'dark']) {
+        await page.setViewportSize({ width, height: 1000 });
+        await page.emulateMedia({ colorScheme });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        assert.ok(overflow <= 0, `${colorScheme}/${width}px horizontal overflow: ${overflow}px`);
+      }
+    }
+    assert.deepEqual(errors, [], 'no JavaScript page errors');
+    console.log('PASS: practice53-stage1 (content, tense, select, Y/N, tooltip, and responsive checks)');
+  } finally {
+    await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
