@@ -536,6 +536,20 @@ W('p52-shitsurei','失礼','しつれい','shitsurei','rude','しつれい');
 W('p52-kanji','漢字','かんじ','kanji','kanji','かんじ');
 
 const P52_MODE=true;
+function p52InformalModel(spec,source=spec?.model){
+ let text=String(source||'');
+ if(!text)return text;
+ const question=Boolean(spec?.question||spec?.qa==='question');
+ if(question){
+  text=text.replace(/でしたか。$/u,'だった？').replace(/ですか。$/u,'？');
+ }else{
+  text=text.replace(/じゃなかったです。/gu,'じゃなかった。').replace(/でした。/gu,'だった。');
+  if(spec?.id==='p52-ex3-present'||/^p52-d3-\d+a$/u.test(spec?.id||''))text=text.replace(/です。/gu,'だ。');
+  else text=text.replace(/です。/gu,'。');
+ }
+ if(spec?.responsePolarity||spec?.answer==='yes'||spec?.answer==='no')text=text.replace(/^(?:はい|いいえ)、/u,'');
+ return text;
+}
 const sections=[
  {title:'Drill 1: い-Adjectives — Past Affirmative',instruction:'Notice how 〜い changes to 〜かった, and pay attention to using が before these adjectives.',examples:[
   {id:'p52-ex1-present',p53Ex:'dr8-fixed',tense:'present',cueIds:['p52-kyou','p52-jikan','p52-nai'],model:'今日は、時間がないです。',highlight:'ない',gaTip:'Certain い-adjectives that express existence, quantity, or desire use が instead of は.'},
@@ -547,7 +561,7 @@ const sections=[
   [{id:'p52-d1-5a',cueIds:['p52-konshuu','p52-jugyou','p52-nai'],model:'今週は、授業がないです。',answerRule:{type:'exact',accepted:['今週は、授業がないです。']}},{id:'p52-d1-5b',cueIds:['p52-senshuu','p52-jugyou','p52-nai'],model:'先週は、授業がなかったです。',answerRule:{type:'exact',accepted:['先週は、授業がなかったです。']}}]
  ]},
  {title:'Drill 2: い-Adjectives — Past Affirmative and Negative',instruction:'Notice how 〜い changes to 〜かった in both affirmative and negative.',examples:[
-  {id:'p52-ex2-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-ramen','p52-oishii'],model:'ラーメンは、おいしかったですか。',highlight:'かった'},
+  {id:'p52-ex2-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',question:true,cueIds:['p52-ramen','p52-oishii'],model:'ラーメンは、おいしかったですか。',highlight:'かった'},
   {id:'p52-ex2-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、おいしかったです。',highlight:'かった'},
   {id:'p52-ex2-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、おいしくなかったです。',highlight:'なかった'}],cards:[
   ['三月','さんがつ','寒い','さむい','寒かった','寒くなかった'],['四月','しがつ','暖かい','あたたかい','暖かかった','暖かくなかった'],['八月','はちがつ','暑い','あつい','暑かった','暑くなかった'],['九月','くがつ','涼しい','すずしい','涼しかった','涼しくなかった']
@@ -558,7 +572,7 @@ const sections=[
   ['p52-souji','p52-tokui','掃除が、得意です。','子供のころ、掃除が得意でした。'],['p52-undou','p52-nigate','運動が、苦手です。','子供のころ、運動が苦手でした。'],['p52-benkyou','p52-kirai','勉強が、嫌いです。','子供のころ、勉強が嫌いでした。'],['p52-shukudai','p52-suki','宿題が、好きです。','子供のころ、宿題が好きでした。']
  ].map(([noun,adj,pres,past],i)=>[{id:`p52-d3-${i+1}a`,cueIds:[noun,adj],model:pres,answerRule:{type:'exact',accepted:[pres]}},{id:`p52-d3-${i+1}b`,cueIds:['p52-kodomo-koro',noun,adj],model:past,answerRule:{type:'exact',accepted:[past]}}])},
  {title:'Drill 4: な-Adjectives — Past Affirmative and Negative',instruction:'Notice that the affirmative uses でした and the past negative uses じゃなかったです.',examples:[
-  {id:'p52-ex4-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-kodomo-koro','p52-game','p52-heta'],model:'子供のころ、ビデオゲームが下手でしたか。',highlight:'でした'},
+  {id:'p52-ex4-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',question:true,cueIds:['p52-kodomo-koro','p52-game','p52-heta'],model:'子供のころ、ビデオゲームが下手でしたか。',highlight:'でした'},
   {id:'p52-ex4-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、下手でした。',highlight:'でした'},
   {id:'p52-ex4-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、下手じゃなかったです。',highlight:'なかった'}],cards:[
   ['p52-test','p52-tokui','テスト','得意'],['p52-sports','p52-nigate','スポーツ','苦手'],['p52-yasai','p52-kirai','野菜','嫌い'],['p52-cola','p52-suki','コーラ','好き']
@@ -567,7 +581,7 @@ const sections=[
   ['p52-coffee','p52-amai','p52-nigai','そのコーヒー','あまい','にがい','あまく','にがかった'],['p52-curry','p52-karai','p52-amai','そのカレー','からい','あまい','からく','あまかった'],['p52-apple','p52-oishii','p52-suppai','そのリンゴ','おいしい','すっぱい','おいしく','すっぱかった'],['p52-senbei','p52-amai','p52-shoppai','せんべい','あまい','しょっぱい','あまく','しょっぱかった']
  ].map(([noun,first,second,nounText,firstText,secondText,negativeStem,pastSecond],i)=>[{id:`p52-d5-${i+1}`,cueText:`${nounText} / ${firstText}⊖ / ${secondText}`,model:`${nounText.replace(' ','')}は、${negativeStem}なかったです。${pastSecond}です。`,answerRule:{type:'exact',accepted:[`${nounText}は、${negativeStem}なかったです。${pastSecond}です。`]}}])},
  {title:'Drill 6: な-Adjectives Ending in い',instruction:'These adjectives end in い but are な-adjectives. Use でした and じゃなかったです, and choose between は and が depending on the adjective.',examples:[
-  {id:'p52-ex6-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['p52-park','p52-kirei'],model:'公園は、きれいでしたか。'},
+  {id:'p52-ex6-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',question:true,cueIds:['p52-park','p52-kirei'],model:'公園は、きれいでしたか。'},
   {id:'p52-ex6-y',p53Ex:'dr10-fixed',kind:'A',qa:'response',answer:'yes',model:'はい、きれいでした。'},
   {id:'p52-ex6-n',p53Ex:'dr10-fixed',kind:'',qa:'response',answer:'no',model:'いいえ、きれいじゃなかったです。'}],cards:[
   ['p52-sono-company','p52-yuumei','その会社','有名'],['p52-setsumei','p52-teinei','説明','丁寧'],['p52-tenin','p52-shitsurei','店員さん','失礼'],['p52-sakana','p52-kirai','魚','嫌い'],['p52-kanji','p52-tokui','漢字','得意']
@@ -667,6 +681,7 @@ const P00_PLAIN_ENDINGS=[
 function styledModelText(spec,style=speechStyle){
  const source=String(spec?.model||'');
  if(style==='formal'||!source)return source;
+ if(P52_MODE&&style==='informal')return p52InformalModel(spec,source);
  let body=source.replace(/[。？！?]+$/u,'');
  const question=Boolean(spec.question);
  if(question)body=body.replace(/か$/u,'');
@@ -688,6 +703,7 @@ function styledModelText(spec,style=speechStyle){
 function styledCandidate(candidate,style,spec){
  let value=String(candidate||'').replace(/[。？！?]+$/u,'');
  if(style==='formal')return String(candidate||'');
+ if(P52_MODE&&style==='informal')return p52InformalModel(spec,String(candidate||''));
  if(spec.question)value=value.replace(/か$/u,'');
  const endings=[
   ['飲んでいません','飲んでいない'],['のんでいません','のんでいない'],
@@ -718,7 +734,7 @@ function styleAnswerCandidates(spec,style){
   ? DrillAnswer.expandDestinationParticles(baseSource,spec.destinationParticles)
   : baseSource;
  let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
- if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>value+'か'));
+ if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>P52_MODE?value.replace(/？$/u,'か？'):value+'か'));
  if(style==='casual'){
   candidates.push(...candidates.map(value=>value.replace(/(?<!何)を[、,]?(?=する|はじめる|飲んだ|飲んで|のんだ|のんで)/g,'')));
   candidates.push(...candidates.map(value=>value.replace(/^これは/u,'これ')));
@@ -1840,6 +1856,7 @@ function addExample(root,si){
  const hasKinds=exSpecs.some(spec=>spec.kind||spec.qa);
  exSpecs.forEach(spec=>{
   if(spec.p53Ex==='dr10-fixed'){
+   const exampleModel=styledModelText(spec,speechStyle);
    const row=node('div','p81-example-row p51-has-kind');
    row.append(node('span','example-label-title p81-kind',spec.kind?spec.kind+':':''));
    const cue=node('span','p81-example-cue');
@@ -1848,19 +1865,20 @@ function addExample(root,si){
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const frag=document.createDocumentFragment();frag.append(icon);
    if(spec.answer&&window.AnswerIcons)frag.append(window.AnswerIcons.create(spec.answer,true));
-   const listen=button(frag,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
+   const listen=button(frag,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(exampleModel,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';
    if(spec.answer){listen.dataset.answer=spec.answer;listen.setAttribute('aria-label',spec.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');}
    else listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
    const line=node('span','p96-ex3-model-line');
-   line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
+   line.append(document.createTextNode(scriptMode==='kanji'?exampleModel:displayKana(exampleModel)));
    line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
   if(spec.p53Ex){
+   const exampleModel=styledModelText(spec,speechStyle);
    const row=node('div','p81-example-row'+(hasKinds?' p51-has-kind':' p81-no-kind'));
    if(hasKinds){
     const kindText=spec.kind?(spec.kind+(spec.qa?':':'')):'';
@@ -1872,15 +1890,16 @@ function addExample(root,si){
    }
    const arrow=node('span','p81-arrow');
    arrow.append(createExampleArrowSvg());
-   const speakSrc=spec.model||'';
+   const speakSrc=exampleModel||'';
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(speakSrc,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');
    const modelText=node('span','p00-model-text');
-   const shown=scriptMode==='kanji'?spec.model:displayKana(spec.model);
+   const shown=scriptMode==='kanji'?exampleModel:displayKana(exampleModel);
    const line=node('span','p96-ex3-model-line');
-   if(P52_MODE&&(spec.highlight||spec.gaTip)){let html=escape(shown);if(spec.highlight){const hl=escape(spec.highlight);const at=html.indexOf(hl);if(at>=0)html=html.slice(0,at)+'<strong class="grammar-highlight">'+hl+'</strong>'+html.slice(at+hl.length);}if(spec.gaTip){const gaAt=html.indexOf('が');if(gaAt>=0)html=html.slice(0,gaAt)+'<strong class="grammar-highlight"><span class="tooltip-wrap optional-particle" tabindex="0"><span class="p51-na-highlight">が</span><span class="tooltip-tip" role="tooltip">'+escape(spec.gaTip)+'</span></span></strong>'+html.slice(gaAt+1);}const focus=node('span');focus.innerHTML=html;line.append(focus);}else line.append(document.createTextNode(shown));
+   const highlight=speechStyle==='informal'&&spec.highlight==='でした'?'だった':spec.highlight;
+   if(P52_MODE&&(highlight||spec.gaTip)){let html=escape(shown);if(highlight){const hl=escape(highlight);const at=html.indexOf(hl);if(at>=0)html=html.slice(0,at)+'<strong class="grammar-highlight">'+hl+'</strong>'+html.slice(at+hl.length);}if(spec.gaTip){const gaAt=html.indexOf('が');if(gaAt>=0)html=html.slice(0,gaAt)+'<strong class="grammar-highlight"><span class="tooltip-wrap optional-particle" tabindex="0"><span class="p51-na-highlight">が</span><span class="tooltip-tip" role="tooltip">'+escape(spec.gaTip)+'</span></span></strong>'+html.slice(gaAt+1);}const focus=node('span');focus.innerHTML=html;line.append(focus);}else line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    line.append(createTranslationControl(spec.id,language=>translationFor(spec.id,language),true));
    modelText.append(line);
@@ -2519,9 +2538,9 @@ function init() {
  installTranslationMenuDismissal();
     const anchor = $('scriptModeControl')
         ?.closest('.control-item');
-    if(P52_MODE) document.querySelectorAll('#speechStyleControl').forEach(el=>el.closest('.control-item')?.remove());
+    document.querySelectorAll('#speechStyleControl').forEach(el=>el.closest('.control-item')?.remove());
 
-    if (anchor && !P52_MODE) {
+    if (anchor) {
         const item = document.createElement('div');
         item.className = 'control-item';
 
@@ -2531,7 +2550,7 @@ function init() {
         control.setAttribute('role', 'group');
         control.setAttribute('aria-label', 'Speech style');
 
-        [
+        const speechStyleOptions=[
             [
                 'formal',
                 'buildingFilled',
@@ -2548,15 +2567,16 @@ function init() {
                 'Informal',
                 'Plain forms used in writing.'
             ],
-            [
+            ...(!P52_MODE?[[
                 'casual',
                 'homeFilled',
                 'filled',
                 24,
                 'Casual',
                 'Relaxed speech with family and friends.'
-            ]
-        ].forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
+            ]]:[])
+        ];
+        speechStyleOptions.forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
             const frag = document.createDocumentFragment();
             if (window.FluentIcons) {
                 frag.append(window.FluentIcons.create(iconKind, iconSize, 'p82-setting-icon', iconVariant));

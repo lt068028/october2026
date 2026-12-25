@@ -56,7 +56,7 @@ const variants = {
       let pagePositives = 0;
       let pageNegatives = 0;
       let pageOrthography = 0;
-      const pageStyles = pageName === 'practice5.2' ? ['formal'] : styleNames;
+      const pageStyles = pageName === 'practice5.2' ? ['formal', 'informal'] : styleNames;
       for (const style of pageStyles) {
         await page.evaluate(style => {
           const audit = window.__sttAudit;
@@ -88,6 +88,51 @@ const variants = {
         const badBaseline = check.checks.filter(item => item.result !== 'accepted');
         assert.deepEqual(badBaseline, [], `${pageName} ${style}: every row model and generated kana should be accepted`);
         pageBaseline += check.checks.length;
+
+        if (pageName === 'practice5.2' && style === 'informal') {
+          const informalContract = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const rows = audit.sections.flatMap((_, si) => audit.rowsFor(si).flat());
+            const questions = rows.filter(row => row.question);
+            const responses = rows.filter(row => row.responsePolarity);
+            const byId = new Map(rows.map(row => [row.id, row]));
+            const presentNaModels = ['掃除が、得意だ。', '運動が、苦手だ。', '勉強が、嫌いだ。', '宿題が、好きだ。'];
+            const twoSentenceModels = [
+              'そのコーヒーは、あまくなかった。にがかった。',
+              'そのカレーは、からくなかった。あまかった。',
+              'そのリンゴは、おいしくなかった。すっぱかった。',
+              'せんべいは、あまくなかった。しょっぱかった。'
+            ];
+            const questionChecks = questions.map(row => ({
+              id: row.id,
+              model: row.text,
+              terminalKaAllowed: row.answerRule.accepted.some(value => /か？$/u.test(value)),
+              terminalKaAccepted: audit.evaluateAnswer(row.text.replace(/？$/u, 'か？'), row) === 'accepted',
+              plainModelAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
+              formalQuestionRejected: audit.evaluateAnswer(row.text.replace(/？$/u, 'ですか。'), row) === 'mismatch'
+            }));
+            const responseChecks = responses.map(row => ({
+              id: row.id,
+              model: row.text,
+              noPoliteResponseWord: !/^(?:はい|いいえ)、/u.test(row.text),
+              modelAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
+              expectedResponseWordsAccepted: (row.responsePolarity === 'yes' ? ['はい、', 'うん、'] : ['いいえ、', 'いや、']).every(prefix => audit.evaluateAnswer(prefix + row.text, row) === 'accepted')
+            }));
+            return { questionChecks, responseChecks, presentNaModels: [1, 2, 3, 4].map((n, i) => byId.get(`p52-d3-${n}a`)?.text === presentNaModels[i]), twoSentenceModels: [1, 2, 3, 4].map((n, i) => byId.get(`p52-d5-${n}`)?.text === twoSentenceModels[i]), controls: [...document.querySelectorAll('#speechStyleControl [data-value]')].map(button => button.dataset.value) };
+          });
+          assert.ok(informalContract.questionChecks.length > 0, 'practice5.2 Informal: questions are registered explicitly');
+          assert.ok(informalContract.questionChecks.every(item => item.model.endsWith('？') && item.terminalKaAllowed && item.terminalKaAccepted && item.plainModelAccepted && item.formalQuestionRejected), 'practice5.2 Informal: model uses ？, answer accepts terminal か, and formal ですか is rejected');
+          assert.ok(informalContract.responseChecks.length > 0 && informalContract.responseChecks.every(item => item.noPoliteResponseWord && item.modelAccepted && item.expectedResponseWordsAccepted), 'practice5.2 Informal: response models omit はい／いいえ while common Informal response words are accepted');
+          assert.deepEqual(informalContract.presentNaModels, [true, true, true, true], 'practice5.2 Informal: present な-adjective models use だ');
+          assert.deepEqual(informalContract.twoSentenceModels, [true, true, true, true], 'practice5.2 Informal: both clauses in Drill 5 use plain forms');
+          assert.deepEqual(informalContract.controls, ['formal', 'informal'], 'practice5.2 exposes Informal now and keeps Casual for its later stage');
+          await page.evaluate(() => window.__sttAudit.setStyle('formal'));
+          await page.click('#speechStyleControl [data-value="informal"]');
+          const examples = await page.locator('.example-box .p81-example-row .p00-model-text').allTextContents();
+          assert.ok(examples.some(text => text.includes('ラーメンは、おいしかった？')), 'practice5.2 Informal: Ex2 Q switches to plain question');
+          assert.ok(examples.some(text => text.includes('子供のころ、ビデオゲームが下手だった？')), 'practice5.2 Informal: Ex4 Q switches to plain past question');
+          assert.ok(examples.some(text => text.includes('おいしかった。')), 'practice5.2 Informal: Ex answers switch to plain response models');
+        }
 
         const negativeStateChecks = await page.evaluate(pageName => {
           const audit = window.__sttAudit;
