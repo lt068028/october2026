@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const expected = {
-  '0.0': 2, '1.2': 5, '5.1': 12, '7.1': 5, '7.2': 5,
+  '0.0': 2, '1.2': 5, '5.1': 12, '5.2': 13, '7.1': 5, '7.2': 5,
   '7.3': 5, '8.1': 4, '8.2': 5, '8.3': 0, '9.6': 0
 };
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };

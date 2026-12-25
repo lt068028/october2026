@@ -56,6 +56,9 @@ const variants = {
       let pagePositives = 0;
       let pageNegatives = 0;
       let pageOrthography = 0;
+      let pageModelKana = 0;
+      let pageRegisteredAccepted = 0;
+      let pagePolarityRejections = 0;
       const pageStyles = styleNames;
       for (const style of pageStyles) {
         await page.evaluate(style => {
@@ -88,6 +91,8 @@ const variants = {
         const badBaseline = check.checks.filter(item => item.result !== 'accepted');
         assert.deepEqual(badBaseline, [], `${pageName} ${style}: every row model and generated kana should be accepted`);
         pageBaseline += check.checks.length;
+        pageModelKana += check.checks.filter(item => item.kind !== 'registered-accepted').length;
+        pageRegisteredAccepted += check.checks.filter(item => item.kind === 'registered-accepted').length;
 
         if (pageName === 'practice5.2' && style === 'informal') {
           const informalContract = await page.evaluate(() => {
@@ -190,6 +195,34 @@ const variants = {
         }, pageName);
         assert.deepEqual(negativeStateChecks.filter(item => item.result !== 'accepted'), [], `${pageName} ${style}: negative Y/N selection models and generated kana should be accepted`);
         pageBaseline += negativeStateChecks.length;
+        pageModelKana += negativeStateChecks.length;
+
+        if (pageName === 'practice5.2') {
+          const oppositePolarity = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const cases = [];
+            for (let si = 0; si < audit.sections.length; si++) {
+              const cards = audit.sections[si].cards || [];
+              for (let ci = 0; ci < cards.length; ci++) {
+                const spec = cards[ci].find(item => item.yn && item.responseRules);
+                if (!spec) continue;
+                audit.choices.set(spec.id, 'yes');
+                const yes = audit.rowsFor(si)[ci].find(row => row.id === spec.id);
+                audit.choices.set(spec.id, 'no');
+                const no = audit.rowsFor(si)[ci].find(row => row.id === spec.id);
+                for (const [selected, opposite] of [[yes, no], [no, yes]]) {
+                  for (const input of selected.answerRule.accepted) {
+                    cases.push({ id: spec.id, selected: selected.answer, input, result: audit.evaluateAnswer(input, opposite) });
+                  }
+                }
+              }
+            }
+            return cases;
+          });
+          assert.ok(oppositePolarity.length > 0, 'practice5.2: selected Y/N states expose opposite-polarity controls');
+          assert.deepEqual(oppositePolarity.filter(item => item.result !== 'mismatch'), [], `practice5.2 ${style}: every accepted answer candidate for one polarity is rejected under the opposite selected polarity`);
+          pagePolarityRejections += oppositePolarity.length;
+        }
 
         if (pageName === 'practice5.2' && style === 'formal') {
           const controls = await page.evaluate(() => {
@@ -245,11 +278,11 @@ const variants = {
       positiveCount += pagePositives;
       negativeCount += pageNegatives;
       orthographyCount += pageOrthography;
-      summary.push({ page: pageName, baselineModelAndKanaPerStyle: pageBaseline / pageStyles.length, confirmedRawCases: pagePositives, negativeControlCases: pageNegatives, orthographyAcceptedAndRejected: pageOrthography, pageErrors: errors.length });
+      summary.push({ page: pageName, modelAndGeneratedKanaChecks: pageModelKana, registeredAcceptedCandidateChecks: pageRegisteredAccepted, confirmedRawCases: pagePositives, negativeControlCases: pageNegatives, orthographyAcceptedAndRejected: pageOrthography, oppositeYNPolarityRejected: pagePolarityRejections, pageErrors: errors.length });
       await page.close();
     }
   } finally {
     await browser.close();
   }
-  console.log(JSON.stringify({ summary, totals: { baselineModelAndKana: baselineCount, confirmedPositive: positiveCount, negativeControls: negativeCount, orthographyAcceptedAndRejected: orthographyCount } }, null, 2));
+  console.log(JSON.stringify({ summary, totals: { modelAndGeneratedKana: baselineCount - summary.reduce((sum, item) => sum + item.registeredAcceptedCandidateChecks, 0), registeredAcceptedCandidates: summary.reduce((sum, item) => sum + item.registeredAcceptedCandidateChecks, 0), confirmedPositive: positiveCount, negativeControls: negativeCount, orthographyAcceptedAndRejected: orthographyCount, oppositeYNPolarityRejected: summary.reduce((sum, item) => sum + item.oppositeYNPolarityRejected, 0) } }, null, 2));
 })().catch(error => { console.error(error); process.exitCode = 1; });

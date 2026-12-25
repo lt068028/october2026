@@ -77,7 +77,7 @@ CIテストの所要時間は、依存導入とジョブ待ちを除いた各コ
 - **仕様改訂時の個別テスト・共通テスト同時整合確認**：仕様書の動作ルールを改訂した際は、対象ページの検証と、適用対象を含む現行の共通テストの期待値を同時に照合する。凍結レガシーは更新しない。
 - **合意した別回答・STT表記揺れの入力**：モデル文の自己照合に加え、承認された別回答・表記揺れを実際のページ判定関数へ入力する。人力で確認した raw STT は文字列を整形せず、設問IDと期待判定を対にして回帰ケースへ登録する。正答として通す例だけでなく、意味・文法等が異なる拒否例も登録する。全回答行、ページが提供する文体、回答選択など判定に影響する状態を対象とし、モデル／生成かなの自己照合と実STT表記の確認結果を別に報告する。表示・raw保存・Copyの確認は判定テストと区別する。実STT例のない候補を認識器の実機確認済みと扱わない。
 
-- **`node tests/stt-orthography-regression.cjs`**：P0.0／P5.1／P5.2／P7.6／P8.2／P9.6の全回答行について、モデル文と生成かな文を全提供文体で照合し、登録済み実STT表記揺れの受理・拒否対照例・raw STT保持を確認する。新たな実機報告は設問IDと raw 文字列を保持したケースとして追加する。手動・ページ横断の回帰確認であり、Push CIには登録しない。
+- **`node tests/stt-orthography-regression.cjs`**：P0.0／P5.1／P5.2／P7.6／P8.2／P9.6の全回答行について、モデル文と生成かな文を全提供文体で照合する。P5.2は全提供文体で登録済み許容候補とY/N反対選択時の拒否も確認し、月表記4行の受理・形容詞違いの拒否を検証する。人力で確認した raw STT の回帰ケースは設問ID・文体・選択状態・原文文字列を含めて追加する。手動・ページ横断の回帰確認であり、Push CIには登録しない。
 
 ### 1.8 凍結 `legacy-test` の扱いと廃止手順
 
@@ -114,7 +114,7 @@ node tests/relay-zero-gap.cjs
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
 - **CI 対象外（個別補助・ページ実機前チェック 22 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`
-- **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（8 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
+- **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
 
@@ -224,7 +224,7 @@ node tests/relay-zero-gap.cjs
     - `node tests/content-food-callout.cjs`: 2.2 Ex3の食品注釈・価格衝突検証。
     - `node tests/content-price-cues.cjs`: 2.2の価格語中改行防止検証。
 - **`node tests/tooltip-layout.cjs`**
-  - **対象**: 8 Practice ＋ Composition・Pronunciation・Practice 8.2・Übung 1.1
+  - **対象**: 9 Practice（Practice 5.2を含む）＋ Composition・Pronunciation・Practice 8.2・Übung 1.1
   - **検証内容**: 幅600/1440px、明暗テーマでの語彙ツールチップ（20px/18px）の画面内配置・はみ出し防止、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch、および共通 `ResizeObserver`（コンテンツ領域サイズ変化・非ループ収束）・スクロール・Viewport リサイズ時の通常／ガイド Tooltip 自動追従。
   - **実行場面**: ツールチップ表示・再配置ロジックやCSS変更時。
 - **`node tests/display-cue-lines.cjs`**
