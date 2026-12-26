@@ -162,7 +162,7 @@ function mock(){
   else await card.locator('button').filter({hasText:/^(🙅|Negative)/}).first().click();
   const rec=card.locator('tr').nth(part==='q'?0:1).locator('button').filter({hasText:/^🎙️とる/});
   await p.evaluate(()=>{t.speaking=true});await rec.click();await p.waitForTimeout(400);
-  await p.evaluate(({manual,part})=>{const result=[{transcript:part==='q'?'妹はフリーターですか':'いいえフリーターじゃないです'}];result.isFinal=true; const r=t.recognitions.at(-1);r.onresult({resultIndex:0,results:[result]});r.onspeechstart();if(!manual)r.onend();},{manual,part});
+  await p.evaluate(({manual,part})=>{const result=[{transcript:part==='q'?'妹はフリーターですか':'いいえフリーターじゃないです'}];result.isFinal=true; const r=t.recognitions.at(-1);r.onresult({resultIndex:0,results:[result]});if(!manual)r.onend();},{manual,part});
   if(manual)await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);
   if(phase==='own')await p.evaluate(()=>t.spoken.at(-1).onend());
   ok(!await rec.isDisabled(),`1.2 sister ${manual}/${part}/${phase}: record available`);
