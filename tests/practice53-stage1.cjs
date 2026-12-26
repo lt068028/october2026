@@ -125,7 +125,12 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .translation-control:not([hidden])').count(), 0, 'translation controls are not exposed before their stage');
     assert.deepEqual(await page.locator('#drill2 > .example-box .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 2 example rows have tense badges');
 
+    assert.deepEqual(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.map(node => ({ textAlign: getComputedStyle(node).textAlign, textAlignLast: getComputedStyle(node).textAlignLast }))), [
+      { textAlign: 'left', textAlignLast: 'left' }, { textAlign: 'left', textAlignLast: 'left' },
+      { textAlign: 'left', textAlignLast: 'left' }, { textAlign: 'left', textAlignLast: 'left' }
+    ], 'Drill 1 Select labels and selected values are left-aligned');
     await page.selectOption('#drill1 .p00-p53-select', 'suzushii');
+    assert.equal(await page.locator('#drill1 .p00-p53-select').first().evaluate(node => getComputedStyle(node).textAlignLast), 'left', 'Drill 1 selected value remains left-aligned');
     assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'wrong temperature choice shows its explanation');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'wrong temperature choice cannot be recorded as a model answer');
     await page.selectOption('#drill1 .p00-p53-select', 'samui');
