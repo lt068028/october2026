@@ -42,7 +42,7 @@ const server = http.createServer((request, response) => {
 
     assert.equal(await page.locator('.p81-section').count(), 4, 'four drills');
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll(':scope > .example-box .p81-example-row').length)), [0, 2, 3, 3], 'example row counts');
-    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 6, 9], 'drill card counts');
+    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 5, 9], 'drill card counts (Drill 3 excludes its Example pair)');
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
@@ -117,6 +117,8 @@ const server = http.createServer((request, response) => {
 
     assert.deepEqual(await page.locator('#drill3 .p81-example-row .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 3 example A rows have tense badges');
     assert.equal(await page.locator('#drill3 .p00-p53-select').count(), 0, 'Drill 3 has no adjective Select');
+    assert.equal(await page.locator('#drill3 .p81-card').count(), 5, 'Drill 3 excludes the Ex3 picture pair and has five remaining practice pairs');
+    assert.equal(await page.locator('#drill3 .p81-card .drill-cue-cell').evaluateAll(nodes => nodes.some(node => node.innerText.includes('え'))), false, 'Drill 3 does not repeat the Ex3 picture cue');
     assert.equal(await page.locator('#drill3 .p81-card').first().locator('.recording-table tr').count(), 3, 'Drill 3 uses one Q row and two independent A rows like P0.0 Dr9');
     assert.deepEqual(await page.locator('#drill3 .p81-card').first().locator('.drill-cue-cell').evaluateAll(nodes => nodes.map(node => node.innerText.replace(/\s+/g, ' ').trim())), ['それ / どんな / へや', 'くらい / へや', 'くろい / へや'], 'Drill 3 displays both similar adjective cues in separate fixed rows using L5-controlled kana');
     await page.click('#drill3 .p00-tense-btn[data-tense="past"]');
@@ -136,6 +138,11 @@ const server = http.createServer((request, response) => {
     assert.deepEqual(unsupportedCueKanji, [], 'P5.3 cue displays use only the approved L5 kanji set');
 
     assert.equal(await page.locator('#drill4 .p81-card').first().locator('.recording-table tr').count(), 2, 'Drill 4 exercise has Q and Y/N response rows');
+    assert.equal(await page.locator('#drill4 .p81-card').first().locator('.p81-controls .p00-qa-choice-slot').count(), 2, 'Drill 4 places tense and Y/N controls in the recording action column like P0.0 Dr10');
+    assert.equal(await page.locator('#drill4 .p81-card').first().locator('.drill-cue-cell .answer-choice').count(), 0, 'Drill 4 Y/N buttons do not remain in the cue column');
+    const dr4ControlStarts = await page.locator('#drill4 .p81-card').first().locator('.p00-qa-choice-slot').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().left)));
+    assert.equal(dr4ControlStarts.length, 2, 'Drill 4 question and response have aligned control slots');
+    assert.equal(dr4ControlStarts[0], dr4ControlStarts[1], 'Drill 4 question tense and response Y/N controls start together like P0.0 Dr10');
     assert.equal(await page.locator('#drill4 .yn-segmented-control').count(), 9, 'Drill 4 has one Y/N segment per item');
     assert.equal(await page.locator('#drill4 .drill-cue-cell .tooltip-wrap').count() > 0, true, 'Drill 4 cue words have vocabulary tooltips');
     await page.click('#drill4 .p81-card .answer-choice[data-answer="yes"]');
