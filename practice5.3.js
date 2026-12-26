@@ -417,6 +417,199 @@ const DR4_LEVELS=[
  {id:'p00-dr4-2',adverb:'maamaa',adj:'suki',cueIds:['maamaa','suki']}
 ];
 const P53_PAGE=true;
+
+const P53_TRANSLATIONS=(()=>{
+ const T={
+  'p53-ex2-1':{en:'I feel a little lonely now.',de:'Jetzt fühle ich mich ein wenig einsam.',it:'Ora mi sento un po’ solo.',fr:'Maintenant, je me sens un peu seul.',es:'Ahora me siento un poco solo.'},
+  'p53-ex2-2':{en:'At that time, I was not very lonely.',de:'Damals fühlte ich mich nicht sehr einsam.',it:'Allora non mi sentivo molto solo.',fr:'À ce moment-là, je ne me sentais pas très seul.',es:'En ese momento no me sentía muy solo.'},
+  'p53-ex3-q':{en:'What kind of room is that?',de:'Was für ein Zimmer ist das?',it:'Che tipo di stanza è quella?',fr:'Quel genre de chambre est-ce ?',es:'¿Qué tipo de habitación es esa?'},
+  'p53-ex3-a1':{en:'It is a bright room.',de:'Es ist ein helles Zimmer.',it:'È una stanza luminosa.',fr:'C’est une chambre lumineuse.',es:'Es una habitación luminosa.'},
+  'p53-ex3-a2':{en:'It was a red room.',de:'Es war ein rotes Zimmer.',it:'Era una stanza rossa.',fr:'C’était une chambre rouge.',es:'Era una habitación roja.'},
+  'p53-ex4-q':{en:'Is the video interesting, or is it boring?',de:'Ist das Video interessant oder langweilig?',it:'Il video è interessante o noioso?',fr:'La vidéo est-elle intéressante ou ennuyeuse ?',es:'¿El video es interesante o aburrido?'},
+  'p53-ex4-y':{en:'It is interesting. It is not boring.',de:'Es ist interessant. Es ist nicht langweilig.',it:'È interessante. Non è noioso.',fr:'C’est intéressant. Ce n’est pas ennuyeux.',es:'Es interesante. No es aburrido.'},
+  'p53-ex4-n':{en:'It was not interesting. It was boring.',de:'Es war nicht interessant. Es war langweilig.',it:'Non era interessante. Era noioso.',fr:'Ce n’était pas intéressant. C’était ennuyeux.',es:'No era interesante. Era aburrido.'}
+ };
+
+ // Drill 1: 4 items x 2 options x 2 tenses = 16
+ const d1Months={
+  'p53-d1-1':{en:'April',de:'Im April',it:'Ad aprile',fr:'En avril',es:'En abril'},
+  'p53-d1-2':{en:'April',de:'Im April',it:'Ad aprile',fr:'En avril',es:'En abril'},
+  'p53-d1-3':{en:'September',de:'Im September',it:'A settembre',fr:'En septembre',es:'En septiembre'},
+  'p53-d1-4':{en:'September',de:'Im September',it:'A settembre',fr:'En septembre',es:'En septiembre'}
+ };
+ const d1Adjs={
+  samui:{en:'cold',de:'kalt',it:'freddo',fr:'froid',es:'frío'},
+  suzushii:{en:'cool',de:'kühl',it:'fresco',fr:'frais',es:'fresco'},
+  atsui:{en:'hot',de:'heiß',it:'caldo',fr:'chaud',es:'caluroso'},
+  atatakai:{en:'warm',de:'warm',it:'mite',fr:'doux',es:'templado'}
+ };
+ const d1Opts={'p53-d1-1':['samui','suzushii'],'p53-d1-2':['atsui','atatakai'],'p53-d1-3':['atsui','atatakai'],'p53-d1-4':['samui','suzushii']};
+ for(const [id,opts] of Object.entries(d1Opts)){
+  for(const opt of opts){
+   T[`${id}:present:${opt}`]={
+    en:`${d1Months[id].en} is ${d1Adjs[opt].en}.`,
+    de:`${d1Months[id].de} ist es ${d1Adjs[opt].de}.`,
+    it:`${d1Months[id].it} fa ${d1Adjs[opt].it}.`,
+    fr:`${d1Months[id].fr}, il fait ${d1Adjs[opt].fr}.`,
+    es:`${d1Months[id].es} hace ${d1Adjs[opt].es}.`
+   };
+   T[`${id}:past:${opt}`]={
+    en:`${d1Months[id].en} was ${d1Adjs[opt].en}.`,
+    de:`${d1Months[id].de} war es ${d1Adjs[opt].de}.`,
+    it:`${d1Months[id].it} faceva ${d1Adjs[opt].it}.`,
+    fr:`${d1Months[id].fr}, il faisait ${d1Adjs[opt].fr}.`,
+    es:`${d1Months[id].es} hacía ${d1Adjs[opt].es}.`
+   };
+  }
+ }
+
+ // Drill 2: 6 items x 6 adverbs x 2 tenses = 72
+ const d2Adjs=[
+  ['p53-d2-1',{en:'fun',de:'schön',it:'divertente',fr:'amusant',es:'divertido'}],
+  ['p53-d2-2',{en:'happy',de:'glücklich',it:'felice',fr:'heureux',es:'feliz'}],
+  ['p53-d2-3',{en:'sad',de:'traurig',it:'triste',fr:'triste',es:'triste'}],
+  ['p53-d2-4',{en:'embarrassed',de:'verlegen',it:'imbarazzato',fr:'gêné',es:'avergonzado'}],
+  ['p53-d2-5',{en:'in pain',de:'schmerzhaft',it:'doloroso',fr:'douloureux',es:'doloroso'}],
+  ['p53-d2-6',{en:'frustrated',de:'frustriert',it:'frustrato',fr:'frustré',es:'frustrado'}]
+ ];
+ const d2Advs={
+  sugoku:{neg:false,en:'extremely',de:'extrem',it:'estremamente',fr:'extrêmement',es:'extremadamente'},
+  totemo:{neg:false,en:'very',de:'sehr',it:'molto',fr:'très',es:'muy'},
+  maamaa:{neg:false,en:'fairly',de:'ziemlich',it:'abbastanza',fr:'assez',es:'bastante'},
+  chotto:{neg:false,en:'a little',de:'ein bisschen',it:'un po’',fr:'un peu',es:'un poco'},
+  amari:{neg:true,en:'not very',de:'nicht sehr',it:'non molto',fr:'pas très',es:'no muy'},
+  zenzen:{neg:true,en:'not at all',de:'überhaupt nicht',it:'per niente',fr:'pas du tout',es:'para nada'}
+ };
+ for(const [id,adj] of d2Adjs){
+  for(const [advId,adv] of Object.entries(d2Advs)){
+   T[`${id}:present:${advId}`]={
+    en:`Right now, I feel ${adv.en} ${adj.en}.`,
+    de:`Jetzt fühle ich mich ${adv.de} ${adj.de}.`,
+    it:`Adesso mi sento ${adv.it} ${adj.it}.`,
+    fr:`Maintenant, je me sens ${adv.fr} ${adj.fr}.`,
+    es:`Ahora me siento ${adv.es} ${adj.es}.`
+   };
+   T[`${id}:past:${advId}`]={
+    en:`Right now, I felt ${adv.en} ${adj.en}.`,
+    de:`Jetzt fühlte ich mich ${adv.de} ${adj.de}.`,
+    it:`Adesso mi sentivo ${adv.it} ${adj.it}.`,
+    fr:`Maintenant, je me sentais ${adv.fr} ${adj.fr}.`,
+    es:`Ahora me sentía ${adv.es} ${adj.es}.`
+   };
+  }
+ }
+
+ // Drill 3: 5 cards x (Q 2 tenses + A1 2 tenses + A2 2 tenses) = 30
+ const d3Cards=[
+  ['p53-d3-1',{en:'room',de:'Zimmer',it:'stanza',fr:'chambre',es:'habitación'},'kurai','kuroi'],
+  ['p53-d3-2',{en:'bicycle',de:'Fahrrad',it:'bicicletta',fr:'vélo',es:'bicicleta'},'kuroi','karui'],
+  ['p53-d3-3',{en:'teacher',de:'Lehrer',it:'insegnante',fr:'professeur',es:'profesor'},'kirei','kirai'],
+  ['p53-d3-4',{en:'song',de:'Lied',it:'canzone',fr:'chanson',es:'canción'},'kurai','kirai'],
+  ['p53-d3-5',{en:'dog',de:'Hund',it:'cane',fr:'chien',es:'perro'},'kawaii','kowai']
+ ];
+ const d3Adjs={
+  kurai:{en:'dark',de:'dunkel',it:'buio/cupo',fr:'sombre',es:'oscuro'},
+  kuroi:{en:'black',de:'schwarz',it:'nero',fr:'noir',es:'negro'},
+  karui:{en:'light',de:'leicht',it:'leggero',fr:'léger',es:'ligero'},
+  kirei:{en:'pretty/neat',de:'hübsch',it:'bello',fr:'joli',es:'bonito'},
+  kirai:{en:'disliked',de:'unbeliebt',it:'antipatico',fr:'détesté',es:'antipático'},
+  kawaii:{en:'cute',de:'süß',it:'carino',fr:'mignon',es:'lindo'},
+  kowai:{en:'scary',de:'gruselig',it:'spaventoso',fr:'effrayant',es:'aterrador'}
+ };
+ for(const [cid,noun,a1,a2] of d3Cards){
+  T[`${cid}-q:present`]={
+   en:`What kind of ${noun.en} is that?`,
+   de:`Was für ein ${noun.de} ist das?`,
+   it:`Che tipo di ${noun.it} è quello?`,
+   fr:`Quel genre de ${noun.fr} est-ce ?`,
+   es:`¿Qué tipo de ${noun.es} es ese?`
+  };
+  T[`${cid}-q:past`]={
+   en:`What kind of ${noun.en} was that?`,
+   de:`Was für ein ${noun.de} war das?`,
+   it:`Che tipo di ${noun.it} era quello?`,
+   fr:`Quel genre de ${noun.fr} était-ce ?`,
+   es:`¿Qué tipo de ${noun.es} era ese?`
+  };
+  for(const [suffix,adjId] of [['a1',a1],['a2',a2]]){
+   const a=d3Adjs[adjId];
+   T[`${cid}-${suffix}:${adjId}:present`]={
+    en:`It is a ${a.en} ${noun.en}.`,
+    de:`Es ist ein ${a.de}es ${noun.de}.`,
+    it:`È un ${noun.it} ${a.it}.`,
+    fr:`C’est un ${noun.fr} ${a.fr}.`,
+    es:`Es un ${noun.es} ${a.es}.`
+   };
+   T[`${cid}-${suffix}:${adjId}:past`]={
+    en:`It was a ${a.en} ${noun.en}.`,
+    de:`Es war ein ${a.de}es ${noun.de}.`,
+    it:`Era un ${noun.it} ${a.it}.`,
+    fr:`C’était un ${noun.fr} ${a.fr}.`,
+    es:`Era un ${noun.es} ${a.es}.`
+   };
+  }
+ }
+
+ // Drill 4: 9 cards x (Q 2 + Yes 2 + No 2) = 54
+ const d4Cards=[
+  ['p53-d4-1',{en:'problem',de:'Problem',it:'problema',fr:'problème',es:'problema'},{en:'easy',de:'einfach',it:'facile',fr:'facile',es:'fácil'},{en:'difficult',de:'schwierig',it:'difficile',fr:'difficile',es:'difícil'}],
+  ['p53-d4-2',{en:'library',de:'Bibliothek',it:'biblioteca',fr:'bibliothèque',es:'biblioteca'},{en:'quiet',de:'ruhig',it:'silenziosa',fr:'calme',es:'tranquila'},{en:'noisy',de:'laut',it:'rumorosa',fr:'bruyante',es:'ruidosa'}],
+  ['p53-d4-3',{en:'weekend',de:'Wochenende',it:'fine settimana',fr:'week-end',es:'fin de semana'},{en:'free',de:'frei',it:'libero',fr:'libre',es:'libre'},{en:'busy',de:'beschäftigt',it:'impegnato',fr:'occupé',es:'ocupado'}],
+  ['p53-d4-4',{en:'channel',de:'Kanal',it:'canale',fr:'chaîne',es:'canal'},{en:'famous',de:'bekannt',it:'famoso',fr:'célèbre',es:'famoso'},{en:'unknown',de:'unbekannt',it:'sconosciuto',fr:'inconnu',es:'desconocido'}],
+  ['p53-d4-5',{en:'idea',de:'Idee',it:'idea',fr:'idée',es:'idea'},{en:'bad',de:'schlecht',it:'cattiva',fr:'mauvaise',es:'mala'},{en:'okay',de:'in Ordnung',it:'buona',fr:'bonne',es:'buena'}],
+  ['p53-d4-6',{en:'younger brother',de:'jüngerer Bruder',it:'fratello minore',fr:'petit frère',es:'hermano menor'},{en:'stylish',de:'stilvoll',it:'elegante',fr:'élégant',es:'elegante'},{en:'uncool',de:'uncool',it:'fuori moda',fr:'ringard',es:'pasado de moda'}],
+  ['p53-d4-7',{en:'bus',de:'Bus',it:'autobus',fr:'bus',es:'autobús'},{en:'convenient',de:'praktisch',it:'comodo',fr:'pratique',es:'cómodo'},{en:'inconvenient',de:'unpraktisch',it:'scomodo',fr:'peu pratique',es:'incómodo'}],
+  ['p53-d4-8',{en:'pizza',de:'Pizza',it:'pizza',fr:'pizza',es:'pizza'},{en:'disliked',de:'unbeliebt',it:'sgradita',fr:'détestée',es:'desagradable'},{en:'good',de:'gut',it:'buona',fr:'bonne',es:'buena'}],
+  ['p53-d4-9',{en:'housework',de:'Hausarbeit',it:'lavori domestici',fr:'tâches ménagères',es:'tareas del hogar'},{en:'hard',de:'anstrengend',it:'faticoso',fr:'fatigant',es:'duro'},{en:'easy',de:'leicht',it:'facile',fr:'facile',es:'fácil'}]
+ ];
+ for(const [cid,noun,a,b] of d4Cards){
+  T[`${cid}-q:present`]={
+   en:`Is the ${noun.en} ${a.en}, or is it ${b.en}?`,
+   de:`Ist ${noun.de} ${a.de} oder ${b.de}?`,
+   it:`${noun.it} è ${a.it} o ${b.it}?`,
+   fr:`${noun.fr} est ${a.fr} ou ${b.fr} ?`,
+   es:`¿${noun.es} es ${a.es} o ${b.es}?`
+  };
+  T[`${cid}-q:past`]={
+   en:`Was the ${noun.en} ${a.en}, or was it ${b.en}?`,
+   de:`War ${noun.de} ${a.de} oder ${b.de}?`,
+   it:`${noun.it} era ${a.it} o ${b.it}?`,
+   fr:`${noun.fr} était ${a.fr} ou ${b.fr} ?`,
+   es:`¿${noun.es} era ${a.es} o ${b.es}?`
+  };
+  T[`${cid}-a:present:yes`]={
+   en:`It is ${a.en}. It is not ${b.en}.`,
+   de:`Es ist ${a.de}. Es ist nicht ${b.de}.`,
+   it:`È ${a.it}. Non è ${b.it}.`,
+   fr:`C’est ${a.fr}. Ce n’est pas ${b.fr}.`,
+   es:`Es ${a.es}. No es ${b.es}.`
+  };
+  T[`${cid}-a:past:yes`]={
+   en:`It was ${a.en}. It was not ${b.en}.`,
+   de:`Es war ${a.de}. Es war nicht ${b.de}.`,
+   it:`Era ${a.it}. Non era ${b.it}.`,
+   fr:`C’était ${a.fr}. Ce n’était pas ${b.fr}.`,
+   es:`Era ${a.es}. No era ${b.es}.`
+  };
+  T[`${cid}-a:present:no`]={
+   en:`It is not ${a.en}. It is ${b.en}.`,
+   de:`Es ist nicht ${a.de}. Es ist ${b.de}.`,
+   it:`Non è ${a.it}. È ${b.it}.`,
+   fr:`Ce n’est pas ${a.fr}. C’est ${b.fr}.`,
+   es:`No es ${a.es}. Es ${b.es}.`
+  };
+  T[`${cid}-a:past:no`]={
+   en:`It was not ${a.en}. It was ${b.en}.`,
+   de:`Es war nicht ${a.de}. Es war ${b.de}.`,
+   it:`Non era ${a.it}. Era ${b.it}.`,
+   fr:`Ce n’était pas ${a.fr}. C’était ${b.fr}.`,
+   es:`No era ${a.es}. Era ${b.es}.`
+  };
+ }
+ return T;
+})();
+function translationFor(key,language,alternateKey){return P53_TRANSLATIONS[key]?.[language]||P53_TRANSLATIONS[alternateKey]?.[language]||P00_TRANSLATIONS[key]?.[language]||P00_TRANSLATIONS[alternateKey]?.[language]||'';}
+
 const sections=[
  {title:'Drill 1: Temperature Adjectives — Absolute and Relative',instruction:'Choose an adjective that fits the season and make a Present or Past sentence.',copyFocus:'Temperature adjectives and tense',cards:[
   [{id:'p53-d1-1',cardId:'p53-d1-1',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['samui','suzushii'],correct:'samui',polarity:'positive',invalidNotes:{suzushii:'すずしい describes a relative temperature and is used in contrast to あつい. April can be cold but not hot, so choose さむい.'}}],
@@ -1717,7 +1910,7 @@ function addExample(root,si){
   listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
   const model=node('span','p81-model');
   const modelText=node('span','p00-model-text');modelText.innerHTML=modelHTML(r,{withWordTooltips:false});
-  const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+  const translation=createTranslationControl(r.id,language=>translationFor(r.translationKey,language,r.id),true);
   model.append(modelText,translation);
   row.append(cue,arrow,listen,model);ex.append(row);root.append(ex);
   return;
@@ -1805,7 +1998,7 @@ function addExample(root,si){
     const txt=node('span');txt.innerHTML=textHtml;
     line.append(txt);
     line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(kind));
-    line.append(createTranslationControl(tKey,language=>P00_TRANSLATIONS[tKey]?.[language]||'',true));
+    line.append(createTranslationControl(tKey,language=>translationFor(tKey,language),true));
     modelText.append(line);
    };
    if(r.tenseLines?.length){
@@ -1816,10 +2009,10 @@ function addExample(root,si){
     modelText.innerHTML=styledM;
    }
    model.append(modelText);
-   if(!modelText.querySelector('.p96-ex3-model-line'))model.append(createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||'',true));
+   if(!modelText.querySelector('.p96-ex3-model-line'))model.append(createTranslationControl(r.id,language=>translationFor(r.id,language),true));
   }else{
    modelText.innerHTML=p51ExampleModelHTML(r);
-   const translation=createTranslationControl(r.id,language=>P00_TRANSLATIONS[r.id]?.[language]||P00_TRANSLATIONS[r.translationKey]?.[language]||'',true);
+   const translation=createTranslationControl(r.id,language=>translationFor(r.id,language,r.translationKey),true);
    model.append(modelText,translation);
   }
   row.append(cue,arrow,listen,model);ex.append(row);
@@ -2246,7 +2439,7 @@ function render(){
  if(r.p96&&r.p96Group==='dr3'&&r.tense&&!String(r.id).startsWith('p00-dr6-')){const badgeWrap=node('span','p00-dr6-tense-wrap');badgeWrap.innerHTML=p96TenseBadgeHtml(r.tense);const b=badgeWrap.firstElementChild;if(b){b.classList.add('p00-dr6-tense');cue.append(b);}}
  if(r.yn)for(const value of ['yes','no']){const ynLabel=value==='yes'?'Affirmative response':'Negative response';const choose=button(window.AnswerIcons.create(value),()=>{if(session||preparing)return;stopPlayback(false,true);updateYnChoice(r.id,value);},ynLabel);choose.classList.add('answer-choice');choose.dataset.answer=value;choose.dataset.response=r.id;choose.setAttribute('aria-label',ynLabel);choose.setAttribute('aria-pressed',String(!r.unselected&&r.answer===value));cue.append(choose);}
  if(r.id==='dr2-1-a'){const ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));cue.append(ynControl);}
- const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=P53_PAGE?null:createTranslationControl(key,language=>P00_TRANSLATIONS[viewRef.r.translationKey]?.[language]||'',false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1'||(P53_PAGE&&(String(r.cardId||'').startsWith('p53-d3-')||String(r.cardId||'').startsWith('p53-d4-')));let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'||(P53_PAGE&&r.yn)){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');if(translation)sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
+ const cell=node('td','p81-controls'),line=node('div','recording-controls'),actions=node('div','recording-actions');const isFirstRow=(si===0&&index===0&&ri===0);const listenIcon=window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊');const recIcon=window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️');const viewRef={r,si,isFirstRow,cue};const listen=button(listenIcon,()=>{if(session||preparing)return;if(playButton===listen){stopPlayback();return;}speak(viewRef.r.ttsText||viewRef.r.text,listen);},isFirstRow?'Listen to the model answer.':'');listen.classList.add('drill-listen-btn');listen.dataset.audioRole='listen';listen.setAttribute('aria-label','モデル音声を聞く');const translation=createTranslationControl(key,language=>translationFor(viewRef.r.translationKey,language,viewRef.r.id),false);const rec=button(recIcon,()=>{const curKey=keyFor(viewRef.r);if(session?.key===curKey){session.stop();return;}record(curKey,viewRef.r);},isFirstRow?'Record your answer.':'');if(isFirstRow)rec.dataset.introTip='Record your answer.';rec.dataset.recVisualState=isFirstRow?'mic-tip':'mic';rec.classList.add('drill-record-btn');rec.dataset.audioRole='record';rec.setAttribute('aria-label','音声を録音する');const tenseSelect=cue.querySelector('.p00-tense-select');const qaSlotCard=r.cardId==='p00-dr9-2'||r.cardId==='p00-dr10-1'||(P53_PAGE&&(String(r.cardId||'').startsWith('p53-d3-')||String(r.cardId||'').startsWith('p53-d4-')));let qaChoiceSlot=null;if(qaSlotCard){qaChoiceSlot=node('span','p00-qa-choice-slot');if(tenseSelect)qaChoiceSlot.append(tenseSelect);if(r.p53==='dr10-a'||(P53_PAGE&&r.yn)){const ynGroup=node('span','p00-dr10-yn-group'),ynControl=node('span','p00-yn-segmented-control yn-segmented-control');ynControl.setAttribute('role','group');ynControl.setAttribute('aria-label','Yes or no response');cue.querySelectorAll('.answer-choice').forEach(btn=>ynControl.append(btn));ynGroup.append(ynControl);qaChoiceSlot.append(ynGroup);}actions.append(qaChoiceSlot);}else if(tenseSelect)actions.append(tenseSelect);actions.append(listen,rec);const autostopHost=node('span','p82-autostop-tip-host');const stopUnit=rec.closest('.stop-indicator-wrap')||rec;stopUnit.replaceWith(autostopHost);autostopHost.append(stopUnit);const autostopTip=node('span','custom-tip-box','Autostop: ON');autostopTip.setAttribute('role','tooltip');autostopHost.append(autostopTip);const wrap=node('span','recording-result'),mainRow=node('div','result-main-row'),result=node('span','result-text'),sttActions=node('span','stt-result-actions'),subRow=node('div','result-sub-row'),correction=node('div','correction-box'),feeling=node('div','p81-feedback');if(translation)sttActions.append(translation);subRow.hidden=true;correction.hidden=true;feeling.hidden=true;mainRow.append(sttActions,result);wrap.append(mainRow,subRow,correction);line.append(actions,wrap);cell.append(line,feeling);tr.append(cue,cell);body.append(tr);Object.assign(viewRef,{qaChoiceSlot,rec,listen,translationControl:translation,sttActions,mainRow,result,subRow,correction,feedback:feeling,autostopHost,autostopTip});views.set(key,viewRef);showResult(key);
  });card.append(table);group.append(card);});frag.append(group);});root.replaceChildren(frag);ConversationDisplay.format();enhanceDrinkSelects();enhanceDr7Selects();measureDrinkGrid();renderEnglishCuePanel();sync();
 }
 function renderEnglishCuePanel(){
