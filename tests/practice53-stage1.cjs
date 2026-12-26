@@ -132,12 +132,23 @@ const server = http.createServer((request, response) => {
     await page.selectOption('#drill1 .p00-p53-select', 'suzushii');
     assert.equal(await page.locator('#drill1 .p00-p53-select').first().evaluate(node => getComputedStyle(node).textAlignLast), 'left', 'Drill 1 selected value remains left-aligned');
     assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'wrong temperature choice shows its explanation');
+    assert.equal((await page.locator('#drill1 .p00-p53-note').textContent()).replace(/^NOTE\s*/u, ''), 'すずしい describes a relative temperature and is used in contrast to あつい. April can be cold but not hot, so choose さむい.', 'Drill 1 item 1 shows the approved relative-temperature note');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'wrong temperature choice cannot be recorded as a model answer');
     await page.selectOption('#drill1 .p00-p53-select', 'samui');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), false, 'Drill 1 speaker activates after a valid Select choice');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().isDisabled(), false, 'Drill 1 microphone activates after a valid Select choice');
     assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'Drill 1 Note remains visible after switching from a wrong choice to the correct choice');
-    assert.ok((await page.locator('#drill1 .p00-p53-note').textContent()).includes('relative value'), 'Drill 1 keeps the explanation for the previously wrong choice');
+    assert.ok((await page.locator('#drill1 .p00-p53-note').textContent()).includes('relative temperature'), 'Drill 1 keeps the explanation for the previously wrong choice');
+    const wrongChoices = [
+      ['atsui', 'あつい describes an absolute temperature. April is warm but not hot, so use あたたかい in contrast to さむい.'],
+      ['atatakai', 'あたたかい describes a relative temperature and is used in contrast to さむい. September is hot but not merely warm, so choose あつい.'],
+      ['samui', 'さむい describes an absolute temperature. September is cool but not cold, so use すずしい in contrast to あつい.']
+    ];
+    for (const [offset, [choice, expectedNote]] of wrongChoices.entries()) {
+      const item = offset + 1;
+      await page.locator('#drill1 .p00-p53-select').nth(item).selectOption(choice);
+      assert.equal((await page.locator('#drill1 .p00-p53-note').nth(item).textContent()).replace(/^NOTE\s*/u, ''), expectedNote, `Drill 1 item ${item + 1} shows its approved Note text`);
+    }
     const correctChoiceNote = await page.evaluate(() => {
       const state = window.practice00State;
       state.choices.delete('p53-dr7-note:p53-d1-1');
@@ -156,7 +167,7 @@ const server = http.createServer((request, response) => {
     assert.equal(correctChoiceNote.accepted, 'accepted', 'Drill 1 accepts the numeric month STT form');
     assert.match(correctChoiceNote.renderedResult, /寒いです/u, 'Drill 1 displays the accepted STT result');
     assert.equal(correctChoiceNote.noteVisible, true, 'Drill 1 correct choice shows Note when STT exists');
-    assert.ok(correctChoiceNote.noteText.includes('relative value'), 'Drill 1 correct-choice Note explains the adjective contrast');
+    assert.ok(correctChoiceNote.noteText.includes('relative temperature'), 'Drill 1 correct-choice Note explains the adjective contrast');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) === 1), true, 'Drill 1 active speaker returns to normal opacity');
     await page.locator('#hintModeControl [data-value="paren"]').click();
     assert.equal(await page.locator('#drill1 .p00-p53-select').first().inputValue(), 'samui', 'Drill 1 selection persists when vocabulary display mode changes');

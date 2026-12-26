@@ -419,10 +419,10 @@ const DR4_LEVELS=[
 const P53_PAGE=true;
 const sections=[
  {title:'Drill 1: Temperature Adjectives — Absolute and Relative',instruction:'Choose an adjective that fits the season and make a Present or Past sentence.',copyFocus:'Temperature adjectives and tense',cards:[
-  [{id:'p53-d1-1',cardId:'p53-d1-1',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['samui','suzushii'],correct:'samui',polarity:'positive',invalidNotes:{suzushii:'すずしい is a relative value used in contrast to あつい in summer.'}}],
-  [{id:'p53-d1-2',cardId:'p53-d1-2',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['atsui','atatakai'],correct:'atatakai',polarity:'negative',invalidNotes:{atsui:'あつい is an absolute value used for summer-like heat outside summer.'}}],
-  [{id:'p53-d1-3',cardId:'p53-d1-3',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['atsui','atatakai'],correct:'atsui',polarity:'positive',invalidNotes:{atatakai:'あたたかい is a relative value used in contrast to さむい in winter.'}}],
-  [{id:'p53-d1-4',cardId:'p53-d1-4',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['samui','suzushii'],correct:'suzushii',polarity:'negative',invalidNotes:{samui:'さむい is an absolute value used for winter-like cold outside winter.'}}]
+  [{id:'p53-d1-1',cardId:'p53-d1-1',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['samui','suzushii'],correct:'samui',polarity:'positive',invalidNotes:{suzushii:'すずしい describes a relative temperature and is used in contrast to あつい. April can be cold but not hot, so choose さむい.'}}],
+  [{id:'p53-d1-2',cardId:'p53-d1-2',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['atsui','atatakai'],correct:'atatakai',polarity:'negative',invalidNotes:{atsui:'あつい describes an absolute temperature. April is warm but not hot, so use あたたかい in contrast to さむい.'}}],
+  [{id:'p53-d1-3',cardId:'p53-d1-3',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['atsui','atatakai'],correct:'atsui',polarity:'positive',invalidNotes:{atatakai:'あたたかい describes a relative temperature and is used in contrast to さむい. September is hot but not merely warm, so choose あつい.'}}],
+  [{id:'p53-d1-4',cardId:'p53-d1-4',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['samui','suzushii'],correct:'suzushii',polarity:'negative',invalidNotes:{samui:'さむい describes an absolute temperature. September is cool but not cold, so use すずしい in contrast to あつい.'}}]
  ]},
  {title:'Drill 2: Feelings (〜しい) with Degree Adverbs',instruction:'Choose a degree adverb and tense. あまり and ぜんぜん use the negative form.',copyFocus:'Degree adverb, polarity and tense',examples:[
   {id:'p53-ex2-1',p53Ex:'dr8-fixed',tense:'present',cueIds:['ima','chotto','sabishii'],model:'今、ちょっとさびしいです。'},
