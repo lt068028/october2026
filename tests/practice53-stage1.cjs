@@ -96,6 +96,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 > .example-box .p00-tense-select').count(), 0, 'fixed examples use badges instead of controls');
     assert.deepEqual(await page.locator('#drill3 > .example-box .p96-ex3-model-line').evaluateAll(nodes => nodes.map(node => [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent).join('').trim())), ['それは、どんなへやですか。', 'あかるいへやです。', 'あかいへやでした。'], 'Drill 3 example completed models keep non-L5 kanji in kana');
     assert.equal(await page.locator('#drill4 > .example-box .p96-ex3-model-line').first().evaluate(node => [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent).join('').trim()), 'どうがは、おもしろいですか。つまらないですか。', 'Drill 4 example completed question keeps non-L5 kanji in kana');
+    assert.deepEqual(await page.locator('#drill4 > .example-box .p96-ex3-model-line .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 4 example Y/N model rows show their tense badges');
     assert.equal(await page.locator('#drill2 .translation-control:not([hidden])').count(), 0, 'translation controls are not exposed before their stage');
     assert.deepEqual(await page.locator('#drill2 > .example-box .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 2 example rows have tense badges');
 

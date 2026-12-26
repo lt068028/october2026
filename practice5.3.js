@@ -1733,6 +1733,7 @@ function addExample(root,si){
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
    const line=node('span','p96-ex3-model-line');
    line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
+   if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    modelText.append(line);model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
