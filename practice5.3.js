@@ -1912,8 +1912,6 @@ function addP53Select(cueCell,r){
    const label=englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira);
    const opt=node('option','',label);
    opt.value=id;
-   opt.title=`${w.romaji}, ${w.meaning}`;
-   opt.setAttribute('aria-label',`${label} — ${w.romaji}, ${w.meaning}`);
    select.append(opt);
   }
  }
@@ -2049,9 +2047,10 @@ function enhanceDr7Selects(){
      const id=option.value,w=words[id],negative=raw.endsWith('⊖'),label=raw.replace(/\s*⊖$/,'');
      const pieces=[node('span','p00-option-label',label)];
      if(negative)pieces.push(node('span','p00-option-neg','⊖'));
-     if(w&&!englishCues)pieces.push(node('span','p00-option-meaning',w.meaning));
+     const hasSelectHint=!select.closest('#drill2');
+     if(w&&hasSelectHint&&!englishCues)pieces.push(node('span','p00-option-meaning',w.meaning));
      option.replaceChildren(...pieces);
-     option.setAttribute('aria-label',`${label}${negative?' — negative form':''}${w?` — ${w.meaning}`:''}`);
+     option.setAttribute('aria-label',`${label}${negative?' — negative form':''}${w&&hasSelectHint?` — ${w.meaning}`:''}`);
     }else option.replaceChildren(node('span','p00-option-label',raw));
    }
    select.classList.add('p00-base-select');select.dataset.vocab=englishCues?'off':hintMode;select.value=value;

@@ -45,6 +45,10 @@ const server = http.createServer((request, response) => {
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 6, 9], 'drill card counts');
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
+    assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
+    assert.equal(await page.locator('#drill2 .p00-p53-select .p00-option-meaning').count(), 0, 'Drill 2 adverb Select has no duplicate vocabulary tooltip');
+    assert.equal(await page.locator('#drill2 .p00-p53-select option[title]').count(), 0, 'Drill 2 adverb Select options have no native title tooltip');
+    assert.equal(await page.locator('#drill2 .p00-p53-select option[value="sugoku"]').first().getAttribute('aria-label'), 'すごく', 'Drill 2 adverb option does not repeat the table tooltip in its accessible label');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
       assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');
