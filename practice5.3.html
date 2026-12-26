@@ -247,7 +247,7 @@
         }
         @supports (appearance: base-select) and (selector(::picker(select))) {
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select,
-            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select):popover-open {
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select) {
                 appearance: base-select;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select {
@@ -275,6 +275,9 @@
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select selectedcontent,
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select .p00-option-label {
                 white-space: nowrap;
+            }
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select selectedcontent .p00-option-meaning {
+                display: none;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select):popover-open {
                 display: grid;

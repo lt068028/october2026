@@ -67,6 +67,7 @@ const server = http.createServer((request, response) => {
       await page.locator('#hintModeControl [data-value="hover"]').click();
       const select = page.locator('#drill1 .p00-p53-select').first();
       await select.click();
+      assert.equal(await select.evaluate(node => getComputedStyle(node, '::picker(select)').display), 'grid', 'Drill 1 opens a styled picker like P0.0 Dr4');
       const optionHints = select.locator('option .p00-option-meaning');
       assert.deepEqual(await optionHints.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).visibility)), ['hidden', 'hidden'], 'Opening Select does not expose every meaning through focus-visible');
       const cdp = await page.context().newCDPSession(page);
