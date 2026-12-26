@@ -164,7 +164,7 @@ function mock(){
   await p.evaluate(()=>{t.speaking=true});await rec.click();await p.waitForTimeout(400);
   await p.evaluate(({part})=>{const result=[{transcript:part==='q'?'妹はフリーターですか':'いいえフリーターじゃないです'}];result.isFinal=true; const r=t.recognitions.at(-1);r.onresult({resultIndex:0,results:[result]});},{part});
   if(manual){await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);}
-  else{await p.evaluate(()=>{t.speaking=false});await p.waitForFunction(()=>!document.querySelector('.stop-btn-active'),{timeout:5000});await p.waitForTimeout(100);}
+  else{await p.evaluate(()=>{t.speaking=false});await p.waitForFunction(()=>t.tracks.every(track=>track.readyState==='ended'),{timeout:5000});await p.waitForFunction(el=>!el.disabled,await rec.elementHandle(),{timeout:5000});await p.waitForTimeout(100);}
   if(phase==='own')await p.evaluate(()=>t.spoken.at(-1).onend());
   ok(!await rec.isDisabled(),`1.2 sister ${manual}/${part}/${phase}: record available`);
   const next=part==='q'?card.locator('tr').nth(1).locator('button').filter({hasText:/^🎙️とる/}):p.locator('#drill2Container .drill-row').first().locator('button').filter({hasText:/^🎙️とる/}).first();
