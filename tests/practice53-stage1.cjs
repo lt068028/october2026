@@ -47,6 +47,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
+      assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');
       assert.equal(await page.locator('.p00-p53-select .p00-option-meaning').first().evaluate(node => getComputedStyle(node).visibility), 'hidden', 'English glosses are not permanently shown in Japanese Select options');
     }
 
