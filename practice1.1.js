@@ -1747,8 +1747,7 @@ function startRecording(initialView) {
         audioOnly,
         lang: "ja-JP",
         mediaConstraints: {
-            audio: true,
-            skipSpeechWait: true
+            audio: true
         },
         isValidStt: text => audioOnly ? false : hasValidSttText(text),
         shouldCreateBlob: ({ audioOnly: ao, speechStarted, hasValidStt }) => ao ? speechStarted : hasValidStt,
