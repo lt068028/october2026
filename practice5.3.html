@@ -331,6 +331,15 @@
                 white-space: nowrap;
                 visibility: hidden;
             }
+            body[data-practice="5.3"] :is(#drill1, #drill2) .p00-p53-select.p00-base-select > button {
+                justify-content: space-between;
+                gap: 0;
+                text-align: left;
+            }
+            body[data-practice="5.3"] :is(#drill1, #drill2) .p00-p53-select.p00-base-select selectedcontent {
+                justify-content: flex-start;
+                text-align: left;
+            }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select option:is(:hover, :focus) {
                 background: var(--bg-panel);
             }

@@ -49,7 +49,32 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .p00-p53-select .p00-option-meaning').count(), 0, 'Drill 2 adverb Select has no duplicate vocabulary tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[title]').count(), 0, 'Drill 2 adverb Select options have no native title tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[value="sugoku"]').first().getAttribute('aria-label'), 'すごく', 'Drill 2 adverb option does not repeat the table tooltip in its accessible label');
-    assert.equal(await page.locator('#drill1 .p00-p53-select option[title]').count(), 0, 'Drill 1 Select has no native reading tooltip, matching P0.0 Dr4');
+    assert.deepEqual(await page.evaluate(() => [1, 2].map(n => {
+      const select = document.querySelector(`#drill${n} .p00-p53-select`);
+      const button = select.querySelector(':scope > button');
+      const selected = select.querySelector('selectedcontent');
+      return { value: select.value, selectAlign: getComputedStyle(select).textAlign, buttonAlign: button ? getComputedStyle(button).textAlign : null, selectedAlign: selected ? getComputedStyle(selected).textAlign : null };
+    })), [
+      { value: '', selectAlign: 'left', buttonAlign: 'left', selectedAlign: 'left' },
+      { value: '', selectAlign: 'left', buttonAlign: 'left', selectedAlign: 'left' }
+    ], 'Drill 1 and Drill 2 Selects start empty and use the same left alignment');
+    assert.equal(await page.locator('#drill1 .p00-p53-select option[title]').count(), 0, 'Drill 1 Select choices do not expose readings in native titles');
+    assert.equal(await page.locator('#drill2 .p00-p53-select option[title]').count(), 0, 'Drill 2 Select choices do not expose readings in native titles');
+    assert.deepEqual(await page.locator('#drill1 .p00-p53-select').first().locator('option .p00-option-japanese').evaluateAll(nodes => nodes.map(node => node.innerText)), ['Select', 'さむい', 'すずしい'], 'Drill 1 Select shows Japanese options without readings');
+    assert.deepEqual(await page.locator('#drill1 .p00-p53-select').nth(1).locator('option .p00-option-japanese').evaluateAll(nodes => nodes.map(node => node.innerText)), ['Select', 'あつい⊖', 'あたたかい⊖'], 'Drill 1 keeps ⊖ adjacent to each negative choice without whitespace');
+    assert.equal(await page.locator('#drill1 .p00-p53-select option .p00-option-neg').count(), 4, 'Drill 1 negative options mark ⊖ separately for negative coloring');
+    assert.equal(await page.evaluate(() => {
+      const marker = document.querySelector('#drill1 .p00-p53-select option .p00-option-neg');
+      const probe = document.createElement('span'); probe.style.color = 'var(--semantic-negative-color, #e11d48)'; document.body.append(probe);
+      const expected = getComputedStyle(probe).color; probe.remove();
+      return getComputedStyle(marker).color === expected;
+    }), true, 'Drill 1 ⊖ uses the semantic negative color');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'Drill 1 speaker is disabled until its Select is chosen');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().isDisabled(), true, 'Drill 1 microphone is disabled until its Select is chosen');
+    assert.equal(await page.locator('#drill2 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'Drill 2 speaker is disabled until its Select is chosen');
+    assert.equal(await page.locator('#drill2 .p81-controls .drill-record-btn').first().isDisabled(), true, 'Drill 2 microphone is disabled until its Select is chosen');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) < 1), true, 'Drill 1 disabled speaker is visually greyed out');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) < 1), true, 'Drill 1 disabled microphone is visually greyed out');
     const dr1OptionLabel = await page.locator('#drill1 .p00-p53-select option[value="samui"]').first().getAttribute('aria-label');
     assert.equal(dr1OptionLabel, 'さむい — cold', 'Drill 1 Select accessible label uses the L5-controlled kana cue and meaning without pronunciation');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
@@ -104,6 +129,12 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'wrong temperature choice shows its explanation');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), true, 'wrong temperature choice cannot be recorded as a model answer');
     await page.selectOption('#drill1 .p00-p53-select', 'samui');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), false, 'Drill 1 speaker activates after a valid Select choice');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().isDisabled(), false, 'Drill 1 microphone activates after a valid Select choice');
+    assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) === 1), true, 'Drill 1 active speaker returns to normal opacity');
+    await page.locator('#hintModeControl [data-value="paren"]').click();
+    assert.equal(await page.locator('#drill1 .p00-p53-select').first().inputValue(), 'samui', 'Drill 1 selection persists when vocabulary display mode changes');
+    await page.locator('#hintModeControl [data-value="hover"]').click();
     await page.click('#drill1 .p00-tense-btn[data-tense="past"]');
     assert.equal(await page.evaluate(() => window.practice00State.rowsFor(0)[0][0].text), '四月は、寒かったです。', 'Drill 1 selected Past sentence');
     await page.locator('#drill1 .p00-p53-select').nth(1).selectOption('atatakai');
@@ -112,6 +143,8 @@ const server = http.createServer((request, response) => {
 
     assert.equal(await page.locator('#drill2 .p00-p53-select').first().locator('option').count(), 7, 'Drill 2 has six adverbs plus placeholder');
     await page.selectOption('#drill2 .p00-p53-select', 'amari');
+    assert.equal(await page.locator('#drill2 .p81-controls .drill-listen-btn').first().isDisabled(), false, 'Drill 2 speaker activates after a Select choice');
+    assert.equal(await page.locator('#drill2 .p81-controls .drill-record-btn').first().isDisabled(), false, 'Drill 2 microphone activates after a Select choice');
     await page.click('#drill2 .p00-tense-btn[data-tense="past"]');
     assert.equal(await page.evaluate(() => window.practice00State.rowsFor(1)[0][0].text), 'その時、あまり楽しくなかったです。', 'Drill 2 negative adverb selects negative past');
     await page.selectOption('#drill2 .p00-p53-select', 'totemo');
