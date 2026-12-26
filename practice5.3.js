@@ -1902,8 +1902,8 @@ function addP53Select(cueCell,r){
    const label=(englishCues?w.english:(scriptMode==='kanji'?w.cue:w.hira))+(r.polarity==='negative'?'⊖':'');
    const opt=node('option','',label);
    opt.value=id;
-   opt.title=`${w.romaji}, ${w.meaning}`;
-   opt.setAttribute('aria-label',`${label} — ${w.romaji}, ${w.meaning}`);
+   if(r.p53!=='dr7')opt.title=`${w.romaji}, ${w.meaning}`;
+   opt.setAttribute('aria-label',r.p53==='dr7'?label:`${label} — ${w.romaji}, ${w.meaning}`);
    select.append(opt);
   }
  }else if(r.p53==='dr8'){

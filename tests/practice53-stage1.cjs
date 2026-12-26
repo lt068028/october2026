@@ -49,6 +49,9 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .p00-p53-select .p00-option-meaning').count(), 0, 'Drill 2 adverb Select has no duplicate vocabulary tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[title]').count(), 0, 'Drill 2 adverb Select options have no native title tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[value="sugoku"]').first().getAttribute('aria-label'), 'すごく', 'Drill 2 adverb option does not repeat the table tooltip in its accessible label');
+    assert.equal(await page.locator('#drill1 .p00-p53-select option[title]').count(), 0, 'Drill 1 Select has no native reading tooltip, matching P0.0 Dr4');
+    const dr1OptionLabel = await page.locator('#drill1 .p00-p53-select option[value="samui"]').first().getAttribute('aria-label');
+    assert.equal(dr1OptionLabel, '寒い — cold', 'Drill 1 Select accessible label includes meaning but omits the reading');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
       assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');
