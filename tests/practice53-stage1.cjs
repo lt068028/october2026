@@ -52,9 +52,11 @@ const server = http.createServer((request, response) => {
       const hint = page.locator('#drill1 .p00-p53-select option[value="samui"] .p00-option-meaning').first();
       assert.equal(await hint.textContent(), 'cold', 'Select choice shows meaning without pronunciation');
       assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'hidden', 'Select meaning is hidden until its choice is hovered');
+      const closedSelection = page.locator('#drill1 .p00-p53-select').first().locator('button selectedcontent');
+      assert.equal(await closedSelection.innerText(), 'Select', 'Unselected closed Select shows no English meaning');
       await page.locator('#hintModeControl [data-value="paren"]').click();
-      assert.equal(await page.locator('#drill1 .p00-p53-select').first().getAttribute('data-vocab'), 'hover', 'Always-display vocabulary mode does not expose every Select meaning');
-      assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'hidden', 'Select meaning stays hidden in always-display vocabulary mode');
+      assert.equal(await page.locator('#drill1 .p00-p53-select').first().getAttribute('data-vocab'), 'paren', 'Select follows the global vocabulary display mode like P0.0 Dr4');
+      assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'visible', 'Display mode reveals Select meanings like P0.0 Dr4');
       await page.locator('#hintModeControl [data-value="hover"]').click();
       const select = page.locator('#drill1 .p00-p53-select').first();
       await select.click();

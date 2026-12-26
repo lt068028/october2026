@@ -2054,7 +2054,7 @@ function enhanceDr7Selects(){
      option.setAttribute('aria-label',`${label}${negative?' — negative form':''}${w?` — ${w.meaning}`:''}`);
     }else option.replaceChildren(node('span','p00-option-label',raw));
    }
-   select.classList.add('p00-base-select');select.dataset.vocab=englishCues?'off':'hover';select.value=value;
+   select.classList.add('p00-base-select');select.dataset.vocab=englishCues?'off':hintMode;select.value=value;
    select.addEventListener('pointerdown',()=>fitDr7Picker(select));
    select.addEventListener('keydown',()=>fitDr7Picker(select));
   });
