@@ -51,7 +51,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .p00-p53-select option[value="sugoku"]').first().getAttribute('aria-label'), 'すごく', 'Drill 2 adverb option does not repeat the table tooltip in its accessible label');
     assert.equal(await page.locator('#drill1 .p00-p53-select option[title]').count(), 0, 'Drill 1 Select has no native reading tooltip, matching P0.0 Dr4');
     const dr1OptionLabel = await page.locator('#drill1 .p00-p53-select option[value="samui"]').first().getAttribute('aria-label');
-    assert.equal(dr1OptionLabel, '寒い — cold', 'Drill 1 Select accessible label includes meaning but omits the reading');
+    assert.equal(dr1OptionLabel, 'さむい — cold', 'Drill 1 Select accessible label uses the L5-controlled kana cue and meaning without pronunciation');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
       assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');
@@ -116,15 +116,24 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.evaluate(() => window.practice00State.rowsFor(1)[0][0].text), '今、とても楽しいです。', 'Drill 2 positive adverb selects present affirmative');
 
     assert.deepEqual(await page.locator('#drill3 .p81-example-row .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 3 example A rows have tense badges');
-    await page.selectOption('#drill3 .p00-p53-select', 'kuroi');
+    assert.equal(await page.locator('#drill3 .p00-p53-select').count(), 0, 'Drill 3 has no adjective Select');
+    assert.equal(await page.locator('#drill3 .p81-card').first().locator('.recording-table tr').count(), 3, 'Drill 3 uses one Q row and two independent A rows like P0.0 Dr9');
+    assert.deepEqual(await page.locator('#drill3 .p81-card').first().locator('.drill-cue-cell').evaluateAll(nodes => nodes.map(node => node.innerText.replace(/\s+/g, ' ').trim())), ['それ / どんな / へや', 'くらい / へや', 'くろい / へや'], 'Drill 3 displays both similar adjective cues in separate fixed rows using L5-controlled kana');
     await page.click('#drill3 .p00-tense-btn[data-tense="past"]');
-    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(2)[0][1].text), '黒い部屋でした。', 'Drill 3 answer matches selected pair and tense');
-    assert.equal(await page.evaluate(() => { const state=window.practice00State,row=state.rowsFor(2)[0][1]; return state.matchesAnswer('暗い部屋でした。',row); }), false, 'Drill 3 rejects the unselected pair');
-    assert.equal(await page.locator('#drill3 .p00-p53-select option').nth(1).getAttribute('title'), 'kurai, dark', 'Drill 3 pair option has vocabulary tooltip text');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(2)[0][1].text), '暗い部屋でした。', 'Drill 3 first fixed answer uses selected tense');
+    assert.equal(await page.evaluate(() => window.practice00State.rowsFor(2)[0][2].text), '黒い部屋でした。', 'Drill 3 second fixed answer uses same selected tense');
+    assert.equal(await page.evaluate(() => { const state=window.practice00State; return state.matchesAnswer('暗い部屋でした。',state.rowsFor(2)[0][1])&&state.matchesAnswer('黒い部屋でした。',state.rowsFor(2)[0][2]); }), true, 'Drill 3 accepts each model in its own answer row');
     assert.equal(await page.locator('#drill3 .drill-cue-cell .tooltip-wrap').count() > 0, true, 'Drill 3 noun cue has tooltip');
     const qaStarts = await page.locator('#drill3 .p81-card').first().locator('.p53-qa-cue-body').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().left)));
-    assert.equal(qaStarts.length, 2, 'Drill 3 Q and A have cue bodies');
-    assert.equal(qaStarts[0], qaStarts[1], 'Drill 3 Q and A cue bodies start in the same column');
+    assert.equal(qaStarts.length, 3, 'Drill 3 Q and both A rows have cue bodies');
+    assert.equal(new Set(qaStarts).size, 1, 'Drill 3 Q and both A cue bodies start in the same column');
+
+    const unsupportedCueKanji = await page.evaluate(() => {
+      const allowed = new Set([...`一二三四五六七八九十百千万円時日本人月火水木金土曜上下中半山川元気天私今田女男見行食飲`]);
+      const cues = [...document.querySelectorAll('.practice53-page .drill-cue-cell')].map(node => node.innerText);
+      return [...new Set(cues.join('').match(/[\u3400-\u9fff]/gu)||[])].filter(char => !allowed.has(char));
+    });
+    assert.deepEqual(unsupportedCueKanji, [], 'P5.3 cue displays use only the approved L5 kanji set');
 
     assert.equal(await page.locator('#drill4 .p81-card').first().locator('.recording-table tr').count(), 2, 'Drill 4 exercise has Q and Y/N response rows');
     assert.equal(await page.locator('#drill4 .yn-segmented-control').count(), 9, 'Drill 4 has one Y/N segment per item');

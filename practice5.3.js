@@ -155,13 +155,13 @@ W('inu_sanpo','いぬのさんぽ','いぬのさんぽ','inu no sanpo','walking 
 W('suru','する','する','suru','to do');
 W('sanpo_suru','さんぽする','さんぽする','sanpo suru','to take a walk');
 W('shigatsu','四月','しがつ','shigatsu','April');
-W('atsui','あつい','あつい','atsui','hot');
+W('atsui','あつい','あつい','atsui','hot','あつい');
 W('atatakai','暖かい','あたたかい','atatakai','warm','あたたかい');
 W('sonotoki','その時','そのとき','sono toki','at that time');
-W('sabishii','さびしい','さびしい','sabishii','lonely');
-W('tanoshii','たのしい','たのしい','tanoshii','fun; enjoyable');
-W('sore','それ','それ','sore','that');
-W('donna','どんな','どんな','donna','what kind of');
+W('sabishii','さびしい','さびしい','sabishii','lonely','さびしい');
+W('tanoshii','たのしい','たのしい','tanoshii','fun; enjoyable','たのしい');
+W('sore','それ','それ','sore','that','それ');
+W('donna','どんな','どんな','donna','what kind of','どんな');
 W('e','絵','え','e','picture','え');
 W('akarui','明るい','あかるい','akarui','bright','あかるい');
 W('akai','赤い','あかい','akai','red','あかい');
@@ -175,24 +175,24 @@ W('mondai','問題','もんだい','mondai','problem','もんだい');
 W('kantan','簡単','かんたん','kantan','easy','かんたん');
 W('muzukashii','難しい','むずかしい','muzukashii','difficult','むずかしい');
 W('douga','動画','どうが','dōga','video','どうが');
-W('omoshiroi','おもしろい','おもしろい','omoshiroi','interesting; funny');
-W('tsumaranai','つまらない','つまらない','tsumaranai','boring');
+W('omoshiroi','おもしろい','おもしろい','omoshiroi','interesting; funny','おもしろい');
+W('tsumaranai','つまらない','つまらない','tsumaranai','boring','つまらない');
 W('jitensha','自転車','じてんしゃ','jitensha','bicycle','じてんしゃ');
 W('karui','軽い','かるい','karui','light','かるい');
 W('kyuu','九月','くがつ','kugatsu','September','九月');
-W('samui','寒い','さむい','samui','cold','寒い');
+W('samui','寒い','さむい','samui','cold','さむい');
 W('suzushii','涼しい','すずしい','suzushii','cool','すずしい');
-W('kirei','きれい','きれい','kirei','pretty; clean');
-W('kirai','嫌い','きらい','kirai','dislike');
+W('kirei','きれい','きれい','kirei','pretty; clean','きれい');
+W('kirai','嫌い','きらい','kirai','dislike','きらい');
 W('kyoku','曲','きょく','kyoku','song; piece of music','きょく');
 W('inu','犬','いぬ','inu','dog','いぬ');
-W('kawaii','かわいい','かわいい','kawaii','cute');
-W('kowai','こわい','こわい','kowai','scary');
-W('ureshii','うれしい','うれしい','ureshii','happy; glad');
-W('kanashii','かなしい','かなしい','kanashii','sad');
-W('hazukashii','はずかしい','はずかしい','hazukashii','embarrassed');
-W('kurushii','くるしい','くるしい','kurushii','painful; difficult');
-W('kuyashii','くやしい','くやしい','kuyashii','frustrated');
+W('kawaii','かわいい','かわいい','kawaii','cute','かわいい');
+W('kowai','こわい','こわい','kowai','scary','こわい');
+W('ureshii','うれしい','うれしい','ureshii','happy; glad','うれしい');
+W('kanashii','かなしい','かなしい','kanashii','sad','かなしい');
+W('hazukashii','はずかしい','はずかしい','hazukashii','embarrassed','はずかしい');
+W('kurushii','くるしい','くるしい','kurushii','painful; difficult','くるしい');
+W('kuyashii','くやしい','くやしい','kuyashii','frustrated','くやしい');
 W('mondai','問題','もんだい','mondai','problem','もんだい');
 W('tosho','図書館','としょかん','toshokan','library','としょかん');
 W('shuumatsu','週末','しゅうまつ','shūmatsu','weekend','しゅうまつ');
@@ -202,19 +202,19 @@ W('otouto','弟','おとうと','otōto','younger brother','おとうと');
 W('bus','バス','バス','basu','bus');
 W('pizza','ピザ','ピザ','piza','pizza');
 W('kaji','家事','かじ','kaji','housework','かじ');
-W('shizuka','静か','しずか','shizuka','quiet','静か');
+W('shizuka','静か','しずか','shizuka','quiet','しずか');
 W('urusai','うるさい','うるさい','urusai','noisy');
-W('hima','暇','ひま','hima','free; not busy','暇');
-W('isogashii','忙しい','いそがしい','isogashii','busy','忙しい');
+W('hima','暇','ひま','hima','free; not busy','ひま');
+W('isogashii','忙しい','いそがしい','isogashii','busy','いそがしい');
 W('dame','だめ','だめ','dame','no good');
-W('daijoubu','大丈夫','だいじょうぶ','daijōbu','all right','大丈夫');
+W('daijoubu','大丈夫','だいじょうぶ','daijōbu','all right','だいじょうぶ');
 W('oshare','おしゃれ','おしゃれ','oshare','stylish');
 W('dasai','ださい','ださい','dasai','uncool');
-W('benri','便利','べんり','benri','convenient','便利');
-W('fuben','不便','ふべん','fuben','inconvenient','不便');
-W('iya','嫌','いや','iya','unpleasant; disliked','嫌');
-W('taihen','大変','たいへん','taihen','difficult; serious','大変');
-W('raku','楽','らく','raku','easy; comfortable','楽');
+W('benri','便利','べんり','benri','convenient','べんり');
+W('fuben','不便','ふべん','fuben','inconvenient','ふべん');
+W('iya','嫌','いや','iya','unpleasant; disliked','いや');
+W('taihen','大変','たいへん','taihen','difficult; serious','たいへん');
+W('raku','楽','らく','raku','easy; comfortable','らく');
 const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
 const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
 STTDisplay.register('飲みました','のみました');
@@ -436,7 +436,8 @@ const sections=[
   ['heya','部屋','へや',['kurai','kuroi']],['e','絵','え',['akarui','akai']],['jitensha','自転車','じてんしゃ',['kuroi','karui']],['sensei','先生','せんせい',['kirei','kirai']],['kyoku','曲','きょく',['kurai','kirai']],['inu','犬','いぬ',['kawaii','kowai']]
  ].map(([nounId,noun,nounHira,options],i)=>[
   {id:`p53-d3-${i+1}-q`,cardId:`p53-d3-${i+1}`,kind:'Q',qa:'question',question:true,p53:'dr9-q',showTenseSelect:true,cueIds:['sore','donna',nounId],noun,nounHira},
-  {id:`p53-d3-${i+1}-a`,cardId:`p53-d3-${i+1}`,kind:'A',qa:'answer',p53:'dr9-a',hasSelect:true,cueIds:[nounId],noun,nounId,nounHira,options}
+  {id:`p53-d3-${i+1}-a1`,cardId:`p53-d3-${i+1}`,kind:'A',qa:'answer',p53:'dr9-a-fixed',adj:options[0],cueIds:[options[0],nounId],noun,nounId,nounHira},
+  {id:`p53-d3-${i+1}-a2`,cardId:`p53-d3-${i+1}`,kindSpacer:'A',qa:'answer',p53:'dr9-a-fixed',adj:options[1],cueIds:[options[1],nounId],noun,nounId,nounHira}
  ])},
  {title:'Drill 4: Contrasting Opposites',instruction:'Choose Present or Past, then answer the two-choice question with Yes or No.',copyFocus:'Opposite adjectives and Y/N responses',examples:[
   {id:'p53-ex4-q',p53Ex:'dr10-fixed',kind:'Q',qa:'question',cueIds:['douga','omoshiroi','tsumaranai'],model:'動画は、おもしろいですか。つまらないですか。'},
@@ -685,6 +686,15 @@ function buildP53RowContent(r,style=speechStyle){
   const tail=(a)=>style==='formal'?[`${a}${r.noun}${past?'でした':'です'}`]:style==='casual'?[`${a}${r.noun}${past?'だったよ':'だよ'}`,`${a}${r.noun}${past?'だった':'だ'}`]:[`${a}${r.noun}${past?'だった':'だ'}`];
   const accepted=tail(adj).flatMap(v=>[`${v}。`,`それは、${v}。`,`それ、${v}。`]);
   return {text,question:false,accepted,translationKey:`${r.id}:${r.selectedChoice}:${tense}`};
+ }
+ if(r.p53==='dr9-a-fixed'){
+  const adjective=words[r.adj]?.kanji||'';
+  const attributive=['kirei','kirai'].includes(r.adj)?`${adjective}な`:adjective;
+  const predicate=style==='formal'?(past?'でした':'です'):style==='casual'?(past?'だったよ':'だよ'):(past?'だった':'だ');
+  const text=`${attributive}${r.noun}${predicate}。`;
+  const forms=style==='formal'?[`${attributive}${r.noun}${past?'でした':'です'}`]:style==='casual'?[`${attributive}${r.noun}${past?'だったよ':'だよ'}`,`${attributive}${r.noun}${past?'だった':'だ'}`]:[`${attributive}${r.noun}${past?'だった':'だ'}`];
+  const accepted=forms.flatMap(form=>[`${form}。`,`それは、${form}。`,`それ、${form}。`]);
+  return {text,question:false,accepted,translationKey:`${r.id}:${r.adj}:${tense}`};
  }
  if(r.p53==='dr10-q'){
   const subj=style==='casual'?r.noun:`${r.noun}は`;
@@ -2208,11 +2218,15 @@ function render(){
   const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);bodyCue.append(content);
   if(r.showTenseSelect)addP53TenseSelect(bodyCue,r);
   cue.append(bodyCue);
- }else if(r.p53==='dr9-a'){
+ }else if(r.p53==='dr9-a'||r.p53==='dr9-a-fixed'){
   const bodyCue=node('span','p53-qa-cue-body');
-  addP53Select(bodyCue,r);
-  const nounCue=node('span','p81-cue-words');nounCue.innerHTML=cues({cueIds:[r.nounId]},true);
-  bodyCue.append(document.createTextNode(' / '),nounCue);
+  if(r.p53==='dr9-a'){
+   addP53Select(bodyCue,r);
+   const nounCue=node('span','p81-cue-words');nounCue.innerHTML=cues({cueIds:[r.nounId]},true);
+   bodyCue.append(document.createTextNode(' / '),nounCue);
+  }else{
+   const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);bodyCue.append(content);
+  }
   cue.append(bodyCue);
  }else{
   const content=node('span','p81-cue-words');content.innerHTML=cues(r,true);cue.append(content);
