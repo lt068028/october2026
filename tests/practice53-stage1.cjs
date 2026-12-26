@@ -46,12 +46,13 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
-    for (const tooltip of ['raku, easy', 'kurushii, painful', 'kyoku, song', 'iya, unpleasant', 'kuyashii, regretful']) {
+    assert.equal(await page.locator('.drill-cue-title').innerText(), 'Practice with English cues', 'the global cue panel does not show a placeholder Drill number');
+    for (const tooltip of ['raku, easy', 'kurushii, painful', 'kyoku, song', 'iya, unpleasant', 'kuyashii, regretful', 'taihen, difficult']) {
       assert.equal(await page.locator('.tooltip-tip').getByText(tooltip, { exact: true }).count() > 0, true, `Tooltip uses the canonical English gloss: ${tooltip}`);
     }
     await page.locator('.drill-cue-button').click();
     const englishCueText = await page.locator('.drill-cue-cell').allTextContents();
-    for (const cue of ['easy', 'painful', 'song', 'unpleasant', 'regretful']) {
+    for (const cue of ['easy', 'painful', 'song', 'unpleasant', 'regretful', 'difficult']) {
       assert.equal(englishCueText.some(text => text.includes(cue)), true, `English Cues use the canonical gloss: ${cue}`);
     }
     await page.locator('.drill-cue-button').click();
@@ -86,6 +87,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) < 1), true, 'Drill 1 disabled microphone is visually greyed out');
     const dr1OptionLabel = await page.locator('#drill1 .p00-p53-select option[value="samui"]').first().getAttribute('aria-label');
     assert.equal(dr1OptionLabel, 'さむい — cold', 'Drill 1 Select accessible label uses the L5-controlled kana cue and meaning without pronunciation');
+    assert.equal(await page.locator('#drill1 .p00-p53-select option[value="tsumetai"]').first().getAttribute('aria-label'), 'つめたい — cold', 'つめたい uses the same base gloss as Tooltip and English Cues; the Note carries the usage distinction');
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
       assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');

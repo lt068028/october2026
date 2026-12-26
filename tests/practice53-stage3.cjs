@@ -67,6 +67,8 @@ for (let i = 1; i <= 9; i++) {
 }
 
 assert.equal(expectedKeys.length, 204, 'Expected 204 translation keys');
+assert.equal(P53_TRANSLATIONS['p53-d1-5:present:tsumetai'].en, 'Today feels cold.', 'Drill 1 item 5 English translation stays natural and does not duplicate the Note gloss');
+assert.equal(P53_TRANSLATIONS['p53-d1-5:past:tsumetai'].es, 'Hoy hacía frío.', 'Drill 1 item 5 Spanish past translation keeps the Today cue');
 const langs = ['en', 'de', 'it', 'fr', 'es'];
 for (const key of expectedKeys) {
   assert.ok(P53_TRANSLATIONS[key], `Missing translation key: ${key}`);

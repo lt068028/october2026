@@ -182,7 +182,7 @@ W('karui','軽い','かるい','karui','light','かるい');
 W('kyuu','九月','くがつ','kugatsu','September','九月');
 W('samui','寒い','さむい','samui','cold','さむい');
 W('suzushii','涼しい','すずしい','suzushii','cool','すずしい');
-W('tsumetai','冷たい','つめたい','tsumetai','cold to the touch','つめたい','cold');
+W('tsumetai','冷たい','つめたい','tsumetai','cold','つめたい');
 W('oniisan','おにいさん','おにいさん','oniisan','older brother','おにいさん','older brother');
 W('hito','人','ひと','hito','person','人','person');
 W('osake','おさけ','おさけ','osake','sake; alcoholic drink','おさけ','sake');
@@ -224,7 +224,7 @@ W('dasai','ださい','ださい','dasai','uncool');
 W('benri','便利','べんり','benri','convenient','べんり');
 W('fuben','不便','ふべん','fuben','inconvenient','ふべん');
 W('iya','嫌','いや','iya','unpleasant','いや');
-W('taihen','大変','たいへん','taihen','difficult; serious','たいへん');
+W('taihen','大変','たいへん','taihen','difficult','たいへん');
 W('raku','楽','らく','raku','easy','らく');
 const DEGREE_ADVERBS=['sugoku','totemo','maamaa','chotto','amari','zenzen'];
 const DRINK_IDS=['ocha','koohii','koora','wain','biiru','omizu'];
@@ -478,7 +478,7 @@ const P53_TRANSLATIONS=(()=>{
  const d1Added={
   'p53-d1-5':{
    samui:{present:['Today is cold.','Heute ist es kalt.','Oggi fa freddo.','Aujourd’hui, il fait froid.','Hoy hace frío.'],past:['Today was cold.','Heute war es kalt.','Oggi faceva freddo.','Aujourd’hui, il faisait froid.','Hoy hacía frío.']},
-   tsumetai:{present:['Today is cold to the touch.','Heute ist es kalt.','Oggi è freddo.','Aujourd’hui, c’est froid.','Hoy está frío.'],past:['Today was cold to the touch.','Heute war es kalt.','Oggi era freddo.','Aujourd’hui, c’était froid.','Ayer estaba frío.']}
+   tsumetai:{present:['Today feels cold.','Heute fühlt es sich kalt an.','Oggi fa freddo.','Aujourd’hui, il fait froid.','Hoy hace frío.'],past:['It felt cold today.','Heute fühlte es sich kalt an.','Oggi faceva freddo.','Aujourd’hui, il faisait froid.','Hoy hacía frío.']}
   },
   'p53-d1-6':{
    samui:{present:['Your older brother is a cold person.','Dein älterer Bruder ist ein kalter Mensch.','Tuo fratello maggiore è una persona fredda.','Ton grand frère est une personne froide.','Tu hermano mayor es una persona fría.'],past:['Your older brother was a cold person.','Dein älterer Bruder war ein kalter Mensch.','Tuo fratello maggiore era una persona fredda.','Ton grand frère était une personne froide.','Tu hermano mayor era una persona fría.']},
@@ -2523,7 +2523,7 @@ function renderEnglishCuePanel(){
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
  const cueDesc=node('span','info-panel-desc drill-cue-description');
  cueDesc.append(createLightbulbIcon(),document.createTextNode('Use English cues for all drills.'));
- copy.append(node('span','info-panel-title drill-cue-title','Drill X: Practice with English cues'),cueDesc);
+ copy.append(node('span','info-panel-title drill-cue-title','Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));
