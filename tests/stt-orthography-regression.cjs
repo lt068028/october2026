@@ -99,6 +99,28 @@ const variants = {
         pageModelKana += check.checks.filter(item => item.kind !== 'registered-accepted').length;
         pageRegisteredAccepted += check.checks.filter(item => item.kind === 'registered-accepted').length;
 
+        if (style === 'informal') {
+          const informalQuestions = await page.evaluate(pageName => {
+            const audit = window.__sttAudit;
+            const rows = [];
+            for (let si = 0; si < audit.sections.length; si++) for (const card of audit.rowsFor(si)) for (const row of card) {
+              if (row.question && !row.confirmation && row.text) rows.push(row);
+            }
+            return rows.map(row => {
+              const withoutKa = row.text.replace(/か(?=？)/gu, '');
+              return {
+                id: row.id,
+                model: row.text,
+                everyQuestionHasKa: !/(?<!か)？/u.test(row.text),
+                canonicalAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
+                withoutKaAccepted: audit.evaluateAnswer(withoutKa, row) === 'accepted'
+              };
+            });
+          }, pageName);
+          assert.ok(informalQuestions.length > 0, `${pageName}: Informal question rows exist`);
+          assert.ok(informalQuestions.every(row => row.everyQuestionHasKa && row.canonicalAccepted && row.withoutKaAccepted), `${pageName}: Informal model uses か？ and accepts answers with or without か; failures: ${JSON.stringify(informalQuestions.filter(row => !row.everyQuestionHasKa || !row.canonicalAccepted || !row.withoutKaAccepted))}`);
+        }
+
         if (pageName === 'practice5.2' && style === 'informal') {
           const informalContract = await page.evaluate(() => {
             const audit = window.__sttAudit;
@@ -117,8 +139,8 @@ const variants = {
               id: row.id,
               model: row.text,
               terminalKaAllowed: row.answerRule.accepted.some(value => /か？$/u.test(value)),
-              terminalKaAccepted: audit.evaluateAnswer(row.text.replace(/？$/u, 'か？'), row) === 'accepted',
-              plainModelAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
+              noKaAccepted: audit.evaluateAnswer(row.text.replace(/か(?=？)/gu, ''), row) === 'accepted',
+              canonicalAccepted: audit.evaluateAnswer(row.text, row) === 'accepted',
               formalQuestionRejected: audit.evaluateAnswer(row.text.replace(/？$/u, 'ですか。'), row) === 'mismatch'
             }));
             const responseChecks = responses.map(row => ({
@@ -131,7 +153,7 @@ const variants = {
             return { questionChecks, responseChecks, presentNaModels: [1, 2, 3, 4].map((n, i) => byId.get(`p52-d3-${n}a`)?.text === presentNaModels[i]), twoSentenceModels: [1, 2, 3, 4].map((n, i) => byId.get(`p52-d5-${n}`)?.text === twoSentenceModels[i]), controls: [...document.querySelectorAll('#speechStyleControl [data-value]')].map(button => button.dataset.value) };
           });
           assert.ok(informalContract.questionChecks.length > 0, 'practice5.2 Informal: questions are registered explicitly');
-          assert.ok(informalContract.questionChecks.every(item => item.model.endsWith('？') && item.terminalKaAllowed && item.terminalKaAccepted && item.plainModelAccepted && item.formalQuestionRejected), 'practice5.2 Informal: model uses ？, answer accepts terminal か, and formal ですか is rejected');
+          assert.ok(informalContract.questionChecks.every(item => item.model.endsWith('か？') && item.terminalKaAllowed && item.noKaAccepted && item.canonicalAccepted && item.formalQuestionRejected), 'practice5.2 Informal: model uses canonical か？, both か variants are accepted, and formal ですか is rejected');
           assert.ok(informalContract.responseChecks.length > 0 && informalContract.responseChecks.every(item => item.noPoliteResponseWord && item.modelAccepted && item.expectedResponseWordsAccepted), 'practice5.2 Informal: response models omit はい／いいえ while common Informal response words are accepted');
           assert.deepEqual(informalContract.presentNaModels, [true, true, true, true], 'practice5.2 Informal: present な-adjective models use だ');
           assert.deepEqual(informalContract.twoSentenceModels, [true, true, true, true], 'practice5.2 Informal: both clauses in Drill 5 use plain forms');
@@ -139,8 +161,8 @@ const variants = {
           await page.evaluate(() => window.__sttAudit.setStyle('formal'));
           await page.click('#speechStyleControl [data-value="informal"]');
           const examples = await page.locator('.example-box .p81-example-row .p00-model-text').allTextContents();
-          assert.ok(examples.some(text => text.includes('ラーメンは、おいしかった？')), 'practice5.2 Informal: Ex2 Q switches to plain question');
-          assert.ok(examples.some(text => text.includes('子供のころ、ビデオゲームが下手だった？')), 'practice5.2 Informal: Ex4 Q switches to plain past question');
+          assert.ok(examples.some(text => text.includes('ラーメンは、おいしかったか？')), 'practice5.2 Informal: Ex2 Q switches to canonical Informal question');
+          assert.ok(examples.some(text => text.includes('子供のころ、ビデオゲームが下手だったか？')), 'practice5.2 Informal: Ex4 Q switches to canonical Informal past question');
           assert.ok(examples.some(text => text.includes('おいしかった。')), 'practice5.2 Informal: Ex answers switch to plain response models');
         }
 

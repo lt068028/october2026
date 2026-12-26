@@ -396,6 +396,7 @@ function styledModelText(spec,style=speechStyle){
   return body;
  }
  body=body.replace(/^いいえ[、,]?/u,String(spec?.id||'').startsWith('dr5-')?'いや、':'');
+ if(spec.question&&!spec.confirmation&&style==='informal')body=body.replace(/(?<!か)(?=？)/gu,'か');
  return body;
 }
 function styledCandidate(candidate,style,spec){

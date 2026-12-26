@@ -413,6 +413,22 @@ async function runP00Smoke(browser, port) {
     if (listen0?.classList.contains('is-playing')) listen0.click();
     const copyFormal = st.buildCumulativeCopyText82(0);
 
+    // Informal questions use か in the model/TTS; both か and no-か answers are accepted.
+    const informalBtn = [...document.querySelectorAll('.compact-settings button')].find(b => b.textContent.includes('Informal'));
+    informalBtn.click();
+    const informalQuestions = Array.from({length: 16}, (_, i) => st.rowsFor(i).flat()).flat()
+      .filter(r => r.question && !r.confirmation && r.text);
+    const informalQuestionAudit = informalQuestions.map(r => {
+      const noKa = r.text.replace(/か(?=？)/gu, '');
+      return {
+        id: r.id,
+        modelHasKa: /か？(?:.*か？)*$/u.test(r.text),
+        ttsHasKa: /か？(?:.*か？)*$/u.test(r.ttsText || r.text),
+        withKa: st.classifyAnswer(r.text, r)?.judgment,
+        withoutKa: st.classifyAnswer(noKa, r)?.judgment
+      };
+    });
+
     // Switch to Casual
     const casualBtn = [...document.querySelectorAll('.compact-settings button')].find(b => b.textContent.includes('Casual'));
     casualBtn.click();
@@ -456,6 +472,9 @@ async function runP00Smoke(browser, port) {
       emptyUnrec, validAfter, emptyRec,
       copyFormal, copyAfterCasual,
       casualNonContracted, casualWithKa,
+      informalQuestionCount: informalQuestionAudit.length,
+      informalQuestionsAllHaveKa: informalQuestionAudit.length > 0 && informalQuestionAudit.every(a => a.modelHasKa && a.ttsHasKa),
+      informalQuestionsAcceptBoth: informalQuestionAudit.length > 0 && informalQuestionAudit.every(a => a.withKa === 'accepted' && a.withoutKa === 'accepted'),
       helpBefore, helpAfter, trAfterYes, trAfterUnrecNo
     };
   });
@@ -467,6 +486,8 @@ async function runP00Smoke(browser, port) {
   ok(logic.emptyRec.subText === 'No transcription available.' && logic.emptyRec.subFs === '18.2px' && logic.emptyRec.subInlineFs === '', 'Empty STT (recorded): sub-row 18.2px CSS notice');
   ok(logic.copyFormal.includes('🔥 ＿します') && logic.copyFormal === logic.copyAfterCasual, 'Copy Mismatch uses saved-time candidates across style switch');
   ok(logic.casualNonContracted === 'accepted' && logic.casualWithKa === 'mismatch', `Casual progressive (${logic.casualNonContracted}) / Casual か (${logic.casualWithKa})`);
+  ok(logic.informalQuestionCount > 0 && logic.informalQuestionsAllHaveKa, `Informal questions include か in model and TTS (${logic.informalQuestionCount} rows)`);
+  ok(logic.informalQuestionsAcceptBoth, `Informal questions accept answers with and without か (${logic.informalQuestionCount} rows)`);
   ok(logic.helpBefore === 2 && logic.helpAfter === 0, `dr2-1-a selectionHelp cleared (${logic.helpBefore} -> ${logic.helpAfter})`);
   ok(logic.trAfterYes === true && logic.trAfterUnrecNo === false, 'dr2-1-a switching to unrecorded No hides translation button');
 

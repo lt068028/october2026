@@ -330,7 +330,7 @@ function rowEnding(spec, style) {
   ? move[spec.motion][style==='formal'?'formal':'plain'][index]
   : verbPurposes[spec.action][style==='formal'?0:1];
  const displayed = spec.kanaMotion ? displayKana(form) : form;
- if (spec.question) return displayed+(style==='formal'?'か。':'？');
+ if (spec.question) return displayed+(style==='formal'?'か。':style==='informal'?'か？':'？');
  return displayed+(style==='casual'?'よ。':'。');
 }
 function modelFor(spec,style) {
@@ -366,7 +366,10 @@ function answerCandidates(spec,style,model) {
   for(const text of [...candidates]) {
    const body = text.replace(/[。？]$/u,'');
    candidates.push(body,body+'？');
-   if(style==='informal') candidates.push(body+'か',body+'か？');
+   if(style==='informal'){
+    const noKaBody=body.replace(/か$/u,'');
+    candidates.push(noKaBody,noKaBody+'？');
+   }
   }
  }
  return [...new Set(candidates)];

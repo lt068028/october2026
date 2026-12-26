@@ -176,7 +176,7 @@ const habitExample={object:'shoes',verb:'wearshoes'};
 function inflect(s,negative=false){const v=verbs[s.verb];return speechStyle==='formal'?v[negative?(s.past?'pastNeg':'neg'):(s.past?'past':'masu')]:negative?v[s.past?'plainPastNeg':'plainNeg']:s.past?v.plainPast:v.dict;}
 function context(s){const pP=s.placeParticle?(s.placeParticle.endsWith('、')?s.placeParticle:s.placeParticle+'、'):'で、';const perP=s.personParticle?(s.personParticle.endsWith('、')?s.personParticle:s.personParticle+'、'):'に、';const tP=s.timeParticle?(s.timeParticle.endsWith('、')?s.timeParticle:s.timeParticle+'、'):'、';return (s.time?words[s.time].kanji+tP:'')+(s.place?words[s.place].kanji+pP:'')+(s.person?words[s.person].kanji+perP:'');}
 function sentenceFor(s){
- const ending = s.question ? (speechStyle==='formal'?'か。':'？') : (speechStyle==='casual'?'よ。':'。');
+ const ending = s.question ? (speechStyle==='formal'?'か。':speechStyle==='informal'?'か？':'？') : (speechStyle==='casual'?'よ。':'。');
  if(s.mode==='wh')return 'どんな'+words[s.object].kanji+(s.objectParticle||'を、')+inflect(s)+ending;
  if(s.mode==='any')return '何でも、'+inflect(s)+ending;
  if(s.mode==='reply'){
@@ -218,7 +218,7 @@ function makeRow(id,spec,extra={}){
   }
  }
  if(r.mode==='contrast'){
-  const ending=speechStyle==='formal'?'か。':'？';
+  const ending=speechStyle==='formal'?'か。':speechStyle==='informal'?'か？':'？';
   const target=r.pronoun==='what'?'何を':'何か';
   const vText=inflect(r)+ending;
   if(r.person==='friend'){
@@ -233,7 +233,7 @@ function makeRow(id,spec,extra={}){
  }
  if(r.mode==='question'){
   r.refs.push('あなたは、'+r.text,'あなたは'+r.text);
-  const ending=speechStyle==='formal'?'か。':'？';
+  const ending=speechStyle==='formal'?'か。':speechStyle==='informal'?'か？':'？';
   const vText=inflect(r)+ending;
   const addQ=(prefixes)=>{
    for(const t of prefixes){
@@ -250,7 +250,7 @@ function makeRow(id,spec,extra={}){
  }
  if(r.mode==='any')r.refs.push('何でも','何でも、','私は、'+r.text);
  if(r.mode==='statement')r.refs.push('私は、'+r.text);
-  if(r.mode==='question'&&r.place==='snack'){const ending=speechStyle==='formal'?'か。':'？',q=inflect(r)+ending;for(const t of ['おやつを、','おやつを'])for(const o of ['何か、','何か','何かを、','何かを'])r.refs.push(t+o+q,'あなたは、'+t+o+q);}
+  if(r.mode==='question'&&r.place==='snack'){const ending=speechStyle==='formal'?'か。':speechStyle==='informal'?'か？':'？',q=inflect(r)+ending;for(const t of ['おやつを、','おやつを'])for(const o of ['何か、','何か','何かを、','何かを'])r.refs.push(t+o+q,'あなたは、'+t+o+q);}
   if(r.mode==='reply'&&r.place==='snack'){const v=inflect(r,r.answer==='no')+'。';const rw=r.answer==='no'?negativeResponseWords[speechStyle]:[speechStyle==='casual'?'うん':'はい'];for(const st of ['',...rw.map(w=>w+'、')])for(const o of r.answer==='no'?['何も、','何も']:['','何か、','何か'])r.refs.push(st+'おやつを、'+o+v,st+'おやつを'+o+v);}
  r.refs=[...new Set(r.refs.flatMap(t=>[t,hira(t)]))];
  if(speechStyle==='casual')r.refs.push(...r.refs.map(t=>t.replace('を','')));
@@ -309,7 +309,9 @@ function classifyAnswer(raw, r) {
     const candidates = r.question
         ? [...new Set(r.refs.flatMap(t => {
             const base = String(t).replace(/[?？。]+$/, '');
-            return r.style === 'informal' ? [t, base, base + '？', base + 'か', base + 'か？'] : [t, base, base + '？'];
+            if(r.style!=='informal')return [t,base,base+'？'];
+            const noKaBase=base.replace(/か$/u,'');
+            return [t,base,base+'？',noKaBase,noKaBase+'？',noKaBase+'か',noKaBase+'か？'];
         }))]
         : r.refs;
     const acceptedCandidates = candidates.filter(candidate =>

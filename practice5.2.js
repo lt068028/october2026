@@ -367,7 +367,7 @@ function p51ResponseLeadModel(polarity,style){
 }
 function p51AdjQuestionClause(adjId,style,forTts=false){
  const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
- return style==='formal'?base+'ですか。':base+'？';
+ return style==='formal'?base+'ですか。':style==='informal'?base+'か？':base+'？';
 }
 function p51AdjPositiveClause(adjId,style,forTts=false){
  const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
@@ -541,7 +541,7 @@ function p52InformalModel(spec,source=spec?.model){
  if(!text)return text;
  const question=Boolean(spec?.question||spec?.qa==='question');
  if(question){
-  text=text.replace(/でしたか。$/u,'だった？').replace(/ですか。$/u,'？');
+  text=text.replace(/でしたか[。？]?$/u,'だったか？').replace(/ですか[。？]?$/u,'か？');
  }else{
   text=text.replace(/じゃなかったです。/gu,'じゃなかった。').replace(/でした。/gu,'だった。');
   if(spec?.id==='p52-ex3-present'||/^p52-d3-\d+a$/u.test(spec?.id||''))text=text.replace(/です。/gu,'だ。');
@@ -552,7 +552,8 @@ function p52InformalModel(spec,source=spec?.model){
 }
 function p52CasualModel(spec,source=spec?.model){
  let text=p52InformalModel(spec,source);
- if(!text||spec?.question||spec?.qa==='question')return text;
+ if(!text)return text;
+ if(spec?.question||spec?.qa==='question')return text.replace(/か(?=？)/gu,'');
  text=text.replace(/。/gu,'よ。');
  const polarity=spec?.responsePolarity||(spec?.answer==='yes'?'yes':spec?.answer==='no'?'no':'');
  if(polarity)text=(polarity==='yes'?'うん、':'ううん、')+text;
@@ -761,7 +762,7 @@ function styleAnswerCandidates(spec,style){
   : baseSource;
  if(P52_MODE&&style==='casual')return p52CasualAnswerCandidates(spec,source);
  let candidates=source.map(candidate=>styledCandidate(candidate,style,spec));
- if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>P52_MODE?value.replace(/？$/u,'か？'):value+'か'));
+ if(spec.question&&style==='informal')candidates.push(...candidates.map(value=>P52_MODE?value.replace(/か？$/u,'？'):value+'か'));
  if(style==='casual'){
   candidates.push(...candidates.map(value=>value.replace(/(?<!何)を[、,]?(?=する|はじめる|飲んだ|飲んで|のんだ|のんで)/g,'')));
   candidates.push(...candidates.map(value=>value.replace(/^これは/u,'これ')));
@@ -809,11 +810,11 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr9-q-bike'){
   const subj=style==='casual'?'それ':'それは';
-  const pred=style==='formal'?(past?'どんな自転車でしたか。':'どんな自転車ですか。'):(past?'どんな自転車だった？':'どんな自転車？');
+  const pred=style==='formal'?(past?'どんな自転車でしたか。':'どんな自転車ですか。'):style==='informal'?(past?'どんな自転車だったか？':'どんな自転車か？'):(past?'どんな自転車だった？':'どんな自転車？');
   const text=`${subj}、${pred}`;
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
-   :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな自転車だったか？':'どんな自転車か？'}`];
+   :[`それは、${pred}`,`それ、${pred}`,pred,...(style==='informal'?[`それは、${pred.replace(/か(?=？)/u,'')}`,`それ、${pred.replace(/か(?=？)/u,'')}`,pred.replace(/か(?=？)/u,'')]:[])];
   return {text,question:true,accepted,translationKey:`${r.id}:${tense}`};
  }
  if(r.p53==='dr9-a-bike'){
@@ -825,11 +826,11 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr9-q'){
   const subj=style==='casual'?'それ':'それは';
-  const pred=style==='formal'?(past?'どんな部屋でしたか。':'どんな部屋ですか。'):(past?'どんな部屋だった？':'どんな部屋？');
+  const pred=style==='formal'?(past?'どんな部屋でしたか。':'どんな部屋ですか。'):style==='informal'?(past?'どんな部屋だったか？':'どんな部屋か？'):(past?'どんな部屋だった？':'どんな部屋？');
   const text=`${subj}、${pred}`;
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
-   :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな部屋だったか？':'どんな部屋か？'}`];
+   :[`それは、${pred}`,`それ、${pred}`,pred,...(style==='informal'?[`それは、${pred.replace(/か(?=？)/u,'')}`,`それ、${pred.replace(/か(?=？)/u,'')}`,pred.replace(/か(?=？)/u,'')]:[])];
   return {text,question:true,accepted,translationKey:`p00-dr9-1-q:${tense}`};
  }
  if(r.p53==='dr9-a'){
@@ -846,11 +847,14 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr10-q'){
   const subj=style==='casual'?'問題':'問題は';
-  const p1=style==='formal'?(past?'簡単でしたか。':'簡単ですか。'):(past?'簡単だった？':'簡単？');
-  const p2=style==='formal'?(past?'難しかったですか。':'難しいですか。'):(past?'難しかった？':'難しい？');
+  const p1=style==='formal'?(past?'簡単でしたか。':'簡単ですか。'):style==='informal'?(past?'簡単だったか？':'簡単か？'):(past?'簡単だった？':'簡単？');
+  const p2=style==='formal'?(past?'難しかったですか。':'難しいですか。'):style==='informal'?(past?'難しかったか？':'難しいか？'):(past?'難しかった？':'難しい？');
   const text=`${subj}、${p1}${p2}`;
   const accepted=[`問題は、${p1}${p2}`,`問題、${p1}${p2}`,`${p1}${p2}`];
-  if(style==='informal')accepted.push(`問題は、${past?'簡単だったか？難しかったか？':'簡単か？難しいか？'}`);
+  if(style==='informal'){
+   const q1=p1.replace(/か(?=？)/u,''),q2=p2.replace(/か(?=？)/u,'');
+   for(const a of [p1,q1])for(const b of [p2,q2])accepted.push(`問題は、${a}${b}`,`問題、${a}${b}`,`${a}${b}`);
+  }
   return {text,question:true,accepted,translationKey:`p00-dr10-1-q:${tense}`};
  }
  if(r.p53==='dr10-a'){

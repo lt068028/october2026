@@ -288,7 +288,7 @@ function p51ResponseLeadModel(polarity,style){
 }
 function p51AdjQuestionClause(adjId,style,forTts=false){
  const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
- return style==='formal'?base+'ですか。':base+'？';
+ return style==='formal'?base+'ですか。':style==='informal'?base+'か？':base+'？';
 }
 function p51AdjPositiveClause(adjId,style,forTts=false){
  const a=P51_ADJ[adjId],base=forTts?a.tts:a.disp;
@@ -561,6 +561,7 @@ function p96StyledModelText(spec,style=speechStyle){
   return body;
  }
  body=body.replace(/^いいえ[、,]?/u,'');
+ if(spec.question&&!spec.confirmation&&style==='informal')body=informalQuestionModelText(body);
  return body;
 }
 function p96StyledCandidate(candidate,style,spec){
@@ -636,7 +637,12 @@ function styledModelText(spec,style=speechStyle){
   return body+(question?'？':'よ。');
  }
  if(spec.responsePolarity)body=body.replace(/^(?:はい|いいえ)[、,]?/u,'');
- return body+(question?'？':'。');
+ return body+(question?(style==='informal'?'か？':'？'):'。');
+}
+function informalQuestionModelText(text){
+ let value=String(text||'').replace(/[。?？]+$/u,'');
+ if(!value.endsWith('か'))value+='か';
+ return value+'？';
 }
 function styledCandidate(candidate,style,spec){
  let value=String(candidate||'').replace(/[。？！?]+$/u,'');
@@ -719,11 +725,12 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr9-q-bike'){
   const subj=style==='casual'?'それ':'それは';
-  const pred=style==='formal'?(past?'どんな自転車でしたか。':'どんな自転車ですか。'):(past?'どんな自転車だった？':'どんな自転車？');
+  const noKaPred=style==='formal'?(past?'どんな自転車でしたか。':'どんな自転車ですか。'):(past?'どんな自転車だった？':'どんな自転車？');
+  const pred=style==='informal'?informalQuestionModelText(noKaPred):noKaPred;
   const text=`${subj}、${pred}`;
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
-   :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな自転車だったか？':'どんな自転車か？'}`];
+   :[`それは、${pred}`,`それ、${pred}`,pred,...(style==='informal'?[`それは、${noKaPred}`,`それ、${noKaPred}`,noKaPred]:[])];
   return {text,question:true,accepted,translationKey:`${r.id}:${tense}`};
  }
  if(r.p53==='dr9-a-bike'){
@@ -735,11 +742,12 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr9-q'){
   const subj=style==='casual'?'それ':'それは';
-  const pred=style==='formal'?(past?'どんな部屋でしたか。':'どんな部屋ですか。'):(past?'どんな部屋だった？':'どんな部屋？');
+  const noKaPred=style==='formal'?(past?'どんな部屋でしたか。':'どんな部屋ですか。'):(past?'どんな部屋だった？':'どんな部屋？');
+  const pred=style==='informal'?informalQuestionModelText(noKaPred):noKaPred;
   const text=`${subj}、${pred}`;
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
-   :[`それは、${pred}`,`それ、${pred}`,pred,`それは、${past?'どんな部屋だったか？':'どんな部屋か？'}`];
+   :[`それは、${pred}`,`それ、${pred}`,pred,...(style==='informal'?[`それは、${noKaPred}`,`それ、${noKaPred}`,noKaPred]:[])];
   return {text,question:true,accepted,translationKey:`p00-dr9-1-q:${tense}`};
  }
  if(r.p53==='dr9-a'){
@@ -756,11 +764,17 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr10-q'){
   const subj=style==='casual'?'問題':'問題は';
-  const p1=style==='formal'?(past?'簡単でしたか。':'簡単ですか。'):(past?'簡単だった？':'簡単？');
-  const p2=style==='formal'?(past?'難しかったですか。':'難しいですか。'):(past?'難しかった？':'難しい？');
+  const p1NoKa=style==='formal'?(past?'簡単でしたか。':'簡単ですか。'):(past?'簡単だった？':'簡単？');
+  const p2NoKa=style==='formal'?(past?'難しかったですか。':'難しいですか。'):(past?'難しかった？':'難しい？');
+  const p1=style==='informal'?informalQuestionModelText(p1NoKa):p1NoKa;
+  const p2=style==='informal'?informalQuestionModelText(p2NoKa):p2NoKa;
   const text=`${subj}、${p1}${p2}`;
   const accepted=[`問題は、${p1}${p2}`,`問題、${p1}${p2}`,`${p1}${p2}`];
-  if(style==='informal')accepted.push(`問題は、${past?'簡単だったか？難しかったか？':'簡単か？難しいか？'}`);
+  if(style==='informal'){
+   const variants=[p1NoKa,p1];
+   const variants2=[p2NoKa,p2];
+   for(const a of variants)for(const b of variants2)accepted.push(`問題は、${a}${b}`,`問題、${a}${b}`,`${a}${b}`);
+  }
   return {text,question:true,accepted,translationKey:`p00-dr10-1-q:${tense}`};
  }
  if(r.p53==='dr10-a'){

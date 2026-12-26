@@ -1139,7 +1139,7 @@ function adjModify(adjId, forTts = false) {
 function adjQuestionClause(adjId, style, forTts = false) {
     const a = ADJ[adjId];
     const base = forTts ? a.tts : a.disp;
-    return style === 'formal' ? base + 'ですか。' : base + '？';
+    return style === 'formal' ? base + 'ですか。' : style === 'informal' ? base + 'か？' : base + '？';
 }
 function adjPositiveClause(adjId, style, forTts = false) {
     const a = ADJ[adjId];
