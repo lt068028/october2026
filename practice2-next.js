@@ -2865,8 +2865,7 @@ function bindRecorderEvents(
             manual,
             lang: "ja-JP",
             mediaConstraints: {
-                audio: true,
-                skipSpeechWait: true
+                audio: true
             },
             isValidStt: hasValidSttText,
             shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
