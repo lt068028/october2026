@@ -67,6 +67,8 @@ const server = http.createServer((request, response) => {
       await page.locator('#hintModeControl [data-value="hover"]').click();
       const select = page.locator('#drill1 .p00-p53-select').first();
       await select.click();
+      const optionHints = select.locator('option .p00-option-meaning');
+      assert.deepEqual(await optionHints.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).visibility)), ['hidden', 'hidden'], 'Opening Select does not expose every meaning through focus-visible');
       const cdp = await page.context().newCDPSession(page);
       await cdp.send('DOM.enable');
       await cdp.send('CSS.enable');
@@ -74,6 +76,7 @@ const server = http.createServer((request, response) => {
       const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#drill1 .p00-p53-select option[value="samui"]' });
       await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
       assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'visible', 'Hovered Select choice reveals only its meaning');
+      assert.deepEqual(await optionHints.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).visibility)), ['visible', 'hidden'], 'Only the hovered Select choice reveals its meaning');
       await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
       await cdp.detach();
       await page.keyboard.press('Escape');
