@@ -91,9 +91,11 @@ const server = http.createServer((request, response) => {
 
     await page.locator('#drill2 .p81-example-row').nth(0).waitFor();
     assert.deepEqual(await page.locator('#drill2 .p81-example-row').evaluateAll(rows => rows.map(row => [...row.querySelector('.p96-ex3-model-line').childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join('').trim())), [
-      '今、ちょっと寂しいです。', 'その時、あまり寂しくなかったです。'
+      '今、ちょっとさびしいです。', 'その時、あまりさびしくなかったです。'
     ], 'Drill 2 example models');
     assert.equal(await page.locator('#drill2 > .example-box .p00-tense-select').count(), 0, 'fixed examples use badges instead of controls');
+    assert.deepEqual(await page.locator('#drill3 > .example-box .p96-ex3-model-line').evaluateAll(nodes => nodes.map(node => [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent).join('').trim())), ['それは、どんなへやですか。', 'あかるいへやです。', 'あかいへやでした。'], 'Drill 3 example completed models keep non-L5 kanji in kana');
+    assert.equal(await page.locator('#drill4 > .example-box .p96-ex3-model-line').first().evaluate(node => [...node.childNodes].filter(child => child.nodeType === Node.TEXT_NODE).map(child => child.textContent).join('').trim()), 'どうがは、おもしろいですか。つまらないですか。', 'Drill 4 example completed question keeps non-L5 kanji in kana');
     assert.equal(await page.locator('#drill2 .translation-control:not([hidden])').count(), 0, 'translation controls are not exposed before their stage');
     assert.deepEqual(await page.locator('#drill2 > .example-box .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 2 example rows have tense badges');
 
@@ -129,13 +131,17 @@ const server = http.createServer((request, response) => {
     const qaStarts = await page.locator('#drill3 .p81-card').first().locator('.p53-qa-cue-body').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().left)));
     assert.equal(qaStarts.length, 3, 'Drill 3 Q and both A rows have cue bodies');
     assert.equal(new Set(qaStarts).size, 1, 'Drill 3 Q and both A cue bodies start in the same column');
+    assert.equal(await page.locator('#drill3 .p81-card').first().locator('.p81-controls .p00-qa-choice-slot').count(), 3, 'Drill 3 reserves the P0.0 Dr9 action slot on Q and both A rows');
+    const dr3SpeakerStarts = await page.locator('#drill3 .p81-card').first().locator('.drill-listen-btn').evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().left)));
+    assert.equal(dr3SpeakerStarts.length, 3, 'Drill 3 has a speaker on Q and both A rows');
+    assert.equal(new Set(dr3SpeakerStarts).size, 1, 'Drill 3 Q and both A speakers align like P0.0 Dr9');
 
     const unsupportedCueKanji = await page.evaluate(() => {
       const allowed = new Set([...`一二三四五六七八九十百千万円時日本人月火水木金土曜上下中半山川元気天私今田女男見行食飲`]);
-      const cues = [...document.querySelectorAll('.practice53-page .drill-cue-cell')].map(node => node.innerText);
-      return [...new Set(cues.join('').match(/[\u3400-\u9fff]/gu)||[])].filter(char => !allowed.has(char));
+      const visibleJapanese = [...document.querySelectorAll('.practice53-page .drill-cue-cell, .practice53-page .p81-example-row .p81-model')].map(node => node.innerText);
+      return [...new Set(visibleJapanese.join('').match(/[\u3400-\u9fff]/gu)||[])].filter(char => !allowed.has(char));
     });
-    assert.deepEqual(unsupportedCueKanji, [], 'P5.3 cue displays use only the approved L5 kanji set');
+    assert.deepEqual(unsupportedCueKanji, [], 'P5.3 cues and completed Example models use only the approved L5 kanji set');
 
     assert.equal(await page.locator('#drill4 .p81-card').first().locator('.recording-table tr').count(), 2, 'Drill 4 exercise has Q and Y/N response rows');
     assert.equal(await page.locator('#drill4 .p81-card').first().locator('.p81-controls .p00-qa-choice-slot').count(), 2, 'Drill 4 places tense and Y/N controls in the recording action column like P0.0 Dr10');
