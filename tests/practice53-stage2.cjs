@@ -9,24 +9,24 @@ const executablePath = process.env.CHROMIUM_PATH && fs.existsSync(process.env.CH
   ? process.env.CHROMIUM_PATH
   : chromium.executablePath();
 const expected = [
-  ['暖かい', 'あたたかい', 'L10', 'warm'], ['涼しい', 'すずしい', 'L10', 'cool'],
-  ['寂しい', 'さびしい', 'L9', 'lonely'], ['まぁまぁ', 'まぁまぁ', 'L11', 'so-so'],
-  ['嬉しい', 'うれしい', 'L13', 'happy; glad'], ['悲しい', 'かなしい', 'L13', 'sad'],
-  ['恥ずかしい', 'はずかしい', 'L18', 'embarrassed'], ['黒い', 'くろい', 'L9', 'black'],
-  ['赤い', 'あかい', 'L9', 'red'], ['明るい', 'あかるい', 'L11', 'bright'],
-  ['暗い', 'くらい', 'L18', 'dark'], ['軽い', 'かるい', 'L20', 'light'],
-  ['便利(な)', 'べんり(な)', 'L7', 'convenient'], ['だめ(な)', 'だめ(な)', 'L13', 'no good'],
-  ['有名(な)', 'ゆうめい(な)', 'L15', 'famous'], ['不便(な)', 'ふべん(な)', 'L21', 'inconvenient'],
-  ['うるさい', 'うるさい', 'L22', 'noisy'], ['楽(な)', 'らく(な)', 'L22', 'easy; comfortable'],
-  ['家事', 'かじ', 'L22', 'housework'], ['簡単(な)', 'かんたん(な)', 'L23', 'easy'],
-  ['苦しい', 'くるしい', 'Genki外', 'painful; difficult'], ['悔しい', 'くやしい', 'Genki外', 'frustrated'],
-  ['ぜんぜん', 'ぜんぜん', 'Genki外', 'not at all'], ['絵', 'え', 'Genki外', 'picture'],
-  ['曲', 'きょく', 'Genki外', 'song; piece of music'], ['かわいい', 'かわいい', 'Genki外', 'cute'],
-  ['動画', 'どうが', 'Genki外', 'video'], ['問題', 'もんだい', 'Genki外', 'problem'],
+  ['あたたかい', 'あたたかい', 'L10', 'warm'], ['すずしい', 'すずしい', 'L10', 'cool'],
+  ['さびしい', 'さびしい', 'L9', 'lonely'], ['まぁまぁ', 'まぁまぁ', 'L11', 'so-so'],
+  ['うれしい', 'うれしい', 'L13', 'happy; glad'], ['かなしい', 'かなしい', 'L13', 'sad'],
+  ['はずかしい', 'はずかしい', 'L18', 'embarrassed'], ['くろい', 'くろい', 'L9', 'black'],
+  ['あかい', 'あかい', 'L9', 'red'], ['あかるい', 'あかるい', 'L11', 'bright'],
+  ['くらい', 'くらい', 'L18', 'dark'], ['かるい', 'かるい', 'L20', 'light'],
+  ['べんり(な)', 'べんり(な)', 'L7', 'convenient'], ['だめ(な)', 'だめ(な)', 'L13', 'no good'],
+  ['ゆうめい(な)', 'ゆうめい(な)', 'L15', 'famous'], ['ふべん(な)', 'ふべん(な)', 'L21', 'inconvenient'],
+  ['うるさい', 'うるさい', 'L22', 'noisy'], ['らく(な)', 'らく(な)', 'L22', 'easy; comfortable'],
+  ['かじ', 'かじ', 'L22', 'housework'], ['かんたん(な)', 'かんたん(な)', 'L23', 'easy'],
+  ['くるしい', 'くるしい', 'Genki外', 'painful; difficult'], ['くやしい', 'くやしい', 'Genki外', 'frustrated'],
+  ['ぜんぜん', 'ぜんぜん', 'Genki外', 'not at all'], ['え', 'え', 'Genki外', 'picture'],
+  ['きょく', 'きょく', 'Genki外', 'song; piece of music'], ['かわいい', 'かわいい', 'Genki外', 'cute'],
+  ['どうが', 'どうが', 'Genki外', 'video'], ['もんだい', 'もんだい', 'Genki外', 'problem'],
   ['チャンネル', 'チャンネル', 'Genki外', 'channel'], ['アイデア', 'アイデア', 'Genki外', 'idea'],
-  ['無名(な)', 'むめい(な)', 'Genki外', 'unknown'], ['おしゃれ(な)', 'おしゃれ(な)', 'Genki外', 'stylish'],
-  ['ださい', 'ださい', 'Genki外', 'uncool'], ['ピザ', 'ピザ', 'Genki外', 'pizza'],
-  ['嫌(な)', 'いや(な)', 'Genki外', 'unpleasant; disliked']
+  ['むめい(な)', 'むめい(な)', 'Genki外', 'unknown'], ['おしゃれ(な)', 'おしゃれ(な)', 'Genki外', 'stylish'],
+  ['ダサい', 'ダサい', 'Genki外', 'uncool'], ['ピザ', 'ピザ', 'Genki外', 'pizza'],
+  ['いや(な)', 'いや(な)', 'Genki外', 'unpleasant; disliked']
 ];
 
 const server = http.createServer((request, response) => {
@@ -61,7 +61,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(35語)', 'word count is derived from the list');
 
     await page.locator('#scriptModeControl [data-value="kanji"]').click();
-    assert.deepEqual(await entries.locator('code').evaluateAll(nodes => nodes.map(node => node.textContent)), expected.map(([kanji]) => kanji), 'Kanji mode shows the Beyond kanji forms');
+    assert.deepEqual(await entries.locator('code').evaluateAll(nodes => nodes.map(node => node.textContent)), expected.map(([kanji]) => kanji), 'Kanji mode follows the L5 kanji-controlled display forms');
     await page.locator('#scriptModeControl [data-value="hiragana"]').click();
     assert.deepEqual(await entries.locator('code').evaluateAll(nodes => nodes.map(node => node.textContent)), expected.map(([, hira]) => hira), 'Hiragana mode shows the registered readings');
 
