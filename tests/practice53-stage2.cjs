@@ -19,15 +19,22 @@ const expected = [
   ['ゆうめい(な)', 'ゆうめい(な)', 'L15', 'famous'], ['ふべん(な)', 'ふべん(な)', 'L21', 'inconvenient'],
   ['うるさい', 'うるさい', 'L22', 'noisy'], ['らく(な)', 'らく(な)', 'L22', 'easy'],
   ['かじ', 'かじ', 'L22', 'housework'], ['かんたん(な)', 'かんたん(な)', 'L23', 'easy'],
-  ['くるしい', 'くるしい', 'Genki外', 'painful'], ['くやしい', 'くやしい', 'Genki外', 'regretful'],
-  ['え', 'え', 'Genki外', 'picture'],
-  ['きょく', 'きょく', 'Genki外', 'song'], ['かわいい', 'かわいい', 'Genki外', 'cute'],
-  ['どうが', 'どうが', 'Genki外', 'video'], ['もんだい', 'もんだい', 'Genki外', 'problem'],
-  ['チャンネル', 'チャンネル', 'Genki外', 'channel'], ['アイデア', 'アイデア', 'Genki外', 'idea'],
-  ['むめい(な)', 'むめい(な)', 'Genki外', 'unknown'], ['おしゃれ(な)', 'おしゃれ(な)', 'Genki外', 'stylish'],
-  ['ダサい', 'ダサい', 'Genki外', 'uncool'], ['ピザ', 'ピザ', 'Genki外', 'pizza'],
-  ['いや(な)', 'いや(な)', 'Genki外', 'unpleasant']
+  ['くるしい', 'くるしい', 'Beyond L5', 'painful'], ['くやしい', 'くやしい', 'Beyond L5', 'regretful'],
+  ['え', 'え', 'Beyond L5', 'picture'],
+  ['きょく', 'きょく', 'Beyond L5', 'song'], ['かわいい', 'かわいい', 'Beyond L5', 'cute'],
+  ['どうが', 'どうが', 'Beyond L5', 'video'], ['もんだい', 'もんだい', 'Beyond L5', 'problem'],
+  ['チャンネル', 'チャンネル', 'Beyond L5', 'channel'], ['アイデア', 'アイデア', 'Beyond L5', 'idea'],
+  ['むめい(な)', 'むめい(な)', 'Beyond L5', 'unknown'], ['おしゃれ(な)', 'おしゃれ(な)', 'Beyond L5', 'stylish'],
+  ['ダサい', 'ダサい', 'Beyond L5', 'uncool'], ['ピザ', 'ピザ', 'Beyond L5', 'pizza'],
+  ['いや(な)', 'いや(な)', 'Beyond L5', 'unpleasant']
 ];
+const drillByWord = {
+  'あたたかい': 1, 'すずしい': 1,
+  'さびしい': 2, 'まぁまぁ': 2, 'うれしい': 2, 'かなしい': 2, 'はずかしい': 2, 'くるしい': 2, 'くやしい': 2,
+  'くろい': 3, 'あかい': 3, 'あかるい': 3, 'くらい': 3, 'かるい': 3, 'え': 3, 'きょく': 3, 'かわいい': 3,
+  'べんり(な)': 4, 'だめ(な)': 4, 'ゆうめい(な)': 4, 'ふべん(な)': 4, 'うるさい': 4, 'らく(な)': 4, 'かじ': 4, 'かんたん(な)': 4,
+  'どうが': 4, 'もんだい': 4, 'チャンネル': 4, 'アイデア': 4, 'むめい(な)': 4, 'おしゃれ(な)': 4, 'ダサい': 4, 'ピザ': 4, 'いや(な)': 4
+};
 
 const server = http.createServer((request, response) => {
   const pathname = decodeURIComponent((request.url || '/').split('?')[0]);
@@ -56,8 +63,9 @@ const server = http.createServer((request, response) => {
     assert.equal(await entries.count(), expected.length, 'Beyond list contains only page-used words not taught by L5');
     assert.deepEqual(await entries.evaluateAll(nodes => nodes.map(li => {
       const code = li.querySelector('code');
-      return [code.dataset.beyondKanji, code.dataset.beyondHiragana, li.textContent.match(/【([^】]+)】/)?.[1], li.textContent.split('】')[1].trim()];
-    })), expected, 'Beyond forms, lesson labels, and English meanings match the approved P5.3 vocabulary inventory');
+      const [, drill, lesson] = li.textContent.match(/【Drill (\d+)・([^】]+)】/) || [];
+      return [code.dataset.beyondKanji, code.dataset.beyondHiragana, Number(drill), lesson, li.textContent.split('】')[1].trim()];
+    })), expected.map(([kanji, hira, lesson, meaning]) => [kanji, hira, drillByWord[kanji], lesson, meaning]), 'Beyond forms, Drill numbers, lesson labels, and English meanings match the approved P5.3 inventory');
     assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(34語)', 'word count is derived from the list');
 
     await page.locator('#scriptModeControl [data-value="kanji"]').click();
