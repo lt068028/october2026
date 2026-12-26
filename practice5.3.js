@@ -1775,7 +1775,7 @@ function showResult(key,notice='') {
  else{v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
  if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
- if(!P53_PAGE&&(value?.raw?.trim()||value?.url||notice))translationEligible.add(key);
+ if(value?.raw?.trim()||value?.url||notice)translationEligible.add(key);
  if(P53_PAGE && v.r.p53==='dr7'){
   const noteKey='p53-dr7-note:'+v.r.cardId;
   const alternateChoice=(v.r.options||[]).find(id=>id!==v.r.selectedChoice);
