@@ -17,16 +17,16 @@ const expected = [
   ['くらい', 'くらい', 'L18', 'dark'], ['かるい', 'かるい', 'L20', 'light'],
   ['べんり(な)', 'べんり(な)', 'L7', 'convenient'], ['だめ(な)', 'だめ(な)', 'L13', 'no good'],
   ['ゆうめい(な)', 'ゆうめい(な)', 'L15', 'famous'], ['ふべん(な)', 'ふべん(な)', 'L21', 'inconvenient'],
-  ['うるさい', 'うるさい', 'L22', 'noisy'], ['らく(な)', 'らく(な)', 'L22', 'easy; comfortable'],
+  ['うるさい', 'うるさい', 'L22', 'noisy'], ['らく(な)', 'らく(な)', 'L22', 'easy'],
   ['かじ', 'かじ', 'L22', 'housework'], ['かんたん(な)', 'かんたん(な)', 'L23', 'easy'],
-  ['くるしい', 'くるしい', 'Genki外', 'painful; difficult'], ['くやしい', 'くやしい', 'Genki外', 'frustrated'],
-  ['ぜんぜん', 'ぜんぜん', 'Genki外', 'not at all'], ['え', 'え', 'Genki外', 'picture'],
-  ['きょく', 'きょく', 'Genki外', 'song; piece of music'], ['かわいい', 'かわいい', 'Genki外', 'cute'],
+  ['くるしい', 'くるしい', 'Genki外', 'painful'], ['くやしい', 'くやしい', 'Genki外', 'regretful'],
+  ['え', 'え', 'Genki外', 'picture'],
+  ['きょく', 'きょく', 'Genki外', 'song'], ['かわいい', 'かわいい', 'Genki外', 'cute'],
   ['どうが', 'どうが', 'Genki外', 'video'], ['もんだい', 'もんだい', 'Genki外', 'problem'],
   ['チャンネル', 'チャンネル', 'Genki外', 'channel'], ['アイデア', 'アイデア', 'Genki外', 'idea'],
   ['むめい(な)', 'むめい(な)', 'Genki外', 'unknown'], ['おしゃれ(な)', 'おしゃれ(な)', 'Genki外', 'stylish'],
   ['ダサい', 'ダサい', 'Genki外', 'uncool'], ['ピザ', 'ピザ', 'Genki外', 'pizza'],
-  ['いや(な)', 'いや(な)', 'Genki外', 'unpleasant; disliked']
+  ['いや(な)', 'いや(な)', 'Genki外', 'unpleasant']
 ];
 
 const server = http.createServer((request, response) => {
@@ -53,12 +53,12 @@ const server = http.createServer((request, response) => {
     await page.goto(`http://127.0.0.1:${server.address().port}/practice5.3.html`);
     const entries = page.locator('.unlearned-vocab-group li');
     assert.equal(await page.locator('#unlearnedAccordion .unlearned-summary-title').innerText(), 'Beyond L5 Words');
-    assert.equal(await entries.count(), expected.length, 'Beyond list has exactly the 35 page-used words');
+    assert.equal(await entries.count(), expected.length, 'Beyond list contains only page-used words not taught by L5');
     assert.deepEqual(await entries.evaluateAll(nodes => nodes.map(li => {
       const code = li.querySelector('code');
       return [code.dataset.beyondKanji, code.dataset.beyondHiragana, li.textContent.match(/【([^】]+)】/)?.[1], li.textContent.split('】')[1].trim()];
     })), expected, 'Beyond forms, lesson labels, and English meanings match the approved P5.3 vocabulary inventory');
-    assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(35語)', 'word count is derived from the list');
+    assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(34語)', 'word count is derived from the list');
 
     await page.locator('#scriptModeControl [data-value="kanji"]').click();
     assert.deepEqual(await entries.locator('code').evaluateAll(nodes => nodes.map(node => node.textContent)), expected.map(([kanji]) => kanji), 'Kanji mode follows the L5 kanji-controlled display forms');

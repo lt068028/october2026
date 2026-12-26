@@ -46,6 +46,15 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
+    for (const tooltip of ['raku, easy', 'kurushii, painful', 'kyoku, song', 'iya, unpleasant', 'kuyashii, regretful']) {
+      assert.equal(await page.locator('.tooltip-tip').getByText(tooltip, { exact: true }).count() > 0, true, `Tooltip uses the canonical English gloss: ${tooltip}`);
+    }
+    await page.locator('.drill-cue-button').click();
+    const englishCueText = await page.locator('.drill-cue-cell').allTextContents();
+    for (const cue of ['easy', 'painful', 'song', 'unpleasant', 'regretful']) {
+      assert.equal(englishCueText.some(text => text.includes(cue)), true, `English Cues use the canonical gloss: ${cue}`);
+    }
+    await page.locator('.drill-cue-button').click();
     assert.equal(await page.locator('#drill2 .p00-p53-select .p00-option-meaning').count(), 0, 'Drill 2 adverb Select has no duplicate vocabulary tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[title]').count(), 0, 'Drill 2 adverb Select options have no native title tooltip');
     assert.equal(await page.locator('#drill2 .p00-p53-select option[value="sugoku"]').first().getAttribute('aria-label'), 'すごく', 'Drill 2 adverb option does not repeat the table tooltip in its accessible label');
