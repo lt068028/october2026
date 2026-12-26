@@ -136,18 +136,23 @@ const server = http.createServer((request, response) => {
     await page.selectOption('#drill1 .p00-p53-select', 'samui');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), false, 'Drill 1 speaker activates after a valid Select choice');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().isDisabled(), false, 'Drill 1 microphone activates after a valid Select choice');
-    assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), false, 'Drill 1 correct selection does not show its Note before STT exists');
+    assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'Drill 1 Note remains visible after switching from a wrong choice to the correct choice');
+    assert.ok((await page.locator('#drill1 .p00-p53-note').textContent()).includes('relative value'), 'Drill 1 keeps the explanation for the previously wrong choice');
     const correctChoiceNote = await page.evaluate(() => {
       const state = window.practice00State;
+      state.choices.delete('p53-dr7-note:p53-d1-1');
       const row = state.rowsFor(0)[0][0];
+      state.showResult(state.keyFor(row));
+      const hiddenBeforeStt = document.querySelector('#drill1 .p00-p53-note')?.hidden !== false;
       const key = state.keyFor(row);
       state.saved.set(key, { raw: '4月は、寒いです。' });
       state.showResult(key);
-      const out = { accepted: state.evaluateAnswer('4月は、寒いです。', row), noteVisible: (() => { const note = document.querySelector('#drill1 .p00-p53-note'); return Boolean(note && !note.hidden && note.getClientRects().length); })(), noteText: document.querySelector('#drill1 .p00-p53-note')?.textContent || '', renderedResult: document.querySelector('#drill1 .result-text')?.textContent || '' };
+      const out = { hiddenBeforeStt, accepted: state.evaluateAnswer('4月は、寒いです。', row), noteVisible: (() => { const note = document.querySelector('#drill1 .p00-p53-note'); return Boolean(note && !note.hidden && note.getClientRects().length); })(), noteText: document.querySelector('#drill1 .p00-p53-note')?.textContent || '', renderedResult: document.querySelector('#drill1 .result-text')?.textContent || '' };
       state.saved.delete(key);
       state.showResult(key);
       return out;
     });
+    assert.equal(correctChoiceNote.hiddenBeforeStt, true, 'Drill 1 initially correct choice keeps Note hidden before STT');
     assert.equal(correctChoiceNote.accepted, 'accepted', 'Drill 1 accepts the numeric month STT form');
     assert.match(correctChoiceNote.renderedResult, /寒いです/u, 'Drill 1 displays the accepted STT result');
     assert.equal(correctChoiceNote.noteVisible, true, 'Drill 1 correct choice shows Note when STT exists');

@@ -1574,9 +1574,14 @@ function showResult(key,notice='') {
  if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(!P53_PAGE&&(value?.raw?.trim()||value?.url||notice))translationEligible.add(key);
  if(P53_PAGE && v.r.p53==='dr7'){
+  const noteKey='p53-dr7-note:'+v.r.cardId;
   const alternateChoice=(v.r.options||[]).find(id=>id!==v.r.selectedChoice);
-  const noteText=v.r.invalidChoice?v.r.invalidNote:v.r.invalidNotes?.[alternateChoice];
-  const showNote=Boolean(v.r.invalidChoice||(!v.r.unselected&&value?.raw?.trim()));
+  if(v.r.invalidChoice&&v.r.invalidNote)choices.set(noteKey,v.r.invalidNote);
+  const savedNote=choices.get(noteKey)||'';
+  const correctChoiceNote=!v.r.unselected&&!v.r.invalidChoice&&value?.raw?.trim()?v.r.invalidNotes?.[alternateChoice]||'':'';
+  if(!savedNote&&correctChoiceNote)choices.set(noteKey,correctChoiceNote);
+  const noteText=savedNote||correctChoiceNote||v.r.invalidNote||'';
+  const showNote=Boolean(v.r.invalidChoice||savedNote||correctChoiceNote);
   if(noteText&&showNote){
    v.feedback.dataset.tone='caution';
    v.feedback.classList.add('p00-p53-note');
