@@ -1573,11 +1573,16 @@ function showResult(key,notice='') {
  if(value?.url){const icon=window.FluentIcons?window.FluentIcons.create('playCircle',20,'','regular'):document.createTextNode('▶️');const play=button(icon,()=>playRecording(key,play),v.isFirstRow?'Play your recorded voice.':'');play.classList.add('play-recording-btn');play.dataset.audioRole='play';v.sttActions.insertBefore(play,v.translationControl);}
  if(notice&&!noticeHandledInMain){v.subRow.append(node('span','result-notice p81-notice',notice));v.subRow.hidden=false;}
  if(!P53_PAGE&&(value?.raw?.trim()||value?.url||notice))translationEligible.add(key);
- if(P53_PAGE && v.r.p53==='dr7' && v.r.invalidChoice && v.r.invalidNote){
-  v.feedback.dataset.tone='caution';
-  v.feedback.classList.add('p00-p53-note');
-  v.feedback.innerHTML='<span class="p00-p53-note-label">NOTE</span><span>'+escape(v.r.invalidNote)+'</span>';
-  v.feedback.hidden=false;
+ if(P53_PAGE && v.r.p53==='dr7'){
+  const alternateChoice=(v.r.options||[]).find(id=>id!==v.r.selectedChoice);
+  const noteText=v.r.invalidChoice?v.r.invalidNote:v.r.invalidNotes?.[alternateChoice];
+  const showNote=Boolean(v.r.invalidChoice||(!v.r.unselected&&value?.raw?.trim()));
+  if(noteText&&showNote){
+   v.feedback.dataset.tone='caution';
+   v.feedback.classList.add('p00-p53-note');
+   v.feedback.innerHTML='<span class="p00-p53-note-label">NOTE</span><span>'+escape(noteText)+'</span>';
+   v.feedback.hidden=false;
+  }
  }
  if(!P53_PAGE && v.r.p53==='dr7' && !v.r.invalidChoice && !v.r.unselected && value?.raw?.trim())
   choices.set('dr7-note:'+v.r.cardId,true);

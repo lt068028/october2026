@@ -131,6 +131,22 @@ const server = http.createServer((request, response) => {
     await page.selectOption('#drill1 .p00-p53-select', 'samui');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().isDisabled(), false, 'Drill 1 speaker activates after a valid Select choice');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').first().isDisabled(), false, 'Drill 1 microphone activates after a valid Select choice');
+    assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), false, 'Drill 1 correct selection does not show its Note before STT exists');
+    const correctChoiceNote = await page.evaluate(() => {
+      const state = window.practice00State;
+      const row = state.rowsFor(0)[0][0];
+      const key = state.keyFor(row);
+      state.saved.set(key, { raw: '4月は、寒いです。' });
+      state.showResult(key);
+      const out = { accepted: state.evaluateAnswer('4月は、寒いです。', row), noteVisible: (() => { const note = document.querySelector('#drill1 .p00-p53-note'); return Boolean(note && !note.hidden && note.getClientRects().length); })(), noteText: document.querySelector('#drill1 .p00-p53-note')?.textContent || '', renderedResult: document.querySelector('#drill1 .result-text')?.textContent || '' };
+      state.saved.delete(key);
+      state.showResult(key);
+      return out;
+    });
+    assert.equal(correctChoiceNote.accepted, 'accepted', 'Drill 1 accepts the numeric month STT form');
+    assert.match(correctChoiceNote.renderedResult, /寒いです/u, 'Drill 1 displays the accepted STT result');
+    assert.equal(correctChoiceNote.noteVisible, true, 'Drill 1 correct choice shows Note when STT exists');
+    assert.ok(correctChoiceNote.noteText.includes('relative value'), 'Drill 1 correct-choice Note explains the adjective contrast');
     assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').first().evaluate(node => Number(getComputedStyle(node).opacity) === 1), true, 'Drill 1 active speaker returns to normal opacity');
     await page.locator('#hintModeControl [data-value="paren"]').click();
     assert.equal(await page.locator('#drill1 .p00-p53-select').first().inputValue(), 'samui', 'Drill 1 selection persists when vocabulary display mode changes');

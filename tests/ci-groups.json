@@ -145,6 +145,7 @@
     "tests/qa-role-policy.cjs",
     "tests/recording-session-engine.cjs",
     "tests/stt-orthography-regression.cjs",
-    "tests/yn-segmented-controls.cjs"
+    "tests/yn-segmented-controls.cjs",
+    "tests/practice53-stage1.cjs"
   ]
 }

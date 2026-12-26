@@ -163,6 +163,8 @@ for (const [src, expected] of readingCases) {
   const got = DrillAnswer.normalizeJapaneseReadings(src);
   check(got === expected, `JAPANESE_READINGS(${src}) => "${got}", expected "${expected}"`);
 }
+check(DrillAnswer.normalizeJapaneseReadings('4月は、暖かかったですか。') === 'しがつは、暖かかったですか。', 'numeric month orthography normalizes inside a complete answer sentence');
+check(DrillAnswer.normalizeJapaneseReadings('４月は、暖かかったですか。') === 'しがつは、暖かかったですか。', 'full-width numeric month orthography normalizes inside a complete answer sentence');
 // Homonym guards: ambiguous words must NOT be rewritten by JAPANESE_READINGS
 check(DrillAnswer.normalizeJapaneseReadings('入れる') === '入れる', '入れる must not be rewritten to はいれる');
 check(DrillAnswer.normalizeJapaneseReadings('案内になる') === '案内になる', '案内になる must not be rewritten');

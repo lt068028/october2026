@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const browserPath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
-const pages = ['practice0.0', 'practice5.1', 'practice5.2', 'practice7.6', 'practice8.2', 'practice9.6'];
+const pages = ['practice0.0', 'practice5.1', 'practice5.2', 'practice5.3', 'practice7.6', 'practice8.2', 'practice9.6'];
 const styleNames = ['formal', 'informal', 'casual'];
 const variants = {
   'practice0.0': [
@@ -61,19 +61,24 @@ const variants = {
       let pagePolarityRejections = 0;
       const pageStyles = styleNames;
       for (const style of pageStyles) {
-        await page.evaluate(style => {
+        await page.evaluate(({ style, pageName }) => {
           const audit = window.__sttAudit;
           audit.setStyle(style);
           for (const section of audit.sections || []) for (const card of section.cards || []) for (const spec of card) {
             if (spec.yn) audit.choices.set(spec.id, 'yes');
             if (spec.selectDrink) audit.choices.set(spec.id, 'ocha');
-            if (spec.hasSelect) audit.choices.set(`select:${spec.cardId}`, spec.p53 === 'dr7' ? 'atatakai' : spec.p53 === 'dr8' ? 'sugoku' : '');
+            if (spec.hasSelect) {
+              const selected = pageName === 'practice5.3' && spec.p53 === 'dr7'
+                ? spec.correct
+                : spec.p53 === 'dr7' ? 'atatakai' : spec.p53 === 'dr8' ? 'sugoku' : '';
+              audit.choices.set(`select:${spec.cardId}`, selected || '');
+            }
           }
           if (location.pathname.endsWith('practice8.2.html')) for (let i = 0; i < 5; i++) audit.choices.set(`yn-${i}-a`, 'yes');
-        }, style);
+        }, { style, pageName });
         const check = await page.evaluate(({ pageName, style }) => {
           const audit = window.__sttAudit;
-          const sectionCount = pageName === 'practice8.2' ? 4 : audit.sections.length;
+          const sectionCount = pageName === 'practice8.2' ? 4 : pageName === 'practice5.3' ? 1 : audit.sections.length;
           const rows = [];
           for (let si = 0; si < sectionCount; si++) for (const card of audit.rowsFor(si)) for (const row of card) rows.push(row);
           const checks = [];
@@ -183,7 +188,7 @@ const variants = {
 
         const negativeStateChecks = await page.evaluate(pageName => {
           const audit = window.__sttAudit;
-          const sectionCount = pageName === 'practice8.2' ? 4 : audit.sections.length;
+          const sectionCount = pageName === 'practice8.2' ? 4 : pageName === 'practice5.3' ? 1 : audit.sections.length;
           if (pageName === 'practice8.2') for (let i = 0; i < 5; i++) audit.choices.set(`yn-${i}-a`, 'no');
           else for (const section of audit.sections || []) for (const card of section.cards || []) for (const spec of card) if (spec.yn) audit.choices.set(spec.id, 'no');
           const checks = [];
@@ -222,6 +227,41 @@ const variants = {
           assert.ok(oppositePolarity.length > 0, 'practice5.2: selected Y/N states expose opposite-polarity controls');
           assert.deepEqual(oppositePolarity.filter(item => item.result !== 'mismatch'), [], `practice5.2 ${style}: every accepted answer candidate for one polarity is rejected under the opposite selected polarity`);
           pagePolarityRejections += oppositePolarity.length;
+        }
+
+        if (style === 'formal' && pageName === 'practice0.0') {
+          const controls = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const row = audit.rowsFor(6)[0][0];
+            return {
+              id: row.id,
+              monthVariant: audit.evaluateAnswer('4月は、暖かくないです。', row),
+              wrongAdjective: audit.evaluateAnswer('4月は、寒くないです。', row)
+            };
+          });
+          assert.equal(controls.monthVariant, 'accepted', 'practice0.0 p00-dr7-1: numeric month form is accepted');
+          assert.equal(controls.wrongAdjective, 'mismatch', 'practice0.0 p00-dr7-1: wrong adjective remains rejected');
+          pageOrthography += 2;
+        }
+
+        if (style === 'formal' && pageName === 'practice5.3') {
+          const controls = await page.evaluate(() => {
+            const audit = window.__sttAudit;
+            const rows = new Map(audit.rowsFor(0).flat().map(row => [row.id, row]));
+            return [
+              ['p53-d1-1', '4月は、寒いです。', '4月は、涼しいです。'],
+              ['p53-d1-2', '4月は、暖かくないです。', '4月は、暑くないです。']
+            ].map(([id, accepted, rejected]) => ({
+              id,
+              accepted: audit.evaluateAnswer(accepted, rows.get(id)),
+              rejected: audit.evaluateAnswer(rejected, rows.get(id))
+            }));
+          });
+          for (const item of controls) {
+            assert.equal(item.accepted, 'accepted', `practice5.3 ${item.id}: numeric month form is accepted`);
+            assert.equal(item.rejected, 'mismatch', `practice5.3 ${item.id}: wrong adjective remains rejected`);
+          }
+          pageOrthography += controls.length * 2;
         }
 
         if (pageName === 'practice5.2' && style === 'formal') {
