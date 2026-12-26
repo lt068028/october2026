@@ -501,109 +501,119 @@ const P53_TRANSLATIONS=(()=>{
 
  // Drill 3: 5 cards x (Q 2 tenses + A1 2 tenses + A2 2 tenses) = 30
  const d3Cards=[
-  ['p53-d3-1',{en:'room',de:'Zimmer',it:'stanza',fr:'chambre',es:'habitación'},'kurai','kuroi'],
-  ['p53-d3-2',{en:'bicycle',de:'Fahrrad',it:'bicicletta',fr:'vélo',es:'bicicleta'},'kuroi','karui'],
-  ['p53-d3-3',{en:'teacher',de:'Lehrer',it:'insegnante',fr:'professeur',es:'profesor'},'kirei','kirai'],
-  ['p53-d3-4',{en:'song',de:'Lied',it:'canzone',fr:'chanson',es:'canción'},'kurai','kirai'],
-  ['p53-d3-5',{en:'dog',de:'Hund',it:'cane',fr:'chien',es:'perro'},'kawaii','kowai']
+  ['p53-d3-1',
+   {en:'room',de:{art:'ein',n:'Zimmer',g:'n'},it:{art:'una',n:'stanza',g:'f'},fr:{art:'une',n:'chambre',g:'f'},es:{art:'una',n:'habitación',g:'f'}},
+   'kurai','kuroi'],
+  ['p53-d3-2',
+   {en:'bicycle',de:{art:'ein',n:'Fahrrad',g:'n'},it:{art:'una',n:'bicicletta',g:'f'},fr:{art:'un',n:'vélo',g:'m'},es:{art:'una',n:'bicicleta',g:'f'}},
+   'kuroi','karui'],
+  ['p53-d3-3',
+   {en:'teacher',de:{art:'ein',n:'Lehrer',g:'m'},it:{art:'un',n:'insegnante',g:'m'},fr:{art:'un',n:'professeur',g:'m'},es:{art:'un',n:'profesor',g:'m'}},
+   'kirei','kirai'],
+  ['p53-d3-4',
+   {en:'song',de:{art:'ein',n:'Lied',g:'n'},it:{art:'una',n:'canzone',g:'f'},fr:{art:'une',n:'chanson',g:'f'},es:{art:'una',n:'canción',g:'f'}},
+   'kurai','kirai'],
+  ['p53-d3-5',
+   {en:'dog',de:{art:'ein',n:'Hund',g:'m'},it:{art:'un',n:'cane',g:'m'},fr:{art:'un',n:'chien',g:'m'},es:{art:'un',n:'perro',g:'m'}},
+   'kawaii','kowai']
  ];
  const d3Adjs={
-  kurai:{en:'dark',de:'dunkel',it:'buio/cupo',fr:'sombre',es:'oscuro'},
-  kuroi:{en:'black',de:'schwarz',it:'nero',fr:'noir',es:'negro'},
-  karui:{en:'light',de:'leicht',it:'leggero',fr:'léger',es:'ligero'},
-  kirei:{en:'pretty/neat',de:'hübsch',it:'bello',fr:'joli',es:'bonito'},
-  kirai:{en:'disliked',de:'unbeliebt',it:'antipatico',fr:'détesté',es:'antipático'},
-  kawaii:{en:'cute',de:'süß',it:'carino',fr:'mignon',es:'lindo'},
-  kowai:{en:'scary',de:'gruselig',it:'spaventoso',fr:'effrayant',es:'aterrador'}
+  kurai:{en:'dark',de:{m:'dunkler',n:'dunkles'},it:{m:'buio',f:'buia'},fr:{m:'sombre',f:'sombre'},es:{m:'oscuro',f:'oscura'}},
+  kuroi:{en:'black',de:{m:'schwarzer',n:'schwarzes'},it:{m:'nero',f:'nera'},fr:{m:'noir',f:'noire'},es:{m:'negro',f:'negra'}},
+  karui:{en:'light',de:{m:'leichter',n:'leichtes'},it:{m:'leggero',f:'leggera'},fr:{m:'léger',f:'légère'},es:{m:'ligero',f:'ligera'}},
+  kirei:{en:'pretty/neat',de:{m:'hübscher',n:'hübsches'},it:{m:'bello',f:'bella'},fr:{m:'joli',f:'jolie'},es:{m:'bonito',f:'bonita'}},
+  kirai:{en:'disliked',de:{m:'unbeliebter',n:'unbeliebtes'},it:{m:'antipatico',f:'antipatica'},fr:{m:'détesté',f:'détestée'},es:{m:'antipático',f:'antipática'}},
+  kawaii:{en:'cute',de:{m:'süßer',n:'süßes'},it:{m:'carino',f:'carina'},fr:{m:'mignon',f:'mignonne'},es:{m:'lindo',f:'linda'}},
+  kowai:{en:'scary',de:{m:'gruseliger',n:'gruseliges'},it:{m:'spaventoso',f:'spaventosa'},fr:{m:'effrayant',f:'effrayante'},es:{m:'aterrador',f:'aterradora'}}
  };
  for(const [cid,noun,a1,a2] of d3Cards){
   T[`${cid}-q:present`]={
    en:`What kind of ${noun.en} is that?`,
-   de:`Was für ein ${noun.de} ist das?`,
-   it:`Che tipo di ${noun.it} è quello?`,
-   fr:`Quel genre de ${noun.fr} est-ce ?`,
-   es:`¿Qué tipo de ${noun.es} es ese?`
+   de:`Was für ${noun.de.art} ${noun.de.n} ist das?`,
+   it:`Che tipo di ${noun.it.n} è quello?`,
+   fr:`Quel genre de ${noun.fr.n} est-ce ?`,
+   es:`¿Qué tipo de ${noun.es.n} es ese?`
   };
   T[`${cid}-q:past`]={
    en:`What kind of ${noun.en} was that?`,
-   de:`Was für ein ${noun.de} war das?`,
-   it:`Che tipo di ${noun.it} era quello?`,
-   fr:`Quel genre de ${noun.fr} était-ce ?`,
-   es:`¿Qué tipo de ${noun.es} era ese?`
+   de:`Was für ${noun.de.art} ${noun.de.n} war das?`,
+   it:`Che tipo di ${noun.it.n} era quello?`,
+   fr:`Quel genre de ${noun.fr.n} était-ce ?`,
+   es:`¿Qué tipo de ${noun.es.n} era ese?`
   };
   for(const [suffix,adjId] of [['a1',a1],['a2',a2]]){
    const a=d3Adjs[adjId];
    T[`${cid}-${suffix}:${adjId}:present`]={
     en:`It is a ${a.en} ${noun.en}.`,
-    de:`Es ist ein ${a.de}es ${noun.de}.`,
-    it:`È un ${noun.it} ${a.it}.`,
-    fr:`C’est un ${noun.fr} ${a.fr}.`,
-    es:`Es un ${noun.es} ${a.es}.`
+    de:`Es ist ${noun.de.art} ${a.de[noun.de.g]} ${noun.de.n}.`,
+    it:`È ${noun.it.art} ${noun.it.n} ${a.it[noun.it.g]}.`,
+    fr:`C’est ${noun.fr.art} ${noun.fr.n} ${a.fr[noun.fr.g]}.`,
+    es:`Es ${noun.es.art} ${noun.es.n} ${a.es[noun.es.g]}.`
    };
    T[`${cid}-${suffix}:${adjId}:past`]={
     en:`It was a ${a.en} ${noun.en}.`,
-    de:`Es war ein ${a.de}es ${noun.de}.`,
-    it:`Era un ${noun.it} ${a.it}.`,
-    fr:`C’était un ${noun.fr} ${a.fr}.`,
-    es:`Era un ${noun.es} ${a.es}.`
+    de:`Es war ${noun.de.art} ${a.de[noun.de.g]} ${noun.de.n}.`,
+    it:`Era ${noun.it.art} ${noun.it.n} ${a.it[noun.it.g]}.`,
+    fr:`C’était ${noun.fr.art} ${noun.fr.n} ${a.fr[noun.fr.g]}.`,
+    es:`Era ${noun.es.art} ${noun.es.n} ${a.es[noun.es.g]}.`
    };
   }
  }
 
  // Drill 4: 9 cards x (Q 2 + Yes 2 + No 2) = 54
  const d4Cards=[
-  ['p53-d4-1',{en:'problem',de:'Problem',it:'problema',fr:'problème',es:'problema'},{en:'easy',de:'einfach',it:'facile',fr:'facile',es:'fácil'},{en:'difficult',de:'schwierig',it:'difficile',fr:'difficile',es:'difícil'}],
-  ['p53-d4-2',{en:'library',de:'Bibliothek',it:'biblioteca',fr:'bibliothèque',es:'biblioteca'},{en:'quiet',de:'ruhig',it:'silenziosa',fr:'calme',es:'tranquila'},{en:'noisy',de:'laut',it:'rumorosa',fr:'bruyante',es:'ruidosa'}],
-  ['p53-d4-3',{en:'weekend',de:'Wochenende',it:'fine settimana',fr:'week-end',es:'fin de semana'},{en:'free',de:'frei',it:'libero',fr:'libre',es:'libre'},{en:'busy',de:'beschäftigt',it:'impegnato',fr:'occupé',es:'ocupado'}],
-  ['p53-d4-4',{en:'channel',de:'Kanal',it:'canale',fr:'chaîne',es:'canal'},{en:'famous',de:'bekannt',it:'famoso',fr:'célèbre',es:'famoso'},{en:'unknown',de:'unbekannt',it:'sconosciuto',fr:'inconnu',es:'desconocido'}],
-  ['p53-d4-5',{en:'idea',de:'Idee',it:'idea',fr:'idée',es:'idea'},{en:'bad',de:'schlecht',it:'cattiva',fr:'mauvaise',es:'mala'},{en:'okay',de:'in Ordnung',it:'buona',fr:'bonne',es:'buena'}],
-  ['p53-d4-6',{en:'younger brother',de:'jüngerer Bruder',it:'fratello minore',fr:'petit frère',es:'hermano menor'},{en:'stylish',de:'stilvoll',it:'elegante',fr:'élégant',es:'elegante'},{en:'uncool',de:'uncool',it:'fuori moda',fr:'ringard',es:'pasado de moda'}],
-  ['p53-d4-7',{en:'bus',de:'Bus',it:'autobus',fr:'bus',es:'autobús'},{en:'convenient',de:'praktisch',it:'comodo',fr:'pratique',es:'cómodo'},{en:'inconvenient',de:'unpraktisch',it:'scomodo',fr:'peu pratique',es:'incómodo'}],
-  ['p53-d4-8',{en:'pizza',de:'Pizza',it:'pizza',fr:'pizza',es:'pizza'},{en:'disliked',de:'unbeliebt',it:'sgradita',fr:'détestée',es:'desagradable'},{en:'good',de:'gut',it:'buona',fr:'bonne',es:'buena'}],
-  ['p53-d4-9',{en:'housework',de:'Hausarbeit',it:'lavori domestici',fr:'tâches ménagères',es:'tareas del hogar'},{en:'hard',de:'anstrengend',it:'faticoso',fr:'fatigant',es:'duro'},{en:'easy',de:'leicht',it:'facile',fr:'facile',es:'fácil'}]
+  ['p53-d4-1',{en:'the problem',de:'das Problem',it:'Il problema',fr:'Le problème',es:'el problema'},{en:'easy',de:'einfach',it:'facile',fr:'facile',es:'fácil'},{en:'difficult',de:'schwierig',it:'difficile',fr:'difficile',es:'difícil'},false],
+  ['p53-d4-2',{en:'the library',de:'die Bibliothek',it:'La biblioteca',fr:'La bibliothèque',es:'la biblioteca'},{en:'quiet',de:'ruhig',it:'silenziosa',fr:'calme',es:'tranquila'},{en:'noisy',de:'laut',it:'rumorosa',fr:'bruyante',es:'ruidosa'},false],
+  ['p53-d4-3',{en:'the weekend',de:'das Wochenende',it:'Il fine settimana',fr:'Le week-end',es:'el fin de semana'},{en:'free',de:'frei',it:'libero',fr:'libre',es:'libre'},{en:'busy',de:'beschäftigt',it:'impegnato',fr:'occupé',es:'ocupado'},false],
+  ['p53-d4-4',{en:'the channel',de:'der Kanal',it:'Il canale',fr:'La chaîne',es:'el canal'},{en:'famous',de:'bekannt',it:'famoso',fr:'célèbre',es:'famoso'},{en:'unknown',de:'unbekannt',it:'sconosciuto',fr:'inconnu',es:'desconocido'},false],
+  ['p53-d4-5',{en:'the idea',de:'die Idee',it:'L’idea',fr:'L’idée',es:'la idea'},{en:'bad',de:'schlecht',it:'cattiva',fr:'mauvaise',es:'mala'},{en:'okay',de:'in Ordnung',it:'buona',fr:'bonne',es:'buena'},false],
+  ['p53-d4-6',{en:'my younger brother',de:'mein jüngerer Bruder',it:'Mio fratello minore',fr:'Mon petit frère',es:'mi hermano menor'},{en:'stylish',de:'stilvoll',it:'elegante',fr:'élégant',es:'elegante'},{en:'uncool',de:'uncool',it:'fuori moda',fr:'ringard',es:'pasado de moda'},false],
+  ['p53-d4-7',{en:'the bus',de:'der Bus',it:'L’autobus',fr:'Le bus',es:'el autobús'},{en:'convenient',de:'praktisch',it:'comodo',fr:'pratique',es:'cómodo'},{en:'inconvenient',de:'unpraktisch',it:'scomodo',fr:'peu pratique',es:'incómodo'},false],
+  ['p53-d4-8',{en:'the pizza',de:'die Pizza',it:'La pizza',fr:'La pizza',es:'la pizza'},{en:'disliked',de:'unbeliebt',it:'sgradita',fr:'détestée',es:'desagradable'},{en:'good',de:'gut',it:'buona',fr:'bonne',es:'buena'},false],
+  ['p53-d4-9',{en:'the housework',de:'die Hausarbeit',it:'I lavori domestici',fr:'Les tâches ménagères',es:'las tareas del hogar'},{en:'hard',de:'anstrengend',it:'faticosi',fr:'fatigantes',es:'duras'},{en:'easy',de:'leicht',it:'facili',fr:'faciles',es:'fáciles'},true]
  ];
- for(const [cid,noun,a,b] of d4Cards){
+ for(const [cid,noun,a,b,pl] of d4Cards){
   T[`${cid}-q:present`]={
-   en:`Is the ${noun.en} ${a.en}, or is it ${b.en}?`,
+   en:`Is ${noun.en} ${a.en}, or is it ${b.en}?`,
    de:`Ist ${noun.de} ${a.de} oder ${b.de}?`,
-   it:`${noun.it} è ${a.it} o ${b.it}?`,
-   fr:`${noun.fr} est ${a.fr} ou ${b.fr} ?`,
-   es:`¿${noun.es} es ${a.es} o ${b.es}?`
+   it:`${noun.it} ${pl?'sono':'è'} ${a.it} o ${b.it}?`,
+   fr:`${noun.fr} ${pl?'sont':'est'} ${a.fr} ou ${b.fr} ?`,
+   es:`¿${noun.es.charAt(0).toUpperCase()+noun.es.slice(1)} ${pl?'son':'es'} ${a.es} o ${b.es}?`
   };
   T[`${cid}-q:past`]={
-   en:`Was the ${noun.en} ${a.en}, or was it ${b.en}?`,
+   en:`Was ${noun.en} ${a.en}, or was it ${b.en}?`,
    de:`War ${noun.de} ${a.de} oder ${b.de}?`,
-   it:`${noun.it} era ${a.it} o ${b.it}?`,
-   fr:`${noun.fr} était ${a.fr} ou ${b.fr} ?`,
-   es:`¿${noun.es} era ${a.es} o ${b.es}?`
+   it:`${noun.it} ${pl?'erano':'era'} ${a.it} o ${b.it}?`,
+   fr:`${noun.fr} ${pl?'étaient':'était'} ${a.fr} ou ${b.fr} ?`,
+   es:`¿${noun.es.charAt(0).toUpperCase()+noun.es.slice(1)} ${pl?'eran':'era'} ${a.es} o ${b.es}?`
   };
   T[`${cid}-a:present:yes`]={
    en:`It is ${a.en}. It is not ${b.en}.`,
    de:`Es ist ${a.de}. Es ist nicht ${b.de}.`,
-   it:`È ${a.it}. Non è ${b.it}.`,
-   fr:`C’est ${a.fr}. Ce n’est pas ${b.fr}.`,
-   es:`Es ${a.es}. No es ${b.es}.`
+   it:`${pl?'Sono':'È'} ${a.it}. ${pl?'Non sono':'Non è'} ${b.it}.`,
+   fr:`${pl?'Elles sont':'C’est'} ${a.fr}. ${pl?'Elles ne sont pas':'Ce n’est pas'} ${b.fr}.`,
+   es:`${pl?'Son':'Es'} ${a.es}. ${pl?'No son':'No es'} ${b.es}.`
   };
   T[`${cid}-a:past:yes`]={
    en:`It was ${a.en}. It was not ${b.en}.`,
    de:`Es war ${a.de}. Es war nicht ${b.de}.`,
-   it:`Era ${a.it}. Non era ${b.it}.`,
-   fr:`C’était ${a.fr}. Ce n’était pas ${b.fr}.`,
-   es:`Era ${a.es}. No era ${b.es}.`
+   it:`${pl?'Erano':'Era'} ${a.it}. ${pl?'Non erano':'Non era'} ${b.it}.`,
+   fr:`${pl?'Elles étaient':'C’était'} ${a.fr}. ${pl?'Elles n’étaient pas':'Ce n’était pas'} ${b.fr}.`,
+   es:`${pl?'Eran':'Era'} ${a.es}. ${pl?'No eran':'No era'} ${b.es}.`
   };
   T[`${cid}-a:present:no`]={
    en:`It is not ${a.en}. It is ${b.en}.`,
    de:`Es ist nicht ${a.de}. Es ist ${b.de}.`,
-   it:`Non è ${a.it}. È ${b.it}.`,
-   fr:`Ce n’est pas ${a.fr}. C’est ${b.fr}.`,
-   es:`No es ${a.es}. Es ${b.es}.`
+   it:`${pl?'Non sono':'Non è'} ${a.it}. ${pl?'Sono':'È'} ${b.it}.`,
+   fr:`${pl?'Elles ne sont pas':'Ce n’est pas'} ${a.fr}. ${pl?'Elles sont':'C’est'} ${b.fr}.`,
+   es:`${pl?'No son':'No es'} ${a.es}. ${pl?'Son':'Es'} ${b.es}.`
   };
   T[`${cid}-a:past:no`]={
    en:`It was not ${a.en}. It was ${b.en}.`,
    de:`Es war nicht ${a.de}. Es war ${b.de}.`,
-   it:`Non era ${a.it}. Era ${b.it}.`,
-   fr:`Ce n’était pas ${a.fr}. C’était ${b.fr}.`,
-   es:`No era ${a.es}. Era ${b.es}.`
+   it:`${pl?'Non erano':'Non era'} ${a.it}. ${pl?'Erano':'Era'} ${b.it}.`,
+   fr:`${pl?'Elles n’étaient pas':'Ce n’était pas'} ${a.fr}. ${pl?'Elles étaient':'C’était'} ${b.fr}.`,
+   es:`${pl?'No eran':'No era'} ${a.es}. ${pl?'Eran':'Era'} ${b.es}.`
   };
  }
  return T;
