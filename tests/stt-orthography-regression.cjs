@@ -247,21 +247,41 @@ const variants = {
         if (style === 'formal' && pageName === 'practice5.3') {
           const controls = await page.evaluate(() => {
             const audit = window.__sttAudit;
-            const rows = new Map(audit.rowsFor(0).flat().map(row => [row.id, row]));
-            return [
-              ['p53-d1-1', '4月は、寒いです。', '4月は、涼しいです。'],
-              ['p53-d1-2', '4月は、暖かくないです。', '4月は、暑くないです。']
-            ].map(([id, accepted, rejected]) => ({
-              id,
-              accepted: audit.evaluateAnswer(accepted, rows.get(id)),
-              rejected: audit.evaluateAnswer(rejected, rows.get(id))
+            const cases = [
+              ['p53-d1-1','samui','四月は、寒いです。','四月は、寒かったです。','4月は、涼しいです。','4月は、涼しかったです。'],
+              ['p53-d1-2','atatakai','四月は、暖かくないです。','四月は、暖かくなかったです。','4月は、暑くないです。','4月は、暑くなかったです。'],
+              ['p53-d1-3','atsui','九月は、暑いです。','九月は、暑かったです。','9月は、暖かいです。','9月は、暖かかったです。'],
+              ['p53-d1-4','suzushii','九月は、涼しくないです。','九月は、涼しくなかったです。','9月は、寒くないです。','9月は、寒くなかったです。'],
+              ['p53-d1-5','samui','今日は、寒いです。','今日は、寒かったです。','今日は、冷たいです。','今日は、冷たかったです。'],
+              ['p53-d1-6','tsumetai','おにいさんは、冷たい人です。','おにいさんは、冷たい人でした。','おにいさんは、寒い人です。','おにいさんは、寒い人でした。'],
+              ['p53-d1-7','tsumetai','このお茶は、冷たいです。','このお茶は、冷たかったです。','このお茶は、寒いです。','このお茶は、寒かったです。'],
+              ['p53-d1-8','tsumetai','このお酒は、冷たいです。','このお酒は、冷たかったです。','このお酒は、涼しいです。','このお酒は、涼しかったです。'],
+              ['p53-d1-9','kakkoii','そのがくせいは、かっこいいです。','そのがくせいは、かっこよかったです。','そのがくせいは、すずしいです。','そのがくせいは、すずしかったです。'],
+              ['p53-d1-10','sono_tokei','そのとけいは、古いです。','そのとけいは、古かったです。','その人は、古いです。','その人は、古かったです。']
+            ];
+            return cases.flatMap(([id, choice, present, past, wrongPresent, wrongPast]) => ['present','past'].map(tense => {
+              audit.choices.set(`select:${id}`, choice);
+              audit.choices.set(`tense:${id}`, tense);
+              const row = audit.rowsFor(0).flat().find(candidate => candidate.id === id);
+              const expectedModel = tense === 'past' ? past : present;
+              return {
+                id, tense,
+                expectedModel,
+                actualModel: row.text,
+                modelMatches: row.text === expectedModel,
+                modelAccepted: audit.evaluateAnswer(row.text,row),
+                kanaAccepted: audit.evaluateAnswer(row.hira,row),
+                rejected: audit.evaluateAnswer(tense === 'past' ? wrongPast : wrongPresent,row)
+              };
             }));
           });
           for (const item of controls) {
-            assert.equal(item.accepted, 'accepted', `practice5.3 ${item.id}: numeric month form is accepted`);
+            assert.equal(item.modelMatches, true, `practice5.3 ${item.id} ${item.tense}: expected ${item.expectedModel}, got ${item.actualModel}`);
+            assert.equal(item.modelAccepted, 'accepted', `practice5.3 ${item.id} ${item.tense}: generated model is accepted`);
+            assert.equal(item.kanaAccepted, 'accepted', `practice5.3 ${item.id} ${item.tense}: generated kana form is accepted`);
             assert.equal(item.rejected, 'mismatch', `practice5.3 ${item.id}: wrong adjective remains rejected`);
           }
-          pageOrthography += controls.length * 2;
+          pageOrthography += controls.length * 4;
         }
 
         if (pageName === 'practice5.2' && style === 'formal') {

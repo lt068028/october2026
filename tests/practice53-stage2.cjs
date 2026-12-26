@@ -9,7 +9,7 @@ const executablePath = process.env.CHROMIUM_PATH && fs.existsSync(process.env.CH
   ? process.env.CHROMIUM_PATH
   : chromium.executablePath();
 const expected = [
-  ['あたたかい', 'あたたかい', 'L10', 'warm'], ['すずしい', 'すずしい', 'L10', 'cool'],
+  ['あたたかい', 'あたたかい', 'L10', 'warm'], ['すずしい', 'すずしい', 'L10', 'cool'], ['つめたい', 'つめたい', 'Beyond L5', 'cold (to the touch)'],
   ['さびしい', 'さびしい', 'L9', 'lonely'], ['まぁまぁ', 'まぁまぁ', 'L11', 'so-so'],
   ['うれしい', 'うれしい', 'L13', 'happy; glad'], ['かなしい', 'かなしい', 'L13', 'sad'],
   ['はずかしい', 'はずかしい', 'L18', 'embarrassed'], ['くろい', 'くろい', 'L9', 'black'],
@@ -29,7 +29,7 @@ const expected = [
   ['いや(な)', 'いや(な)', 'Beyond L5', 'unpleasant']
 ];
 const drillByWord = {
-  'あたたかい': 1, 'すずしい': 1,
+  'あたたかい': 1, 'すずしい': 1, 'つめたい': 1,
   'さびしい': 2, 'まぁまぁ': 2, 'うれしい': 2, 'かなしい': 2, 'はずかしい': 2, 'くるしい': 2, 'くやしい': 2,
   'くろい': 3, 'あかい': 3, 'あかるい': 3, 'くらい': 3, 'かるい': 3, 'え': 3, 'きょく': 3, 'かわいい': 3,
   'べんり(な)': 4, 'だめ(な)': 4, 'ゆうめい(な)': 4, 'ふべん(な)': 4, 'うるさい': 4, 'らく(な)': 4, 'かじ': 4, 'かんたん(な)': 4,
@@ -66,7 +66,7 @@ const server = http.createServer((request, response) => {
       const [, drill, lesson] = li.textContent.match(/【Drill (\d+)・([^】]+)】/) || [];
       return [code.dataset.beyondKanji, code.dataset.beyondHiragana, Number(drill), lesson, li.textContent.split('】')[1].trim()];
     })), expected.map(([kanji, hira, lesson, meaning]) => [kanji, hira, drillByWord[kanji], lesson, meaning]), 'Beyond forms, Drill numbers, lesson labels, and English meanings match the approved P5.3 inventory');
-    assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(34語)', 'word count is derived from the list');
+    assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(35語)', 'word count is derived from the list');
 
     await page.locator('#scriptModeControl [data-value="kanji"]').click();
     assert.deepEqual(await entries.locator('code').evaluateAll(nodes => nodes.map(node => node.textContent)), expected.map(([kanji]) => kanji), 'Kanji mode follows the L5 kanji-controlled display forms');

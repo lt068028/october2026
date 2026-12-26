@@ -42,7 +42,7 @@ const server = http.createServer((request, response) => {
 
     assert.equal(await page.locator('.p81-section').count(), 4, 'four drills');
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll(':scope > .example-box .p81-example-row').length)), [0, 2, 3, 3], 'example row counts');
-    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [4, 6, 5, 9], 'drill card counts (Drill 3 excludes its Example pair)');
+    assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [10, 6, 5, 9], 'drill card counts (Drill 1 has ten items and Drill 3 excludes its Example pair)');
     assert.equal(await page.locator('#speechStyleControl').count(), 0, 'Stage 1 has no unfinished speech-style control');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
@@ -134,10 +134,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('#drill2 .translation-control:not([hidden])').count(), 0, 'translation controls are not exposed before their stage');
     assert.deepEqual(await page.locator('#drill2 > .example-box .tense-badge').evaluateAll(nodes => nodes.map(node => node.textContent.trim())), ['Present', 'Past'], 'Drill 2 example rows have tense badges');
 
-    assert.deepEqual(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.map(node => ({ textAlign: getComputedStyle(node).textAlign, textAlignLast: getComputedStyle(node).textAlignLast }))), [
-      { textAlign: 'left', textAlignLast: 'left' }, { textAlign: 'left', textAlignLast: 'left' },
-      { textAlign: 'left', textAlignLast: 'left' }, { textAlign: 'left', textAlignLast: 'left' }
-    ], 'Drill 1 Select labels and selected values are left-aligned');
+    assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.length === 10 && nodes.every(node => getComputedStyle(node).textAlign === 'left' && getComputedStyle(node).textAlignLast === 'left')), true, 'all ten Drill 1 Select labels and selected values are left-aligned');
     await page.selectOption('#drill1 .p00-p53-select', 'suzushii');
     assert.equal(await page.locator('#drill1 .p00-p53-select').first().evaluate(node => getComputedStyle(node).textAlignLast), 'left', 'Drill 1 selected value remains left-aligned');
     assert.equal(await page.locator('#drill1 .p00-p53-note').isVisible(), true, 'wrong temperature choice shows its explanation');
@@ -186,6 +183,33 @@ const server = http.createServer((request, response) => {
     await page.locator('#drill1 .p00-p53-select').nth(1).selectOption('atatakai');
     await page.locator('#drill1 .p00-tense-btn[data-tense="past"]').nth(1).click();
     assert.equal(await page.evaluate(() => window.practice00State.rowsFor(0)[1][0].text), '四月は、暖かくなかったです。', 'negative choice creates negative model');
+
+    assert.equal(await page.locator('#drill1 .p81-card').count(), 10, 'Drill 1 contains the original four items plus six matching Present/Past items');
+    assert.equal(await page.locator('#drill1 .p00-p53-select').count(), 10, 'all ten Drill 1 items have a Select');
+    assert.equal(await page.locator('#drill1 .p00-tense-btn').count(), 20, 'all ten Drill 1 items have Present/Past controls');
+    const addedDr1 = [
+      { options: ['samui', 'tsumetai'], correct: 'samui', wrong: 'tsumetai', note: "つめたい describes things you touch or drink, not weather or air temperature. Today's weather is cold but not hot, so choose さむい.", present: '今日は、寒いです。', past: '今日は、寒かったです。' },
+      { options: ['samui', 'tsumetai'], correct: 'tsumetai', wrong: 'samui', note: "さむい describes cold weather or air temperature, not a person's personality.", present: 'おにいさんは、冷たい人です。', past: 'おにいさんは、冷たい人でした。' },
+      { options: ['samui', 'tsumetai'], correct: 'tsumetai', wrong: 'samui', note: 'さむい describes cold weather or air temperature, not food or drinks.', present: 'このお茶は、冷たいです。', past: 'このお茶は、冷たかったです。' },
+      { options: ['suzushii', 'tsumetai'], correct: 'tsumetai', wrong: 'suzushii', note: 'すずしい describes pleasant, cool air or weather, not drinks.', present: 'このお酒は、冷たいです。', past: 'このお酒は、冷たかったです。' },
+      { options: ['kakkoii', 'suzushii'], correct: 'kakkoii', wrong: 'suzushii', note: 'すずしい means "cool" in terms of air temperature, not stylish or attractive.', present: 'そのがくせいは、かっこいいです。', past: 'そのがくせいは、かっこよかったです。' },
+      { options: ['sono_hito', 'sono_tokei'], correct: 'sono_tokei', wrong: 'sono_hito', note: 'ふるい means "old" for things or objects, not for people.', present: 'そのとけいは、古いです。', past: 'そのとけいは、古かったです。' }
+    ];
+    for (const [offset, item] of addedDr1.entries()) {
+      const index = offset + 4;
+      const select = page.locator('#drill1 .p00-p53-select').nth(index);
+      assert.deepEqual(await select.locator('option').evaluateAll(nodes => nodes.slice(1).map(node => node.value)), item.options, `Drill 1 item ${index + 1} has the specified Select options`);
+      await select.selectOption(item.wrong);
+      assert.equal((await page.locator('#drill1 .p00-p53-note').nth(index).textContent()).replace(/^NOTE\s*/u, ''), item.note, `Drill 1 item ${index + 1} displays its exact wrong-choice Note`);
+      await select.selectOption(item.correct);
+      assert.equal(await page.locator('#drill1 .p00-p53-note').nth(index).isVisible(), true, `Drill 1 item ${index + 1} retains its Note after selecting the correct choice`);
+      await page.locator('#drill1 .p00-tense-btn[data-tense="present"]').nth(index).click();
+      assert.equal(await page.evaluate(i => window.practice00State.rowsFor(0)[i][0].text, index), item.present, `Drill 1 item ${index + 1} builds its Present model`);
+      await page.locator('#drill1 .p00-tense-btn[data-tense="past"]').nth(index).click();
+      assert.equal(await page.evaluate(i => window.practice00State.rowsFor(0)[i][0].text, index), item.past, `Drill 1 item ${index + 1} builds its Past model`);
+      const judgment = await page.evaluate(i => { const row=window.practice00State.rowsFor(0)[i][0]; return window.practice00State.evaluateAnswer(row.text,row); }, index);
+      assert.equal(judgment, 'accepted', `Drill 1 item ${index + 1} accepts its generated Past model`);
+    }
 
     assert.equal(await page.locator('#drill2 .p00-p53-select').first().locator('option').count(), 7, 'Drill 2 has six adverbs plus placeholder');
     await page.selectOption('#drill2 .p00-p53-select', 'amari');

@@ -17,12 +17,18 @@ expectedKeys.push(
   'p53-ex3-q', 'p53-ex3-a1', 'p53-ex3-a2',
   'p53-ex4-q', 'p53-ex4-y', 'p53-ex4-n'
 );
-// Drill 1: 4 x 2 x 2 = 16
+// Drill 1: 10 x 2 choices x 2 tenses = 40
 const d1Opts = {
   'p53-d1-1': ['samui', 'suzushii'],
   'p53-d1-2': ['atsui', 'atatakai'],
   'p53-d1-3': ['atsui', 'atatakai'],
   'p53-d1-4': ['samui', 'suzushii'],
+  'p53-d1-5': ['samui', 'tsumetai'],
+  'p53-d1-6': ['samui', 'tsumetai'],
+  'p53-d1-7': ['samui', 'tsumetai'],
+  'p53-d1-8': ['suzushii', 'tsumetai'],
+  'p53-d1-9': ['kakkoii', 'suzushii'],
+  'p53-d1-10': ['sono_hito', 'sono_tokei'],
 };
 for (const [id, opts] of Object.entries(d1Opts)) {
   for (const opt of opts) {
@@ -60,7 +66,7 @@ for (let i = 1; i <= 9; i++) {
   );
 }
 
-assert.equal(expectedKeys.length, 180, 'Expected 180 translation keys');
+assert.equal(expectedKeys.length, 204, 'Expected 204 translation keys');
 const langs = ['en', 'de', 'it', 'fr', 'es'];
 for (const key of expectedKeys) {
   assert.ok(P53_TRANSLATIONS[key], `Missing translation key: ${key}`);

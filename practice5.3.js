@@ -155,7 +155,7 @@ W('inu_sanpo','いぬのさんぽ','いぬのさんぽ','inu no sanpo','walking 
 W('suru','する','する','suru','to do');
 W('sanpo_suru','さんぽする','さんぽする','sanpo suru','to take a walk');
 W('shigatsu','四月','しがつ','shigatsu','April');
-W('atsui','あつい','あつい','atsui','hot','あつい');
+W('atsui','暑い','あつい','atsui','hot','あつい');
 W('atatakai','暖かい','あたたかい','atatakai','warm','あたたかい');
 W('sonotoki','その時','そのとき','sono toki','at that time');
 W('sabishii','さびしい','さびしい','sabishii','lonely','さびしい');
@@ -182,6 +182,17 @@ W('karui','軽い','かるい','karui','light','かるい');
 W('kyuu','九月','くがつ','kugatsu','September','九月');
 W('samui','寒い','さむい','samui','cold','さむい');
 W('suzushii','涼しい','すずしい','suzushii','cool','すずしい');
+W('tsumetai','冷たい','つめたい','tsumetai','cold to the touch','つめたい','cold');
+W('oniisan','おにいさん','おにいさん','oniisan','older brother','おにいさん','older brother');
+W('hito','人','ひと','hito','person','人','person');
+W('osake','おさけ','おさけ','osake','sake; alcoholic drink','おさけ','sake');
+W('gakusei','学生','がくせい','gakusei','student','がくせい','student');
+W('furui','古い','ふるい','furui','old (for things)','ふるい','old');
+W('kono_ocha','このおちゃ','このおちゃ','kono ocha','this tea','このおちゃ','this tea');
+W('kono_osake','このおさけ','このおさけ','kono osake','this sake','このおさけ','this sake');
+W('sono_gakusei','その学生','そのがくせい','sono gakusei','that student','そのがくせい','that student');
+W('sono_hito','その人','そのひと','sono hito','that person','その人','that person');
+W('sono_tokei','そのとけい','そのとけい','sono tokei','that watch','そのとけい','that watch');
 W('kirei','きれい','きれい','kirei','pretty; clean','きれい');
 W('kirai','嫌い','きらい','kirai','dislike','きらい');
 W('kyoku','曲','きょく','kyoku','song','きょく');
@@ -463,6 +474,38 @@ const P53_TRANSLATIONS=(()=>{
   }
  }
 
+ // Drill 1: added same-format Present/Past pairs, 6 items x 2 choices x 2 tenses
+ const d1Added={
+  'p53-d1-5':{
+   samui:{present:['Today is cold.','Heute ist es kalt.','Oggi fa freddo.','Aujourd’hui, il fait froid.','Hoy hace frío.'],past:['Today was cold.','Heute war es kalt.','Oggi faceva freddo.','Aujourd’hui, il faisait froid.','Hoy hacía frío.']},
+   tsumetai:{present:['Today is cold to the touch.','Heute ist es kalt.','Oggi è freddo.','Aujourd’hui, c’est froid.','Hoy está frío.'],past:['Today was cold to the touch.','Heute war es kalt.','Oggi era freddo.','Aujourd’hui, c’était froid.','Ayer estaba frío.']}
+  },
+  'p53-d1-6':{
+   samui:{present:['Your older brother is a cold person.','Dein älterer Bruder ist ein kalter Mensch.','Tuo fratello maggiore è una persona fredda.','Ton grand frère est une personne froide.','Tu hermano mayor es una persona fría.'],past:['Your older brother was a cold person.','Dein älterer Bruder war ein kalter Mensch.','Tuo fratello maggiore era una persona fredda.','Ton grand frère était une personne froide.','Tu hermano mayor era una persona fría.']},
+   tsumetai:{present:['Your older brother is a cold person.','Dein älterer Bruder ist ein kalter Mensch.','Tuo fratello maggiore è una persona fredda.','Ton grand frère est une personne froide.','Tu hermano mayor es una persona fría.'],past:['Your older brother was a cold person.','Dein älterer Bruder war ein kalter Mensch.','Tuo fratello maggiore era una persona fredda.','Ton grand frère était une personne froide.','Tu hermano mayor era una persona fría.']}
+  },
+  'p53-d1-7':{
+   samui:{present:['This tea is cold.','Dieser Tee ist kalt.','Questo tè è freddo.','Ce thé est froid.','Este té está frío.'],past:['This tea was cold.','Dieser Tee war kalt.','Questo tè era freddo.','Ce thé était froid.','Este té estaba frío.']},
+   tsumetai:{present:['This tea is cold.','Dieser Tee ist kalt.','Questo tè è freddo.','Ce thé est froid.','Este té está frío.'],past:['This tea was cold.','Dieser Tee war kalt.','Questo tè era freddo.','Ce thé était froid.','Este té estaba frío.']}
+  },
+  'p53-d1-8':{
+   suzushii:{present:['This sake is cool.','Dieser Sake ist kühl.','Questo sake è fresco.','Ce saké est frais.','Este sake está fresco.'],past:['This sake was cool.','Dieser Sake war kühl.','Questo sake era fresco.','Ce saké était frais.','Este sake estaba fresco.']},
+   tsumetai:{present:['This sake is cold.','Dieser Sake ist kalt.','Questo sake è freddo.','Ce saké est froid.','Este sake está frío.'],past:['This sake was cold.','Dieser Sake war kalt.','Questo sake era freddo.','Ce saké était froid.','Este sake estaba frío.']}
+  },
+  'p53-d1-9':{
+   kakkoii:{present:['That student is cool.','Dieser Student ist cool.','Quello studente è figo.','Cet étudiant est cool.','Ese estudiante es genial.'],past:['That student was cool.','Dieser Student war cool.','Quello studente era figo.','Cet étudiant était cool.','Ese estudiante era genial.']},
+   suzushii:{present:['That student is cool in temperature.','Dieser Student ist kühl.','Quello studente è fresco.','Cet étudiant est frais.','Ese estudiante está fresco.'],past:['That student was cool in temperature.','Dieser Student war kühl.','Quello studente era fresco.','Cet étudiant était frais.','Ese estudiante estaba fresco.']}
+  },
+  'p53-d1-10':{
+   sono_hito:{present:['That person is old.','Diese Person ist alt.','Quella persona è vecchia.','Cette personne est vieille.','Esa persona es vieja.'],past:['That person was old.','Diese Person war alt.','Quella persona era vecchia.','Cette personne était vieille.','Esa persona era vieja.']},
+   sono_tokei:{present:['That watch is old.','Diese Uhr ist alt.','Quell’orologio è vecchio.','Cette montre est vieille.','Ese reloj es viejo.'],past:['That watch was old.','Diese Uhr war alt.','Quell’orologio era vecchio.','Cette montre était vieille.','Ese reloj era viejo.']}
+  }
+ };
+ const d1Languages=['en','de','it','fr','es'];
+ for(const [id,options] of Object.entries(d1Added))for(const [choice,forms] of Object.entries(options))for(const tense of ['present','past']){
+  T[`${id}:${tense}:${choice}`]=Object.fromEntries(d1Languages.map((language,index)=>[language,forms[tense][index]]));
+ }
+
  // Drill 2: 6 items x 6 adverbs x 2 tenses = 72
  const d2Adjs=[
   ['p53-d2-1',{en:'fun',de:'schön',it:'divertente',fr:'amusant',es:'divertido'}],
@@ -625,7 +668,13 @@ const sections=[
   [{id:'p53-d1-1',cardId:'p53-d1-1',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['samui','suzushii'],correct:'samui',polarity:'positive',invalidNotes:{suzushii:'すずしい describes a relative temperature and is used in contrast to あつい. April can be cold but not hot, so choose さむい.'}}],
   [{id:'p53-d1-2',cardId:'p53-d1-2',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['atsui','atatakai'],correct:'atatakai',polarity:'negative',invalidNotes:{atsui:'あつい describes an absolute temperature. April is warm but not hot, so use あたたかい in contrast to さむい.'}}],
   [{id:'p53-d1-3',cardId:'p53-d1-3',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['atsui','atatakai'],correct:'atsui',polarity:'positive',invalidNotes:{atatakai:'あたたかい describes a relative temperature and is used in contrast to さむい. September is hot but not merely warm, so choose あつい.'}}],
-  [{id:'p53-d1-4',cardId:'p53-d1-4',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['samui','suzushii'],correct:'suzushii',polarity:'negative',invalidNotes:{samui:'さむい describes an absolute temperature. September is cool but not cold, so use すずしい in contrast to あつい.'}}]
+  [{id:'p53-d1-4',cardId:'p53-d1-4',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyuu'],prompt:'九月',options:['samui','suzushii'],correct:'suzushii',polarity:'negative',invalidNotes:{samui:'さむい describes an absolute temperature. September is cool but not cold, so use すずしい in contrast to あつい.'}}],
+  [{id:'p53-d1-5',cardId:'p53-d1-5',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kyou'],prompt:'今日',options:['samui','tsumetai'],correct:'samui',polarity:'positive',invalidNotes:{tsumetai:'つめたい describes things you touch or drink, not weather or air temperature. Today\'s weather is cold but not hot, so choose さむい.'}}],
+  [{id:'p53-d1-6',cardId:'p53-d1-6',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['oniisan'],cueSuffixIds:['hito'],prompt:'おにいさん',nounSuffix:'人',options:['samui','tsumetai'],correct:'tsumetai',polarity:'positive',invalidNotes:{samui:'さむい describes cold weather or air temperature, not a person\'s personality.'}}],
+  [{id:'p53-d1-7',cardId:'p53-d1-7',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kono_ocha'],prompt:'このお茶',options:['samui','tsumetai'],correct:'tsumetai',polarity:'positive',invalidNotes:{samui:'さむい describes cold weather or air temperature, not food or drinks.'}}],
+  [{id:'p53-d1-8',cardId:'p53-d1-8',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['kono_osake'],prompt:'このお酒',options:['suzushii','tsumetai'],correct:'tsumetai',polarity:'positive',invalidNotes:{suzushii:'すずしい describes pleasant, cool air or weather, not drinks.'}}],
+  [{id:'p53-d1-9',cardId:'p53-d1-9',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['sono_gakusei'],prompt:'そのがくせい',options:['kakkoii','suzushii'],correct:'kakkoii',polarity:'positive',invalidNotes:{suzushii:'すずしい means "cool" in terms of air temperature, not stylish or attractive.'}}],
+  [{id:'p53-d1-10',cardId:'p53-d1-10',p53:'dr7',hasSelect:true,showTenseSelect:true,selectBeforeCue:true,nounSelect:true,fixedAdjective:'furui',cueIds:['furui'],options:['sono_hito','sono_tokei'],correct:'sono_tokei',polarity:'positive',invalidNotes:{sono_hito:'ふるい means "old" for things or objects, not for people.'}}]
  ]},
  {title:'Drill 2: Feelings (〜しい) with Degree Adverbs',instruction:'Choose a degree adverb and tense. あまり and ぜんぜん use the negative form.',copyFocus:'Degree adverb, polarity and tense',examples:[
   {id:'p53-ex2-1',p53Ex:'dr8-fixed',tense:'present',cueIds:['ima','chotto','sabishii'],model:'今、ちょっとさびしいです。'},
@@ -833,12 +882,20 @@ function p53SelectFor(cardId){return choices.get('select:'+cardId)||'';}
 function buildP53RowContent(r,style=speechStyle){
  const tense=r.tense||'present',past=(tense==='past');
  if(r.p53==='dr7'){
-  const adjective=words[r.selectedChoice]?.kanji||'';
+  const adjective=words[r.nounSelect?r.fixedAdjective:r.selectedChoice]?.kanji||'';
   const stem=adjective.endsWith('い')?adjective.slice(0,-1):adjective;
+  const iiStem=adjective.endsWith('いい')?adjective.slice(0,-2):null;
   const negative=r.polarity==='negative';
-  const core=negative?(past?`${stem}くなかった`:`${stem}くない`):(past?`${stem}かった`:adjective);
+  const core=negative?(past?(iiStem!==null?`${iiStem}よくなかった`:`${stem}くなかった`):(iiStem!==null?`${iiStem}よくない`:`${stem}くない`)):(past?(iiStem!==null?`${iiStem}よかった`:`${stem}かった`):adjective);
+  if(r.nounSuffix){
+   const copula=style==='formal'?(past?'でした':'です'):style==='casual'?(past?'だったよ':'だよ'):(past?'だった':'だ');
+   const phrase=`${adjective}${r.nounSuffix}${copula}`;
+   const text=`${r.prompt}は、${phrase}。`;
+   return {text,question:false,accepted:[text,`${phrase}。`],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
+  }
   const predicate=style==='formal'?`${core}です`:style==='casual'?`${core}よ`:core;
-  const text=`${r.prompt}は、${predicate}。`;
+  const prompt=r.nounSelect?(words[r.selectedChoice]?.kanji||''):r.prompt;
+  const text=`${prompt}は、${predicate}。`;
   return {text,question:false,accepted:[text,`${predicate}。`],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
  }
  if(r.p53==='dr8'){
@@ -2422,7 +2479,14 @@ function render(){
  rowsFor(si).forEach((rows,index)=>{const card=node('div','drill-row p81-card'),table=node('table','recording-table p81-table'),body=node('tbody');table.append(body);
  rows.forEach((r,ri)=>{const key=keyFor(r),tr=node('tr');tr.dataset.row=r.id;if(!ri){const n=node('td','drill-number-cell',(index+1)+'.');n.rowSpan=rows.length;tr.append(n);}const cue=node('td','prompt-label drill-cue-cell'+(r.selectDrink?' p51-drink-cue-cell':''));if(r.kind)cue.append(node('span','example-label-title p81-kind',r.kind));else if(r.kindSpacer){const sp=node('span','example-label-title p81-kind p96-kind-spacer',r.kindSpacer);sp.setAttribute('aria-hidden','true');cue.append(sp);}else if(r.mode==='contrast')cue.append(createQuestionMarker());if(r.selectDrink)addDrinkSelect(cue,r);
  if(r.p53==='dr7'){
-  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);cue.append(w0,document.createTextNode(' / '));addP53Select(cue,r);addP53TenseSelect(cue,r);
+  const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:r.cueIds},true);
+  if(r.selectBeforeCue){addP53Select(cue,r);cue.append(document.createTextNode(' / '),w0);}
+  else {
+   cue.append(w0,document.createTextNode(' / '));
+   addP53Select(cue,r);
+   if(r.cueSuffixIds?.length){const suffix=node('span','p81-cue-words');suffix.innerHTML=cues({cueIds:r.cueSuffixIds},true);cue.append(document.createTextNode(' / '),suffix);}
+  }
+  addP53TenseSelect(cue,r);
  }else if(r.p53==='dr8'){
   const w0=node('span','p81-cue-words');w0.innerHTML=cues({cueIds:[r.cueIds[0]]},true);
   const w1=node('span','p81-cue-words');w1.innerHTML=cues({cueIds:[r.cueIds[1]]},true);
