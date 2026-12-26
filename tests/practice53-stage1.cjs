@@ -68,6 +68,12 @@ const server = http.createServer((request, response) => {
       const select = page.locator('#drill1 .p00-p53-select').first();
       await select.click();
       assert.equal(await select.evaluate(node => getComputedStyle(node, '::picker(select)').display), 'grid', 'Drill 1 opens a styled picker like P0.0 Dr4');
+      assert.equal(await select.evaluate(node => getComputedStyle(node, '::picker(select)').gridTemplateColumns.split(' ').length), 2, 'Drill 1 picker separates Japanese and meaning into two columns like P0.0 Dr4');
+      assert.deepEqual(await select.locator('option[value="samui"]').evaluate(node => {
+        const japanese = node.querySelector('.p00-option-japanese');
+        const meaning = node.querySelector('.p00-option-meaning');
+        return [getComputedStyle(node).display, getComputedStyle(node, '::checkmark').display, getComputedStyle(japanese).gridColumnStart, getComputedStyle(meaning).gridColumnStart];
+      }), ['grid', 'none', '1', '2'], 'Drill 1 choices use the two-column layout without a native checkmark');
       const optionHints = select.locator('option .p00-option-meaning');
       assert.deepEqual(await optionHints.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).visibility)), ['hidden', 'hidden'], 'Opening Select does not expose every meaning through focus-visible');
       const cdp = await page.context().newCDPSession(page);

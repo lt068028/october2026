@@ -261,7 +261,7 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                gap: 0;
+                gap: 8px;
                 width: 100%;
                 min-width: 0;
                 padding: 0;
@@ -272,20 +272,23 @@
                 text-align: left;
                 cursor: pointer;
             }
-            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select selectedcontent,
-            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select .p00-option-label {
-                white-space: nowrap;
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select selectedcontent {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select selectedcontent .p00-option-meaning {
                 display: none;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select::picker(select):popover-open {
                 display: grid;
-                grid-template-columns: max-content;
-                width: max-content;
-                min-width: anchor-size(width);
-                max-width: calc(100vw - 24px);
-                max-height: min(480px, var(--p00-dr7-picker-height, calc(100dvh - 24px)));
+                grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+                box-sizing: border-box;
+                inline-size: max-content;
+                min-inline-size: anchor-size(width);
+                max-inline-size: calc(100vw - 24px);
+                max-block-size: min(480px, var(--p00-dr7-picker-height, calc(100dvh - 24px)));
                 overflow: auto;
                 padding: 4px;
                 border: 1px solid var(--border-color);
@@ -298,17 +301,42 @@
                 justify-self: anchor-center;
             }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select option {
-                display: flex;
-                align-items: center;
-                gap: 0;
+                display: grid;
+                grid-template-columns: subgrid;
+                grid-column: 1 / -1;
+                gap: 2px 6px;
                 padding: 6px;
-                white-space: nowrap;
+                white-space: normal;
+                overflow-wrap: anywhere;
                 color: var(--text-primary);
                 background: var(--bg-main);
                 text-align: left;
             }
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select option::checkmark {
+                display: none;
+            }
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select .p00-option-japanese {
+                grid-column: 1;
+                grid-row: 1;
+                white-space: nowrap;
+            }
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select .p00-option-meaning {
+                grid-column: 2;
+                grid-row: 1;
+                align-self: center;
+                padding-inline-start: 10px;
+                font-size: .8em;
+                font-weight: 400;
+                color: var(--text-secondary);
+                white-space: nowrap;
+                visibility: hidden;
+            }
             body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select option:is(:hover, :focus) {
                 background: var(--bg-panel);
+            }
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select[data-vocab="hover"] option:is(:hover, :focus-visible) .p00-option-meaning,
+            body[data-practice="5.3"] #drill1 .p00-p53-select.p00-base-select[data-vocab="paren"] .p00-option-meaning {
+                visibility: visible;
             }
             body[data-practice="5.3"] .p00-p53-select.p00-base-select::picker(select):popover-open {
                 display: grid;

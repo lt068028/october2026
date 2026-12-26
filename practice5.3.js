@@ -2045,13 +2045,15 @@ function enhanceDr7Selects(){
     const raw=option.textContent.trim();
     if(option.value){
      const id=option.value,w=words[id],negative=raw.endsWith('⊖'),label=raw.replace(/\s*⊖$/,'');
-     const pieces=[node('span','p00-option-label',label)];
-     if(negative)pieces.push(node('span','p00-option-neg','⊖'));
+     const japanese=node('span','p00-option-japanese');
+     japanese.append(node('span','p00-option-label',label));
+     if(negative)japanese.append(node('span','p00-option-neg','⊖'));
+     const pieces=[japanese];
      const hasSelectHint=!select.closest('#drill2');
      if(w&&hasSelectHint&&!englishCues)pieces.push(node('span','p00-option-meaning',w.meaning));
      option.replaceChildren(...pieces);
      option.setAttribute('aria-label',`${label}${negative?' — negative form':''}${w&&hasSelectHint?` — ${w.meaning}`:''}`);
-    }else option.replaceChildren(node('span','p00-option-label',raw));
+    }else option.replaceChildren(node('span','p00-option-japanese',raw));
    }
    select.classList.add('p00-base-select');select.dataset.vocab=englishCues?'off':hintMode;select.value=value;
    select.addEventListener('pointerdown',()=>fitDr7Picker(select));
