@@ -490,11 +490,11 @@ const P53_TRANSLATIONS=(()=>{
     es:`Ahora me siento ${adv.es} ${adj.es}.`
    };
    T[`${id}:past:${advId}`]={
-    en:`Right now, I felt ${adv.en} ${adj.en}.`,
-    de:`Jetzt fühlte ich mich ${adv.de} ${adj.de}.`,
-    it:`Adesso mi sentivo ${adv.it} ${adj.it}.`,
-    fr:`Maintenant, je me sentais ${adv.fr} ${adj.fr}.`,
-    es:`Ahora me sentía ${adv.es} ${adj.es}.`
+    en:`At that time, I felt ${adv.en} ${adj.en}.`,
+    de:`Damals fühlte ich mich ${adv.de} ${adj.de}.`,
+    it:`Allora mi sentivo ${adv.it} ${adj.it}.`,
+    fr:`À ce moment-là, je me sentais ${adv.fr} ${adj.fr}.`,
+    es:`En ese momento me sentía ${adv.es} ${adj.es}.`
    };
   }
  }
@@ -521,7 +521,7 @@ const P53_TRANSLATIONS=(()=>{
   kurai:{en:'dark',de:{m:'dunkler',n:'dunkles'},it:{m:'buio',f:'buia'},fr:{m:'sombre',f:'sombre'},es:{m:'oscuro',f:'oscura'}},
   kuroi:{en:'black',de:{m:'schwarzer',n:'schwarzes'},it:{m:'nero',f:'nera'},fr:{m:'noir',f:'noire'},es:{m:'negro',f:'negra'}},
   karui:{en:'light',de:{m:'leichter',n:'leichtes'},it:{m:'leggero',f:'leggera'},fr:{m:'léger',f:'légère'},es:{m:'ligero',f:'ligera'}},
-  kirei:{en:'pretty/neat',de:{m:'hübscher',n:'hübsches'},it:{m:'bello',f:'bella'},fr:{m:'joli',f:'jolie'},es:{m:'bonito',f:'bonita'}},
+  kirei:{en:'pretty',de:{m:'hübscher',n:'hübsches'},it:{m:'bello',f:'bella'},fr:{m:'joli',f:'jolie'},es:{m:'bonito',f:'bonita'}},
   kirai:{en:'disliked',de:{m:'unbeliebter',n:'unbeliebtes'},it:{m:'antipatico',f:'antipatica'},fr:{m:'détesté',f:'détestée'},es:{m:'antipático',f:'antipática'}},
   kawaii:{en:'cute',de:{m:'süßer',n:'süßes'},it:{m:'carino',f:'carina'},fr:{m:'mignon',f:'mignonne'},es:{m:'lindo',f:'linda'}},
   kowai:{en:'scary',de:{m:'gruseliger',n:'gruseliges'},it:{m:'spaventoso',f:'spaventosa'},fr:{m:'effrayant',f:'effrayante'},es:{m:'aterrador',f:'aterradora'}}
