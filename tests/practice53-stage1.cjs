@@ -48,7 +48,26 @@ const server = http.createServer((request, response) => {
     if (await page.evaluate(() => CSS.supports('appearance', 'base-select') && CSS.supports('selector(::picker(select))'))) {
       assert.equal(await page.locator('.p00-p53-select:open').count(), 0, 'Select pickers are closed on initial display');
       assert.equal(await page.locator('#drill1 .p00-p53-select').evaluateAll(nodes => nodes.every(node => getComputedStyle(node, '::picker(select)').display === 'none')), true, 'Drill 1 picker display is suppressed until opened');
-      assert.equal(await page.locator('.p00-p53-select .p00-option-meaning').first().evaluate(node => getComputedStyle(node).visibility), 'hidden', 'English glosses are not permanently shown in Japanese Select options');
+      assert.equal(await page.locator('.p00-p53-select').first().getAttribute('data-vocab'), 'hover', 'Select choices use hover-only meanings');
+      const hint = page.locator('#drill1 .p00-p53-select option[value="samui"] .p00-option-meaning').first();
+      assert.equal(await hint.textContent(), 'cold', 'Select choice shows meaning without pronunciation');
+      assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'hidden', 'Select meaning is hidden until its choice is hovered');
+      await page.locator('#hintModeControl [data-value="paren"]').click();
+      assert.equal(await page.locator('#drill1 .p00-p53-select').first().getAttribute('data-vocab'), 'hover', 'Always-display vocabulary mode does not expose every Select meaning');
+      assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'hidden', 'Select meaning stays hidden in always-display vocabulary mode');
+      await page.locator('#hintModeControl [data-value="hover"]').click();
+      const select = page.locator('#drill1 .p00-p53-select').first();
+      await select.click();
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      const { root } = await cdp.send('DOM.getDocument');
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '#drill1 .p00-p53-select option[value="samui"]' });
+      await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+      assert.equal(await hint.evaluate(node => getComputedStyle(node).visibility), 'visible', 'Hovered Select choice reveals only its meaning');
+      await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [] });
+      await cdp.detach();
+      await page.keyboard.press('Escape');
     }
 
     await page.locator('#drill2 .p81-example-row').nth(0).waitFor();
