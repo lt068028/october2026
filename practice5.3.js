@@ -684,6 +684,10 @@ function p53ExampleText(spec,style=speechStyle){
 }
 
 const P53_D10_NA_ADJ_IDS=new Set(['kantan','shizuka','hima','yuumei','mumei','dame','daijoubu','oshare','benri','fuben','iya','taihen','raku']);
+function p53CasualSentenceVariants(sentence){
+ const stem=String(sentence||'').replace(/(?:よね|よ|ね)?。$/u,'');
+ return [`${stem}。`,`${stem}よ。`,`${stem}ね。`,`${stem}よね。`];
+}
 
 const sections=[
  {title:'Drill 1: Temperature Adjectives — Absolute and Relative',instruction:'Choose an adjective that fits the season and make a Present or Past sentence.',copyFocus:'Temperature adjectives and tense',cards:[
@@ -914,12 +918,12 @@ function buildP53RowContent(r,style=speechStyle){
    const copula=style==='formal'?(past?'でした':'です'):style==='casual'?(past?'だったよ':'だよ'):(past?'だった':'だ');
    const phrase=`${adjective}${r.nounSuffix}${copula}`;
    const text=`${r.prompt}は、${phrase}。`;
-   return {text,question:false,accepted:[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
+   return {text,question:false,accepted:style==='casual'?p53CasualSentenceVariants(text):[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
   }
   const predicate=style==='formal'?`${core}です`:style==='casual'?`${core}よ`:core;
   const prompt=r.nounSelect?(words[r.selectedChoice]?.kanji||''):r.prompt;
   const text=`${prompt}は、${predicate}。`;
-  return {text,question:false,accepted:[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
+  return {text,question:false,accepted:style==='casual'?p53CasualSentenceVariants(text):[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
  }
  if(r.p53==='dr8'){
   const adv=words[r.selectedChoice]?.kanji||'';
@@ -931,7 +935,9 @@ function buildP53RowContent(r,style=speechStyle){
   const pred=style==='formal'?`${core}です`:style==='casual'?`${core}よ`:core;
   const text=`${time}、${adv}${pred}。`;
   const altPreds=style==='formal'?(isNeg?[`${core}です`,past?'楽しくありませんでした':'楽しくありません']:[`${core}です`]):style==='casual'?[`${core}よ`,core]:[core];
-  const accepted=altPreds.flatMap(p=>[`${time}、${adv}${p}。`,`${adv}${p}。`]);
+  const accepted=style==='casual'
+   ?[...p53CasualSentenceVariants(text),...p53CasualSentenceVariants(`${adv}${core}よ。`)]
+   :altPreds.flatMap(p=>[`${time}、${adv}${p}。`,`${adv}${p}。`]);
   return {text,question:false,accepted,translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
  }
  if(r.p53==='dr9-q-bike'){
@@ -977,21 +983,24 @@ function buildP53RowContent(r,style=speechStyle){
   const attributive=['kirei','kirai'].includes(r.adj)?`${adjective}な`:adjective;
   const predicate=style==='formal'?(past?'でした':'です'):style==='casual'?(past?'だったよ':'だよ'):(past?'だった':'だ');
   const text=`${attributive}${r.noun}${predicate}。`;
-  const forms=style==='formal'?[`${attributive}${r.noun}${past?'でした':'です'}`]:style==='casual'?[`${attributive}${r.noun}${past?'だったよ':'だよ'}`,`${attributive}${r.noun}${past?'だった':'だ'}`]:[`${attributive}${r.noun}${past?'だった':'だ'}`];
-  const accepted=forms.flatMap(form=>[`${form}。`,`それは、${form}。`,`それ、${form}。`]);
+  const forms=style==='formal'?[`${attributive}${r.noun}${past?'でした':'です'}`]:style==='casual'?[`${attributive}${r.noun}${past?'だったよ':'だよ'}`]:[`${attributive}${r.noun}${past?'だった':'だ'}`];
+  const accepted=forms.flatMap(form=>{
+   const sentences=style==='casual'?p53CasualSentenceVariants(`${form}。`):[`${form}。`];
+   return sentences.flatMap(sentence=>[sentence,`それは、${sentence}`,`それ、${sentence}`]);
+  });
   return {text,question:false,accepted,translationKey:`${r.id}:${r.adj}:${tense}`};
  }
  if(r.p53==='dr10-q'){
   const subj=style==='casual'?r.noun:`${r.noun}は`;
   const rawA=past?(r.aPast||r.a):(r.aPresent||r.a),rawB=past?(r.bPast||r.b):(r.bPresent||r.b);
-  const informalQuestionValue=(value,id)=>style==='informal'&&past&&P53_D10_NA_ADJ_IDS.has(id)?value.replace(/でした$/u,'だった'):value;
+  const informalQuestionValue=(value,id)=>(style==='informal'||style==='casual')&&past&&P53_D10_NA_ADJ_IDS.has(id)?value.replace(/でした$/u,'だった'):value;
   const a=informalQuestionValue(rawA,r.aId),b=informalQuestionValue(rawB,r.bId);
   const form=value=>style==='formal'?(value.endsWith('です')||value.endsWith('でした')?value:`${value}です`):value;
   const p1=style==='formal'?`${form(a)}か。`:style==='informal'?`${a}か？`:`${a}？`;
   const p2=style==='formal'?`${form(b)}か。`:style==='informal'?`${b}か？`:`${b}？`;
   const text=`${subj}、${p1}${p2}`;
   const accepted=[text,text.replace(/[。？?]+$/u,''),`${r.noun}、${p1}${p2}`,`${p1}${p2}`];
-  if(style==='informal'){
+  if(style==='informal'||style==='casual'){
    const noKa1=p1.replace(/か(?=？)/u,''),noKa2=p2.replace(/か(?=？)/u,'');
    for(const a of [p1,noKa1])for(const b of [p2,noKa2])accepted.push(`${r.noun}は、${a}${b}`,`${r.noun}、${a}${b}`,`${a}${b}`);
   }
@@ -1001,7 +1010,7 @@ function buildP53RowContent(r,style=speechStyle){
   const isYes=(r.answer==='yes');
   let c1=isYes?(past?(r.aPast||r.a):(r.aPresent||r.a)):(past?(r.aPastNeg||r.aNeg):(r.aPresentNeg||r.aNeg));
   let c2=isYes?(past?(r.bPastNeg||r.bNeg):(r.bPresentNeg||r.bNeg)):(past?(r.bPast||r.b):(r.bPresent||r.b));
-  if(style==='informal'){
+  if(style==='informal'||style==='casual'){
    const inflect=(value,id,positive)=>{
     if(!P53_D10_NA_ADJ_IDS.has(id))return value;
     if(past)return value.replace(/でした$/u,'だった');
@@ -1014,11 +1023,19 @@ function buildP53RowContent(r,style=speechStyle){
   const p1=style==='formal'?formalize(c1):style==='casual'?`${c1}よ`:c1;
   const p2=style==='formal'?formalize(c2):style==='casual'?`${c2}よ`:c2;
   const text=`${p1}。${p2}。`;
-  const leads=isYes?P51_POS_RESPONSE_BY_STYLE[style]:P51_NEG_RESPONSE_BY_STYLE[style];
+  const leads=style==='casual'
+   ?(isYes?['','うん、']:['','ううん、','いや、'])
+   :(isYes?P51_POS_RESPONSE_BY_STYLE[style]:P51_NEG_RESPONSE_BY_STYLE[style]);
   const p1Alts=style==='formal'?[c1]:style==='casual'?[p1,p1.replace(/よ$/,'')]:[p1];
   const p2Alts=style==='formal'?[c2]:style==='casual'?[p2,p2.replace(/よ$/,'')]:[p2];
   const accepted=[];
-  for(const l of leads)for(const a of p1Alts)for(const b of p2Alts)accepted.push(`${l}${a}。${b}。`);
+  if(style==='casual'){
+   const clause1=p53CasualSentenceVariants(`${c1}。`).map(value=>value.slice(0,-1));
+   const clause2=p53CasualSentenceVariants(`${c2}。`).map(value=>value.slice(0,-1));
+   for(const l of leads)for(const a of clause1)for(const b of clause2)accepted.push(`${l}${a}。${b}。`);
+  }else{
+   for(const l of leads)for(const a of p1Alts)for(const b of p2Alts)accepted.push(`${l}${a}。${b}。`);
+  }
   return {text,question:false,accepted,translationKey:`p00-dr10-1-a:${tense}:${r.answer}`};
  }
  return {text:'',question:false,accepted:[],translationKey:r.id};
@@ -2774,7 +2791,7 @@ function init() {
                 'Casual',
                 'Relaxed speech with family and friends.'
             ]
-        ].filter(([value]) => !P53_PAGE || value !== 'casual').forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
+        ].forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
             const frag = document.createDocumentFragment();
             if (window.FluentIcons) {
                 frag.append(window.FluentIcons.create(iconKind, iconSize, 'p82-setting-icon', iconVariant));

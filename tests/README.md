@@ -113,7 +113,7 @@ node tests/relay-zero-gap.cjs
 - **マニフェスト登録状況（全 98 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 24 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 25 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -143,6 +143,9 @@ node tests/relay-zero-gap.cjs
 - **`npm run test:p53-informal`**（P5.3 Informal 段階の回帰確認、手動実行・Push CI対象外）
   - **検証内容**：Informal 切替時の Ex 表示、Drill 1 の選択・時制別全文回答候補、Drill 2 の副詞・肯否・時制、Drill 3 のQ「か」有無と回答文、Drill 4 のY/N・時制・な形容詞活用、およびページエラー。
   - **実行場面**：P5.3 の Informal 表示・TTS・許容回答処理を変更したとき。
+- **`npm run test:p53-casual`**（P5.3 Casual 段階の回帰確認、手動実行・Push CI対象外）
+  - **検証内容**：Casual切替時のEx／Drモデル、疑問文の「？」と「か／よ」不付加、Y/N応答詞、肯定・否定・時制・な形容詞活用、終助詞「よ／ね／よね」の回答候補、およびページエラー。
+  - **実行場面**：P5.3のCasual表示・TTS・許容回答処理を変更したとき。
 - **`npm run test:p53-stage2`**（P5.3 Beyond追加の回帰確認、手動実行・Push CI対象外）
   - **検証内容**：段階0で確定したBeyond L5 Words 34語の一覧を固定期待値として、L5漢字制御表記・Drill番号ラベル・課ラベル・英語意味、Kanji／Hiragana切替、件数表示、開閉、600px / 1000px / 1440pxのLight／Dark横はみ出し、およびページエラー。実装差分に合わせて期待リストを自動変更しない。
   - **実行場面**：P5.3のBeyond語彙一覧・表示切替を変更したとき。

@@ -43,7 +43,7 @@ const server = http.createServer((request, response) => {
     assert.equal(await page.locator('.p81-section').count(), 4, 'four drills');
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll(':scope > .example-box .p81-example-row').length)), [0, 2, 3, 3], 'example row counts');
     assert.deepEqual(await page.locator('.p81-section').evaluateAll(nodes => nodes.map(node => node.querySelectorAll('.p81-card').length)), [10, 6, 5, 9], 'drill card counts (Drill 1 has ten items and Drill 3 excludes its Example pair)');
-    assert.deepEqual(await page.locator('#speechStyleControl button[data-value]').evaluateAll(nodes => nodes.map(node => node.dataset.value)), ['formal', 'informal'], 'P5.3 exposes the completed Formal and Informal stages; Casual remains for its later stage');
+    assert.deepEqual(await page.locator('#speechStyleControl button[data-value]').evaluateAll(nodes => nodes.map(node => node.dataset.value)), ['formal', 'informal', 'casual'], 'P5.3 exposes all three implemented speech styles');
     assert.equal(await page.locator('#drill2 .p81-degree-scale').count(), 1, 'Drill 2 shows the degree intensity guide');
     assert.equal(await page.locator('#drill2 .p81-degree-scale .tooltip-wrap').count() > 0, true, 'Drill 2 degree table retains its vocabulary tooltips');
     assert.equal(await page.locator('.drill-cue-title').innerText(), 'Practice with English cues', 'the global cue panel does not show a placeholder Drill number');
