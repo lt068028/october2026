@@ -49,6 +49,32 @@
         @media (max-width: 600px) {
             .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: auto; }
         }
+        /* P0.0 inline three-stage Mismatch feedback (scoped to P8.4) */
+        body.practice84-page .p00-mismatch-content { display: inline; }
+        body.practice84-page .p00-mismatch-start { display: inline-block; white-space: nowrap; }
+        body.practice84-page .p00-mismatch-start-text { white-space: nowrap; }
+        body.practice84-page .p00-mismatch-start .feedback-retry-fire {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 4px;
+            vertical-align: middle;
+            transform: none;
+            color: var(--status-mismatch-color, #b47732);
+        }
+        body.practice84-page .p00-mismatch-rest { display: inline; overflow-wrap: anywhere; }
+        body.practice84-page .p00-mismatch-error {
+            color: var(--semantic-negative-color, var(--error-text, #be123c));
+            font-weight: 400;
+        }
+        body.practice84-page .p00-mismatch-missing {
+            color: var(--semantic-negative-color, var(--error-text, #be123c));
+            font-weight: 400;
+            text-decoration-line: underline;
+            text-decoration-color: var(--semantic-negative-color, var(--error-text, #be123c));
+            text-decoration-thickness: 1px;
+            text-underline-offset: 2px;
+        }
     </style>
 </head>
 <body class="site-scale practice81-page practice82-page practice84-page" data-practice="8.4">
