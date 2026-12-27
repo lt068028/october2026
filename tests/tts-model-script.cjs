@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
  let count=0;
- for(const name of ['practice1.1','practice1.2','practice2.1','practice2.2','practice2.3','practice7.1','practice7.2','practice7.3','practice8.1','composition1','pronunciation1','pronunciation2']) {
+ for(const name of ['practice1.1','practice1.2','practice2.1','practice2.2','practice2.3','practice7.1','practice7.2','practice7.3','practice8.1','practice8.3','composition1','pronunciation1','pronunciation2']) {
   const p=await browser.newPage();
   await p.addInitScript(()=>{
    window.ttsAudit=[];window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
@@ -22,6 +22,10 @@ const root=path.resolve(__dirname,'..');
    if(f.endsWith('practice8.1.js')) {
     const i=body.lastIndexOf('})();');
     body=body.slice(0,i)+`window.__c9P81={makeRow,action,classifyAnswer};`+body.slice(i);
+   }
+   if(f.endsWith('practice8.3.js')) {
+    const i=body.lastIndexOf('})();');
+    body=body.slice(0,i)+`window.__c9P83={makeRow,classifyAnswer};`+body.slice(i);
    }
    return r.fulfill({body,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});
   });
@@ -171,6 +175,37 @@ const root=path.resolve(__dirname,'..');
      assert.equal(judged.withoutKaAccepted,false,'practice8.1 Formal: answer without required か rejected');count++;
     } else {
      assert.equal(judged.withKaAccepted,false,'practice8.1 Casual: terminal か answer rejected');count++;
+    }
+   }
+  }
+  if(name==='practice8.3') {
+   const styleQuestions={formal:'ますか。',informal:'か？',casual:'？'};
+   for(const style of ['formal','informal','casual']) {
+    await p.click(`#speechStyleControl [data-value="${style}"]`);
+    const captured=await p.evaluate(()=>{
+     const row=[...document.querySelectorAll('.p81-example-row')].find(item=>item.querySelector('.p81-kind .conversation-role-circle[aria-label="Question"]'));
+     if(!row)throw Error('P8.3 example question row unavailable');
+     row.querySelector('button')?.click();
+     return {text:ttsAudit.at(-1)?.text,visible:row.querySelector('.p81-model')?.textContent};
+    });
+    assert.ok(captured.text,`practice8.3 ${style}: question TTS captured`);count++;
+    assert.ok(captured.text.endsWith(styleQuestions[style]),`practice8.3 ${style}: question TTS uses the expected ending (${captured.text})`);count++;
+    assert.equal(captured.visible,captured.text,`practice8.3 ${style}: displayed question matches TTS text`);count++;
+    const judged=await p.evaluate(({style,text})=>{
+     const row=__c9P83.makeRow('c9-p83-question',{text:'だれが、教えますか。'},{kind:'Q',question:true});
+     const judge=value=>__c9P83.classifyAnswer(value,row)?.judgment;
+     const withoutKa=text.replace(/か(?=[？?。]?$)/u,'');
+     const withKa=style==='casual'?text.replace(/[？?。]$/u,'か？'):null;
+     return {question:row.question,model:judge(text),withoutKaAccepted:judge(withoutKa)==='accepted',withKaAccepted:withKa?judge(withKa)==='accepted':null};
+    },{style,text:captured.text});
+    assert.equal(judged.question,true,`practice8.3 ${style}: question metadata is explicit`);count++;
+    assert.equal(judged.model,'accepted',`practice8.3 ${style}: model answer accepted`);count++;
+    if(style==='informal') {
+     assert.equal(judged.withoutKaAccepted,true,'practice8.3 Informal: answer without terminal か accepted');count++;
+    } else if(style==='formal') {
+     assert.equal(judged.withoutKaAccepted,false,'practice8.3 Formal: answer without required か rejected');count++;
+    } else {
+     assert.equal(judged.withKaAccepted,false,'practice8.3 Casual: terminal か answer rejected');count++;
     }
    }
   }

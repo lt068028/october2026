@@ -294,11 +294,10 @@ const plainPredicateEndings=[
  ['来ます','来る'],['きます','くる'],['します','する'],['あります','ある'],['います','いる']
 ].sort((a,b)=>b[0].length-a[0].length);
 const naPredicateEnding=/(?:得意|とくい|上手|じょうず|嫌い|きらい|好き|すき|親切|しんせつ|静か|しずか|暇|ひま|きれい)$/u;
-function styledSentence(text,style=speechStyle){
+function styledSentence(text,style=speechStyle,question=false){
  if(style==='formal'||!text)return text;
  let body=text.replace(/[。？?！!]+$/u,'');
- const question=body.endsWith('か');
- if(question)body=body.slice(0,-1);
+ if(question&&body.endsWith('か'))body=body.slice(0,-1);
  if(body.endsWith('です')){
   body=body.slice(0,-2);
   if(!question&&naPredicateEnding.test(body))body+='だ';
@@ -307,21 +306,24 @@ function styledSentence(text,style=speechStyle){
   if(ending)body=body.slice(0,-ending[0].length)+ending[1];
  }
  if(style==='casual')body=body.replace(/([てで])い(る|た|なかった|ない)$/u,'$1$2');
- return body+(question?'？':style==='casual'?'よ。':'。');
+ return body+(question?(style==='informal'?'か？':'？'):style==='casual'?'よ。':'。');
 }
-function sentenceFor(s){return styledSentence(s.text||'');}
+function sentenceFor(s,question=false){return styledSentence(s.text||'',speechStyle,question);}
 function makeRow(id,spec,extra={}){
  const r={id,...spec,...extra};
  r.style=speechStyle;
- r.text=sentenceFor(r);r.hira=displayKana(r.text).replaceAll('手伝います','てつだいます');
- r.question=r.id.endsWith('-q1')||r.id.endsWith('-q2')||/[？?]$/.test(r.text);
+ r.question=Boolean(r.question);
+ r.text=sentenceFor(r,r.question);r.hira=displayKana(r.text).replaceAll('手伝います','てつだいます');
  const refs=[r.text,r.hira,...(r.accept||[]).flatMap(text=>{
-  const styled=styledSentence(text);return [styled,displayKana(styled)];
+  const styled=styledSentence(text,speechStyle,r.question);return [styled,displayKana(styled)];
  })];
  if(speechStyle!=='formal'){
   for(const text of [...refs]){
    // Plain written question with か is accepted in Informal only (excluded in Casual per PROJECT_SPEC §5.1).
-   if(speechStyle==='informal'&&text.endsWith('？'))refs.push(text.slice(0,-1)+'か。');
+   if(speechStyle==='informal'&&text.endsWith('？')){
+    const base=text.slice(0,-1);
+    if(!base.endsWith('か'))refs.push(base+'か？');
+   }
    if(speechStyle==='casual'){
     refs.push(text.replace(/([てで])い(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1$2'));
     refs.push(text.replace(/([てで])(る|た|なかった|ない)(?=よ?[。？?]?$)/u,'$1い$2'));
@@ -345,9 +347,9 @@ function rowsFor(si){
   return setDef.items.map((s,i)=>{
    const globalIndex=offset+i;
    return [
-    makeRow('d1-'+globalIndex+'-q1',{text:s.q1,accept:s.acceptQ1||[],cueIds:s.c1},{kind:'Q'}),
-    makeRow('d1-'+globalIndex+'-q2',{text:s.q2,accept:s.acceptQ2||[],cueIds:s.c2},{kind:''}),
-    makeRow('d1-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})
+    makeRow('d1-'+globalIndex+'-q1',{text:s.q1,accept:s.acceptQ1||[],cueIds:s.c1},{kind:'Q',question:true}),
+    makeRow('d1-'+globalIndex+'-q2',{text:s.q2,accept:s.acceptQ2||[],cueIds:s.c2},{kind:'',question:true}),
+    makeRow('d1-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A',question:false})
    ];
   });
  }
@@ -356,9 +358,9 @@ function rowsFor(si){
   return setDef.items.map((s,i)=>{
    const globalIndex=offset+i;
    return [
-    makeRow('d2-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),
-    makeRow('d2-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),
-    makeRow('d2-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})
+    makeRow('d2-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q',question:true}),
+    makeRow('d2-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:'',question:true}),
+    makeRow('d2-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A',question:false})
    ];
   });
  }
@@ -368,9 +370,9 @@ function rowsFor(si){
   return setDef.items.map((s,i)=>{
    const globalIndex=offset+i;
    return [
-    makeRow('d4-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),
-    makeRow('d4-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),
-    makeRow('d4-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})
+    makeRow('d4-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q',question:true}),
+    makeRow('d4-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:'',question:true}),
+    makeRow('d4-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A',question:false})
    ];
   });
  }
@@ -379,9 +381,9 @@ function rowsFor(si){
   return setDef.items.map((s,i)=>{
    const globalIndex=offset+i;
    return [
-    makeRow('d3-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),
-    makeRow('d3-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),
-    makeRow('d3-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})
+    makeRow('d3-'+globalIndex+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q',question:true}),
+    makeRow('d3-'+globalIndex+'-q2',{text:s.q2,cueIds:s.c2},{kind:'',question:true}),
+    makeRow('d3-'+globalIndex+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A',question:false})
    ];
   });
  }
@@ -399,7 +401,9 @@ function classifyAnswer(raw,r){
  const candidates=question
   ?[...new Set((r.refs||[]).flatMap(t=>{
    const base=String(t).replace(/[?？。]+$/,'');
-   return style==='informal'?[t,base,base+'？',base+'か',base+'か？']:[t,base,base+'？'];
+   if(style!=='informal')return [t,base,base+'？'];
+   const withoutKa=base.replace(/か$/u,'');
+   return [t,base,withoutKa,withoutKa+'？',withoutKa+'か',withoutKa+'か？'];
   }))]
   :(r.refs||[]);
  const acceptedCandidates=candidates.filter(candidate=>
@@ -980,9 +984,9 @@ function addExample(root,si){
   cat.append(catMain,catSub);
   ex.append(cat);
   const rows=[
-   makeRow('ex'+(si+1)+'-'+index+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),
-   makeRow('ex'+(si+1)+'-'+index+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),
-   makeRow('ex'+(si+1)+'-'+index+'-a',{text:s.a,cueIds:s.ca},{kind:'A'})
+   makeRow('ex'+(si+1)+'-'+index+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q',question:true}),
+   makeRow('ex'+(si+1)+'-'+index+'-q2',{text:s.q2,cueIds:s.c2},{kind:'',question:true}),
+   makeRow('ex'+(si+1)+'-'+index+'-a',{text:s.a,cueIds:s.ca},{kind:'A',question:false})
   ];
   rows.forEach(r=>{
    const row=node('div','p81-example-row'),kind=makeKindBadge(r.kind),cue=node('span','p81-example-cue');
