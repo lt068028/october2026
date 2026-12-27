@@ -94,7 +94,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  await p.mouse.move(2,2);
  await p.setViewportSize({width:1440,height:1000});
 
-  eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>({text:el.textContent.trim(),brCount:el.querySelectorAll('br').length})),{text:'ON: Stops automatically after 2s of silence.OFF: Uses the stop button.',brCount:1},'Autostop tooltip text and explicit line break are present in the DOM');
+  eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>({text:el.textContent.trim(),brCount:el.querySelectorAll('br').length})),{text:'ON:Stops automatically after 2s of silence.OFF:Uses the stop button.',brCount:1},'Autostop tooltip text and explicit line break are present in the DOM');
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>getComputedStyle(el).textAlign),'left','Autostop hover tooltip text is left-aligned');
  eq(await p.locator('.example-box').count(),4,'four Example groups');
  eq(await p.locator('#drill3 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
