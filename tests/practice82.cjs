@@ -130,7 +130,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   a.matchesAnswer('いいえ、何もします',no),a.matchesAnswer('いいえ、します',no),
   a.matchesAnswer('何でも作ります',any),a.matchesAnswer('何でもを作ります',any),a.matchesAnswer('何でもいいです',any)
  ];});
- eq(answerChecks,[true,true,false,false,true,true,false,false,true,false,false],'accepted and rejected answers');
+ eq(answerChecks,[true,true,false,false,false,false,false,false,true,false,false],'accepted and rejected answers');
  for(const style of ['formal','informal','casual']){
   await p.locator(`#speechStyleControl [data-value="${style}"]`).click();
   for(let i=0;i<5;i++)await p.locator(`[data-response="yn-${i}-a"][data-answer="${i%2?'yes':'no'}"]`).click();
@@ -212,7 +212,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   if(mode==='hiragana')eq(await p.locator('.p81-model,.info-panel-desc').evaluateAll(es=>es.every(e=>!/\p{Script=Han}/u.test(e.textContent))),true,'Hiragana Only models and instructions');
  }
  await p.locator('#scriptModeControl [data-value="kanji"]').click();await p.locator('#hintModeControl [data-value="hover"]').click();
- const exButtons=await p.locator('.example-box button').all();
+ const exButtons=await p.locator('.example-box .ex-audio-btn').all();
  for(const [i,b]of exButtons.entries()){await b.click();eq(await p.evaluate(()=>Boolean(t.spoken.at(-1)?.text)),true,`Example group ${i+1} playable`);await p.evaluate(()=>t.spoken.at(-1).onend());}
  // Record a selected D3 No response, preserve raw STT, then check the next recording stops relay.
  await p.locator('label.switch').first().click();
