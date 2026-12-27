@@ -146,6 +146,10 @@
     "tests/recording-session-engine.cjs",
     "tests/stt-orthography-regression.cjs",
     "tests/yn-segmented-controls.cjs",
-    "tests/practice53-stage1.cjs"
+    "tests/practice53-casual.cjs",
+    "tests/practice53-informal.cjs",
+    "tests/practice53-stage1.cjs",
+    "tests/practice53-stage2.cjs",
+    "tests/practice53-stage3.cjs"
   ]
 }
