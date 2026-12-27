@@ -39,7 +39,19 @@ for(const name of pages){
  const p=await open(name);console.log('LOAD',name);checks++;
  await p.evaluate(()=>{testAudio.chained=0;__speak(()=>testAudio.chained++);testAudio.late=testAudio.spoken.at(-1).onend;});
  // Starting another row must invalidate even an already-queued old finish event.
- await p.evaluate(()=>{const listen=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく'));if(!listen)throw Error('no listen');listen.click();testAudio.late();});
+ await p.evaluate(name=>{
+  if(name==='practice8.1'){
+   const otherListens=[...document.querySelectorAll('.drill-listen-btn')];
+   if(!otherListens.length||!otherListens.every(b=>b.disabled))throw Error('other listen buttons not locked during playback');
+   // P8.1 locks other listen buttons while playback is active. Start a later
+   // playback through the instrumented page function, then deliver the saved
+   // old callback to verify that it cannot complete the stale operation.
+   __speak(()=>testAudio.chained++);
+   testAudio.late();
+  }else{
+   const listen=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく'));if(!listen)throw Error('no listen');listen.click();testAudio.late();
+  }
+ },name);
  assert.equal(await p.evaluate(()=>testAudio.chained),0,name+' stale autoplay callback');checks++;
 
  await p.evaluate(()=>{testAudio.scrollUtterance=testAudio.spoken.at(-1);window.dispatchEvent(new Event('scroll'))});
@@ -47,7 +59,7 @@ for(const name of pages){
  await p.evaluate(()=>__stop());
  await p.evaluate(()=>{__speak(()=>testAudio.normal=(testAudio.normal||0)+1);testAudio.spoken.at(-1).onend()});
  assert.equal(await p.evaluate(()=>testAudio.normal),1,name+' normal continuation retained');checks++;
- await p.evaluate(()=>{
+ await p.evaluate(name=>{
    testAudio.audioEnded=0;testAudio.audioError=0;
    const a=new Audio('old');a.play=()=>new Promise((resolve,reject)=>testAudio.rejectPlay=reject);
    a.onended=()=>testAudio.audioEnded++;
@@ -58,13 +70,18 @@ for(const name of pages){
  assert.equal(await p.evaluate(()=>testAudio.audioError),0,name+' stale Audio rejection ignored');checks++;
 
 
- await p.evaluate(()=>{
+ await p.evaluate(name=>{
+   // P8.1 locks global settings while playback is active. Select Manual before
+   // starting the speech that the new recording is expected to cancel.
+   if(name==='practice8.1'){
+    const toggle=document.querySelector('#toggleRecordMode');if(toggle?.checked)toggle.click();
+   }
    __speak(()=>testAudio.chained++);testAudio.late=testAudio.spoken.at(-1).onend;
    testAudio.defer=true;
-   const toggle=document.querySelector('#toggleRecordMode');if(toggle?.checked)toggle.click();
+   const toggle=document.querySelector('#toggleRecordMode');if(name!=='practice8.1'&&toggle?.checked)toggle.click();
    const rec=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🎙️とる'));
    if(!rec)throw Error('no enabled recording button');rec.click();
- });
+ },name);
  await p.waitForTimeout(50);
  assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' pending Voice lock');checks++;
  await p.evaluate(()=>testAudio.late());assert.equal(await p.evaluate(()=>testAudio.chained),0,name+' record start cancels autoplay');checks++;
