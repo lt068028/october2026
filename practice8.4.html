@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice 8.4: Short Forms &amp; Casual Speech — Nouns &amp; Adjectives</title>
+    <link rel="icon" type="image/svg+xml" href="favicon-jp.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261215-p84-stage1">
+    <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
+    <style>
+        body[data-practice="8.4"] .p84-pair {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-panel);
+            margin: 12px 0;
+        }
+        body[data-practice="8.4"] .p84-side { min-width: 0; }
+        body[data-practice="8.4"] .p84-side-title {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        body[data-practice="8.4"] .p84-line {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 4px 0;
+        }
+        body[data-practice="8.4"] .p84-role {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        body[data-practice="8.4"] .p84-sentence {
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 1.05rem;
+        }
+        body[data-practice="8.4"] .p84-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        body[data-practice="8.4"] .p84-actions .example-button {
+            min-width: 36px;
+            min-height: 34px;
+            padding: 5px 8px;
+        }
+        body[data-practice="8.4"] .p84-result {
+            grid-column: 2 / -1;
+            min-height: 1.35em;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+        }
+        body[data-practice="8.4"] .p84-result[data-state="accepted"] { color: var(--degree-positive-color); }
+        body[data-practice="8.4"] .p84-result[data-state="mismatch"] { color: var(--degree-negative-color); }
+        body[data-practice="8.4"] .p84-example .p84-pair { background: var(--bg-panel); }
+        @media (max-width: 760px) {
+            body[data-practice="8.4"] .p84-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+            body[data-practice="8.4"] .p84-side + .p84-side { border-top: 1px solid var(--border-color); padding-top: 8px; }
+        }
+    </style>
+</head>
+<body class="site-scale practice84-page" data-practice="8.4">
+    <header class="main-header page-header">
+        <div class="page-heading">
+            <h1>Practice 8.4: Short Forms &amp; Casual Speech — Nouns &amp; Adjectives</h1>
+            <a href="index.html" class="back-link custom-tip-wrap">↩️もどる<span class="custom-tip-box">Return to Practice Menu.</span></a>
+        </div>
+    </header>
+    <main class="p84-main">
+        <section class="p84-example" aria-labelledby="p84-example-title">
+            <div class="info-panel">
+                <span class="info-panel-title" id="p84-example-title">Example 1: Nouns — Polite to Casual</span>
+                <span class="info-panel-desc">Read the complete Long Form and compare it with the Casual form.</span>
+            </div>
+            <div id="p84-example-1"></div>
+        </section>
+        <section id="drill1" aria-labelledby="p84-drill1-title">
+            <div class="info-panel">
+                <span class="info-panel-title" id="p84-drill1-title">Drill 1: Nouns — Polite to Casual</span>
+                <span class="info-panel-desc">Use the complete Long Form prompt to make the matching Casual Q / Y / N sentences.</span>
+            </div>
+            <div id="p84-drill1-rows"></div>
+        </section>
+    </main>
+    <footer class="voice-guide-footer">
+        <label for="voiceSelect" class="voice-select-label">Voice:</label>
+        <select id="voiceSelect" class="voice-select" aria-label="Voice"></select>
+    </footer>
+    <script src="fluent-icons.js?v=20261111-qa-allpages"></script>
+    <script src="drill-audio-session.js?v=20261209-step2-health"></script>
+    <script src="drill-answer-rules.js"></script>
+    <script src="practice8.4.js?v=20261215-stage1"></script>
+</body>
+</html>
