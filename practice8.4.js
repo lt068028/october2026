@@ -541,6 +541,9 @@ function createLightbulbIcon(){
 
     document.querySelector('#drill1 .info-panel-desc').prepend(createLightbulbIcon());
     renderExample();
+    document.querySelectorAll('.info-panel-desc').forEach(desc => {
+        if (!desc.querySelector('.p82-lightbulb-icon')) desc.prepend(createLightbulbIcon());
+    });
     renderDrill();
     initScriptMode();
     initVoices();
