@@ -5,12 +5,12 @@
     // Each Drill cue is the complete Long Form prompt; its Casual answer is never rendered.
     const exampleRows = [
         { role: 'Q', long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
-        { role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日よ。' },
+        { role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日だよ。' },
         { role: 'A', answer: 'no', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
     ];
     const drillRows = [
         { id: 'p84-d1-1-q', role: 'Q', long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？' },
-        { id: 'p84-d1-1-y', role: 'Y', long: 'はい、大学生です。', casual: 'うん、大学生よ。' },
+        { id: 'p84-d1-1-y', role: 'Y', long: 'はい、大学生です。', casual: 'うん、大学生だよ。' },
         { id: 'p84-d1-1-n', role: 'N', long: 'いいえ、大学生じゃないです。', casual: 'ううん、大学生じゃないよ。' }
     ];
     const kanjiMap = [

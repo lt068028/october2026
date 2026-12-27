@@ -71,11 +71,11 @@ const server = http.createServer((request, response) => {
             assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').count(), 3, 'each row has a speaker');
             assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').count(), 3, 'each row has a microphone');
             const drillText = await page.locator('#drill1').innerText();
-            for (const casualAnswer of ['おとうと、大学生？', 'うん、大学生よ。', 'ううん、大学生じゃないよ。']) {
+            for (const casualAnswer of ['おとうと、大学生？', 'うん、大学生だよ。', 'ううん、大学生じゃないよ。']) {
                 assert.equal(drillText.includes(casualAnswer), false, `Drill does not reveal answer: ${casualAnswer}`);
             }
             assert.equal(await page.locator('#p84Example .p81-model').nth(0).innerText(), '今日、日曜日？', 'Q model has no よ');
-            assert.equal(await page.locator('#p84Example .p81-model').nth(1).innerText(), 'うん、日曜日よ。', 'affirmative model uses よ');
+            assert.equal(await page.locator('#p84Example .p81-model').nth(1).innerText(), 'うん、日曜日だよ。', 'affirmative model uses よ');
             assert.equal(await page.locator('#p84Example .p81-model').nth(2).innerText(), 'ううん、日曜日じゃないよ。', 'negative model uses よ');
             await page.locator('#scriptModeControl [data-value="hiragana"]').click();
             assert.equal(await page.locator('#p84Example .p81-model').nth(0).innerText(), 'きょう、にちようび？', 'Hiragana mode converts controlled kanji');
