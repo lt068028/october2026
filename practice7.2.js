@@ -138,7 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     practice72QaCandidates = (index, kind, style, modelText) => {
         const item = targets[index];
-        const body = modelText.replace(/[。？?]$/u, '');
+        let body = modelText.replace(/[。？?]$/u, '');
+        if (style === 'informal') body = body.replace(/か$/u, '');
         if (kind === 'q') {
             const forms = [body];
             if (style === 'informal') forms.push(body + 'か');
@@ -245,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ending = kind === 'q'
             ? {
                 formal: 'いますか。',
-                informal: 'いる？',
+                informal: 'いるか？',
                 casual: 'る？'
             }[mode]
             : kind === 'yes'

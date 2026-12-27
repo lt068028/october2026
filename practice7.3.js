@@ -522,14 +522,14 @@ function convert(text, question = false, keepParticles = false) {
         /ていました(か)?[。？?]?$/,
         (_, q) =>
             (speechStyle === 'casual' ? 'てた' : 'ていた') +
-            (q ? '？' : '。')
+            (q ? (speechStyle === 'informal' ? 'か？' : '？') : '。')
     );
 
     value = value.replace(
         /でいました(か)?[。？?]?$/,
         (_, q) =>
             (speechStyle === 'casual' ? 'でた' : 'でいた') +
-            (q ? '？' : '。')
+            (q ? (speechStyle === 'informal' ? 'か？' : '？') : '。')
     );
 
     if (speechStyle === 'casual') {
@@ -1862,7 +1862,7 @@ function qa73Model(cues, kind) {
 
     const text = prefix + body + data[0] + ending +
         (question
-            ? (speechStyle === 'formal' ? 'か。' : '？')
+            ? (speechStyle === 'formal' ? 'か。' : speechStyle === 'informal' ? 'か？' : '？')
             : (speechStyle === 'casual' ? 'よ。' : '。'));
 
     return Object.assign(row(
@@ -1958,7 +1958,10 @@ function answerContext73(target, style) {
     const context = {style, question, modelText:target.text, modelHira:target.hira};
     let candidates = [target.text, target.hira, ...(target.replyHiras ?? [])];
     if (question) {
-        const stems = candidates.map(text => text.replace(/[。？?]$/u, ''));
+        const stems = candidates.map(text => {
+            const stem = text.replace(/[。？?]$/u, '');
+            return style === 'informal' ? stem.replace(/か$/u, '') : stem;
+        });
         if (style === 'informal') stems.push(...stems.map(text => text + 'か'));
         candidates.push(...stems.flatMap(text => [text, text + '？']));
     } else if (target.answerKind) {

@@ -14,7 +14,12 @@ const root=path.resolve(__dirname,'..');
   await p.route('http://audit.test/**',r=>{
    const f=path.join(root,new URL(r.request().url()).pathname);
    if(!fs.existsSync(f))return r.fulfill({status:404,body:''});
-   return r.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});
+   let body=fs.readFileSync(f,'utf8');
+   if(f.endsWith('practice7.3.js')) {
+    const i=body.lastIndexOf('})();');
+    body=body.slice(0,i)+`window.__c9P73={makeTarget:qa73Model,makeContext:answerContext73,classify:classifyAnswer73,example:qa73.example,model,sections};`+body.slice(i);
+   }
+   return r.fulfill({body,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':'text/html'});
   });
   await p.goto('http://audit.test/'+name+'.html');
   const texts=[];
@@ -129,6 +134,69 @@ const root=path.resolve(__dirname,'..');
      assert.equal(judged.withoutKa,'mismatch',`${name} Formal: answer without required か rejected`);count++;
     } else {
      assert.equal(judged.withKa,'mismatch',`${name} Casual: terminal か answer rejected`);count++;
+    }
+   }
+  }
+  if(name==='practice7.1'||name==='practice7.2'||name==='practice7.3') {
+   const styleQuestions=name==='practice7.3'
+    ? {formal:'いましたか。',informal:'いたか？',casual:'た？'}
+    : {formal:'いますか。',informal:'いるか？',casual:'る？'};
+   for(const style of ['formal','informal','casual']) {
+    await p.click(`#speechStyleControl [data-value="${style}"]`);
+    const captured=await p.evaluate(name=>{
+     const selector=name==='practice7.3'?'.p73-example tr':'.example-box tr';
+     const row=[...document.querySelectorAll(selector)].find(tr=>!tr.closest('#practice73QuestionSection')&&tr.querySelector('.conversation-role-circle[aria-label="Question"]'));
+     if(!row)throw Error(`${name}: no example question row available`);
+     row.querySelector('button')?.click();
+     const text=ttsAudit.at(-1)?.text;
+     const visible=row.lastElementChild.textContent;
+     ttsAudit.at(-1)?.onend?.();
+     return {text,visible};
+    },name);
+    assert.ok(captured.text,`${name} ${style}: question TTS captured`);count++;
+    assert.ok(captured.text.endsWith(styleQuestions[style]),`${name} ${style}: question TTS uses the expected ending (${captured.text})`);count++;
+    assert.equal(captured.visible.replace(/、/gu,''),captured.text.replace(/、/gu,''),`${name} ${style}: displayed question matches TTS text apart from speech pauses`);count++;
+    const judged=await p.evaluate(({name,style,text})=>{
+     const withoutKa=text.replace(/か(?=[？?。]?$)/u,'');
+     let context,judge;
+     if(name==='practice7.1') {
+      context=practice71AnswerContext('p71_d2_0_q',text,text,{kind:'q',stem:'読んで',object:'本を'},style);
+      judge=value=>classifyPractice71Answer(value,context)?.judgment;
+     } else if(name==='practice7.2') {
+      context=practice72AnswerContext('p72_d2_0_q',text,text,style);
+      judge=value=>classifyPractice72Answer(value,context)?.judgment;
+     } else {
+      const target=__c9P73.sections.flatMap(section=>section.example||[]).map(__c9P73.model)
+       .find(item=>item.question&&item.text.replace(/、/gu,'')===text.replace(/、/gu,''));
+      if(!target)throw Error('P7.3 converted question model not found');
+      context=__c9P73.makeContext(target,style);
+      judge=value=>__c9P73.classify(value,context)?.judgment;
+     }
+     const casualWithKa=style==='casual'?text.replace(/[？?。]$/u,'か？'):null;
+     if(name!=='practice7.3')return {question:context.question,model:judge(text),withoutKaAccepted:judge(withoutKa)==='accepted',withKaAccepted:casualWithKa?judge(casualWithKa)==='accepted':null};
+     const custom=__c9P73.makeTarget(__c9P73.example,'q');
+     const customContext=__c9P73.makeContext(custom,style);
+     const customJudge=value=>__c9P73.classify(value,customContext)?.judgment;
+     const customWithoutKa=custom.text.replace(/か(?=[？?。]?$)/u,'');
+     const customWithKa=style==='casual'?custom.text.replace(/[？?。]$/u,'か？'):null;
+     return {question:context.question,model:judge(text),withoutKaAccepted:judge(withoutKa)==='accepted',withKaAccepted:casualWithKa?judge(casualWithKa)==='accepted':null,
+      customText:custom.text,customModelAccepted:customJudge(custom.text)==='accepted',customWithoutKaAccepted:customJudge(customWithoutKa)==='accepted',customWithKaAccepted:customWithKa?customJudge(customWithKa)==='accepted':null};
+    },{name,style,text:captured.text});
+    assert.equal(judged.question,true,`${name} ${style}: question metadata is explicit`);count++;
+    assert.equal(judged.model,'accepted',`${name} ${style}: model answer accepted`);count++;
+    if(style==='informal') {
+     assert.equal(judged.withoutKaAccepted,true,`${name} Informal: answer without terminal か accepted`);count++;
+    } else if(style==='formal') {
+     assert.equal(judged.withoutKaAccepted,false,`${name} Formal: answer without required か rejected`);count++;
+    } else {
+     assert.equal(judged.withKaAccepted,false,`${name} Casual: terminal か answer rejected`);count++;
+    }
+    if(name==='practice7.3') {
+     assert.ok(judged.customText.endsWith(styleQuestions[style]),`practice7.3 ${style}: generated Q/A model uses the expected ending (${judged.customText})`);count++;
+     assert.equal(judged.customModelAccepted,true,`practice7.3 ${style}: generated model answer accepted`);count++;
+     const accepted=style==='informal'?true:false;
+     const boundary=style==='casual'?judged.customWithKaAccepted:judged.customWithoutKaAccepted;
+     assert.equal(boundary,accepted,`practice7.3 ${style}: generated model preserves the か boundary`);count++;
     }
    }
   }

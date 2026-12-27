@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ending = kind === 'q'
             ? {
                 formal: 'いますか。',
-                informal: 'いる？',
+                informal: 'いるか？',
                 casual: 'る？'
             }[mode]
             : kind === 'yes'
@@ -1396,7 +1396,8 @@ function practice71AnswerContext(key, modelText, expectedText, row, style =
     const acceptedTexts = [modelText, expectedText].filter(Boolean);
     const question = row.kind === 'q' || /_q$/u.test(key);
     if (row.stem && question) {
-        const stem = String(modelText).replace(/[。？?]$/u, '');
+        let stem = String(modelText).replace(/[。？?]$/u, '');
+        if (style === 'informal') stem = stem.replace(/か$/u, '');
         const bodies = style === 'informal' ? [stem, stem + 'か'] : [stem];
         if (style === 'casual') bodies.push(...bodies.map(body => body.replace(row.object + '、', row.object + 'を、')));
         acceptedTexts.push(...bodies.flatMap(body => [body, body + '？']));
