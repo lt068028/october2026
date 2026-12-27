@@ -725,6 +725,7 @@ function createLightbulbIcon(){
             }
         }
         view.translationControl?.setVisible(false);
+        updateCopyButtons84();
         if (text === '… Not yet') {
             view.result.classList.add('not-recorded-yet');
             view.result.textContent = text;
@@ -824,6 +825,7 @@ function createLightbulbIcon(){
             view.record.classList.toggle('stop-btn-active', isCurrent);
             view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record Drill 1-1 ${view.row.role}`);
         }
+        updateCopyButtons84();
     }
 
     function recordAnswer(view) {
@@ -985,6 +987,140 @@ function createLightbulbIcon(){
         });
         }
         window.ConversationDisplay?.format();
+    }
+
+
+    /* Practice 8.4: Copy my sentences (ported from P0.0) */
+    const COPY84_HEADERS = [
+        'Practice 8.4 — Drill 1: Nouns — Polite to Casual',
+        'Practice 8.4 — Drill 2: な-Adjectives — Polite to Casual',
+        'Practice 8.4 — Drill 3: い-Adjectives — Polite to Casual'
+    ];
+
+    function getCopy84Date() {
+        const now = new Date();
+        return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    }
+
+    function copyRawWithMissingMarkers(raw, diff) {
+        if (!diff || !diff.gaps || !diff.gaps.size) return raw;
+        const rawChars = Array.from(String(raw));
+        const normalizedLengths = rawChars.map(char => Array.from(char.normalize('NFKC')).length);
+        const insertions = new Set();
+        for (const gap of diff.gaps) {
+            let normalizedIndex = 0;
+            let rawIndex = 0;
+            while (rawIndex < rawChars.length && normalizedIndex < gap) {
+                normalizedIndex += normalizedLengths[rawIndex];
+                rawIndex += 1;
+            }
+            insertions.add(rawIndex);
+        }
+        let output = '';
+        for (let index = 0; index <= rawChars.length; index += 1) {
+            if (insertions.has(index)) output += '＿';
+            if (index < rawChars.length) output += rawChars[index];
+        }
+        return output;
+    }
+
+    function entriesFor84(si) {
+        const entries = [];
+        let rowNum = 0;
+        const drill = drillConfigs[si];
+        if (!drill) return entries;
+        drill.cards.forEach(rows => {
+            rows.forEach(row => {
+                rowNum += 1;
+                const entry = saved.get(row.id);
+                const raw = entry?.raw;
+                if (typeof raw !== 'string' || !raw.trim()) return;
+                const status = entry.state;
+                const mark = status === 'accepted' ? '✅ ' : status === 'incomplete' ? '👣 ' : status === 'mismatch' ? '🔥 ' : '';
+                const copyRaw = status === 'mismatch'
+                    ? copyRawWithMissingMarkers(raw, findDiff(raw, candidatesForRow(row)))
+                    : raw;
+                const label = row.role === 'Q' ? 'Q' : 'A';
+                entries.push(rowNum + '. ' + label + ': ' + mark + copyRaw);
+            });
+        });
+        return entries;
+    }
+
+    function buildCumulativeCopyText84(targetSi) {
+        const dateStr = getCopy84Date();
+        const blocks = [];
+        for (let i = 0; i <= targetSi; i += 1) {
+            const entries = entriesFor84(i);
+            if (!entries.length) continue;
+            blocks.push(COPY84_HEADERS[i] + ' — ' + dateStr + '\n' + entries.join('\n'));
+        }
+        return blocks.join('\n\n');
+    }
+
+    function updateCopyButtons84() {
+        for (let si = 0; si < drillConfigs.length; si += 1) {
+            const hasOwn = entriesFor84(si).length > 0;
+            const area = document.querySelector('.p82-copy-area[data-drill-index="' + si + '"]');
+            const btn = area?.querySelector('.p82-copy-button');
+            if (!btn) continue;
+            btn.disabled = Boolean(recordingSession || preparing) || !hasOwn;
+            btn.style.setProperty('cursor', btn.disabled ? 'default' : 'pointer', 'important');
+        }
+    }
+
+    function mountCopyAreas84() {
+        for (let si = 0; si < drillConfigs.length; si += 1) {
+            const group = document.getElementById(drillConfigs[si].containerId);
+            if (!group) continue;
+            const cards = group.querySelectorAll(':scope > .drill-row');
+            const lastCard = [...cards].at(-1);
+            if (!lastCard) continue;
+            let area = group.querySelector(':scope > .p82-copy-area[data-drill-index="' + si + '"]');
+            if (!area) {
+                area = document.createElement('div');
+                area.className = 'p82-copy-area';
+                area.style.display = 'flex';
+                area.style.flexDirection = 'column';
+                area.style.alignItems = 'flex-end';
+                area.style.textAlign = 'right';
+                area.dataset.drillIndex = String(si);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'example-button p82-copy-button';
+                btn.dataset.keepPlayback = 'true';
+                if (window.FluentIcons) {
+                    btn.append(window.FluentIcons.create('clipboard', 20, 'p82-copy-icon'));
+                }
+                btn.append(node('span', '', 'Copy my sentences'));
+                const help = document.createElement('span');
+                help.className = 'p82-copy-help';
+                help.textContent = 'Copy your drill results to review or share.';
+                let timer = null;
+                btn.addEventListener('click', async () => {
+                    if (recordingSession || preparing) return;
+                    const copyText = buildCumulativeCopyText84(si);
+                    if (!copyText) return;
+                    const labelSpan = btn.querySelector('span');
+                    try {
+                        await navigator.clipboard.writeText(copyText);
+                        if (labelSpan) labelSpan.textContent = 'Copied';
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            if (labelSpan) labelSpan.textContent = 'Copy my sentences';
+                        }, 2000);
+                    } catch (_) {
+                        // Do not change label on failure
+                    }
+                });
+                area.append(btn, help);
+            }
+            group.querySelectorAll(':scope > .p82-copy-area[data-drill-index="' + si + '"]').forEach(other => {
+                if (other !== area) other.remove();
+            });
+            if (lastCard.nextElementSibling !== area) lastCard.after(area);
+        }
+        updateCopyButtons84();
     }
 
     function initScriptMode() {
