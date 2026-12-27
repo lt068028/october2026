@@ -177,12 +177,13 @@
 
     function displayText(text) {
         let value = text;
-        for (const [kana, kanji] of kanjiMap) {
-            value = scriptMode === 'hiragana'
-                ? value.replaceAll(kanji, kana)
-                : value.replaceAll(kana, kanji);
+        if (scriptMode === 'hiragana') {
+            for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kanji, kana);
+            return value;
         }
-        return value;
+        value = value.replaceAll('きょうかしょ', '__P84_KYOUKASHO__');
+        for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kana, kanji);
+        return value.replaceAll('__P84_KYOUKASHO__', 'きょうかしょ');
     }
 
     function icon(name) {
