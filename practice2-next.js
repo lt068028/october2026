@@ -896,7 +896,9 @@ function practice2ShowNotice(resultSpan, message) {
 
     const question = (subject, predicate) => {
         const topic = "は、";
-        const ending = speechStyle === "formal" ? "ですか？" : "？";
+        const ending = speechStyle === "formal"
+            ? "ですか？"
+            : speechStyle === "informal" ? "か？" : "？";
 
         return `${subject}${topic}${predicate}${ending}`;
     };
@@ -951,7 +953,10 @@ function practice2ShowNotice(resultSpan, message) {
             const punctuation = match[0];
             const body = text.slice(0, match.index);
             if (question) {
-                const questionForms = style === "informal" ? [body, body + "か"] : [body];
+                const informalBase = style === "informal" ? body.replace(/か$/u, "") : body;
+                const questionForms = style === "informal"
+                    ? [informalBase, informalBase + "か"]
+                    : [body];
                 return [text, ...questionForms.flatMap(form => [form, form + "？"])];
             }
             const ending = negativeForms.find(form => body.endsWith(form));

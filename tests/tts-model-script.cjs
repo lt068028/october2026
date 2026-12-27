@@ -95,6 +95,43 @@ const root=path.resolve(__dirname,'..');
     }
    }
   }
+  if(name==='practice2.2'||name==='practice2.3') {
+   const styleQuestions={formal:'ですか？',informal:'か？',casual:'？'};
+   for(const style of ['formal','informal','casual']) {
+    await p.click(`#speechStyleControl [data-value="${style}"]`);
+    const captured=await p.evaluate(()=>{
+     const [key,view]=Object.entries(practice2State.views).find(([,item])=>item.question&&item.listenBtn)||[];
+     if(!view)throw Error('No P2.2/P2.3 question row available');
+     view.listenBtn.click();
+     const utterance=ttsAudit.at(-1);
+     const text=utterance?.text;
+     utterance?.onend?.();
+     return {key,text};
+    });
+    const {key,text}=captured;
+    assert.ok(text,`${name} ${style}: question TTS captured`);count++;
+    assert.ok(text.endsWith(styleQuestions[style]),`${name} ${style}: question TTS uses the expected ending (${text})`);count++;
+    const judged=await p.evaluate(({text,key})=>{
+     const answer=preparePractice2Answer(key,text,text);
+     const withoutKa=text.replace(/か(?=？$)/u,'');
+     return {
+      question:answer.question,
+      model:classifyAnswer(text,answer)?.judgment,
+      withoutKa:classifyAnswer(withoutKa,answer)?.judgment,
+      withKa:!text.endsWith('か？')?classifyAnswer(text.replace(/？$/u,'か？'),answer)?.judgment:null
+     };
+    },{text,key});
+    assert.equal(judged.question,true,`${name} ${style}: question metadata is explicit`);count++;
+    assert.equal(judged.model,'accepted',`${name} ${style}: model answer accepted`);count++;
+    if(style==='informal') {
+     assert.equal(judged.withoutKa,'accepted',`${name} Informal: answer without terminal か accepted`);count++;
+    } else if(style==='formal') {
+     assert.equal(judged.withoutKa,'mismatch',`${name} Formal: answer without required か rejected`);count++;
+    } else {
+     assert.equal(judged.withKa,'mismatch',`${name} Casual: terminal か answer rejected`);count++;
+    }
+   }
+  }
   console.log(name+': '+texts[0]);await p.close();
  }
  await browser.close();console.log('PASS TTS model script',count);
