@@ -423,16 +423,19 @@ function createLightbulbIcon(){
     }
 
     function renderDrill() {
-        const root = $('#drill1Container');
-        root.replaceChildren();
         drillViews.clear();
-        const card = document.createElement('div');
-        card.className = 'drill-row p81-card';
-        const table = document.createElement('table');
-        table.className = 'recording-table p81-table';
-        const body = document.createElement('tbody');
-        table.append(body);
-        drillRows.forEach((row, index) => {
+        for (const drill of drillConfigs) {
+            const root = document.getElementById(drill.containerId);
+            if (!root) continue;
+            root.replaceChildren();
+            drill.cards.forEach((rows, cardIndex) => {
+                const card = document.createElement('div');
+                card.className = 'drill-row p81-card';
+                const table = document.createElement('table');
+                table.className = 'recording-table p81-table';
+                const body = document.createElement('tbody');
+                table.append(body);
+                rows.forEach((row, index) => {
             const tr = document.createElement('tr');
             tr.dataset.row = row.id;
             if (index === 0) {
@@ -496,9 +499,11 @@ function createLightbulbIcon(){
                 showResult(view, previous.raw, previous.state);
             }
             drillViews.set(row.id, view);
+            });
+            card.append(table);
+            root.append(card);
         });
-        card.append(table);
-        root.append(card);
+        }
         window.ConversationDisplay?.format();
     }
 
