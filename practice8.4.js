@@ -368,9 +368,28 @@ function createLightbulbIcon(){
     }
 
     function showResult(view, text, state = '') {
-        view.result.classList.toggle('not-recorded-yet', text === '… Not yet');
-        view.result.textContent = text;
+        view.result.classList.remove('not-recorded-yet', 'recording-status');
+        view.result.replaceChildren();
         view.result.dataset.state = state;
+        if (text === '… Not yet') {
+            view.result.classList.add('not-recorded-yet');
+            view.result.textContent = text;
+            return;
+        }
+        if (!state) {
+            view.result.textContent = text;
+            return;
+        }
+        const displayed = window.STTDisplay?.format
+            ? window.STTDisplay.format(text, { mode: scriptMode, anchor: view.result, context: view.row.casual, page: '8.4' })
+            : displayText(text);
+        if (state === 'accepted' && window.FeedbackStatusIcons?.appendAccepted) {
+            window.FeedbackStatusIcons.appendAccepted(view.result, displayed);
+        } else if (state === 'mismatch' && window.FeedbackStatusIcons?.createRetry) {
+            view.result.append(window.FeedbackStatusIcons.createRetry(), document.createTextNode(displayed));
+        } else {
+            view.result.textContent = displayed;
+        }
     }
 
     function playRecorded(view) {
