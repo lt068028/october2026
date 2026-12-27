@@ -337,13 +337,14 @@ function createLightbulbIcon(){
         return value.replace(/弟/gu, 'おとうと').replace(/[\s\p{P}\p{Z}]/gu, '');
     }
 
-    function acceptedAnswer(raw, row) {
-        const actual = normalizeAnswer(raw);
+    function candidatesForRow(row) {
         const expected = normalizeAnswer(row.casual);
-        const set = new Set([expected]);
+        const set = new Set([row.casual, expected]);
         if (row.role === 'Q') {
             const longQ = normalizeAnswer(row.long).replace(/(?:ですか|でしたか)$/u, m => (m === 'でしたか' ? 'だった' : ''));
             if (longQ) set.add(longQ);
+            if (row.id === 'p84-d2-1-q') set.add('さかながすき');
+            if (row.id === 'p84-d2-2-q') set.add('にくがきらい');
         }
         if (row.role === 'Y' || row.role === 'N') {
             const bodies = new Set([expected]);
@@ -364,7 +365,84 @@ function createLightbulbIcon(){
                 }
             }
         }
-        return set.has(actual);
+        return [...set].filter(Boolean);
+    }
+
+    function acceptedAnswer(raw, row) {
+        const actual = normalizeAnswer(raw);
+        return candidatesForRow(row).some(c => normalizeAnswer(c) === actual);
+    }
+
+    function evaluateAnswerState(raw, row) {
+        const actual = normalizeAnswer(raw);
+        if (!actual) return 'mismatch';
+        const candidates = candidatesForRow(row).map(normalizeAnswer).filter(Boolean);
+        if (candidates.includes(actual)) return 'accepted';
+        if ((row.role === 'Y' && (actual === 'うん' || actual === 'はい')) || (row.role === 'N' && (actual === 'ううん' || actual === 'いいえ' || actual === 'いや'))) {
+            return 'incomplete';
+        }
+        if (candidates.some(c => c.startsWith(actual) && actual.length > 0 && actual.length < c.length)) {
+            return 'incomplete';
+        }
+        return 'mismatch';
+    }
+
+    const INCOMPLETE_TIPS = ['Getting closer!', 'Almost there!', 'Keep it up!', 'Nice flow!', 'Great start!'];
+    const FOOTPRINTS_PATHS = [
+        'M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z',
+        'M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z',
+        'M16 17h4',
+        'M4 13h4'
+    ];
+    function createFootprintsSvg() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '25', height: '25', 'aria-hidden': 'true', focusable: 'false', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) {
+            svg.setAttribute(k, v);
+        }
+        svg.classList.add('p82-incomplete-svg');
+        for (const d of FOOTPRINTS_PATHS) {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', d);
+            svg.append(path);
+        }
+        return svg;
+    }
+
+    function diffTokens(text) {
+        const chars = Array.from(String(text || '').normalize('NFKC'));
+        const tokens = [];
+        for (let i = 0; i < chars.length; i++) {
+            const norm = normalizeAnswer(chars[i]);
+            for (const c of norm) tokens.push({ value: c, start: i, end: i + 1 });
+        }
+        return { chars, tokens };
+    }
+
+    function findDiff(actual, references) {
+        if (!window.DrillAnswer?.computeMismatchDiff) return null;
+        const a = diffTokens(actual);
+        const candidateTokens = (Array.isArray(references) ? references : [])
+            .filter(ref => typeof ref === 'string' && ref.trim())
+            .map(ref => diffTokens(ref).tokens)
+            .filter(tokens => tokens.length);
+        const best = window.DrillAnswer.computeMismatchDiff(a.tokens, candidateTokens);
+        if (!best) return null;
+        const red = new Set(), gaps = new Set();
+        for (const index of best.redTokenIndexes) {
+            const token = a.tokens[index];
+            if (token) for (let k = token.start; k < token.end; k++) red.add(k);
+        }
+        for (const index of best.missingTokenIndexes) {
+            gaps.add(index < a.tokens.length ? a.tokens[index].start : a.tokens.length ? a.tokens[a.tokens.length - 1].end : 0);
+        }
+        return { chars: a.chars, red, gaps, cost: best.cost, candidateIndex: best.candidateIndex };
+    }
+
+    function node(tag, className = '', text = '') {
+        const e = document.createElement(tag);
+        e.className = className;
+        e.textContent = text;
+        return e;
     }
 
     function showResult(view, text, state = '') {
@@ -373,6 +451,11 @@ function createLightbulbIcon(){
         view.result.dataset.state = state;
         if (text === '… Not yet') {
             view.result.classList.add('not-recorded-yet');
+            view.result.textContent = text;
+            return;
+        }
+        if (text === 'Recording...') {
+            view.result.classList.add('recording-status');
             view.result.textContent = text;
             return;
         }
@@ -385,8 +468,46 @@ function createLightbulbIcon(){
             : displayText(text);
         if (state === 'accepted' && window.FeedbackStatus?.appendAccepted) {
             window.FeedbackStatus.appendAccepted(view.result, displayed);
+        } else if (state === 'incomplete') {
+            const mark = node('span', 'p82-incomplete-mark custom-tip-wrap');
+            mark.tabIndex = 0;
+            mark.append(createFootprintsSvg());
+            const tip = node('span', 'custom-tip-box', INCOMPLETE_TIPS[Math.floor(Math.random() * INCOMPLETE_TIPS.length)]);
+            tip.setAttribute('role', 'tooltip');
+            mark.append(tip);
+            const reroll = () => {
+                tip.textContent = INCOMPLETE_TIPS[Math.floor(Math.random() * INCOMPLETE_TIPS.length)];
+                window.DrillTooltips?.position(mark, tip);
+            };
+            mark.addEventListener('mouseenter', reroll);
+            mark.addEventListener('focus', reroll);
+            const cleanText = displayed.trimEnd();
+            const trailingEllipsis = /(?:…|\.\.\.)$/.test(cleanText) ? cleanText : cleanText + '…';
+            view.result.append(mark, document.createTextNode(trailingEllipsis));
         } else if (state === 'mismatch' && window.FeedbackStatus?.createRetry) {
-            view.result.append(window.FeedbackStatus.createRetry(), document.createTextNode(displayed));
+            const retry = window.FeedbackStatus.createRetry();
+            const content = node('span', 'p00-mismatch-content');
+            const start = node('span', 'p00-mismatch-start');
+            const startText = node('span', 'p00-mismatch-start-text');
+            start.append(retry, startText);
+            const rest = node('span', 'p00-mismatch-rest');
+            let best = findDiff(displayed, candidatesForRow(view.row));
+            if (best && window.STTDisplay?.projectDiff) best = window.STTDisplay.projectDiff(best, displayed);
+            const chars = best?.chars || Array.from(displayed);
+            let leadingCount = 0;
+            for (let i = 0; i <= chars.length; i++) {
+                if (best?.gaps?.has(i)) {
+                    const gap = node('span', 'p00-mismatch-missing', '＿');
+                    (leadingCount < 2 ? startText : rest).append(gap);
+                }
+                if (i === chars.length) break;
+                const piece = best?.red?.has(i) ? node('span', 'p00-mismatch-error', chars[i]) : document.createTextNode(chars[i]);
+                if (leadingCount < 2) { startText.append(piece); leadingCount++; }
+                else rest.append(piece);
+            }
+            content.append(start);
+            if (rest.childNodes.length) content.append(rest);
+            view.result.append(content);
         } else {
             view.result.textContent = displayed;
         }
@@ -455,10 +576,11 @@ function createLightbulbIcon(){
                     const raw = String(result.raw).trim();
                     if (view.audioUrl && view.audioUrl !== result.url) URL.revokeObjectURL(view.audioUrl);
                     view.audioUrl = result.url || null;
-                    saved.set(row.id, {raw, url: view.audioUrl, state: acceptedAnswer(raw, row) ? 'accepted' : 'mismatch'});
+                    const state = evaluateAnswerState(raw, row);
+                    saved.set(row.id, {raw, url: view.audioUrl, state});
                     view.replay.disabled = !view.audioUrl;
                     view.replay.hidden = !view.audioUrl;
-                    showResult(view, raw, acceptedAnswer(raw, row) ? 'accepted' : 'mismatch');
+                    showResult(view, raw, state);
                 }
                 syncControls();
             }
