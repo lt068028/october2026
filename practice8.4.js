@@ -574,12 +574,5 @@ function createLightbulbIcon(){
     });
     renderDrill();
     initScriptMode();
-    const unlearnedToggle = $('#unlearnedToggle');
-    const unlearnedPanel = $('#unlearnedPanel');
-    unlearnedToggle?.addEventListener('click', () => {
-        const open = unlearnedToggle.getAttribute('aria-expanded') === 'true';
-        unlearnedToggle.setAttribute('aria-expanded', String(!open));
-        if (unlearnedPanel) unlearnedPanel.hidden = open;
-    });
     initVoices();
 })();
