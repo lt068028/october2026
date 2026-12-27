@@ -23,7 +23,7 @@ window.ConversationDisplay = (() => {
         document.querySelectorAll(selectors).forEach(label=>{
             const scope=label.closest('tr,.p81-example-row');
             const answer=label.textContent.trim().match(/^A:?$/)||label.querySelector('.conversation-role-circle[aria-label="Answer"]');
-            if(answer&&scope?.querySelector('.yn-answer-icon')) {
+            if(answer&&scope?.querySelector('.yn-answer-icon')&&!label.dataset.keepAnswerRole) {
                 label.replaceChildren();label.classList.remove('conversation-role');
                 label.dataset.conversationLabel='true';label.setAttribute('aria-hidden','true');return;
             }

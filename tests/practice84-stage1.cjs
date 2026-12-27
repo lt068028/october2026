@@ -35,16 +35,25 @@ const server = http.createServer((request, response) => {
             await page.waitForSelector('#drill1 .recording-table');
 
             assert.equal(await page.locator('#p84Example .p81-example-row').count(), 3, 'Example has Q/Y/N rows');
+            assert.deepEqual(await page.locator('#p84Example .p84-example-kind .conversation-role-circle').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))), ['Question', 'Answer', 'Answer'], 'Example shows Q/A/A speech bubbles, following P0.0 Ex10');
+            assert.equal(await page.locator('#p84Example .p81-arrow').count(), 3, 'Long Form to Casual arrow appears on all three rows');
+            assert.equal(await page.locator('#p84Example .ex-audio-btn[data-answer="yes"] .yn-inline-icon[data-answer="yes"]').count(), 1, 'affirmative speaker carries Smile');
+            assert.equal(await page.locator('#p84Example .ex-audio-btn[data-answer="no"] .yn-inline-icon[data-answer="no"]').count(), 1, 'negative speaker carries Frown');
+            assert.equal(await page.locator('#scriptModeControl .p00-script-kana-icon').count(), 1, 'Hiragana button reuses P0.0 icon contract');
+            assert.equal(await page.locator('#scriptModeControl .p00-script-kanji-icon').count(), 1, 'With Kanji button reuses P0.0 icon contract');
             assert.deepEqual(await page.locator('#p84Example .p81-example-row').evaluateAll(rows => rows.map(row => [...row.children].map(child => child.classList[0]))), [
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model']
             ], 'Example follows P0.0 five-part row structure');
             assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 3, 'Drill 1-1 has Q/Y/N rows');
+            assert.deepEqual(await page.locator('#drill1 .p84-drill-kind .conversation-role-circle').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))), ['Question', 'Answer', 'Answer'], 'Drill shows Q/A/A bubbles while keeping each Long Form cue');
             assert.equal(await page.locator('#drill1 .drill-number-cell').getAttribute('rowspan'), '3', 'one drill number spans all answer rows');
             assert.equal(await page.locator('#drill1 .drill-cue-cell').count(), 3, 'each row contains a Long Form cue');
             assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').count(), 3, 'each row has a speaker');
             assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').count(), 3, 'each row has a microphone');
+            assert.equal(await page.locator('#drill1 .drill-listen-btn[data-answer="yes"] .yn-inline-icon[data-answer="yes"]').count(), 1, 'affirmative Drill model speaker carries Smile');
+            assert.equal(await page.locator('#drill1 .drill-listen-btn[data-answer="no"] .yn-inline-icon[data-answer="no"]').count(), 1, 'negative Drill model speaker carries Frown');
             const drillText = await page.locator('#drill1').innerText();
             for (const casualAnswer of ['おとうと、大学生？', 'うん、大学生よ。', 'ううん、大学生じゃないよ。']) {
                 assert.equal(drillText.includes(casualAnswer), false, `Drill does not reveal answer: ${casualAnswer}`);

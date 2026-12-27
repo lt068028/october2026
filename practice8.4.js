@@ -5,8 +5,8 @@
     // Each Drill cue is the complete Long Form prompt; its Casual answer is never rendered.
     const exampleRows = [
         { role: 'Q', long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
-        { role: 'Y', long: 'はい、日曜日です。', casual: 'うん、日曜日よ。' },
-        { role: 'N', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
+        { role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日よ。' },
+        { role: 'A', answer: 'no', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
     ];
     const drillRows = [
         { id: 'p84-d1-1-q', role: 'Q', long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？' },
@@ -91,6 +91,7 @@
             line.className = 'p81-example-row p84-has-kind';
             const role = document.createElement('span');
             role.className = 'example-label-title p81-kind p84-example-kind';
+            if (row.answer) role.dataset.keepAnswerRole = 'true';
             role.textContent = row.role;
             const cue = document.createElement('span');
             cue.className = 'p81-example-cue';
@@ -98,14 +99,20 @@
             const arrow = document.createElement('span');
             arrow.className = 'p81-arrow';
             arrow.textContent = '→';
-            const listen = button('ex-audio-btn', `Play Casual Example ${row.role}`, 'speaker2', () => speak(row.casual, listen));
+            const contents = document.createDocumentFragment();
+            contents.append(icon('speaker2'));
+            if (row.answer && window.AnswerIcons?.create) contents.append(window.AnswerIcons.create(row.answer, true));
+            const listen = button('ex-audio-btn', `Play Casual Example ${row.answer || 'question'}`, 'speaker2', () => speak(row.casual, listen));
+            listen.replaceChildren(contents);
             listen.dataset.isExAudio = 'true';
+            if (row.answer) listen.dataset.answer = row.answer;
             const model = document.createElement('span');
             model.className = 'p81-model p84-model';
             model.textContent = displayText(row.casual);
             line.append(role, cue, arrow, listen, model);
             root.append(line);
         }
+        window.ConversationDisplay?.format();
     }
 
     function normalizeAnswer(text) {
@@ -185,6 +192,7 @@
                     const raw = String(result.raw).trim();
                     view.audioUrl = result.url || null;
                     view.replay.disabled = !view.audioUrl;
+                    view.replay.hidden = !view.audioUrl;
                     showResult(view, raw, acceptedAnswer(raw, row) ? 'accepted' : 'mismatch');
                 }
                 syncControls();
@@ -213,7 +221,14 @@
             }
             const cue = document.createElement('td');
             cue.className = 'prompt-label drill-cue-cell';
-            cue.textContent = displayText(row.long);
+            const role = document.createElement('span');
+            role.className = 'example-label-title p81-kind p84-drill-kind';
+            if (row.role !== 'Q') role.dataset.keepAnswerRole = 'true';
+            role.textContent = row.role === 'Q' ? 'Q' : 'A';
+            const longCue = document.createElement('span');
+            longCue.className = 'p81-cue-words';
+            longCue.textContent = displayText(row.long);
+            cue.append(role, longCue);
 
             const controlsCell = document.createElement('td');
             controlsCell.className = 'p81-controls';
@@ -221,8 +236,13 @@
             controls.className = 'recording-controls';
             const actions = document.createElement('div');
             actions.className = 'recording-actions';
+            const listenContents = document.createDocumentFragment();
+            listenContents.append(icon('speaker2'));
+            if (row.role !== 'Q' && window.AnswerIcons?.create) listenContents.append(window.AnswerIcons.create(row.role === 'Y' ? 'yes' : 'no', true));
             const listen = button('drill-listen-btn', `Play Casual model answer ${row.role}`, 'speaker2', () => speak(row.casual, listen));
+            listen.replaceChildren(listenContents);
             listen.dataset.audioRole = 'listen';
+            if (row.role !== 'Q') listen.dataset.answer = row.role === 'Y' ? 'yes' : 'no';
             const record = button('drill-record-btn', `Record Drill 1-1 ${row.role}`, 'mic', () => recordAnswer(view));
             record.dataset.audioRole = 'record';
             record.dataset.key = row.id;
@@ -237,6 +257,7 @@
             result.textContent = '… Not yet';
             const replay = button('play-recording-btn', `Play recorded answer ${row.role}`, 'speaker2', () => playRecorded(view));
             replay.disabled = true;
+            replay.hidden = true;
             mainRow.append(replay, result);
             resultWrap.append(mainRow);
             controls.append(actions, resultWrap);
@@ -248,6 +269,7 @@
         });
         card.append(table);
         root.append(card);
+        window.ConversationDisplay?.format();
     }
 
     function initScriptMode() {
