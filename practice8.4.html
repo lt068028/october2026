@@ -81,6 +81,21 @@
         </div>
     </div>
 
+    <div class="unlearned-lexicon-container">
+        <button type="button" id="unlearnedToggle" class="unlearned-btn" aria-expanded="false" aria-controls="unlearnedPanel">
+            <span>Beyond L8 Words &amp; Kanji</span>
+            <span id="unlearnedCounts" class="unlearned-counts">ことば(1語) 漢字(0字)</span>
+        </button>
+        <div id="unlearnedPanel" class="unlearned-panel" hidden>
+            <div class="unlearned-section">
+                <div class="unlearned-section-title">ことば（1語）</div>
+                <ul class="unlearned-list">
+                    <li><span class="unlearned-word">テスト</span><span class="unlearned-meta">Dr3-3・Genki外</span><span class="unlearned-meaning">test</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
     <section id="drill1" class="practice-section p81-section" aria-labelledby="p84-drill-title">
     <div id="p84Example" class="example-box example-text-layout p81-example" aria-label="Example 1"></div>
         <div class="info-panel info-panel-task1">
@@ -107,21 +122,6 @@
         </div>
         <div id="drill3Container"></div>
     </section>
-
-    <div class="unlearned-lexicon-container">
-        <button type="button" id="unlearnedToggle" class="unlearned-btn" aria-expanded="false" aria-controls="unlearnedPanel">
-            <span>Beyond L8 Words &amp; Kanji</span>
-            <span id="unlearnedCounts" class="unlearned-counts">ことば(1語) 漢字(0字)</span>
-        </button>
-        <div id="unlearnedPanel" class="unlearned-panel" hidden>
-            <div class="unlearned-section">
-                <div class="unlearned-section-title">ことば（1語）</div>
-                <ul class="unlearned-list">
-                    <li><span class="unlearned-word">テスト</span><span class="unlearned-meta">Dr3-3・Genki外</span><span class="unlearned-meaning">test</span></li>
-                </ul>
-            </div>
-        </div>
-    </div>
 
     <div class="voice-guide-footer">
         <label for="voiceSelect" class="voice-select-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.25a1.25 1.25 0 0 0-2.08-.93L8.42 7.3a.8.8 0 0 1-.49.19H4.25C3.01 7.5 2 8.5 2 9.75v4.5c0 1.24 1 2.25 2.25 2.25h3.68q.28 0 .5.19l4.49 3.99c.8.72 2.08-.14 2.08-.93zM9.42 8.43l4.08-3.62v14.38l-4.08-3.63A2.3 2.3 0 0 0 7.93 15H4.25a.75.75 0 0 1-.75-.75v-4.5c0-.42.34-.75.75-.75h3.68c.55 0 1.08-.2 1.5-.57m9.58-2.53a.75.75 0 0 1 1.05.15 10 10 0 0 1 0 11.9.75.75 0 1 1-1.2-.9 8.5 8.5 0 0 0 0-10.1.75.75 0 0 1 .15-1.05" fill="currentColor"/></svg>Voice:</label>
