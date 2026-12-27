@@ -34,11 +34,29 @@ const server = http.createServer((request, response) => {
             await page.goto(`http://127.0.0.1:${server.address().port}/practice8.4.html`);
             await page.waitForSelector('#drill1 .recording-table');
 
+            const reference = await browser.newPage({ viewport: {width, height: 1000} });
+            await reference.goto(`http://127.0.0.1:${server.address().port}/practice0.0.html`);
+            await reference.waitForSelector('#drill10 .p81-arrow svg');
+            const appearance = node => {
+                const cs = getComputedStyle(node), rect = node.getBoundingClientRect();
+                return {height: rect.height, fontSize: cs.fontSize, color: cs.color, display: cs.display, gap: cs.gap, padding: cs.padding};
+            };
+            for (const value of ['hiragana', 'kanji']) {
+                const selector = `#scriptModeControl [data-value="${value}"]`;
+                assert.deepEqual(await page.locator(selector).evaluate(appearance), await reference.locator(selector).evaluate(appearance), 'Script button matches P0.0 rendered style');
+                assert.deepEqual(await page.locator(selector+' svg').evaluate(appearance), await reference.locator(selector+' svg').evaluate(appearance), 'Script icon matches P0.0 rendered style');
+            }
+            assert.equal(await page.locator('#p84Example .p81-arrow svg').first().evaluate(n=>n.outerHTML), await reference.locator('#drill10 .p81-arrow svg').first().evaluate(n=>n.outerHTML), 'Arrow is the P0.0 SVG');
+            assert.equal(await page.locator('#drill1 .info-panel-desc svg').evaluate(n=>n.outerHTML), await reference.locator('#drill10 .info-panel-desc svg').evaluate(n=>n.outerHTML), 'Instruction uses P0.0 bulb');
+            const gap = node => node.nextElementSibling.getBoundingClientRect().top - node.getBoundingClientRect().bottom;
+            assert.equal(await page.locator('#p84Example').evaluate(gap), await reference.locator('#drill10 > .example-box').evaluate(gap), 'Ex to Drill gap matches P0.0');
+            const statusStyle = node => {const cs=getComputedStyle(node);return {fontSize:cs.fontSize,color:cs.color,whiteSpace:cs.whiteSpace};};
+            assert.deepEqual(await page.locator('#drill1 .not-recorded-yet').first().evaluate(statusStyle), await reference.locator('#drill10 .not-recorded-yet').first().evaluate(statusStyle), 'Not yet matches P0.0');
+            assert.equal(await page.locator('.yn-answer-icon').count(), 0, 'Smile/Frown removed');
+            await reference.close();
             assert.equal(await page.locator('#p84Example .p81-example-row').count(), 3, 'Example has Q/Y/N rows');
             assert.deepEqual(await page.locator('#p84Example .p84-example-kind .conversation-role-circle').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))), ['Question', 'Answer', 'Answer'], 'Example shows Q/A/A speech bubbles, following P0.0 Ex10');
             assert.equal(await page.locator('#p84Example .p81-arrow').count(), 3, 'Long Form to Casual arrow appears on all three rows');
-            assert.equal(await page.locator('#p84Example .ex-audio-btn[data-answer="yes"] .yn-inline-icon[data-answer="yes"]').count(), 1, 'affirmative speaker carries Smile');
-            assert.equal(await page.locator('#p84Example .ex-audio-btn[data-answer="no"] .yn-inline-icon[data-answer="no"]').count(), 1, 'negative speaker carries Frown');
             assert.equal(await page.locator('#scriptModeControl .p00-script-kana-icon').count(), 1, 'Hiragana button reuses P0.0 icon contract');
             assert.equal(await page.locator('#scriptModeControl .p00-script-kanji-icon').count(), 1, 'With Kanji button reuses P0.0 icon contract');
             assert.deepEqual(await page.locator('#p84Example .p81-example-row').evaluateAll(rows => rows.map(row => [...row.children].map(child => child.classList[0]))), [
@@ -52,8 +70,6 @@ const server = http.createServer((request, response) => {
             assert.equal(await page.locator('#drill1 .drill-cue-cell').count(), 3, 'each row contains a Long Form cue');
             assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').count(), 3, 'each row has a speaker');
             assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').count(), 3, 'each row has a microphone');
-            assert.equal(await page.locator('#drill1 .drill-listen-btn[data-answer="yes"] .yn-inline-icon[data-answer="yes"]').count(), 1, 'affirmative Drill model speaker carries Smile');
-            assert.equal(await page.locator('#drill1 .drill-listen-btn[data-answer="no"] .yn-inline-icon[data-answer="no"]').count(), 1, 'negative Drill model speaker carries Frown');
             const drillText = await page.locator('#drill1').innerText();
             for (const casualAnswer of ['おとうと、大学生？', 'うん、大学生よ。', 'ううん、大学生じゃないよ。']) {
                 assert.equal(drillText.includes(casualAnswer), false, `Drill does not reveal answer: ${casualAnswer}`);

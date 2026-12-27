@@ -22,6 +22,8 @@
     let activeExButton = null;
     let recordingSession = null;
     let preparing = false;
+    let playingAudio = null;
+    const saved = new Map();
     const drillViews = new Map();
 
     function displayText(text) {
@@ -55,6 +57,7 @@
     function stopPlayback() {
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         activeUtterance = null;
+        if (playingAudio) { playingAudio.pause(); playingAudio = null; }
         activeExButton?.classList.remove('is-playing');
         activeExButton = null;
         syncControls();
@@ -83,6 +86,45 @@
         syncControls();
     }
 
+function createExampleArrowSvg(){
+ const NS='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(NS,'svg');
+ svg.setAttribute('width','28');
+ svg.setAttribute('height','28');
+ svg.setAttribute('viewBox','0 0 28 28');
+ svg.setAttribute('fill','#F28C28');
+ svg.setAttribute('stroke','#F28C28');
+ svg.setAttribute('stroke-width','1');
+ svg.setAttribute('stroke-linejoin','round');
+ svg.setAttribute('aria-hidden','true');
+ svg.style.display='inline-block';
+ svg.style.verticalAlign='middle';
+ const path=document.createElementNS(NS,'path');
+ path.setAttribute('d','M15.7048 4.28868C15.312 3.9005 14.6788 3.90428 14.2906 4.29713C13.9025 4.68998 13.9062 5.32313 14.2991 5.71132L21.6753 13H4C3.44772 13 3 13.4477 3 14C3 14.5523 3.44772 15 4 15H21.673L14.2991 22.2864C13.9062 22.6746 13.9025 23.3078 14.2906 23.7006C14.6788 24.0935 15.312 24.0972 15.7048 23.7091L24.6318 14.888C25.127 14.3987 25.127 13.5991 24.6318 13.1097L15.7048 4.28868Z');
+ path.setAttribute('fill','#F28C28');
+ path.setAttribute('stroke','#F28C28');
+ path.setAttribute('stroke-width','1');
+ path.setAttribute('stroke-linejoin','round');
+ svg.append(path);
+ return svg;
+}
+
+function createLightbulbIcon(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ svg.setAttribute('width','20');
+ svg.setAttribute('height','20');
+ svg.setAttribute('viewBox','0 0 24 24');
+ svg.setAttribute('fill','none');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class','p82-lightbulb-icon fluent-icon fluent-icon-lightbulb');
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ path.setAttribute('d','M12 2a7.25 7.25 0 0 1 4.48 12.94c-.28.22-.48.54-.55.89l-.45 2.17H8.52l-.45-2.17a1.75 1.75 0 0 0-.55-.89A7.25 7.25 0 0 1 12 2Zm0 1.5a5.75 5.75 0 0 0-3.55 10.27c.59.46 1 1.12 1.15 1.85l.15.73h4.5l.15-.73c.15-.73.56-1.39 1.15-1.85A5.75 5.75 0 0 0 12 3.5ZM8.76 19h6.48l-.24 1.15A2.25 2.25 0 0 1 12.8 22h-1.6a2.25 2.25 0 0 1-2.2-1.85L8.76 19Zm1.83 1.5c.14.3.44.5.81.5h1.2c.37 0 .67-.2.81-.5h-2.82Z');
+ path.setAttribute('fill','currentColor');
+ svg.append(path);
+ return svg;
+}
+
     function renderExample() {
         const root = $('#p84Example');
         root.replaceChildren();
@@ -91,21 +133,18 @@
             line.className = 'p81-example-row p84-has-kind';
             const role = document.createElement('span');
             role.className = 'example-label-title p81-kind p84-example-kind';
-            if (row.answer) role.dataset.keepAnswerRole = 'true';
             role.textContent = row.role;
             const cue = document.createElement('span');
             cue.className = 'p81-example-cue';
             cue.textContent = displayText(row.long);
             const arrow = document.createElement('span');
             arrow.className = 'p81-arrow';
-            arrow.textContent = '→';
+            arrow.append(createExampleArrowSvg());
             const contents = document.createDocumentFragment();
             contents.append(icon('speaker2'));
-            if (row.answer && window.AnswerIcons?.create) contents.append(window.AnswerIcons.create(row.answer, true));
             const listen = button('ex-audio-btn', `Play Casual Example ${row.answer || 'question'}`, 'speaker2', () => speak(row.casual, listen));
             listen.replaceChildren(contents);
             listen.dataset.isExAudio = 'true';
-            if (row.answer) listen.dataset.answer = row.answer;
             const model = document.createElement('span');
             model.className = 'p81-model p84-model';
             model.textContent = displayText(row.casual);
@@ -135,28 +174,39 @@
     }
 
     function showResult(view, text, state = '') {
+        view.result.classList.toggle('not-recorded-yet', text === '… Not yet');
         view.result.textContent = text;
         view.result.dataset.state = state;
     }
 
     function playRecorded(view) {
         if (!view.audioUrl) return;
+        if (recordingSession || preparing) return;
+        if (activeExButton === view.replay) return stopPlayback();
+        stopPlayback();
         const audio = new Audio(view.audioUrl);
-        audio.play().catch(() => {});
+        playingAudio = audio;
+        activeExButton = view.replay;
+        view.replay.classList.add('is-playing');
+        const finish = () => { if (playingAudio === audio) stopPlayback(); };
+        audio.onended = audio.onerror = finish;
+        syncControls();
+        audio.play().catch(finish);
     }
 
     function syncControls() {
-        const locked = Boolean(recordingSession || preparing || activeUtterance);
+        const locked = Boolean(recordingSession || preparing || activeUtterance || playingAudio);
         document.querySelectorAll('#drill1Container .p81-controls button').forEach(control => {
             const isCurrentMic = control.classList.contains('drill-record-btn') && control.dataset.key === recordingSession?.key;
             control.disabled = locked && !isCurrentMic && control !== activeExButton;
         });
         document.querySelectorAll('#p84Example .ex-audio-btn').forEach(control => { control.disabled = Boolean(recordingSession || preparing); });
-        const playbackLock = Boolean(recordingSession || preparing || activeUtterance);
+        const playbackLock = Boolean(recordingSession || preparing || activeUtterance || playingAudio);
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
         document.querySelectorAll('#scriptModeControl button').forEach(control => { control.disabled = playbackLock; });
         for (const view of drillViews.values()) {
+            view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
             const isCurrent = recordingSession?.key === view.row.id;
             view.record.replaceChildren(icon(isCurrent ? 'stop' : 'mic'));
             view.record.classList.toggle('stop-btn-active', isCurrent);
@@ -167,7 +217,7 @@
     function recordAnswer(view) {
         const row = view.row;
         if (recordingSession?.key === row.id) return recordingSession.stop();
-        if (recordingSession || preparing || activeUtterance) return;
+        if (recordingSession || preparing || activeUtterance || playingAudio) return;
         if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || !window.MediaRecorder || !window.DrillAudio?.startRecordingSession) {
             showResult(view, 'Speech recognition or recording is not supported.');
             return;
@@ -185,12 +235,14 @@
                 preparing = false;
                 recordingSession = null;
                 if (result.stopReason === 'aborted' || !result.recordingStarted || result.discard) {
-                    showResult(view, result.notice || 'Recording was not saved.');
+                    showResult(view, saved.get(row.id)?.raw || '… Not yet', saved.get(row.id)?.state || '');
                 } else if (!result.hasValidStt || !String(result.raw || '').trim()) {
-                    showResult(view, result.notice || 'No transcription available.');
+                    showResult(view, saved.get(row.id)?.raw || '… Not yet', saved.get(row.id)?.state || '');
                 } else {
                     const raw = String(result.raw).trim();
+                    if (view.audioUrl && view.audioUrl !== result.url) URL.revokeObjectURL(view.audioUrl);
                     view.audioUrl = result.url || null;
+                    saved.set(row.id, {raw, url: view.audioUrl, state: acceptedAnswer(raw, row) ? 'accepted' : 'mismatch'});
                     view.replay.disabled = !view.audioUrl;
                     view.replay.hidden = !view.audioUrl;
                     showResult(view, raw, acceptedAnswer(raw, row) ? 'accepted' : 'mismatch');
@@ -203,6 +255,7 @@
     function renderDrill() {
         const root = $('#drill1Container');
         root.replaceChildren();
+        drillViews.clear();
         const card = document.createElement('div');
         card.className = 'drill-row p81-card';
         const table = document.createElement('table');
@@ -223,7 +276,6 @@
             cue.className = 'prompt-label drill-cue-cell';
             const role = document.createElement('span');
             role.className = 'example-label-title p81-kind p84-drill-kind';
-            if (row.role !== 'Q') role.dataset.keepAnswerRole = 'true';
             role.textContent = row.role === 'Q' ? 'Q' : 'A';
             const longCue = document.createElement('span');
             longCue.className = 'p81-cue-words';
@@ -238,11 +290,9 @@
             actions.className = 'recording-actions';
             const listenContents = document.createDocumentFragment();
             listenContents.append(icon('speaker2'));
-            if (row.role !== 'Q' && window.AnswerIcons?.create) listenContents.append(window.AnswerIcons.create(row.role === 'Y' ? 'yes' : 'no', true));
             const listen = button('drill-listen-btn', `Play Casual model answer ${row.role}`, 'speaker2', () => speak(row.casual, listen));
             listen.replaceChildren(listenContents);
             listen.dataset.audioRole = 'listen';
-            if (row.role !== 'Q') listen.dataset.answer = row.role === 'Y' ? 'yes' : 'no';
             const record = button('drill-record-btn', `Record Drill 1-1 ${row.role}`, 'mic', () => recordAnswer(view));
             record.dataset.audioRole = 'record';
             record.dataset.key = row.id;
@@ -252,19 +302,29 @@
             const mainRow = document.createElement('div');
             mainRow.className = 'result-main-row';
             const result = document.createElement('span');
-            result.className = 'result-text';
+            result.className = 'result-text not-recorded-yet';
             result.setAttribute('aria-live', 'polite');
             result.textContent = '… Not yet';
-            const replay = button('play-recording-btn', `Play recorded answer ${row.role}`, 'speaker2', () => playRecorded(view));
+            const replay = button('play-recording-btn', `Play recorded answer ${row.role}`, 'playCircle', () => playRecorded(view));
             replay.disabled = true;
             replay.hidden = true;
-            mainRow.append(replay, result);
+            const sttActions = document.createElement('span');
+            sttActions.className = 'stt-result-actions';
+            sttActions.append(replay);
+            mainRow.append(sttActions, result);
             resultWrap.append(mainRow);
             controls.append(actions, resultWrap);
             controlsCell.append(controls);
             tr.append(cue, controlsCell);
             body.append(tr);
             const view = { row, listen, record, result, replay, audioUrl: null };
+            const previous = saved.get(row.id);
+            if (previous) {
+                view.audioUrl = previous.url;
+                replay.hidden = !previous.url;
+                replay.disabled = !previous.url;
+                showResult(view, previous.raw, previous.state);
+            }
             drillViews.set(row.id, view);
         });
         card.append(table);
@@ -308,6 +368,7 @@
         window.speechSynthesis.onvoiceschanged = fill;
     }
 
+    document.querySelector('#drill1 .info-panel-desc').prepend(createLightbulbIcon());
     renderExample();
     renderDrill();
     initScriptMode();

@@ -279,7 +279,7 @@ const PAGE_PROFILES = {
       lesson2: true,
       autostopTipLine: false,
       micSvgWidth20: false,
-      emptySttPreservation: false
+      emptySttPreservation: true
     },
     requiredTranslation: null
   }
