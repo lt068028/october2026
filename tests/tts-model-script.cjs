@@ -57,6 +57,44 @@ const root=path.resolve(__dirname,'..');
     }
    }
   }
+  if(name==='practice2.1') {
+   const styleQuestions={formal:'ですか？',informal:'か？',casual:'？'};
+   for(const style of ['formal','informal','casual']) {
+    await p.click(`#speechStyleControl [data-value="${style}"]`);
+    const captured=await p.evaluate(()=>{
+     const [key,view]=Object.entries(practice2State.views).find(([,item])=>item.question&&item.listenBtn)||[];
+     if(!view)throw Error('No P2.1 question row available');
+     view.listenBtn.click();
+     const utterance=ttsAudit.at(-1);
+     const value=utterance?.text;
+     utterance?.onend?.();
+     return {key,text:value};
+    });
+    const {key,text}=captured;
+    assert.ok(text,`practice2.1 ${style}: question TTS captured`);count++;
+    assert.ok(text.endsWith(styleQuestions[style]),`practice2.1 ${style}: question TTS uses the expected ending (${text})`);count++;
+    const judged=await p.evaluate(({text,key})=>{
+     const answer=preparePractice2Answer(key,text,text);
+     const classify=typeof classifyPractice2Answer==='function'?classifyPractice2Answer:classifyAnswer;
+     const withoutKa=text.replace(/か(?=？$)/u,'');
+     return {
+      question:answer.question,
+      model:classify(text,answer)?.judgment,
+      withoutKa:classify(withoutKa,answer)?.judgment,
+      withKa:!text.endsWith('か？')?classify(text.replace(/？$/u,'か？'),answer)?.judgment:null
+     };
+    },{text,key});
+    assert.equal(judged.question,true,`practice2.1 ${style}: question metadata is explicit`);count++;
+    assert.equal(judged.model,'accepted',`practice2.1 ${style}: model answer accepted`);count++;
+    if(style==='informal') {
+     assert.equal(judged.withoutKa,'accepted','practice2.1 Informal: answer without terminal か accepted');count++;
+    } else if(style==='formal') {
+     assert.equal(judged.withoutKa,'mismatch','practice2.1 Formal: answer without required か rejected');count++;
+    } else {
+     assert.equal(judged.withKa,'mismatch','practice2.1 Casual: terminal か answer rejected');count++;
+    }
+   }
+  }
   console.log(name+': '+texts[0]);await p.close();
  }
  await browser.close();console.log('PASS TTS model script',count);
