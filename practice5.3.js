@@ -663,6 +663,28 @@ const P53_TRANSLATIONS=(()=>{
 })();
 function translationFor(key,language,alternateKey){return P53_TRANSLATIONS[key]?.[language]||P53_TRANSLATIONS[alternateKey]?.[language]||P00_TRANSLATIONS[key]?.[language]||P00_TRANSLATIONS[alternateKey]?.[language]||'';}
 
+function p53ExampleText(spec,style=speechStyle){
+ const model=String(spec.model||'');
+ if(style==='formal')return model;
+ if(spec.p53Ex==='dr8-fixed'){
+  const informal=model.replace(/です。$/u,'。');
+  return style==='casual'?informal.replace(/。$/u,'よ。'):informal;
+ }
+ if(spec.p53Ex==='dr9-fixed'){
+  if(spec.id==='p53-ex3-q')return style==='casual'?'それ、どんなへや？':'それは、どんなへやか？';
+  if(spec.id==='p53-ex3-a1')return style==='casual'?'あかるいへやだよ。':'あかるいへやだ。';
+  if(spec.id==='p53-ex3-a2')return style==='casual'?'あかいへやだったよ。':'あかいへやだった。';
+ }
+ if(spec.p53Ex==='dr10-fixed'){
+  if(spec.id==='p53-ex4-q')return style==='casual'?'どうがは、おもしろい？つまらない？':'どうがは、おもしろいか？つまらないか？';
+  const informal=model.replace(/です。/gu,'。');
+  return style==='casual'?informal.replace(/。/gu,'よ。'):informal;
+ }
+ return model;
+}
+
+const P53_D10_NA_ADJ_IDS=new Set(['kantan','shizuka','hima','yuumei','mumei','dame','daijoubu','oshare','benri','fuben','iya','taihen','raku']);
+
 const sections=[
  {title:'Drill 1: Temperature Adjectives — Absolute and Relative',instruction:'Choose an adjective that fits the season and make a Present or Past sentence.',copyFocus:'Temperature adjectives and tense',cards:[
   [{id:'p53-d1-1',cardId:'p53-d1-1',p53:'dr7',hasSelect:true,showTenseSelect:true,cueIds:['shigatsu'],prompt:'四月',options:['samui','suzushii'],correct:'samui',polarity:'positive',invalidNotes:{suzushii:'すずしい describes a relative temperature and is used in contrast to あつい. April can be cold but not hot, so choose さむい.'}}],
@@ -892,12 +914,12 @@ function buildP53RowContent(r,style=speechStyle){
    const copula=style==='formal'?(past?'でした':'です'):style==='casual'?(past?'だったよ':'だよ'):(past?'だった':'だ');
    const phrase=`${adjective}${r.nounSuffix}${copula}`;
    const text=`${r.prompt}は、${phrase}。`;
-   return {text,question:false,accepted:[text,`${phrase}。`],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
+   return {text,question:false,accepted:[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
   }
   const predicate=style==='formal'?`${core}です`:style==='casual'?`${core}よ`:core;
   const prompt=r.nounSelect?(words[r.selectedChoice]?.kanji||''):r.prompt;
   const text=`${prompt}は、${predicate}。`;
-  return {text,question:false,accepted:[text,`${predicate}。`],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
+  return {text,question:false,accepted:[text],translationKey:`${r.id}:${tense}:${r.selectedChoice}`};
  }
  if(r.p53==='dr8'){
   const adv=words[r.selectedChoice]?.kanji||'';
@@ -961,7 +983,9 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr10-q'){
   const subj=style==='casual'?r.noun:`${r.noun}は`;
-  const a=past?(r.aPast||r.a):(r.aPresent||r.a),b=past?(r.bPast||r.b):(r.bPresent||r.b);
+  const rawA=past?(r.aPast||r.a):(r.aPresent||r.a),rawB=past?(r.bPast||r.b):(r.bPresent||r.b);
+  const informalQuestionValue=(value,id)=>style==='informal'&&past&&P53_D10_NA_ADJ_IDS.has(id)?value.replace(/でした$/u,'だった'):value;
+  const a=informalQuestionValue(rawA,r.aId),b=informalQuestionValue(rawB,r.bId);
   const form=value=>style==='formal'?(value.endsWith('です')||value.endsWith('でした')?value:`${value}です`):value;
   const p1=style==='formal'?`${form(a)}か。`:style==='informal'?`${a}か？`:`${a}？`;
   const p2=style==='formal'?`${form(b)}か。`:style==='informal'?`${b}か？`:`${b}？`;
@@ -975,8 +999,17 @@ function buildP53RowContent(r,style=speechStyle){
  }
  if(r.p53==='dr10-a'){
   const isYes=(r.answer==='yes');
-  const c1=isYes?(past?(r.aPast||r.a):(r.aPresent||r.a)):(past?(r.aPastNeg||r.aNeg):(r.aPresentNeg||r.aNeg));
-  const c2=isYes?(past?(r.bPastNeg||r.bNeg):(r.bPresentNeg||r.bNeg)):(past?(r.bPast||r.b):(r.bPresent||r.b));
+  let c1=isYes?(past?(r.aPast||r.a):(r.aPresent||r.a)):(past?(r.aPastNeg||r.aNeg):(r.aPresentNeg||r.aNeg));
+  let c2=isYes?(past?(r.bPastNeg||r.bNeg):(r.bPresentNeg||r.bNeg)):(past?(r.bPast||r.b):(r.bPresent||r.b));
+  if(style==='informal'){
+   const inflect=(value,id,positive)=>{
+    if(!P53_D10_NA_ADJ_IDS.has(id))return value;
+    if(past)return value.replace(/でした$/u,'だった');
+    return positive?`${value}だ`:value;
+   };
+   c1=inflect(c1,r.aId,isYes);
+   c2=inflect(c2,r.bId,!isYes);
+  }
   const formalize=value=>value.endsWith('です')||value.endsWith('でした')?value:`${value}です`;
   const p1=style==='formal'?formalize(c1):style==='casual'?`${c1}よ`:c1;
   const p2=style==='formal'?formalize(c2):style==='casual'?`${c2}よ`:c2;
@@ -1995,6 +2028,7 @@ function addExample(root,si){
  const hasKinds=exSpecs.some(spec=>spec.kind||spec.qa);
  exSpecs.forEach(spec=>{
   if(spec.p53Ex==='dr10-fixed'){
+   const exampleText=p53ExampleText(spec,speechStyle);
    const row=node('div','p81-example-row p51-has-kind');
    row.append(node('span','example-label-title p81-kind',spec.kind?spec.kind+':':''));
    const cue=node('span','p81-example-cue');
@@ -2003,19 +2037,20 @@ function addExample(root,si){
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const frag=document.createDocumentFragment();frag.append(icon);
    if(spec.answer&&window.AnswerIcons)frag.append(window.AnswerIcons.create(spec.answer,true));
-   const listen=button(frag,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(spec.model,listen);},'Listen to the model sentence.');
+   const listen=button(frag,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(exampleText,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';
    if(spec.answer){listen.dataset.answer=spec.answer;listen.setAttribute('aria-label',spec.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');}
    else listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');const modelText=node('span','p00-model-text');
    const line=node('span','p96-ex3-model-line');
-   line.append(document.createTextNode(scriptMode==='kanji'?spec.model:displayKana(spec.model)));
+   line.append(document.createTextNode(scriptMode==='kanji'?exampleText:displayKana(exampleText)));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    modelText.append(line);model.append(modelText);
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
   if(spec.p53Ex){
+   const exampleText=p53ExampleText(spec,speechStyle);
    const row=node('div','p81-example-row'+(hasKinds?' p51-has-kind':' p81-no-kind'));
    if(hasKinds){
     const kindText=spec.kind?(spec.kind+(spec.qa?':':'')):'';
@@ -2027,13 +2062,13 @@ function addExample(root,si){
    }
    const arrow=node('span','p81-arrow');
    arrow.append(createExampleArrowSvg());
-   const speakSrc=spec.model||'';
+   const speakSrc=exampleText;
    const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
    const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(speakSrc,listen);},'Listen to the model sentence.');
    listen.classList.add('ex-audio-btn');listen.dataset.isExAudio='true';listen.dataset.audioRole='listen';listen.setAttribute('aria-label','Listen to the model sentence.');
    const model=node('span','p81-model');
    const modelText=node('span','p00-model-text');
-   const shown=scriptMode==='kanji'?spec.model:displayKana(spec.model);
+   const shown=scriptMode==='kanji'?exampleText:displayKana(exampleText);
    const line=node('span','p96-ex3-model-line');
    line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
@@ -2704,7 +2739,7 @@ function init() {
     const anchor = $('scriptModeControl')
         ?.closest('.control-item');
 
-    if (anchor && !P53_PAGE) {
+    if (anchor) {
         const item = document.createElement('div');
         item.className = 'control-item';
 
@@ -2739,7 +2774,7 @@ function init() {
                 'Casual',
                 'Relaxed speech with family and friends.'
             ]
-        ].forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
+        ].filter(([value]) => !P53_PAGE || value !== 'casual').forEach(([value, iconKind, iconVariant, iconSize, label, tip]) => {
             const frag = document.createDocumentFragment();
             if (window.FluentIcons) {
                 frag.append(window.FluentIcons.create(iconKind, iconSize, 'p82-setting-icon', iconVariant));
