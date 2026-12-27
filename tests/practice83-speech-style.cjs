@@ -27,7 +27,7 @@ const plainGolden=[
   let source=fs.readFileSync(file);
   if(file.endsWith('practice8.3.js')){
    const s=source.toString(),i=s.lastIndexOf('})();');
-   source=s.slice(0,i)+"window.audit83={\n rowsFor,makeRow,matchesAnswer,styledSentence,keyFor,modelHTML,displayKana,saved,choices,views,showResult,\n getStyle:()=>speechStyle,\n busy:(kind,value)=>{if(kind==='preparing')preparing=value;else session=value?{key:'test-only',manual:true,stopping:false}:null;sync();},\n collect:()=>{\n  const original=[currentD1Set,currentD2Set,currentD3Set,currentD4Set],groups=[];\n  [d1Sets,d2Sets,d3Sets,d4Sets].forEach((sets,di)=>sets.forEach((set,idx)=>{\n   if(di===0)currentD1Set=idx;if(di===1)currentD2Set=idx;if(di===2)currentD3Set=idx;if(di===3)currentD4Set=idx;\n   groups.push(rowsFor(di).flat());\n  }));\n  [currentD1Set,currentD2Set,currentD3Set,currentD4Set]=original;return groups;\n },\n examples:()=>[exSets1,exSets2,exSets3,exSets4].flatMap((sets,si)=>sets.flatMap((s,i)=>[\n  makeRow('ex'+(si+1)+'-'+i+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q'}),\n  makeRow('ex'+(si+1)+'-'+i+'-q2',{text:s.q2,cueIds:s.c2},{kind:''}),\n  makeRow('ex'+(si+1)+'-'+i+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A'})\n ]))\n};"+s.slice(i);
+   source=s.slice(0,i)+"window.audit83={\n rowsFor,makeRow,matchesAnswer,styledSentence,keyFor,modelHTML,displayKana,saved,choices,views,showResult,\n getStyle:()=>speechStyle,\n busy:(kind,value)=>{if(kind==='preparing')preparing=value;else session=value?{key:'test-only',manual:true,stopping:false}:null;sync();},\n collect:()=>{\n  const original=[currentD1Set,currentD2Set,currentD3Set,currentD4Set],groups=[];\n  [d1Sets,d2Sets,d3Sets,d4Sets].forEach((sets,di)=>sets.forEach((set,idx)=>{\n   if(di===0)currentD1Set=idx;if(di===1)currentD2Set=idx;if(di===2)currentD3Set=idx;if(di===3)currentD4Set=idx;\n   groups.push(rowsFor(di).flat());\n  }));\n  [currentD1Set,currentD2Set,currentD3Set,currentD4Set]=original;return groups;\n },\n examples:()=>[exSets1,exSets2,exSets3,exSets4].flatMap((sets,si)=>sets.flatMap((s,i)=>[\n  makeRow('ex'+(si+1)+'-'+i+'-q1',{text:s.q1,cueIds:s.c1},{kind:'Q',question:true}),\n  makeRow('ex'+(si+1)+'-'+i+'-q2',{text:s.q2,cueIds:s.c2},{kind:'',question:true}),\n  makeRow('ex'+(si+1)+'-'+i+'-a',{text:s.a,accept:s.accept||[],cueIds:s.ca},{kind:'A',question:false})\n ]))\n};"+s.slice(i);
   }
   return route.fulfill({body:source,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html'});
  });
@@ -76,7 +76,7 @@ const plainGolden=[
    if(style==='formal')check(data.groups.map(g=>g.map(r=>r.text)),original.map(g=>g.map(r=>r.text)),'Formal unchanged');
    else{
     check(data.groups.flat().every(r=>!/(?:ます|ません|です)(?:か)?[。？?]?$/.test(r.text)),true,'no polite endings in plain models');
-    check(data.groups.map(g=>[g[0].text,g.at(-1).text]),plainGolden.map(([q,a])=>[q,style==='casual'?a.replace(/。$/,'よ。'):a]),'independent goldens for every Set');
+    check(data.groups.map(g=>[g[0].text,g.at(-1).text]),plainGolden.map(([q,a])=>[style==='informal'?q.replace(/[？?]$/u,'か？'):style==='casual'?q.replace(/([てで])い(る|た|なかった|ない)(?=[？?]$)/u,'$1$2'):q,style==='casual'?(a.endsWith('よ。')?a:a.replace(/。$/,'よ。')):style==='informal'?a.replace('泳いでるよ。','泳いでいる。').replace('おわってるよ。','おわっている。'):a]),'independent goldens for every Set');
     check(data.examples.filter((r,i)=>i%3===2).map(r=>r.text),examplePlainAnswers.map(text=>style==='casual'?text.replace(/。$/,'よ。'):text),'independent Example answers include existence and negative predicates');
     check(data.groups.flat().every(r=>r.text.endsWith('？')||r.text.endsWith(style==='casual'?'よ。':'。')),true,'Casual よ is declarative-only');
    }
@@ -94,9 +94,9 @@ const plainGolden=[
     };
    });
    check(variants.plainVerb,style!=='formal','plain question regression');
-   check(variants.writtenQuestion,style!=='formal','plain written question with か');
+   check(variants.writtenQuestion,style==='informal','plain written question with か');
    check(variants.plainNa,style!=='formal','plain na-adjective answer');
-   check(variants.finalParticle,true,'final-particle tolerance');
+   check(variants.finalParticle,style!=='informal','final-particle tolerance respects Informal restrictions');
    check(variants.wrongVerb,false,'different predicate rejected');
    check(variants.wrongPolarity,false,'opposite polarity rejected');
    check(variants.ongoing,false,'progressive is not simple present');
@@ -140,9 +140,9 @@ const plainGolden=[
   check(await page.evaluate(()=>audit83.getStyle()),current,'busy guard rejects forced style event');
   await page.evaluate(kind=>audit83.busy(kind,false),kind);
  }
- await page.locator('#drill1Container [data-set-state="d1Set"] button').nth(1).click();
- check(await page.evaluate(()=>matchesAnswer('恋が泳いでいます。',audit83.rowsFor(0)[1][2])),true,'d1-3-a accepts 恋->コイ');
- check(await page.evaluate(()=>matchesAnswer('恋がいます。',audit83.rowsFor(0)[0][2])),false,'other items do not convert 恋->コイ');
+ await page.locator('#drill1Container .p21-set-switcher button').nth(1).click();
+ check(await page.evaluate(()=>audit83.matchesAnswer('恋が泳いでいます。',audit83.rowsFor(0)[1][2])),true,'d1-3-a accepts 恋->コイ');
+ check(await page.evaluate(()=>audit83.matchesAnswer('恋がいます。',audit83.rowsFor(0)[0][2])),false,'other items do not convert 恋->コイ');
  check(errors,[],'no initial or runtime errors');
  await browser.close();console.log('PASS Practice 8.3 speech-style regression',checks);
 })().catch(e=>{console.error(e);process.exit(1)});
