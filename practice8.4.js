@@ -383,10 +383,10 @@ function createLightbulbIcon(){
         const displayed = window.STTDisplay?.format
             ? window.STTDisplay.format(text, { mode: scriptMode, anchor: view.result, context: view.row.casual, page: '8.4' })
             : displayText(text);
-        if (state === 'accepted' && window.FeedbackStatusIcons?.appendAccepted) {
-            window.FeedbackStatusIcons.appendAccepted(view.result, displayed);
-        } else if (state === 'mismatch' && window.FeedbackStatusIcons?.createRetry) {
-            view.result.append(window.FeedbackStatusIcons.createRetry(), document.createTextNode(displayed));
+        if (state === 'accepted' && window.FeedbackStatus?.appendAccepted) {
+            window.FeedbackStatus.appendAccepted(view.result, displayed);
+        } else if (state === 'mismatch' && window.FeedbackStatus?.createRetry) {
+            view.result.append(window.FeedbackStatus.createRetry(), document.createTextNode(displayed));
         } else {
             view.result.textContent = displayed;
         }
