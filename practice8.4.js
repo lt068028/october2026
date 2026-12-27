@@ -7,9 +7,9 @@
             exampleRootId: 'p84Example',
             containerId: 'drill1Container',
             examples: [
-                { role: 'Q', tips: [['今日', 'today'], ['日曜日', 'Sunday']], long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
-                { role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日だよ。' },
-                { role: 'A', answer: 'no', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
+                { id: 'p84-ex1-q', role: 'Q', tips: [['今日', 'today'], ['日曜日', 'Sunday']], long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
+                { id: 'p84-ex1-y', role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日だよ。' },
+                { id: 'p84-ex1-n', role: 'A', answer: 'no', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
             ],
             cards: [
                 [
@@ -59,9 +59,9 @@
             exampleRootId: 'p84Example2',
             containerId: 'drill2Container',
             examples: [
-                { role: 'Q', tips: [['今日', 'today'], ['ひま', 'free']], long: '今日は、ひまですか。', casual: '今日、ひま？' },
-                { role: 'A', answer: 'yes', long: 'はい、ひまです。', casual: 'うん、ひまだよ。' },
-                { role: 'A', answer: 'no', long: 'いいえ、ひまじゃないです。', casual: 'ううん、ひまじゃないよ。' }
+                { id: 'p84-ex2-q', role: 'Q', tips: [['今日', 'today'], ['ひま', 'free']], long: '今日は、ひまですか。', casual: '今日、ひま？' },
+                { id: 'p84-ex2-y', role: 'A', answer: 'yes', long: 'はい、ひまです。', casual: 'うん、ひまだよ。' },
+                { id: 'p84-ex2-n', role: 'A', answer: 'no', long: 'いいえ、ひまじゃないです。', casual: 'ううん、ひまじゃないよ。' }
             ],
             cards: [
                 [
@@ -111,9 +111,9 @@
             exampleRootId: 'p84Example3',
             containerId: 'drill3Container',
             examples: [
-                { role: 'Q', tips: [['天気', 'weather'], ['いい', 'good']], long: '天気は、いいですか。', casual: '天気、いい？' },
-                { role: 'A', answer: 'yes', long: 'はい、いいです。', casual: 'うん、いいよ。' },
-                { role: 'A', answer: 'no', long: 'いいえ、よくないです。', casual: 'ううん、よくないよ。' }
+                { id: 'p84-ex3-q', role: 'Q', tips: [['天気', 'weather'], ['いい', 'good']], long: '天気は、いいですか。', casual: '天気、いい？' },
+                { id: 'p84-ex3-y', role: 'A', answer: 'yes', long: 'はい、いいです。', casual: 'うん、いいよ。' },
+                { id: 'p84-ex3-n', role: 'A', answer: 'no', long: 'いいえ、よくないです。', casual: 'ううん、よくないよ。' }
             ],
             cards: [
                 [
@@ -177,6 +177,255 @@
     let playingAudio = null;
     const saved = new Map();
     const drillViews = new Map();
+
+    const TRANSLATION_STORAGE_KEY = 'october2026.translationLanguage';
+    const TRANSLATION_LANGUAGES = [
+        { id: 'en', label: 'English' },
+        { id: 'de', label: 'Deutsch' },
+        { id: 'it', label: 'Italiano' },
+        { id: 'fr', label: 'Français' },
+        { id: 'es', label: 'Español' }
+    ];
+    let translationLanguage = 'en';
+    const translationControls = new Set();
+    const translationEligible = new Set();
+
+    const P84_TRANSLATIONS = {
+        // Ex 1: Nouns
+        'p84-ex1-q': { en: 'Is today Sunday?', de: 'Ist heute Sonntag?', it: 'Oggi è domenica?', fr: 'Aujourd’hui, c’est dimanche ?', es: '¿Hoy es domingo?' },
+        'p84-ex1-y': { en: 'Yeah, it is Sunday.', de: 'Ja, es ist Sonntag.', it: 'Sì, è domenica.', fr: 'Oui, c’est dimanche.', es: 'Sí, es domingo.' },
+        'p84-ex1-n': { en: 'No, it is not Sunday.', de: 'Nein, es ist nicht Sonntag.', it: 'No, non è domenica.', fr: 'Non, ce n’est pas dimanche.', es: 'No, no es domingo.' },
+        // Ex 2: な-Adjectives
+        'p84-ex2-q': { en: 'Are you free today?', de: 'Hast du heute frei?', it: 'Sei libero oggi?', fr: 'Tu es libre aujourd’hui ?', es: '¿Estás libre hoy?' },
+        'p84-ex2-y': { en: 'Yeah, I am free.', de: 'Ja, ich habe frei.', it: 'Sì, sono libero.', fr: 'Oui, je suis libre.', es: 'Sí, estoy libre.' },
+        'p84-ex2-n': { en: 'No, I am not free.', de: 'Nein, ich habe nicht frei.', it: 'No, non sono libero.', fr: 'Non, je ne suis pas libre.', es: 'No, no estoy libre.' },
+        // Ex 3: い-Adjectives
+        'p84-ex3-q': { en: 'Is the weather good?', de: 'Ist das Wetter gut?', it: 'Il tempo è bello?', fr: 'Il fait beau ?', es: '¿Hace buen tiempo?' },
+        'p84-ex3-y': { en: 'Yeah, it is good.', de: 'Ja, es ist gut.', it: 'Sì, è bello.', fr: 'Oui, il fait beau.', es: 'Sí, hace buen tiempo.' },
+        'p84-ex3-n': { en: 'No, it is not good.', de: 'Nein, es ist nicht gut.', it: 'No, non è bello.', fr: 'Non, il ne fait pas beau.', es: 'No, no hace buen tiempo.' },
+
+        // Drill 1: Nouns (8 x 3 = 24)
+        'p84-d1-1-q': { en: 'Is your younger brother a college student?', de: 'Ist dein jüngerer Bruder Student?', it: 'Tuo fratello minore è uno studente universitario?', fr: 'Ton petit frère est étudiant ?', es: '¿Tu hermano menor es estudiante universitario?' },
+        'p84-d1-1-y': { en: 'Yeah, he is a college student.', de: 'Ja, er ist Student.', it: 'Sì, è uno studente universitario.', fr: 'Oui, il est étudiant.', es: 'Sí, es estudiante universitario.' },
+        'p84-d1-1-n': { en: 'No, he is not a college student.', de: 'Nein, er ist kein Student.', it: 'No, non è uno studente universitario.', fr: 'Non, il n’est pas étudiant.', es: 'No, no es estudiante universitario.' },
+
+        'p84-d1-2-q': { en: 'Is your younger sister an office worker?', de: 'Ist deine jüngere Schwester Büroangestellte?', it: 'Tua sorella minore è un’impiegata?', fr: 'Ta petite sœur est employée de bureau ?', es: '¿Tu hermana menor es empleada de oficina?' },
+        'p84-d1-2-y': { en: 'Yeah, she is an office worker.', de: 'Ja, sie ist Büroangestellte.', it: 'Sì, è un’impiegata.', fr: 'Oui, elle est employée de bureau.', es: 'Sí, es empleada de oficina.' },
+        'p84-d1-2-n': { en: 'No, she is not an office worker.', de: 'Nein, sie ist keine Büroangestellte.', it: 'No, non è un’impiegata.', fr: 'Non, elle n’est pas employée de bureau.', es: 'No, no es empleada de oficina.' },
+
+        'p84-d1-3-q': { en: 'Is that place over there a hospital?', de: 'Ist das dort drüben ein Krankenhaus?', it: 'Quello laggiù è un ospedale?', fr: 'Là-bas, c’est un hôpital ?', es: '¿Aquello de allí es un hospital?' },
+        'p84-d1-3-y': { en: 'Yeah, it is a hospital.', de: 'Ja, es ist ein Krankenhaus.', it: 'Sì, è un ospedale.', fr: 'Oui, c’est un hôpital.', es: 'Sí, es un hospital.' },
+        'p84-d1-3-n': { en: 'No, it is not a hospital.', de: 'Nein, es ist kein Krankenhaus.', it: 'No, non è un ospedale.', fr: 'Non, ce n’est pas un hôpital.', es: 'No, no es un hospital.' },
+
+        'p84-d1-4-q': { en: 'Is this place a bookstore?', de: 'Ist das hier eine Buchhandlung?', it: 'Questo posto è una libreria?', fr: 'Ici, c’est une librairie ?', es: '¿Este lugar es una librería?' },
+        'p84-d1-4-y': { en: 'Yeah, it is a bookstore.', de: 'Ja, es ist eine Buchhandlung.', it: 'Sì, è una libreria.', fr: 'Oui, c’est une librairie.', es: 'Sí, es una librería.' },
+        'p84-d1-4-n': { en: 'No, it is not a bookstore.', de: 'Nein, es ist keine Buchhandlung.', it: 'No, non è una libreria.', fr: 'Non, ce n’est pas une librairie.', es: 'No, no es una librería.' },
+
+        'p84-d1-5-q': { en: 'Is tomorrow Thursday?', de: 'Ist morgen Donnerstag?', it: 'Domani è giovedì?', fr: 'Demain, c’est jeudi ?', es: '¿Mañana es jueves?' },
+        'p84-d1-5-y': { en: 'Yeah, it is Thursday.', de: 'Ja, es ist Donnerstag.', it: 'Sì, è giovedì.', fr: 'Oui, c’est jeudi.', es: 'Sí, es jueves.' },
+        'p84-d1-5-n': { en: 'No, it is not Thursday.', de: 'Nein, es ist nicht Donnerstag.', it: 'No, non è giovedì.', fr: 'Non, ce n’est pas jeudi.', es: 'No, no es jueves.' },
+
+        'p84-d1-6-q': { en: 'Is next month April?', de: 'Ist nächsten Monat April?', it: 'Il mese prossimo è aprile?', fr: 'Le mois prochain, c’est avril ?', es: '¿El mes que viene es abril?' },
+        'p84-d1-6-y': { en: 'Yeah, it is April.', de: 'Ja, es ist April.', it: 'Sì, è aprile.', fr: 'Oui, c’est avril.', es: 'Sí, es abril.' },
+        'p84-d1-6-n': { en: 'No, it is not April.', de: 'Nein, es ist nicht April.', it: 'No, non è aprile.', fr: 'Non, ce n’est pas avril.', es: 'No, no es abril.' },
+
+        'p84-d1-7-q': { en: 'Is this a textbook?', de: 'Ist das ein Lehrbuch?', it: 'Questo è un libro di testo?', fr: 'Ça, c’est un manuel ?', es: '¿Esto es un libro de texto?' },
+        'p84-d1-7-y': { en: 'Yeah, it is a textbook.', de: 'Ja, es ist ein Lehrbuch.', it: 'Sì, è un libro di testo.', fr: 'Oui, c’est un manuel.', es: 'Sí, es un libro de texto.' },
+        'p84-d1-7-n': { en: 'No, it is not a textbook.', de: 'Nein, es ist kein Lehrbuch.', it: 'No, non è un libro di testo.', fr: 'Non, ce n’est pas un manuel.', es: 'No, no es un libro de texto.' },
+
+        'p84-d1-8-q': { en: 'Is that Japanese?', de: 'Ist das Japanisch?', it: 'Quello è giapponese?', fr: 'Ça, c’est du japonais ?', es: '¿Eso es japonés?' },
+        'p84-d1-8-y': { en: 'Yeah, it is Japanese.', de: 'Ja, es ist Japanisch.', it: 'Sì, è giapponese.', fr: 'Oui, c’est du japonais.', es: 'Sí, es japonés.' },
+        'p84-d1-8-n': { en: 'No, it is not Japanese.', de: 'Nein, es ist kein Japanisch.', it: 'No, non è giapponese.', fr: 'Non, ce n’est pas du japonais.', es: 'No, no es japonés.' },
+
+        // Drill 2: な-Adjectives (8 x 3 = 24)
+        'p84-d2-1-q': { en: 'Do you like fish?', de: 'Magst du Fisch?', it: 'Ti piace il pesce?', fr: 'Tu aimes le poisson ?', es: '¿Te gusta el pescado?' },
+        'p84-d2-1-y': { en: 'Yeah, I like it.', de: 'Ja, ich mag es.', it: 'Sì, mi piace.', fr: 'Oui, j’aime ça.', es: 'Sí, me gusta.' },
+        'p84-d2-1-n': { en: 'No, I do not like it.', de: 'Nein, ich mag es nicht.', it: 'No, non mi piace.', fr: 'Non, je n’aime pas ça.', es: 'No, no me gusta.' },
+
+        'p84-d2-2-q': { en: 'Do you dislike meat?', de: 'Magst du Fleisch nicht?', it: 'Non ti piace la carne?', fr: 'Tu n’aimes pas la viande ?', es: '¿No te gusta la carne?' },
+        'p84-d2-2-y': { en: 'Yeah, I dislike it.', de: 'Ja, ich mag es nicht.', it: 'Sì, non mi piace.', fr: 'Oui, je n’aime pas ça.', es: 'Sí, me disgusta.' },
+        'p84-d2-2-n': { en: 'No, I do not dislike it.', de: 'Nein, ich habe nichts dagegen.', it: 'No, non mi dispiace.', fr: 'Non, je ne déteste pas ça.', es: 'No, no me disgusta.' },
+
+        'p84-d2-3-q': { en: 'Is the homework tough?', de: 'Sind die Hausaufgaben schwer?', it: 'I compiti sono difficili?', fr: 'Les devoirs sont durs ?', es: '¿La tarea es difícil?' },
+        'p84-d2-3-y': { en: 'Yeah, it is tough.', de: 'Ja, sie sind schwer.', it: 'Sì, sono difficili.', fr: 'Oui, ils sont durs.', es: 'Sí, es difícil.' },
+        'p84-d2-3-n': { en: 'No, it is not tough.', de: 'Nein, sie sind nicht schwer.', it: 'No, non sono difficili.', fr: 'Non, ils ne sont pas durs.', es: 'No, no es difícil.' },
+
+        'p84-d2-4-q': { en: 'Is the teacher kind?', de: 'Ist der Lehrer nett?', it: 'L’insegnante è gentile?', fr: 'Le professeur est gentil ?', es: '¿El profesor es amable?' },
+        'p84-d2-4-y': { en: 'Yeah, they are kind.', de: 'Ja, er ist nett.', it: 'Sì, è gentile.', fr: 'Oui, il est gentil.', es: 'Sí, es amable.' },
+        'p84-d2-4-n': { en: 'No, they are not kind.', de: 'Nein, er ist nicht nett.', it: 'No, non è gentile.', fr: 'Non, il n’est pas gentil.', es: 'No, no es amable.' },
+
+        'p84-d2-5-q': { en: 'Are smartphones convenient?', de: 'Sind Smartphones praktisch?', it: 'Gli smartphone sono comodi?', fr: 'Les smartphones sont pratiques ?', es: '¿Los teléfonos inteligentes son prácticos?' },
+        'p84-d2-5-y': { en: 'Yeah, they are convenient.', de: 'Ja, sie sind praktisch.', it: 'Sì, sono comodi.', fr: 'Oui, ils sont pratiques.', es: 'Sí, son prácticos.' },
+        'p84-d2-5-n': { en: 'No, they are not convenient.', de: 'Nein, sie sind nicht praktisch.', it: 'No, non sono comodi.', fr: 'Non, ils ne sont pas pratiques.', es: 'No, no son prácticos.' },
+
+        'p84-d2-6-q': { en: 'Is that sport famous?', de: 'Ist dieser Sport berühmt?', it: 'Quello sport è famoso?', fr: 'Ce sport est célèbre ?', es: '¿Ese deporte es famoso?' },
+        'p84-d2-6-y': { en: 'Yeah, it is famous.', de: 'Ja, er ist berühmt.', it: 'Sì, è famoso.', fr: 'Oui, il est célèbre.', es: 'Sí, es famoso.' },
+        'p84-d2-6-n': { en: 'No, it is not famous.', de: 'Nein, er ist nicht berühmt.', it: 'No, non è famoso.', fr: 'Non, il n’est pas célèbre.', es: 'No, no es famoso.' },
+
+        'p84-d2-7-q': { en: 'Is this town lively?', de: 'Ist diese Stadt lebhaft?', it: 'Questa città è vivace?', fr: 'Cette ville est animée ?', es: '¿Esta ciudad es animada?' },
+        'p84-d2-7-y': { en: 'Yeah, it is lively.', de: 'Ja, sie ist lebhaft.', it: 'Sì, è vivace.', fr: 'Oui, elle est animée.', es: 'Sí, es animada.' },
+        'p84-d2-7-n': { en: 'No, it is not lively.', de: 'Nein, sie ist nicht lebhaft.', it: 'No, non è vivace.', fr: 'Non, elle n’est pas animée.', es: 'No, no es animada.' },
+
+        'p84-d2-8-q': { en: 'Is this park quiet?', de: 'Ist dieser Park ruhig?', it: 'Questo parco è tranquillo?', fr: 'Ce parc est calme ?', es: '¿Este parque es tranquilo?' },
+        'p84-d2-8-y': { en: 'Yeah, it is quiet.', de: 'Ja, er ist ruhig.', it: 'Sì, è tranquillo.', fr: 'Oui, il est calme.', es: 'Sí, es tranquilo.' },
+        'p84-d2-8-n': { en: 'No, it is not quiet.', de: 'Nein, er ist nicht ruhig.', it: 'No, non è tranquillo.', fr: 'Non, il n’est pas calme.', es: 'No, no es tranquilo.' },
+
+        // Drill 3: い-Adjectives (8 x 3 = 24)
+        'p84-d3-1-q': { en: 'Are cars fast?', de: 'Sind Autos schnell?', it: 'Le macchine sono veloci?', fr: 'Les voitures sont rapides ?', es: '¿Los coches son rápidos?' },
+        'p84-d3-1-y': { en: 'Yeah, they are fast.', de: 'Ja, sie sind schnell.', it: 'Sì, sono veloci.', fr: 'Oui, elles sont rapides.', es: 'Sí, son rápidos.' },
+        'p84-d3-1-n': { en: 'No, they are not fast.', de: 'Nein, sie sind nicht schnell.', it: 'No, non sono veloci.', fr: 'Non, elles ne sont pas rapides.', es: 'No, no son rápidos.' },
+
+        'p84-d3-2-q': { en: 'Are buses inexpensive?', de: 'Sind Busse günstig?', it: 'Gli autobus sono economici?', fr: 'Les bus sont bon marché ?', es: '¿Los autobuses son baratos?' },
+        'p84-d3-2-y': { en: 'Yeah, they are inexpensive.', de: 'Ja, sie sind günstig.', it: 'Sì, sono economici.', fr: 'Oui, ils sont bon marché.', es: 'Sí, son baratos.' },
+        'p84-d3-2-n': { en: 'No, they are not inexpensive.', de: 'Nein, sie sind nicht günstig.', it: 'No, non sono economici.', fr: 'Non, ils ne sont pas bon marché.', es: 'No, no son baratos.' },
+
+        'p84-d3-3-q': { en: 'Is the test long?', de: 'Ist der Test lang?', it: 'Il test è lungo?', fr: 'Le test est long ?', es: '¿El examen es largo?' },
+        'p84-d3-3-y': { en: 'Yeah, it is long.', de: 'Ja, er ist lang.', it: 'Sì, è lungo.', fr: 'Oui, il est long.', es: 'Sí, es largo.' },
+        'p84-d3-3-n': { en: 'No, it is not long.', de: 'Nein, er ist nicht lang.', it: 'No, non è lungo.', fr: 'Non, il n’est pas long.', es: 'No, no es largo.' },
+
+        'p84-d3-4-q': { en: 'Is the party short?', de: 'Ist die Party kurz?', it: 'La festa è breve?', fr: 'La fête est courte ?', es: '¿La fiesta es corta?' },
+        'p84-d3-4-y': { en: 'Yeah, it is short.', de: 'Ja, sie ist kurz.', it: 'Sì, è breve.', fr: 'Oui, elle est courte.', es: 'Sí, es corta.' },
+        'p84-d3-4-n': { en: 'No, it is not short.', de: 'Nein, sie ist nicht kurz.', it: 'No, non è breve.', fr: 'Non, elle n’est pas courte.', es: 'No, no es corta.' },
+
+        'p84-d3-5-q': { en: 'Are cats cute?', de: 'Sind Katzen süß?', it: 'I gatti sono carini?', fr: 'Les chats sont mignons ?', es: '¿Los gatos son lindos?' },
+        'p84-d3-5-y': { en: 'Yeah, they are cute.', de: 'Ja, sie sind süß.', it: 'Sì, sono carini.', fr: 'Oui, ils sont mignons.', es: 'Sí, son lindos.' },
+        'p84-d3-5-n': { en: 'No, they are not cute.', de: 'Nein, sie sind nicht süß.', it: 'No, non sono carini.', fr: 'Non, ils ne sont pas mignons.', es: 'No, no son lindos.' },
+
+        'p84-d3-6-q': { en: 'Is that book scary?', de: 'Ist dieses Buch gruselig?', it: 'Quel libro fa paura?', fr: 'Ce livre fait peur ?', es: '¿Ese libro da miedo?' },
+        'p84-d3-6-y': { en: 'Yeah, it is scary.', de: 'Ja, es ist gruselig.', it: 'Sì, fa paura.', fr: 'Oui, il fait peur.', es: 'Sí, da miedo.' },
+        'p84-d3-6-n': { en: 'No, it is not scary.', de: 'Nein, es ist nicht gruselig.', it: 'No, non fa paura.', fr: 'Non, il ne fait pas peur.', es: 'No, no da miedo.' },
+
+        'p84-d3-7-q': { en: 'Is traveling boring?', de: 'Ist Reisen langweilig?', it: 'Viaggiare è noioso?', fr: 'Voyager est ennuyeux ?', es: '¿Viajar es aburrido?' },
+        'p84-d3-7-y': { en: 'Yeah, it is boring.', de: 'Ja, es ist langweilig.', it: 'Sì, è noioso.', fr: 'Oui, c’est ennuyeux.', es: 'Sí, es aburrido.' },
+        'p84-d3-7-n': { en: 'No, it is not boring.', de: 'Nein, es ist nicht langweilig.', it: 'No, non è noioso.', fr: 'Non, ce n’est pas ennuyeux.', es: 'No, no es aburrido.' },
+
+        'p84-d3-8-q': { en: 'Are weekends busy?', de: 'Sind Wochenenden beschäftigt?', it: 'I fine settimana sono impegnativi?', fr: 'Les week-ends sont chargés ?', es: '¿Los fines de semana son ocupados?' },
+        'p84-d3-8-y': { en: 'Yeah, they are busy.', de: 'Ja, sie sind beschäftigt.', it: 'Sì, sono impegnativi.', fr: 'Oui, ils sont chargés.', es: 'Sí, son ocupados.' },
+        'p84-d3-8-n': { en: 'No, they are not busy.', de: 'Nein, sie sind nicht beschäftigt.', it: 'No, non sono impegnativi.', fr: 'Non, ils ne sont pas chargés.', es: 'No, no son ocupados.' }
+    };
+
+    function selectedTranslationLanguage() {
+        try {
+            const savedLang = localStorage.getItem(TRANSLATION_STORAGE_KEY);
+            if (TRANSLATION_LANGUAGES.some(language => language.id === savedLang)) translationLanguage = savedLang;
+        } catch (_) {}
+        return translationLanguage;
+    }
+
+    function closeTranslationMenus(except = null) {
+        translationControls.forEach(control => {
+            if (control !== except) {
+                control.menu.hidden = true;
+                control.trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    function refreshTranslationControls() {
+        translationControls.forEach(control => control.refresh());
+    }
+
+    function createTranslationIcon() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '20');
+        svg.setAttribute('height', '20');
+        svg.setAttribute('viewBox', '0 -960 960 960');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        svg.classList.add('translation-icon', 'translation-icon-dictionary');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'currentColor');
+        path.setAttribute('d', 'M160-391h45l23-66h104l24 66h44l-97-258h-46l-97 258Zm81-103 38-107h2l38 107h-78Zm319-70v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-499Z');
+        svg.append(path);
+        return svg;
+    }
+
+    function createTranslationControl(key, getText, visible = true) {
+        const parent = node('span', 'translation-control notranslate');
+        const host = node('span', 'tooltip-wrap translation-tooltip');
+        const trigger = node('span', 'target-word translation-trigger');
+        trigger.tabIndex = 0;
+        trigger.setAttribute('role', 'button');
+        trigger.setAttribute('aria-label', 'Translation');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.dataset.translationIcon = 'dictionary';
+        const tipId = `p84-translation-tip-${++createTranslationControl.sequence}`;
+        trigger.setAttribute('aria-describedby', tipId);
+        trigger.append(createTranslationIcon());
+        const tip = node('span', 'tooltip-tip');
+        tip.id = tipId;
+        tip.setAttribute('role', 'tooltip');
+        host.append(trigger, tip);
+        const menu = node('span', 'translation-language-menu');
+        menu.hidden = true;
+        menu.setAttribute('role', 'group');
+        menu.setAttribute('aria-label', 'Translation language');
+        let eligibilityKey = key;
+        const refresh = () => {
+            const language = TRANSLATION_LANGUAGES.find(item => item.id === selectedTranslationLanguage()) || TRANSLATION_LANGUAGES[0];
+            tip.textContent = String(getText(language.id) || '');
+            tip.setAttribute('lang', language.id);
+            menu.querySelectorAll('button[data-language]').forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.language === language.id)));
+            host.dataset.translationKey = eligibilityKey;
+            parent.hidden = !visible && !translationEligible.has(eligibilityKey);
+            window.DrillTooltips?.position(host, tip);
+        };
+        TRANSLATION_LANGUAGES.forEach(language => {
+            const option = node('button', 'translation-language-option', language.label);
+            option.type = 'button';
+            option.dataset.language = language.id;
+            option.dataset.keepPlayback = 'true';
+            option.setAttribute('aria-pressed', 'false');
+            option.addEventListener('click', event => {
+                event.stopPropagation();
+                if (recordingSession || preparing) return;
+                translationLanguage = language.id;
+                try { localStorage.setItem(TRANSLATION_STORAGE_KEY, language.id); } catch (_) {}
+                closeTranslationMenus();
+                refreshTranslationControls();
+            });
+            menu.append(option);
+        });
+        const toggleMenu = event => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (recordingSession || preparing) {
+                closeTranslationMenus();
+                return;
+            }
+            const open = menu.hidden;
+            closeTranslationMenus();
+            menu.hidden = !open;
+            trigger.setAttribute('aria-expanded', String(open));
+        };
+        trigger.addEventListener('click', toggleMenu);
+        trigger.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                toggleMenu(event);
+            } else if (event.key === 'Escape') {
+                menu.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+        parent.append(host, menu);
+        parent.setVisible = value => { visible = value; refresh(); };
+        parent.setEligibilityKey = value => { eligibilityKey = value; refresh(); };
+        parent.refresh = refresh;
+        parent.menu = menu;
+        parent.trigger = trigger;
+        parent.setVisible(visible);
+        translationControls.add(parent);
+        return parent;
+    }
+    createTranslationControl.sequence = 0;
+
+    function installTranslationMenuDismissal() {
+        if (document.documentElement.dataset.translationDismissReady) return;
+        document.documentElement.dataset.translationDismissReady = 'true';
+        document.addEventListener('click', () => closeTranslationMenus());
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeTranslationMenus(); });
+    }
+
 
     function displayText(text) {
         let value = text;
@@ -308,7 +557,12 @@ function createLightbulbIcon(){
  return svg;
 }
 
+    function clearSectionTranslationControls(selector) {
+        document.querySelectorAll(`${selector} .translation-control`).forEach(el => translationControls.delete(el));
+    }
+
     function renderExample() {
+        clearSectionTranslationControls('.example-box');
         for (const drill of drillConfigs) {
             const root = document.getElementById(drill.exampleRootId);
             if (!root) continue;
@@ -332,7 +586,9 @@ function createLightbulbIcon(){
             listen.dataset.isExAudio = 'true';
             const model = document.createElement('span');
             model.className = 'p81-model p84-model';
-            model.textContent = displayText(row.casual);
+            const modelText = node('span', 'p00-model-text', displayText(row.casual));
+            const translation = createTranslationControl(row.id, language => P84_TRANSLATIONS[row.id]?.[language] || '', true);
+            model.append(modelText, translation);
             line.append(role, cue, arrow, listen, model);
             root.append(line);
             }
@@ -468,6 +724,7 @@ function createLightbulbIcon(){
                 view.subRow.hidden = true;
             }
         }
+        view.translationControl?.setVisible(false);
         if (text === '… Not yet') {
             view.result.classList.add('not-recorded-yet');
             view.result.textContent = text;
@@ -559,6 +816,7 @@ function createLightbulbIcon(){
         if (voiceSelect) voiceSelect.disabled = playbackLock;
         document.querySelectorAll('#scriptModeControl button, #hintModeControl button').forEach(control => { control.disabled = playbackLock; });
         ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
+        if (recordingSession || preparing) closeTranslationMenus();
         for (const view of drillViews.values()) {
             view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
             const isCurrent = recordingSession?.key === view.row.id;
@@ -622,6 +880,7 @@ function createLightbulbIcon(){
                     view.audioUrl = result.url || null;
                     const state = evaluateAnswerState(raw, row);
                     saved.set(row.id, { raw, url: view.audioUrl, state });
+                    translationEligible.add(row.id);
                     view.replay.disabled = !view.audioUrl;
                     view.replay.hidden = !view.audioUrl;
                     showResult(view, raw, state, result.notice || '');
@@ -639,6 +898,7 @@ function createLightbulbIcon(){
     }
 
     function renderDrill() {
+        clearSectionTranslationControls('.recording-table');
         drillViews.clear();
         for (const drill of drillConfigs) {
             const root = document.getElementById(drill.containerId);
@@ -697,9 +957,10 @@ function createLightbulbIcon(){
             const replay = button('play-recording-btn', `Play recorded answer ${row.role}`, 'playCircle', () => playRecorded(view));
             replay.disabled = true;
             replay.hidden = true;
+            const translation = createTranslationControl(row.id, language => P84_TRANSLATIONS[row.id]?.[language] || '', false);
             const sttActions = document.createElement('span');
             sttActions.className = 'stt-result-actions';
-            sttActions.append(replay);
+            sttActions.append(replay, translation);
             const subRow = document.createElement('div');
             subRow.className = 'result-sub-row';
             subRow.hidden = true;
@@ -709,7 +970,7 @@ function createLightbulbIcon(){
             controlsCell.append(controls);
             tr.append(cue, controlsCell);
             body.append(tr);
-            const view = { row, listen, record, result, subRow, replay, audioUrl: null };
+            const view = { row, listen, record, result, subRow, replay, translationControl: translation, audioUrl: null };
             const previous = saved.get(row.id);
             if (previous) {
                 view.audioUrl = previous.url;
@@ -797,6 +1058,8 @@ function createLightbulbIcon(){
         window.speechSynthesis.onvoiceschanged = fill;
     }
 
+    selectedTranslationLanguage();
+    installTranslationMenuDismissal();
     document.querySelector('#drill1 .info-panel-desc').prepend(createLightbulbIcon());
     renderExample();
     document.querySelectorAll('.info-panel-desc').forEach(desc => {
