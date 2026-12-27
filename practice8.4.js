@@ -167,6 +167,9 @@
     ];
     const $ = (selector, root = document) => root.querySelector(selector);
     let scriptMode = 'kanji';
+    let hintMode = 'hover';
+    let manual = false;
+    let autoplay = true;
     let activeUtterance = null;
     let activeExButton = null;
     let recordingSession = null;
@@ -201,9 +204,15 @@
             const target = escapeHtml(displayText(word));
             const at = html.indexOf(target);
             if (at >= 0) {
-                html = html.slice(0, at)
-                    + '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + target + '</span><span class="tooltip-tip" role="tooltip">' + escapeHtml(gloss) + '</span></span>'
-                    + html.slice(at + target.length);
+                let replacement;
+                if (hintMode === 'off') {
+                    replacement = '<span class="target-word">' + target + '</span>';
+                } else if (hintMode === 'paren') {
+                    replacement = '<span class="display-cue-unit"><span class="target-word">' + target + '</span><span class="vocab-inline">(' + escapeHtml(gloss) + ')</span></span>';
+                } else {
+                    replacement = '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + target + '</span><span class="tooltip-tip" role="tooltip">' + escapeHtml(gloss) + '</span></span>';
+                }
+                html = html.slice(0, at) + replacement + html.slice(at + target.length);
             }
         }
         el.innerHTML = html;
@@ -236,9 +245,9 @@
         syncControls();
     }
 
-    function speak(text, buttonElement) {
+    function speak(text, buttonElement, onDone = null) {
         if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || recordingSession || preparing) return;
-        if (activeExButton === buttonElement) return stopPlayback();
+        if (buttonElement && activeExButton === buttonElement && !onDone) return stopPlayback();
         stopPlayback();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'ja-JP';
@@ -247,13 +256,14 @@
         if (voice) utterance.voice = voice;
         activeUtterance = utterance;
         activeExButton = buttonElement;
-        buttonElement.classList.add('is-playing');
-        utterance.onend = utterance.onerror = () => {
+        buttonElement?.classList.add('is-playing');
+        utterance.onend = utterance.onerror = event => {
             if (activeUtterance !== utterance) return;
             activeUtterance = null;
             activeExButton?.classList.remove('is-playing');
             activeExButton = null;
             syncControls();
+            if (onDone && event?.type !== 'error') onDone();
         };
         window.speechSynthesis.speak(utterance);
         syncControls();
@@ -445,10 +455,19 @@ function createLightbulbIcon(){
         return e;
     }
 
-    function showResult(view, text, state = '') {
+    function showResult(view, text, state = '', notice = '') {
         view.result.classList.remove('not-recorded-yet', 'recording-status');
         view.result.replaceChildren();
         view.result.dataset.state = state;
+        if (view.subRow) {
+            view.subRow.replaceChildren();
+            if (notice) {
+                view.subRow.append(node('span', 'result-notice p81-notice', notice));
+                view.subRow.hidden = false;
+            } else {
+                view.subRow.hidden = true;
+            }
+        }
         if (text === '… Not yet') {
             view.result.classList.add('not-recorded-yet');
             view.result.textContent = text;
@@ -538,7 +557,8 @@ function createLightbulbIcon(){
         const playbackLock = Boolean(recordingSession || preparing || activeUtterance || playingAudio);
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
-        document.querySelectorAll('#scriptModeControl button').forEach(control => { control.disabled = playbackLock; });
+        document.querySelectorAll('#scriptModeControl button, #hintModeControl button').forEach(control => { control.disabled = playbackLock; });
+        ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
         for (const view of drillViews.values()) {
             view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
             const isCurrent = recordingSession?.key === view.row.id;
@@ -551,36 +571,67 @@ function createLightbulbIcon(){
     function recordAnswer(view) {
         const row = view.row;
         if (recordingSession?.key === row.id) return recordingSession.stop();
-        if (recordingSession || preparing || activeUtterance || playingAudio) return;
+        if (recordingSession || preparing) return;
+        stopPlayback();
         if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || !window.MediaRecorder || !window.DrillAudio?.startRecordingSession) {
             showResult(view, 'Speech recognition or recording is not supported.');
             return;
         }
         preparing = true;
-        showResult(view, 'Preparing microphone…');
+        showResult(view, 'Preparing microphone...');
         syncControls();
+        const isValidStt = text => {
+            const stripped = window.DrillAnswer?.stripLeadingJapaneseFillers
+                ? window.DrillAnswer.stripLeadingJapaneseFillers(String(text || ''))
+                : String(text || '');
+            return Boolean(normalizeAnswer(stripped));
+        };
         window.DrillAudio.startRecordingSession({
-            key: row.id, manual: true, lang: 'ja-JP',
-            mediaConstraints: { audio: true, skipSpeechWait: true },
-            isValidStt: text => Boolean(String(text || '').trim()),
+            key: row.id,
+            manual,
+            lang: 'ja-JP',
+            protectValidStt5s: true,
+            mediaConstraints: { audio: true },
+            isValidStt,
             shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
-            onStart(handle) { preparing = false; recordingSession = handle; syncControls(); },
+            restartErrorNotice: 'Could not restart recognition.',
+            onStart(handle) {
+                preparing = false;
+                recordingSession = handle;
+                showResult(view, 'Recording...');
+                syncControls();
+            },
             onComplete(result) {
+                const wasPreparing = preparing;
                 preparing = false;
                 recordingSession = null;
-                if (result.stopReason === 'aborted' || !result.recordingStarted || result.discard) {
-                    showResult(view, saved.get(row.id)?.raw || '… Not yet', saved.get(row.id)?.state || '');
+                const previous = saved.get(row.id);
+                if (result.stopReason === 'aborted') {
+                    if (result.url && result.url !== previous?.url) URL.revokeObjectURL(result.url);
+                    showResult(view, previous?.raw || '… Not yet', previous?.state || '');
+                } else if (wasPreparing || !result.recordingStarted || result.discard) {
+                    if (result.url && result.url !== previous?.url) URL.revokeObjectURL(result.url);
+                    showResult(view, previous?.raw || '… Not yet', previous?.state || '', result.notice || '');
                 } else if (!result.hasValidStt || !String(result.raw || '').trim()) {
-                    showResult(view, saved.get(row.id)?.raw || '… Not yet', saved.get(row.id)?.state || '');
+                    if (result.url && result.url !== previous?.url) URL.revokeObjectURL(result.url);
+                    const notice = result.notice || (result.hasNonEmptyChunks ? 'No transcription available.' : 'Recording error.');
+                    showResult(view, previous?.raw || '… Not yet', previous?.state || '', notice);
                 } else {
                     const raw = String(result.raw).trim();
                     if (view.audioUrl && view.audioUrl !== result.url) URL.revokeObjectURL(view.audioUrl);
                     view.audioUrl = result.url || null;
                     const state = evaluateAnswerState(raw, row);
-                    saved.set(row.id, {raw, url: view.audioUrl, state});
+                    saved.set(row.id, { raw, url: view.audioUrl, state });
                     view.replay.disabled = !view.audioUrl;
                     view.replay.hidden = !view.audioUrl;
-                    showResult(view, raw, state);
+                    showResult(view, raw, state, result.notice || '');
+                    syncControls();
+                    if (autoplay && view.audioUrl) {
+                        speak(row.casual, view.listen, () => {
+                            if (!recordingSession && !preparing) playRecorded(view);
+                        });
+                    }
+                    return;
                 }
                 syncControls();
             }
@@ -649,13 +700,16 @@ function createLightbulbIcon(){
             const sttActions = document.createElement('span');
             sttActions.className = 'stt-result-actions';
             sttActions.append(replay);
+            const subRow = document.createElement('div');
+            subRow.className = 'result-sub-row';
+            subRow.hidden = true;
             mainRow.append(sttActions, result);
-            resultWrap.append(mainRow);
+            resultWrap.append(mainRow, subRow);
             controls.append(actions, resultWrap);
             controlsCell.append(controls);
             tr.append(cue, controlsCell);
             body.append(tr);
-            const view = { row, listen, record, result, replay, audioUrl: null };
+            const view = { row, listen, record, result, subRow, replay, audioUrl: null };
             const previous = saved.get(row.id);
             if (previous) {
                 view.audioUrl = previous.url;
@@ -673,18 +727,53 @@ function createLightbulbIcon(){
     }
 
     function initScriptMode() {
-        const control = $('#scriptModeControl');
-        control?.addEventListener('click', event => {
-            const buttonElement = event.target.closest('button[data-value]');
-            if (!buttonElement) return;
-            scriptMode = buttonElement.dataset.value;
-            control.querySelectorAll('button[data-value]').forEach(button => {
-                const selected = button === buttonElement;
-                button.classList.toggle('is-selected', selected);
-                button.setAttribute('aria-pressed', String(selected));
+        [
+            ['#scriptModeControl', () => scriptMode, v => { scriptMode = v; }],
+            ['#hintModeControl', () => hintMode, v => { hintMode = v; }]
+        ].forEach(([selector, get, set]) => {
+            const control = $(selector);
+            if (!control) return;
+            control.addEventListener('click', event => {
+                const buttonElement = event.target.closest('button[data-value]');
+                if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === get()) return;
+                stopPlayback();
+                set(buttonElement.dataset.value);
+                control.querySelectorAll('button[data-value]').forEach(btn => {
+                    const selected = btn === buttonElement;
+                    btn.classList.toggle('is-selected', selected);
+                    btn.setAttribute('aria-pressed', String(selected));
+                });
+                renderExample();
+                renderDrill();
             });
-            renderExample();
-            renderDrill();
+        });
+
+        [
+            ['#toggleRecordMode', '#labelAutoRecord', on => { manual = !on; }],
+            ['#togglePlaybackMode', '#labelAutoPlay', on => { autoplay = on; }]
+        ].forEach(([inputSel, labelSel, onChange]) => {
+            const input = $(inputSel);
+            if (!input) return;
+            input.checked = true;
+            onChange(true);
+            input.addEventListener('change', () => {
+                onChange(input.checked);
+                $(labelSel)?.classList.toggle('active-mode', input.checked);
+                $(labelSel)?.classList.toggle('inactive-mode', !input.checked);
+            });
+        });
+
+        const acc = $('#unlearnedAccordion');
+        if (acc) {
+            try { if (sessionStorage.getItem('p84-unlearned-open') === 'true') acc.open = true; } catch (_) {}
+            acc.addEventListener('toggle', () => {
+                try { sessionStorage.setItem('p84-unlearned-open', String(acc.open)); } catch (_) {}
+            });
+        }
+
+        window.DrillTooltips?.initGuideTooltips({
+            selector: '.practice82-page .p82-guide-tip-wrap',
+            ignoreSelector: '#p82SttGuideBtn, #p82SttGuideClose'
         });
     }
 
