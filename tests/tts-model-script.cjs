@@ -26,6 +26,37 @@ const root=path.resolve(__dirname,'..');
   }
   assert.equal(texts[0],texts[1],name+' display-independent TTS');count++;
   assert.match(texts[0],/\p{Script=Han}/u,name+' canonical model contains kanji');count++;
+  if(name==='practice1.2') {
+   const styleQuestions={formal:'ですか？',informal:'か？',casual:'？'};
+   for(const style of ['formal','informal','casual']) {
+    await p.click(`#speechStyleControl [data-value="${style}"]`);
+    await p.locator('#drill1Container .practice12-example-model button').first().click();
+    const text=await p.evaluate(()=>ttsAudit.at(-1)?.text);
+    assert.ok(text,`practice1.2 ${style}: question TTS captured`);count++;
+    assert.ok(text.endsWith(styleQuestions[style]),`practice1.2 ${style}: question TTS uses the expected ending (${text})`);count++;
+    const visibleModel=await p.locator('#drill1Container .practice12-example-model').first().evaluate(cell=>cell.lastElementChild.textContent);
+    assert.equal(visibleModel,text,`practice1.2 ${style}: displayed question matches TTS text`);count++;
+    const judged=await p.evaluate(({style,text})=>{
+     const answer=preparePractice2Answer('p2_drill1_q_0',text,text);
+     const withoutKa=text.replace(/か(?=？$)/u,'');
+     return {
+      question:answer.question,
+      model:classifyAnswer(text,answer)?.judgment,
+      withoutKa:classifyAnswer(withoutKa,answer)?.judgment,
+      withKa:classifyAnswer(text.endsWith('？')&&!text.endsWith('か？')?text.replace(/？$/u,'か？'):text,answer)?.judgment
+     };
+    },{style,text});
+    assert.equal(judged.question,true,`practice1.2 ${style}: question metadata is explicit`);count++;
+    assert.equal(judged.model,'accepted',`practice1.2 ${style}: model answer accepted`);count++;
+    if(style==='informal') {
+     assert.equal(judged.withoutKa,'accepted','practice1.2 Informal: answer without terminal か accepted');count++;
+    } else if(style==='formal') {
+     assert.equal(judged.withoutKa,'mismatch','practice1.2 Formal: answer without required か rejected');count++;
+    } else {
+     assert.equal(judged.withKa,'mismatch','practice1.2 Casual: terminal か answer rejected');count++;
+    }
+   }
+  }
   console.log(name+': '+texts[0]);await p.close();
  }
  await browser.close();console.log('PASS TTS model script',count);
