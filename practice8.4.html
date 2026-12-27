@@ -15,10 +15,24 @@
         body.practice84-page .p84-example-kind { margin-right: 0; }
         body.practice84-page .p84-model { overflow-wrap: anywhere; }
         @media (min-width: 761px) {
-            body.practice84-page .recording-table.p81-table > tbody > tr > td.drill-cue-cell {
-                width: 340px;
-                min-width: 340px;
+            body.site-scale.practice84-page .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) {
+                grid-template-columns: var(--content-number-width, 34px) 340px minmax(0, 1fr);
             }
+        }
+        body.site-scale.practice81-page.practice82-page.practice84-page .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(3) > :is(.prompt-label, .drill-cue-cell) {
+            grid-column: 2;
+            grid-row: 3;
+            width: auto !important;
+            max-width: 100%;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+            word-break: keep-all;
+            padding-top: 5px;
+            line-height: 1.35;
+        }
+        body.site-scale.practice81-page.practice82-page.practice84-page .p81-card table.recording-table.p81-table > tbody > tr:nth-of-type(3) > :is(.p81-controls, td:has(> .recording-controls)) {
+            grid-column: 3;
+            grid-row: 3;
         }
         .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: span 3; }
         @container (max-width: 850px) {
