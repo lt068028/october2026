@@ -346,7 +346,7 @@ function sentenceFor(spec,style=speechStyle,kanji=true,adjective=spec.adjective)
     prefix+=(spec.object?get(spec.object):'')+(spec.noun?'が、':(spec.object?spec.particle:'')+get(spec.verb)+'のが、');
     const negative=['amari','zenzen'].includes(spec.adverb)||spec.answer==='no';
     const ending=style==='formal'?(negative?'じゃないです。':'です。'):(negative?(style==='casual'?'じゃないよ。':'じゃない。'):style==='casual'?'だよ。':'だ。');
-    if(spec.qa==='question')return prefix+get(adjective)+(style==='formal'?'ですか。':'？');
+    if(spec.qa==='question')return prefix+get(adjective)+(style==='formal'?'ですか。':style==='informal'?'か？':'？');
     const body=(spec.short?'':prefix)+(spec.adverb?get(spec.adverb):'')+get(adjective)+ending;
     if(spec.qa==='response')return (spec.answer==='no'?(style==='casual'?'ううん、':style==='informal'?'':'いいえ、'):(style==='casual'?'うん、':'はい、'))+body;
     return body;
@@ -390,7 +390,10 @@ function makeRow(id,spec,extra={}) {
         });
     }
     if(r.question){
-        if(r.style==='informal')r.refs.push(...r.refs.map(ref=>ref.replace(/？$/u,'か？')));
+        if(r.style==='informal'){
+            const withoutKa=r.refs.map(ref=>ref.replace(/か？$/u,'？'));
+            r.refs.push(...withoutKa,...withoutKa.map(ref=>ref.replace(/？$/u,'か？')));
+        }
         r.refs.push(...r.refs.flatMap(ref=>{
             const body=ref.replace(/[。？?]$/u,'');
             return [body,body+'？'];
