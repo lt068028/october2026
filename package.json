@@ -14,6 +14,7 @@
     "test:p53-informal": "node tests/practice53-informal.cjs",
     "test:p53-casual": "node tests/practice53-casual.cjs",
     "test:p53-stage2": "node tests/practice53-stage2.cjs",
+    "test:p84-stage1": "node tests/practice84-stage1.cjs",
     "test:unit": "node tests/unit-japanese-stt.cjs",
     "test:page": "node tests/check-page.cjs",
     "test:ci": "node scripts/run-ci-tests.cjs --all",

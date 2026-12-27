@@ -1,249 +1,268 @@
 (() => {
     'use strict';
 
-    const example = [
-        { role: 'Q', long: '今日は、日曜日ですか。', casual: '今日、日曜日？', question: true },
-        { role: 'Y', long: 'はい、日曜日です。', casual: 'うん、日曜日よ。', question: false },
-        { role: 'N', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。', question: false }
+    // Stage 1 intentionally contains only Example 1 and Drill 1-1.
+    // Each Drill cue is the complete Long Form prompt; its Casual answer is never rendered.
+    const exampleRows = [
+        { role: 'Q', long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
+        { role: 'Y', long: 'はい、日曜日です。', casual: 'うん、日曜日よ。' },
+        { role: 'N', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
     ];
-    const drill = [
-        { id: 'p84-d1-1-q', role: 'Q', long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？', question: true },
-        { id: 'p84-d1-1-y', role: 'Y', long: 'はい、大学生です。', casual: 'うん、大学生よ。', question: false },
-        { id: 'p84-d1-1-n', role: 'N', long: 'いいえ、大学生じゃないです。', casual: 'ううん、大学生じゃないよ。', question: false }
+    const drillRows = [
+        { id: 'p84-d1-1-q', role: 'Q', long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？' },
+        { id: 'p84-d1-1-y', role: 'Y', long: 'はい、大学生です。', casual: 'うん、大学生よ。' },
+        { id: 'p84-d1-1-n', role: 'N', long: 'いいえ、大学生じゃないです。', casual: 'ううん、大学生じゃないよ。' }
     ];
-
+    const kanjiMap = [
+        ['きょう', '今日'], ['にちようび', '日曜日'], ['だいがくせい', '大学生']
+    ];
     const $ = (selector, root = document) => root.querySelector(selector);
+    let scriptMode = 'kanji';
     let activeUtterance = null;
-    let activeButton = null;
-    let session = null;
+    let activeExButton = null;
+    let recordingSession = null;
     let preparing = false;
-    const saved = new Map();
     const drillViews = new Map();
+
+    function displayText(text) {
+        let value = text;
+        for (const [kana, kanji] of kanjiMap) {
+            value = scriptMode === 'hiragana'
+                ? value.replaceAll(kanji, kana)
+                : value.replaceAll(kana, kanji);
+        }
+        return value;
+    }
 
     function icon(name) {
         if (window.FluentIcons?.create) return window.FluentIcons.create(name, 20);
-        const fallback = document.createElement('span');
-        fallback.textContent = name === 'mic' ? '🎙️' : name === 'stop' ? '⏹' : '🔊';
-        return fallback;
+        const span = document.createElement('span');
+        span.textContent = name === 'mic' ? '🎙' : name === 'stop' ? '■' : '🔊';
+        return span;
     }
 
-    function makeButton(iconName, label, className, handler) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = `example-button ${className}`;
-        button.setAttribute('aria-label', label);
-        button.append(icon(iconName));
-        button.addEventListener('click', handler);
-        return button;
+    function button(className, label, iconName, onClick) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = `example-button ${className}`;
+        element.setAttribute('aria-label', label);
+        element.dataset.audioRole = className.includes('record') ? 'record' : 'listen';
+        element.append(icon(iconName));
+        element.addEventListener('click', onClick);
+        return element;
     }
 
-    function speak(text, button) {
-        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-        if (activeButton === button) {
-            window.speechSynthesis.cancel();
-            activeUtterance = null;
-            activeButton?.classList.remove('is-playing');
-            activeButton = null;
-            syncButtons();
-            return;
-        }
-        window.speechSynthesis.cancel();
-        activeButton?.classList.remove('is-playing');
+    function stopPlayback() {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        activeUtterance = null;
+        activeExButton?.classList.remove('is-playing');
+        activeExButton = null;
+        syncControls();
+    }
+
+    function speak(text, buttonElement) {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance || recordingSession || preparing) return;
+        if (activeExButton === buttonElement) return stopPlayback();
+        stopPlayback();
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = 'ja-JP';
         utterance.rate = 0.9;
-        const selected = $('#voiceSelect')?.selectedOptions[0]?._voice;
-        if (selected) utterance.voice = selected;
+        const voice = $('#voiceSelect')?.selectedOptions[0]?._voice;
+        if (voice) utterance.voice = voice;
         activeUtterance = utterance;
-        activeButton = button;
-        button.classList.add('is-playing');
+        activeExButton = buttonElement;
+        buttonElement.classList.add('is-playing');
         utterance.onend = utterance.onerror = () => {
             if (activeUtterance !== utterance) return;
             activeUtterance = null;
-            activeButton?.classList.remove('is-playing');
-            activeButton = null;
-            syncButtons();
+            activeExButton?.classList.remove('is-playing');
+            activeExButton = null;
+            syncControls();
         };
         window.speechSynthesis.speak(utterance);
-        syncButtons();
+        syncControls();
+    }
+
+    function renderExample() {
+        const root = $('#p84Example');
+        root.replaceChildren();
+        for (const row of exampleRows) {
+            const line = document.createElement('div');
+            line.className = 'p81-example-row p84-has-kind';
+            const role = document.createElement('span');
+            role.className = 'example-label-title p81-kind p84-example-kind';
+            role.textContent = row.role;
+            const cue = document.createElement('span');
+            cue.className = 'p81-example-cue';
+            cue.textContent = displayText(row.long);
+            const arrow = document.createElement('span');
+            arrow.className = 'p81-arrow';
+            arrow.textContent = '→';
+            const listen = button('ex-audio-btn', `Play Casual Example ${row.role}`, 'speaker2', () => speak(row.casual, listen));
+            listen.dataset.isExAudio = 'true';
+            const model = document.createElement('span');
+            model.className = 'p81-model p84-model';
+            model.textContent = displayText(row.casual);
+            line.append(role, cue, arrow, listen, model);
+            root.append(line);
+        }
     }
 
     function normalizeAnswer(text) {
         let value = String(text || '').normalize('NFKC');
-        if (window.DrillAnswer?.normalizeJapaneseReadings) {
-            value = window.DrillAnswer.normalizeJapaneseReadings(value);
-        }
-        // The prompt intentionally keeps 弟 in kana; ASR may return the kanji.
-        value = value.replace(/弟/gu, 'おとうと').replace(/日曜日/gu, 'にちようび').replace(/大学生/gu, 'だいがくせい');
-        return value
-            .replace(/[\s\p{P}\p{Z}]/gu, '')
-            .replace(/(?:よね|よ|ね)$/u, '');
+        if (window.DrillAnswer?.normalizeJapaneseReadings) value = window.DrillAnswer.normalizeJapaneseReadings(value);
+        return value.replace(/弟/gu, 'おとうと').replace(/日曜日/gu, 'にちようび').replace(/大学生/gu, 'だいがくせい')
+            .replace(/[\s\p{P}\p{Z}]/gu, '');
     }
 
     function acceptedAnswer(raw, row) {
-        const normalized = normalizeAnswer(raw);
-        const model = normalizeAnswer(row.casual);
-        const candidates = [model];
-        if (!row.question && row.role === 'Y' && model.startsWith('うん')) {
-            candidates.push(model.slice('うん'.length));
-        }
-        if (!row.question && row.role === 'N' && model.startsWith('ううん')) {
-            const content = model.slice('ううん'.length);
+        const actual = normalizeAnswer(raw);
+        const expected = normalizeAnswer(row.casual);
+        const candidates = [expected];
+        if (row.role === 'Y' && expected.startsWith('うん')) candidates.push(expected.slice(2));
+        if (row.role === 'N' && expected.startsWith('ううん')) {
+            const content = expected.slice(3);
             candidates.push(content, `いや${content}`);
         }
-        return candidates.includes(normalized);
+        return candidates.includes(actual);
     }
 
-    function showResult(key, message = '') {
-        const view = drillViews.get(key);
-        if (!view) return;
-        const savedAnswer = saved.get(key);
-        view.result.textContent = message || (savedAnswer ? savedAnswer.raw : '… Not yet');
-        view.result.dataset.state = savedAnswer?.accepted ? 'accepted' : savedAnswer ? 'mismatch' : '';
-        view.result.title = savedAnswer ? (savedAnswer.accepted ? 'Recorded answer' : 'Recorded answer; model comparison needs review.') : '';
+    function showResult(view, text, state = '') {
+        view.result.textContent = text;
+        view.result.dataset.state = state;
     }
 
-    function syncButtons() {
-        const busy = Boolean(session || preparing || activeUtterance);
-        document.querySelectorAll('#p84-drill1-rows button').forEach(button => {
-            const isCurrentMic = button.classList.contains('drill-record-btn') && button.dataset.key === session?.key;
-            button.disabled = busy && !isCurrentMic;
+    function playRecorded(view) {
+        if (!view.audioUrl) return;
+        const audio = new Audio(view.audioUrl);
+        audio.play().catch(() => {});
+    }
+
+    function syncControls() {
+        const locked = Boolean(recordingSession || preparing || activeUtterance);
+        document.querySelectorAll('#drill1Container .p81-controls button').forEach(control => {
+            const isCurrentMic = control.classList.contains('drill-record-btn') && control.dataset.key === recordingSession?.key;
+            control.disabled = locked && !isCurrentMic && control !== activeExButton;
         });
-        document.querySelectorAll('#p84-example-1 button').forEach(button => {
-            button.disabled = Boolean(session || preparing);
-        });
-        for (const [key, view] of drillViews) {
-            const isCurrent = session?.key === key;
+        document.querySelectorAll('#p84Example .ex-audio-btn').forEach(control => { control.disabled = Boolean(recordingSession || preparing); });
+        const playbackLock = Boolean(recordingSession || preparing || activeUtterance);
+        const voiceSelect = $('#voiceSelect');
+        if (voiceSelect) voiceSelect.disabled = playbackLock;
+        document.querySelectorAll('#scriptModeControl button').forEach(control => { control.disabled = playbackLock; });
+        for (const view of drillViews.values()) {
+            const isCurrent = recordingSession?.key === view.row.id;
             view.record.replaceChildren(icon(isCurrent ? 'stop' : 'mic'));
             view.record.classList.toggle('stop-btn-active', isCurrent);
-            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : 'Record answer');
+            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record Drill 1-1 ${view.row.role}`);
         }
     }
 
-    function renderExample() {
-        const root = $('#p84-example-1');
-        const pair = document.createElement('div');
-        pair.className = 'p84-pair p84-example';
-        for (const [side, field, title] of [['long', 'long', 'Long Form'], ['casual', 'casual', 'Casual']]) {
-            const column = document.createElement('div');
-            column.className = 'p84-side';
-            const heading = document.createElement('strong');
-            heading.className = 'p84-side-title';
-            heading.textContent = title;
-            column.append(heading);
-            for (const row of example) {
-                const line = document.createElement('div');
-                line.className = 'p84-line';
-                const role = document.createElement('span');
-                role.className = 'p84-role';
-                role.textContent = row.role;
-                const sentence = document.createElement('span');
-                sentence.className = 'p84-sentence';
-                sentence.textContent = row[field];
-                line.append(role, sentence);
-                if (side === 'casual') {
-                    const listen = makeButton('speaker', `Play Example ${row.role}`, 'ex-audio-btn', () => speak(row.casual, listen));
-                    line.append(listen);
-                } else {
-                    line.append(document.createElement('span'));
-                }
-                column.append(line);
-            }
-            pair.append(column);
-        }
-        root.append(pair);
-    }
-
-    function renderDrill() {
-        const root = $('#p84-drill1-rows');
-        const pair = document.createElement('div');
-        pair.className = 'p84-pair';
-        for (const [field, title] of [['long', 'Long Form'], ['casual', 'Casual']]) {
-            const column = document.createElement('div');
-            column.className = 'p84-side';
-            const heading = document.createElement('strong');
-            heading.className = 'p84-side-title';
-            heading.textContent = title;
-            column.append(heading);
-            for (const row of drill) {
-                const line = document.createElement('div');
-                line.className = 'p84-line';
-                line.dataset.row = row.id;
-                const role = document.createElement('span');
-                role.className = 'p84-role';
-                role.textContent = row.role;
-                const sentence = document.createElement('span');
-                sentence.className = 'p84-sentence';
-                sentence.textContent = row[field];
-                line.append(role, sentence);
-                if (field === 'casual') {
-                    const actions = document.createElement('span');
-                    actions.className = 'p84-actions';
-                    const listen = makeButton('speaker', `Play Drill 1-1 ${row.role}`, 'drill-listen-btn', () => speak(row.casual, listen));
-                    const record = makeButton('mic', `Record Drill 1-1 ${row.role}`, 'drill-record-btn', () => recordAnswer(row, record));
-                    record.dataset.key = row.id;
-                    actions.append(listen, record);
-                    const result = document.createElement('span');
-                    result.className = 'p84-result';
-                    result.setAttribute('aria-live', 'polite');
-                    line.append(actions, result);
-                    drillViews.set(row.id, { listen, record, result, row });
-                    showResult(row.id);
-                } else {
-                    line.append(document.createElement('span'));
-                }
-                column.append(line);
-            }
-            pair.append(column);
-        }
-        root.append(pair);
-    }
-
-    function recordAnswer(row, button) {
-        if (session?.key === row.id) {
-            session.stop();
-            return;
-        }
-        if (session || preparing || activeUtterance) return;
-        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!Recognition || !window.MediaRecorder || !window.DrillAudio?.startRecordingSession) {
-            showResult(row.id, 'Speech recognition or recording is not supported.');
+    function recordAnswer(view) {
+        const row = view.row;
+        if (recordingSession?.key === row.id) return recordingSession.stop();
+        if (recordingSession || preparing || activeUtterance) return;
+        if (!(window.SpeechRecognition || window.webkitSpeechRecognition) || !window.MediaRecorder || !window.DrillAudio?.startRecordingSession) {
+            showResult(view, 'Speech recognition or recording is not supported.');
             return;
         }
         preparing = true;
-        showResult(row.id, 'Preparing microphone…');
-        syncButtons();
+        showResult(view, 'Preparing microphone…');
+        syncControls();
         window.DrillAudio.startRecordingSession({
-            key: row.id,
-            manual: true,
-            lang: 'ja-JP',
+            key: row.id, manual: true, lang: 'ja-JP',
             mediaConstraints: { audio: true, skipSpeechWait: true },
             isValidStt: text => Boolean(String(text || '').trim()),
             shouldCreateBlob: ({ hasValidStt }) => hasValidStt,
-            onStart(handle) {
-                preparing = false;
-                session = handle;
-                syncButtons();
-            },
+            onStart(handle) { preparing = false; recordingSession = handle; syncControls(); },
             onComplete(result) {
                 preparing = false;
-                session = null;
+                recordingSession = null;
                 if (result.stopReason === 'aborted' || !result.recordingStarted || result.discard) {
-                    showResult(row.id, result.notice || 'Recording was not saved.');
-                    syncButtons();
-                    return;
+                    showResult(view, result.notice || 'Recording was not saved.');
+                } else if (!result.hasValidStt || !String(result.raw || '').trim()) {
+                    showResult(view, result.notice || 'No transcription available.');
+                } else {
+                    const raw = String(result.raw).trim();
+                    view.audioUrl = result.url || null;
+                    view.replay.disabled = !view.audioUrl;
+                    showResult(view, raw, acceptedAnswer(raw, row) ? 'accepted' : 'mismatch');
                 }
-                const raw = String(result.raw || '').trim();
-                if (!result.hasValidStt || !raw) {
-                    showResult(row.id, result.notice || 'No transcription available.');
-                    syncButtons();
-                    return;
-                }
-                const accepted = acceptedAnswer(raw, row);
-                saved.set(row.id, { raw, accepted });
-                showResult(row.id);
-                syncButtons();
+                syncControls();
             }
+        });
+    }
+
+    function renderDrill() {
+        const root = $('#drill1Container');
+        root.replaceChildren();
+        const card = document.createElement('div');
+        card.className = 'drill-row p81-card';
+        const table = document.createElement('table');
+        table.className = 'recording-table p81-table';
+        const body = document.createElement('tbody');
+        table.append(body);
+        drillRows.forEach((row, index) => {
+            const tr = document.createElement('tr');
+            tr.dataset.row = row.id;
+            if (index === 0) {
+                const number = document.createElement('td');
+                number.className = 'drill-number-cell';
+                number.rowSpan = drillRows.length;
+                number.textContent = '1.';
+                tr.append(number);
+            }
+            const cue = document.createElement('td');
+            cue.className = 'prompt-label drill-cue-cell';
+            cue.textContent = displayText(row.long);
+
+            const controlsCell = document.createElement('td');
+            controlsCell.className = 'p81-controls';
+            const controls = document.createElement('div');
+            controls.className = 'recording-controls';
+            const actions = document.createElement('div');
+            actions.className = 'recording-actions';
+            const listen = button('drill-listen-btn', `Play Casual model answer ${row.role}`, 'speaker2', () => speak(row.casual, listen));
+            listen.dataset.audioRole = 'listen';
+            const record = button('drill-record-btn', `Record Drill 1-1 ${row.role}`, 'mic', () => recordAnswer(view));
+            record.dataset.audioRole = 'record';
+            record.dataset.key = row.id;
+            actions.append(listen, record);
+            const resultWrap = document.createElement('span');
+            resultWrap.className = 'recording-result';
+            const mainRow = document.createElement('div');
+            mainRow.className = 'result-main-row';
+            const result = document.createElement('span');
+            result.className = 'result-text';
+            result.setAttribute('aria-live', 'polite');
+            result.textContent = '… Not yet';
+            const replay = button('play-recording-btn', `Play recorded answer ${row.role}`, 'speaker2', () => playRecorded(view));
+            replay.disabled = true;
+            mainRow.append(replay, result);
+            resultWrap.append(mainRow);
+            controls.append(actions, resultWrap);
+            controlsCell.append(controls);
+            tr.append(cue, controlsCell);
+            body.append(tr);
+            const view = { row, listen, record, result, replay, audioUrl: null };
+            drillViews.set(row.id, view);
+        });
+        card.append(table);
+        root.append(card);
+    }
+
+    function initScriptMode() {
+        const control = $('#scriptModeControl');
+        control?.addEventListener('click', event => {
+            const buttonElement = event.target.closest('button[data-value]');
+            if (!buttonElement) return;
+            scriptMode = buttonElement.dataset.value;
+            control.querySelectorAll('button[data-value]').forEach(button => {
+                const selected = button === buttonElement;
+                button.classList.toggle('is-selected', selected);
+                button.setAttribute('aria-pressed', String(selected));
+            });
+            renderExample();
+            renderDrill();
         });
     }
 
@@ -251,17 +270,16 @@
         const select = $('#voiceSelect');
         if (!select || !window.speechSynthesis) return;
         const fill = () => {
-            const voices = window.speechSynthesis.getVoices().filter(voice => /^ja(?:-|$)/i.test(voice.lang));
             const current = select.value;
             select.replaceChildren();
-            for (const voice of voices) {
+            for (const voice of window.speechSynthesis.getVoices().filter(item => /^ja(?:-|$)/i.test(item.lang))) {
                 const option = document.createElement('option');
                 option.value = voice.voiceURI;
                 option.textContent = `${voice.name} (${voice.lang})`;
                 option._voice = voice;
                 select.append(option);
             }
-            if (voices.some(voice => voice.voiceURI === current)) select.value = current;
+            if ([...select.options].some(option => option.value === current)) select.value = current;
         };
         fill();
         window.speechSynthesis.addEventListener?.('voiceschanged', fill);
@@ -270,5 +288,6 @@
 
     renderExample();
     renderDrill();
+    initScriptMode();
     initVoices();
 })();

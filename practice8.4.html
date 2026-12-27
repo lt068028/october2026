@@ -8,103 +8,76 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215-p84-stage1">
+    <link rel="stylesheet" href="style.css?v=20261215-p84-p00-structure">
     <link rel="stylesheet" href="feedback-status-icons.css?v=20261112-allpages">
     <style>
-        body[data-practice="8.4"] .p84-pair {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 16px;
-            align-items: start;
-            padding: 14px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: var(--bg-panel);
-            margin: 12px 0;
+        /* P0.0 Ex Q/Y/N rows use the shared five-column example contract. */
+        body.practice84-page .p84-example-kind { margin-right: 0; }
+        body.practice84-page .p84-model { overflow-wrap: anywhere; }
+        .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: span 3; }
+        @container (max-width: 850px) {
+            .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: auto; }
         }
-        body[data-practice="8.4"] .p84-side { min-width: 0; }
-        body[data-practice="8.4"] .p84-side-title {
-            display: block;
-            margin-bottom: 8px;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-        body[data-practice="8.4"] .p84-line {
-            display: grid;
-            grid-template-columns: 28px minmax(0, 1fr) auto;
-            align-items: center;
-            gap: 8px;
-            min-height: 42px;
-            padding: 4px 0;
-        }
-        body[data-practice="8.4"] .p84-role {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            font-weight: 700;
-        }
-        body[data-practice="8.4"] .p84-sentence {
-            min-width: 0;
-            overflow-wrap: anywhere;
-            font-size: 1.05rem;
-        }
-        body[data-practice="8.4"] .p84-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-        body[data-practice="8.4"] .p84-actions .example-button {
-            min-width: 36px;
-            min-height: 34px;
-            padding: 5px 8px;
-        }
-        body[data-practice="8.4"] .p84-result {
-            grid-column: 2 / -1;
-            min-height: 1.35em;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            overflow-wrap: anywhere;
-        }
-        body[data-practice="8.4"] .p84-result[data-state="accepted"] { color: var(--degree-positive-color); }
-        body[data-practice="8.4"] .p84-result[data-state="mismatch"] { color: var(--degree-negative-color); }
-        body[data-practice="8.4"] .p84-example .p84-pair { background: var(--bg-panel); }
-        @media (max-width: 760px) {
-            body[data-practice="8.4"] .p84-pair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-            body[data-practice="8.4"] .p84-side + .p84-side { border-top: 1px solid var(--border-color); padding-top: 8px; }
+        @media (max-width: 600px) {
+            .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: auto; }
         }
     </style>
 </head>
-<body class="site-scale practice84-page" data-practice="8.4">
-    <header class="main-header page-header">
+<body class="site-scale practice81-page practice84-page" data-practice="8.4">
+    <div class="main-header page-header">
         <div class="page-heading">
             <h1>Practice 8.4: Short Forms &amp; Casual Speech — Nouns &amp; Adjectives</h1>
             <a href="index.html" class="back-link custom-tip-wrap">↩️もどる<span class="custom-tip-box">Return to Practice Menu.</span></a>
         </div>
-    </header>
-    <main class="p84-main">
-        <section class="p84-example" aria-labelledby="p84-example-title">
-            <div class="info-panel">
-                <span class="info-panel-title" id="p84-example-title">Example 1: Nouns — Polite to Casual</span>
-                <span class="info-panel-desc">Read the complete Long Form and compare it with the Casual form.</span>
+        <div class="compact-settings">
+            <div class="settings-row settings-segments-row">
+                <div class="control-item">
+                    <div id="scriptModeControl" class="segmented-control" role="group" aria-label="Script Mode">
+                        <button type="button" class="segmented-option custom-tip-wrap" data-value="hiragana" aria-pressed="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><text x="0" y="0" transform="translate(0.5 18.2) scale(0.62 1)" font-size="20" font-weight="600" fill="currentColor">あ</text><text x="0" y="0" transform="translate(13 21.3) scale(0.7 1)" font-size="15.2" font-weight="600" fill="currentColor">ア</text></svg>Hiragana
+                            <span class="custom-tip-box">Displays sentences in Hiragana only.</span>
+                        </button>
+                        <button type="button" class="segmented-option custom-tip-wrap is-selected" data-value="kanji" aria-pressed="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><text x="0" y="0" transform="translate(0.4 16) scale(0.62 1)" font-size="16" font-weight="600" fill="currentColor">あ</text><text x="0" y="0" transform="translate(9.9 21) scale(0.72 1)" font-size="19.2" font-weight="600" fill="currentColor">漢</text></svg>With漢字
+                            <span class="custom-tip-box">Displays sentences with Kanji and Kana.</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="control-item">
+                    <span class="mode-label active-mode">Casual</span>
+                </div>
             </div>
-            <div id="p84-example-1"></div>
-        </section>
-        <section id="drill1" aria-labelledby="p84-drill1-title">
-            <div class="info-panel">
-                <span class="info-panel-title" id="p84-drill1-title">Drill 1: Nouns — Polite to Casual</span>
-                <span class="info-panel-desc">Use the complete Long Form prompt to make the matching Casual Q / Y / N sentences.</span>
-            </div>
-            <div id="p84-drill1-rows"></div>
-        </section>
-    </main>
-    <footer class="voice-guide-footer">
-        <label for="voiceSelect" class="voice-select-label">Voice:</label>
+        </div>
+    </div>
+
+    <div id="p84Example" class="example-box example-text-layout p81-example" aria-label="Example 1"></div>
+
+    <section id="drill1" class="practice-section p81-section" aria-labelledby="p84-drill-title">
+        <div class="info-panel info-panel-task1">
+            <span id="p84-drill-title" class="info-panel-title">Drill 1: Nouns — Polite to Casual</span>
+            <span class="info-panel-desc">Use each complete Long Form sentence as the cue. Say the matching Casual sentence.</span>
+        </div>
+        <div id="drill1Container"></div>
+    </section>
+
+    <div class="voice-guide-footer">
+        <label for="voiceSelect" class="voice-select-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.25a1.25 1.25 0 0 0-2.08-.93L8.42 7.3a.8.8 0 0 1-.49.19H4.25C3.01 7.5 2 8.5 2 9.75v4.5c0 1.24 1 2.25 2.25 2.25h3.68q.28 0 .5.19l4.49 3.99c.8.72 2.08-.14 2.08-.93zM9.42 8.43l4.08-3.62v14.38l-4.08-3.63A2.3 2.3 0 0 0 7.93 15H4.25a.75.75 0 0 1-.75-.75v-4.5c0-.42.34-.75.75-.75h3.68c.55 0 1.08-.2 1.5-.57m9.58-2.53a.75.75 0 0 1 1.05.15 10 10 0 0 1 0 11.9.75.75 0 1 1-1.2-.9 8.5 8.5 0 0 0 0-10.1.75.75 0 0 1 .15-1.05" fill="currentColor"/></svg>Voice:</label>
         <select id="voiceSelect" class="voice-select" aria-label="Voice"></select>
-    </footer>
+        <span class="voice-help-icon custom-tip-wrap" tabindex="0" aria-label="Voice help">?<span class="custom-tip-box">If no voices appear, you can add a Japanese voice in your device's Text-to-Speech settings.</span></span>
+    </div>
+
+    <script src="semantic-display.js?v=20261106-semantic-colors"></script>
     <script src="fluent-icons.js?v=20261111-qa-allpages"></script>
+    <script src="conversation-display.js?v=20261111-qa-role-rules"></script>
     <script src="drill-audio-session.js?v=20261209-step2-health"></script>
-    <script src="drill-answer-rules.js"></script>
-    <script src="practice8.4.js?v=20261215-stage1"></script>
+    <script src="drill-answer-rules.js?v=20261210-p00-answer-rules"></script>
+    <script src="stt-display.js"></script>
+    <script src="question-indicator.js?v=20261111-qa-allpages"></script>
+    <script src="answer-icons.js?v=20261111-eyeless-approved"></script>
+    <script src="feedback-status-icons.js?v=20261201-fire-tooltip"></script>
+    <script src="practice8.4.js?v=20261215-p00-structure"></script>
+    <script src="settings-appearance.js"></script>
+    <script src="tooltip-layout.js?v=20261209-p96-toggle-perf"></script>
+    <script src="content-layout.js?v=20261209-p00-sync"></script>
 </body>
 </html>
