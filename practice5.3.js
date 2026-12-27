@@ -965,7 +965,7 @@ function buildP53RowContent(r,style=speechStyle){
   const accepted=style==='formal'
    ?[`それは、${pred}`,`それ、${pred}`,pred]
    :[`それは、${pred}`,`それ、${pred}`,pred,...(style==='informal'?[`それは、${noKaPred}`,`それ、${noKaPred}`,noKaPred]:[])];
-  return {text,question:true,accepted,translationKey:`p00-dr9-1-q:${tense}`};
+  return {text,question:true,accepted,translationKey:P53_PAGE?`${r.id}:${tense}`:`p00-dr9-1-q:${tense}`};
  }
  if(r.p53==='dr9-a'){
   const adj=words[r.selectedChoice]?.kanji||'';
@@ -1004,7 +1004,7 @@ function buildP53RowContent(r,style=speechStyle){
    const noKa1=p1.replace(/か(?=？)/u,''),noKa2=p2.replace(/か(?=？)/u,'');
    for(const a of [p1,noKa1])for(const b of [p2,noKa2])accepted.push(`${r.noun}は、${a}${b}`,`${r.noun}、${a}${b}`,`${a}${b}`);
   }
-  return {text,question:true,accepted,translationKey:`p00-dr10-1-q:${tense}`};
+  return {text,question:true,accepted,translationKey:P53_PAGE?`${r.id}:${tense}`:`p00-dr10-1-q:${tense}`};
  }
  if(r.p53==='dr10-a'){
   const isYes=(r.answer==='yes');
@@ -1036,7 +1036,7 @@ function buildP53RowContent(r,style=speechStyle){
   }else{
    for(const l of leads)for(const a of p1Alts)for(const b of p2Alts)accepted.push(`${l}${a}。${b}。`);
   }
-  return {text,question:false,accepted,translationKey:`p00-dr10-1-a:${tense}:${r.answer}`};
+  return {text,question:false,accepted,translationKey:P53_PAGE?`${r.id}:${tense}:${r.answer}`:`p00-dr10-1-a:${tense}:${r.answer}`};
  }
  return {text:'',question:false,accepted:[],translationKey:r.id};
 }
@@ -2062,7 +2062,9 @@ function addExample(root,si){
    const line=node('span','p96-ex3-model-line');
    line.append(document.createTextNode(scriptMode==='kanji'?exampleText:displayKana(exampleText)));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
-   modelText.append(line);model.append(modelText);
+   modelText.append(line);
+   const translationKey=spec.translationKey||spec.id;
+   model.append(modelText,createTranslationControl(translationKey,language=>translationFor(translationKey,language,spec.id),true));
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
@@ -2090,7 +2092,8 @@ function addExample(root,si){
    line.append(document.createTextNode(shown));
    if(spec.tense)line.insertAdjacentHTML('beforeend',p96TenseBadgeHtml(spec.tense));
    modelText.append(line);
-   model.append(modelText);
+   const translationKey=spec.translationKey||spec.id;
+   model.append(modelText,createTranslationControl(translationKey,language=>translationFor(translationKey,language,spec.id),true));
    row.append(cue,arrow,listen,model);ex.append(row);
    return;
   }
