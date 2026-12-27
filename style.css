@@ -4876,6 +4876,15 @@ html[data-tooltip-input="touch"] .tooltip-wrap.tap-tip-open .tooltip-tip {
     border: none;
     box-shadow: none;
 }
+.practice82-page :is(#drill1,#drill2) .p82-concept-english.p82-concept-tooltip {
+    border-bottom: 0;
+    cursor: help;
+}
+.practice82-page :is(#drill1,#drill2) .p82-concept-english.p82-concept-tooltip:focus-visible {
+    outline: 2px solid var(--accent-color, #2563eb);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
 .practice82-page :is(#drill1,#drill2) .p82-concept-english {
     position: absolute;
     right: 0;
@@ -6136,7 +6145,7 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
 }
 /* Practice 8.2: 採点アイコン視覚パラメータの統合（24px, icon-gap 2px, y-offset -2px, keep-gap 8px / Footprints 25px, y-offset -0.5px） */
 .practice82-page .recording-controls > .recording-result .feedback-status-accepted svg,
-.practice82-page .recording-controls > .recording-result > .result-main-row > .result-text > .feedback-retry-fire {
+.practice82-page .recording-controls > .recording-result > .result-main-row > .result-text .feedback-retry-label > .feedback-retry-fire {
     width: 24px;
     height: 24px;
     transform: translateY(-2px);
@@ -6145,7 +6154,9 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
 .practice82-page .recording-controls > .recording-result .feedback-accepted-result {
     gap: 2px;
 }
-.practice82-page .recording-controls > .recording-result .feedback-status-accepted {
+.practice82-page .recording-controls > .recording-result .feedback-status-accepted,
+.practice82-page .feedback-accepted-result > .feedback-status-accepted {
+    margin-inline-start: 0;
     margin-right: 0;
     color: var(--status-accepted-color, #16a34a);
 }
@@ -6164,7 +6175,7 @@ body.practice21-page .recording-controls.p21-feedback-inline-wrap.p21-feedback-f
     vertical-align: middle;
     color: var(--status-incomplete-color, #8064b0);
 }
-.practice82-page .recording-controls > .recording-result > .result-main-row > .result-text > .feedback-retry-fire {
+.practice82-page .recording-controls > .recording-result > .result-main-row > .result-text .feedback-retry-label > .feedback-retry-fire {
     margin-right: 2px;
     display: inline-block;
     color: var(--status-mismatch-color, #b47732);
@@ -6486,6 +6497,10 @@ html[data-theme="dark"] :is(.practice82-page, .uebung11-page) {
 :is(.practice82-page, .uebung11-page) .p82-top-right-col .compact-settings .p82-setting-icon {
     width: 20px;
     height: 20px;
+}
+.practice82-page .p82-top-right-col .compact-settings .p82-setting-icon {
+    width: 24px;
+    height: 24px;
 }
 :is(.practice82-page, .uebung11-page) .settings-onoff .switch {
     width: 36px;
@@ -8328,6 +8343,10 @@ body.site-scale .result-main-row:has(> .stt-result-actions) .feedback-accepted-r
     margin-right: 4px;
     vertical-align: middle;
 }
+body.site-scale.practice82-page .result-main-row:has(> .stt-result-actions) .feedback-accepted-result > .feedback-status-accepted {
+    margin-inline-start: 0;
+    margin-right: 2px;
+}
 :is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text,
 body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text {
     display: inline;
@@ -8350,6 +8369,9 @@ body.site-scale .recording-controls > .recording-result > .result-main-row:has(>
 body.site-scale:is(.practice00-page, .uebung00-page, .practice96-page) .recording-controls > .recording-result > .result-main-row > .result-text .feedback-retry-label,
 body.site-scale .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text .feedback-retry-label {
     margin-left: 0;
+}
+body.site-scale.practice82-page .recording-controls > .recording-result > .result-main-row:has(> .stt-result-actions) > .result-text .feedback-retry-label {
+    margin-left: 8px;
 }
 .practice96-page .p96-kind-spacer {
     visibility: hidden;

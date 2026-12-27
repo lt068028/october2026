@@ -980,7 +980,7 @@ function showResult(key,notice='') {
             FeedbackStatus.setMismatch(v.correction);
             const retryUnit=v.correction.firstElementChild||v.correction;
             v.result.append(retryUnit);
-            const red=text=>{const span=document.createElement('span');span.style.color='var(--semantic-negative-color, var(--error-text, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
+            const red=text=>{const span=document.createElement('span');span.style.color='var(--error-text, var(--semantic-negative-color, #be123c))';span.style.fontWeight='400';span.textContent=text;v.result.append(span);};
             const rawDiff = Array.isArray(value.refs) && value.refs.length
                 ? findDiff(displayed, value.refs, value.style, value.question ?? v.r.question)
                 : null;
@@ -1029,9 +1029,16 @@ function showResult(key,notice='') {
 }
 function node(tag,className='',text=''){const e=document.createElement(tag);e.className=className;e.textContent=text;return e;}
 
+let conceptTooltipId=0;
 function exampleTranslation(text,className){
  const wrap=node('span',className);
- wrap.append(node('span','p82-translation-text'+(className==='p82-model-translation'?' vocab-inline':''),text));return wrap;
+ wrap.append(node('span','p82-translation-text'+(className==='p82-model-translation'?' vocab-inline':''),text));
+ if(className==='p82-concept-english'){
+  const tipId='p82-concept-tooltip-'+(++conceptTooltipId),tip=node('span','tooltip-tip',text);
+  wrap.classList.add('tooltip-wrap','p82-concept-tooltip');wrap.dataset.tapTooltip='true';wrap.tabIndex=0;
+  wrap.setAttribute('aria-describedby',tipId);tip.id=tipId;tip.setAttribute('role','tooltip');wrap.append(tip);
+ }
+ return wrap;
 }
 window.__enableDrillTooltipEscapeDismiss=true;window.DrillTooltips?.enableEscapeDismiss();
 
@@ -1111,7 +1118,7 @@ function addExample(root,si){
   listen.dataset.audioRole='listen';
   if(r.answer){
    listen.dataset.answer=r.answer;
-   listen.setAttribute('aria-label',r.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');
+   listen.setAttribute('aria-label',r.answer==='yes'?'Listen to the affirmative model.':'Listen to the negative model.');
   }else{
    listen.setAttribute('aria-label','例を聞く');
   }
@@ -1172,19 +1179,7 @@ function createQuestionMarker(){
  return wrap;
 }
 function createLightbulbIcon(){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
- svg.setAttribute('width','20');
- svg.setAttribute('height','20');
- svg.setAttribute('viewBox','0 0 24 24');
- svg.setAttribute('fill','none');
- svg.setAttribute('aria-hidden','true');
- svg.setAttribute('class','p82-lightbulb-icon fluent-icon fluent-icon-lightbulb');
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');
- path.setAttribute('d','M12 2a7.25 7.25 0 0 1 4.48 12.94c-.28.22-.48.54-.55.89l-.45 2.17H8.52l-.45-2.17a1.75 1.75 0 0 0-.55-.89A7.25 7.25 0 0 1 12 2Zm0 1.5a5.75 5.75 0 0 0-3.55 10.27c.59.46 1 1.12 1.15 1.85l.15.73h4.5l.15-.73c.15-.73.56-1.39 1.15-1.85A5.75 5.75 0 0 0 12 3.5ZM8.76 19h6.48l-.24 1.15A2.25 2.25 0 0 1 12.8 22h-1.6a2.25 2.25 0 0 1-2.2-1.85L8.76 19Zm1.83 1.5c.14.3.44.5.81.5h1.2c.37 0 .67-.2.81-.5h-2.82Z');
- path.setAttribute('fill','currentColor');
- svg.append(path);
- return svg;
+ return window.FluentIcons.create('lightbulb',20,'p82-lightbulb-icon','regular');
 }
 function updateYnChoice(rowId, value) {
  const entry=[...views.entries()].find(([,v])=>v.r.id===rowId);

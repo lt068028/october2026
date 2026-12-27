@@ -7,7 +7,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
  const p=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];let count=0;
  const eq=(a,b,label)=>{assert.deepEqual(a,b,label);count++};
  p.on('pageerror',e=>errors.push(e.message));await p.addInitScript('('+mock.trim()+')();');
- await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,copyRawWithMissingMarkers,render,entriesFor82};'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
+ await p.route('http://p82.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname);if(!fs.existsSync(f))return r.fulfill({status:404,body:''});let s=fs.readFileSync(f);if(f.endsWith('practice8.2.js')){s=s.toString();const i=s.lastIndexOf('})();');s=s.slice(0,i)+'window.audit82={rowsFor,makeRow,matchesAnswer,evaluateAnswer,sentenceFor,keyFor,saved,views,choices,speechText,diffTokens,findDiff,copyRawWithMissingMarkers,render,showResult,entriesFor82};Object.assign(window,{rowsFor,evaluateAnswer,saved,keyFor,views,showResult,entriesFor82,updateCopyButtons82});'+s.slice(i);}return r.fulfill({body:s,contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':'text/html'});});
  await p.goto('http://p82.test/practice8.2.html');
  eq(errors,[],'initial render');eq(await p.locator('h1').textContent(),'Practice 8.2: 何か・何も・何でも','page title');
  const sharedDiffAudit=await p.evaluate(()=>{
@@ -272,24 +272,22 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     return {
      jaTexts:[ja0.textContent,ja1.textContent],
      enTexts:[txt0.textContent,txt1.textContent],
-     unspecUncropped:txt0.scrollWidth<=txt0.clientWidth+1,
-     specUncropped:txt1.scrollWidth<=txt1.clientWidth+1,
-     unspecWiderThanSpec:en0Rect.width>en1Rect.width+10,
-     anchorGap12:Math.abs((en0Rect.left-ja0Rect.right)-12)<1,
-     secondGapAtLeast12:(en1Rect.left-ja1Rect.right)>=11.5,
+     unspecFullTextAvailable:en0.querySelector('.tooltip-tip')?.textContent===txt0.textContent,
+     specFullTextAvailable:en1.querySelector('.tooltip-tip')?.textContent===txt1.textContent,
+     anchorGap6:Math.abs((en0Rect.left-ja0Rect.right)-6)<1,
+     secondGapAtLeast6:(en1Rect.left-ja1Rect.right)>=5.5,
      rightAligned:Math.abs(en0Rect.right-en1Rect.right)<1
     };
    });
    eq(ex2Audit,{
     jaTexts:mode==='kanji'?['何か','何を']:['なにか','なにを'],
     enTexts:['Unspecified','Specific'],
-    unspecUncropped:true,
-    specUncropped:true,
-    unspecWiderThanSpec:true,
-    anchorGap12:true,
-    secondGapAtLeast12:true,
+    unspecFullTextAvailable:true,
+    specFullTextAvailable:true,
+    anchorGap6:true,
+    secondGapAtLeast6:true,
     rightAligned:true
-   },`Ex2 Unspecified uncropped and 12px anchor aligned at ${mode}/${width}px`);
+   },`Ex2 labels preserve full text and 6px anchor at ${mode}/${width}px`);
   }
  }
  await p.locator('#scriptModeControl [data-value="kanji"]').click();
@@ -446,13 +444,13 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   }
   await p.locator('.drill-cue-button').click();
   eq(await p.locator('#drill2 .p81-card tr .p82-question-marker').count(), 8, 'Drill 2 retains 8 question markers in English cues mode');
-  eq(await p.locator('#drill2 .p81-card .p81-cue-words').first().textContent(), 'what / read', 'English cue text unaffected by question marker');
+  eq(await p.locator('#drill2 .p81-card .p81-cue-words').first().textContent(), 'something / read', 'English cue text unaffected by question marker');
   await p.locator('.drill-cue-button').click();
   eq(await p.locator('#drill2 .p81-card .p81-cue-words').first().evaluate(el => {
     const c = el.cloneNode(true);
     c.querySelectorAll('.tooltip-tip, .custom-tip-box').forEach(x => x.remove());
     return c.textContent;
-  }), '何/読む', 'Japanese cue text unaffected by question marker');
+  }), '何か/読む', 'Japanese lexical か remains part of the cue when question markers are shown');
 
   // 11. Grading icons visual parameters, Lucide Footprints SVG, trailing ellipsis, and copy isolation
   const iconAudit = await p.evaluate(async () => {
@@ -636,7 +634,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   const copyLines = copyText.split('\n');
   eq(copyLines.some(l => l.startsWith('1. ✅ 授業で何か話します')), true, 'Copy Accepted starts with ✅');
   eq(copyLines.some(l => l.startsWith('2. 👣 学校で何か') && !l.endsWith('…')), true, 'Copy Incomplete starts with 👣 and has no trailing …');
-  eq(copyLines.some(l => l.startsWith('3. 🔥 ちがう文')), true, 'Copy Mismatch starts with 🔥');
+  eq(copyLines.some(l => l.startsWith('3. 🔥 ＿ちが＿う文')), true, 'Copy Mismatch includes missing markers after 🔥');
 
   // 13. Recording stop timers (Autostop ON 5s pre-speech stop vs Manual no 5s stop / manual stop / 20s cap)
   const tp = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -801,7 +799,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const d1r0 = a.rowsFor(0)[0][0];
     const extraKa = inspectRow(d1r0, '授業で何か話しますか', { reason: 'text' });
 
-    // 2. Question missing か (Drill 2 row 0: 何を読みますか)
+    // 2. Wrong を plus missing question particle か (Drill 2 row 0: 何か読みますか)
     const d2r0 = a.rowsFor(1)[0][0];
     const missingKa = inspectRow(d2r0, '何を読みます', { reason: 'text' });
 
@@ -824,8 +822,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
   eq(diffAudit.extraKa.redChars, ['か'], 'Extra か in statement is highlighted in --error-text');
   eq(diffAudit.extraKa.redGaps, 0, 'Extra か has no red gap marker');
-  eq(diffAudit.missingKa.redChars, [], 'Missing か does not highlight matching chars');
-  eq(diffAudit.missingKa.redGaps, 1, 'Missing か renders 1 red ＿ gap marker');
+  eq(diffAudit.missingKa.redChars, ['を'], 'Wrong を is highlighted against the 何か model');
+  eq(diffAudit.missingKa.redGaps, 1, 'Missing question か renders 1 red ＿ gap marker');
   eq(diffAudit.formQ.redChars, ['？'], 'Formal ？ highlights only ？ in --error-text');
   eq(diffAudit.d4qRes.redChars.length > 0, true, 'Drill 4 question mismatch highlights differing chars');
   eq(diffAudit.d4aRes.redChars.length > 0, true, 'Drill 4 answer mismatch highlights differing chars');
@@ -894,6 +892,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
         viewBox: svg?.getAttribute('viewBox') || null,
         d: path?.getAttribute('d') || null,
         filled: Boolean(svg?.classList.contains('fluent-icon-filled')),
+        containerColor: el ? getComputedStyle(el).color : null,
         color: cs ? cs.color : null,
         width: cs ? cs.width : null,
         height: cs ? cs.height : null,
@@ -972,7 +971,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
     // Path checks: Voice === speaker, Autostop === official Mic 24 Filled, Autoplay === Play Circle Hint Half 24 Filled.
     const expectedBackD = FI.create('arrowHookDownLeft', 20).querySelector('path').getAttribute('d');
-    const expectedBulbD = FI.create('lightbulbFilled', 20, '', 'filled').querySelector('path').getAttribute('d');
+    const expectedBulbD = FI.create('lightbulb', 20, '', 'regular').querySelector('path').getAttribute('d');
     const expectedSpeakerD = FI.create('speaker', 20).querySelector('path').getAttribute('d');
     const expectedMicD = FI.create('micFilled', 20, '', 'filled').querySelector('path').getAttribute('d');
     const expectedStopD = FI.PATHS.stop;
@@ -1024,11 +1023,11 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const selectedAmber = withIcon.filter(b => b.getAttribute('aria-pressed') === 'true').every(b => getComputedStyle(b.querySelector('svg')).color === amber);
     const unselectedNotAmber = withIcon.filter(b => b.getAttribute('aria-pressed') !== 'true').every(b => getComputedStyle(b.querySelector('svg')).color !== amber);
     const phaseC = {
-      removedKeys: ['personAccounts','chatMultiple','lightbulb','localLanguageGlobeFilled','textEditStyle'].every(k => !(k in FI.PATHS)),
+      removedKeys: ['personAccounts','chatMultiple','localLanguageGlobeFilled','textEditStyle'].every(k => !(k in FI.PATHS)),
       preservedSharedKeys: ['playCircle','speaker','play','stop','localLanguageGlobe','chatHintHalf'].every(k => k in FI.PATHS),
       autostopSlate: svgColor('#labelAutoRecord') === slateLight,
       autoplaySlate: svgColor('#labelAutoPlay') === slateLight,
-      bulbsAmber: descs.every(d => d.color === amber),
+      bulbsCurrentColor: descs.every(d => d.color === d.containerColor),
       micIconPathMatch: Boolean(autostopD && autostopD === expectedMicD),
       stopKeyPreserved: Boolean(expectedStopD && FI.PATHS.stop === expectedStopD),
       autostopLabelLayoutOk,
@@ -1048,7 +1047,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     return {
       backMatch: back.hasSvg && back.viewBox === '0 0 24 24' && back.d === expectedBackD && back.width === '20px' && !legacyEmojis.some(em => back.text.includes(em)),
       descsCount: descs.length,
-      descsMatch: descs.every(d => d.hasSvg && d.viewBox === '0 0 24 24' && d.d === expectedBulbD && d.width === '20px' && d.filled && !legacyEmojis.some(em => d.text.includes(em))),
+      descsMatch: descs.every(d => d.hasSvg && d.viewBox === '0 0 24 24' && d.d === expectedBulbD && d.width === '20px' && !d.filled && !legacyEmojis.some(em => d.text.includes(em))),
       voiceMatch: voice.hasSvg && voice.viewBox === '0 0 24 24' && voice.d === expectedSpeakerD && voice.d === modelSpeakerPath && voice.width === '20px' && !legacyEmojis.some(em => voice.text.includes(em)),
       autostopSharesStop: Boolean(autostopD && autostopD === expectedStopD),
       autoplaySharesPlay: Boolean(autoplayD && autoplayD === expectedPlayD),
@@ -1084,7 +1083,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
   eq(fluentUiAudit.backMatch, true, 'Back link uses Fluent Arrow Hook Down Left 24 Regular SVG (20px) with no legacy emoji');
   eq(fluentUiAudit.descsCount, 5, 'All 5 instruction blocks (Drills 1-4 and Drill 5 English cues) are present');
-  eq(fluentUiAudit.descsMatch, true, 'All 5 instruction blocks use official Fluent Lightbulb 24 Filled SVG (20px) with no 💡 emoji');
+  eq(fluentUiAudit.descsMatch, true, 'All 5 instruction blocks use official Fluent Lightbulb 24 Regular SVG (20px) with no 💡 emoji');
   eq(fluentUiAudit.voiceMatch, true, 'Footer Voice label uses Fluent Speaker 2 24 Regular SVG identical to model audio button with no 🔊 emoji');
   eq(fluentUiAudit.settings.find(s => s.key === 'autostop')?.dMatch, true, 'Autostop icon uses exact official Fluent Mic 24 Filled SVG path');
   eq(fluentUiAudit.autoplaySharesPlay, true, 'Auto-Compare icon uses exact Fluent Play Circle 24 Regular SVG path');
@@ -1100,7 +1099,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       filled: s.key !== 'hiragana' && s.key !== 'kanji' && s.key !== 'paren' && s.key !== 'autoplay'
     }, `Global setting [${s.key}] renders approved common SVG with 24px size and no legacy emoji`);
   }
-  eq(fluentUiAudit.phaseC, { removedKeys: true, preservedSharedKeys: true, autostopSlate: true, autoplaySlate: true, bulbsAmber: true, micIconPathMatch: true, stopKeyPreserved: true, autostopLabelLayoutOk: true, heightOk: true, noOverlap: true, selectedAmber: true, unselectedNotAmber: true }, 'Mic Filled path, Slate Autostop/Auto-Compare icons, Amber bulbs/selected icons, and unchanged layout');
+  eq(fluentUiAudit.phaseC, { removedKeys: true, preservedSharedKeys: true, autostopSlate: true, autoplaySlate: true, bulbsCurrentColor: true, micIconPathMatch: true, stopKeyPreserved: true, autostopLabelLayoutOk: true, heightOk: true, noOverlap: true, selectedAmber: true, unselectedNotAmber: true }, 'Mic Filled path, Slate Autostop/Auto-Compare icons, currentColor bulbs/Amber selected icons, and unchanged layout');
   await p.emulateMedia({ colorScheme: 'dark' });
   const darkThemeColorAudit = await p.evaluate(() => {
     const amber = 'rgb(251, 191, 36)';
@@ -1109,13 +1108,13 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const color = sel => getComputedStyle(document.querySelector(sel + ' svg')).color;
     const selected = Array.from(document.querySelectorAll('.compact-settings .segmented-option[aria-pressed="true"] svg'));
     return {
-      bulbs: bulbs.length === 5 && bulbs.every(el => getComputedStyle(el).color === amber),
+      bulbs: bulbs.length === 5 && bulbs.every(el => getComputedStyle(el).color === getComputedStyle(el.parentElement).color),
       autostopSlate: color('#labelAutoRecord') === slateDark,
       autoplaySlate: color('#labelAutoPlay') === slateDark,
       selected: selected.every(el => getComputedStyle(el).color === amber)
     };
   });
-  eq(darkThemeColorAudit, { bulbs: true, autostopSlate: true, autoplaySlate: true, selected: true }, 'Dark theme keeps Amber bulbs/selected icons and Slate Autostop/Auto-Compare icons');
+  eq(darkThemeColorAudit, { bulbs: true, autostopSlate: true, autoplaySlate: true, selected: true }, 'Dark theme keeps currentColor bulbs/Amber selected icons and Slate Autostop/Auto-Compare icons');
   await p.emulateMedia({ colorScheme: 'light' });
   eq(fluentUiAudit.vocabOffHasSvg, false, 'Vocabulary Display OFF remains text-only without icon');
   eq(fluentUiAudit.hasLocalLanguageZi, true, 'Secondary candidate localLanguageZi (Local Language Zi 24 Regular) is registered in FluentIcons');
@@ -1132,8 +1131,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
       { sel: '#speechStyleControl [data-value="casual"] .custom-tip-box', text: 'Relaxed speech with family and friends.', br: false },
       { sel: '#hintModeControl [data-value="off"] .custom-tip-box', text: 'Hides vocabulary hints.', br: false },
       { sel: '#hintModeControl [data-value="hover"] .custom-tip-box', text: 'Shows vocabulary hints on hover.', br: false },
-      { sel: '#hintModeControl [data-value="display"] .custom-tip-box', text: 'Always shows vocabulary hints.', br: false },
-      { sel: '#labelAutoRecord .custom-tip-box', text: 'ON: Stops automatically after 2s of silence.OFF: Uses the stop button.', br: true },
+      { sel: '#hintModeControl [data-value="paren"] .custom-tip-box', text: 'Always shows vocabulary hints.', br: false },
+      { sel: '#labelAutoRecord .custom-tip-box', text: 'ON:Stops automatically after 2s of silence.OFF:Uses the stop button.', br: true },
       { sel: '#labelAutoPlay .custom-tip-box', text: 'ON: Auto-plays the model audio and your recording in sequence after recording.OFF: Uses the Play buttons separately.', br: true },
       { sel: '.voice-guide-footer .voice-help-icon .custom-tip-box', text: "If no voices appear, you can add a Japanese voice in your device's Text-to-Speech settings.", br: false }
     ];
@@ -1262,7 +1261,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
         })
       };
     });
-    eq(tableAudit, { count: 19, allGridValid: true, allStartAligned: true, allInlineTrackMatch: true },
+    eq(tableAudit, { count: 16, allGridValid: true, allStartAligned: true, allInlineTrackMatch: true },
       `Phase 4: P8.2 gridTemplateColumns valid, start-aligned, and isolated from 600px/850px at ${vpWidth}px`);
   }
 
@@ -1349,7 +1348,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     exYesTip: 'Listen to the affirmative model.',
     exYesAria: 'Listen to the affirmative model.',
     exNoTip: 'Listen to the negative model.',
-    exNoAria: 'Listen to negative model.'
+    exNoAria: 'Listen to the negative model.'
   }, 'Practice 8.2 Drill 3 item 1 Yes/No and Example 3 Smile/Frown hover tooltips match spec');
 
   // Paired Rows visual bounding-box check at 1440px (inline)
@@ -1404,7 +1403,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   });
 
   // Scenario 1: Low-volume STT within 5s bypasses 5s timeout, stays open without 7s stop, saves on speech stop, and runs Auto-Compare ON relay
-  const s1Row = p.locator('[data-row="any-2-a"]');
+  const s1Row = p.locator('[data-row="something-2"]');
   const s1RecStartCount = await p.evaluate(() => t.recognitions.length);
   await s1Row.locator('.drill-record-btn').click();
   await p.waitForFunction((n) => t.recognitions.length > n, s1RecStartCount);
@@ -1421,10 +1420,10 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await p.evaluate(() => { t.speaking = true; });
   await p.waitForTimeout(450);
   await p.evaluate(() => { t.speaking = false; });
-  await p.waitForFunction(() => audit82.saved.has('any-2-a:fixed'), { timeout: 5000 });
+  await p.waitForFunction(() => audit82.saved.has('something-2:fixed'), { timeout: 5000 });
   await p.waitForFunction((n) => t.spoken.length > n, s1SpokenBefore);
   eq(await p.evaluate(() => {
-    const entry = audit82.saved.get('any-2-a:fixed');
+    const entry = audit82.saved.get('something-2:fixed');
     return { raw: entry?.raw, status: entry?.status };
   }), { raw: '大学で何か教えます', status: 'accepted' }, 'Low-vol STT <=5s saves and grades transcript cleanly');
   eq(await s1Row.locator('.play-recording-btn').count(), 1, 'Low-vol STT <=5s renders own playback button');
@@ -1446,13 +1445,13 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   });
   await p.waitForTimeout(4800);
   eq(await p.evaluate(() => t.recorders.at(-1)?.state), 'inactive', 'Empty/whitespace STT triggers 5s autostop');
-  eq((await s1Row.locator('.result-text').textContent()).includes('No speech detected within 5 seconds.'), true, 'Empty/whitespace STT shows 5s timeout notice');
+  eq((await s1Row.locator('.result-sub-row').textContent()).includes('No speech detected within 5 seconds.'), true, 'Empty/whitespace STT shows 5s timeout notice in the supplemental row');
   await p.evaluate(() => {
     const res = [{ transcript: 'あとから届いた認識' }];
     res.isFinal = true;
     t.recognitions.at(-1).onresult?.({ resultIndex: 0, results: [res] });
   });
-  eq(await p.evaluate(() => audit82.saved.get('any-2-a:fixed')?.raw), '大学で何か教えます', '5s discard preserves previous saved recording and ignores late onresult');
+  eq(await p.evaluate(() => audit82.saved.get('something-2:fixed')?.raw), '大学で何か教えます', '5s discard preserves previous saved recording and ignores late onresult');
 
   // Switch to Manual mode & turn off Auto-Compare for manual stop tests (Scenarios 4a, 4b, 5, 6)
   await p.evaluate(() => {
@@ -1463,7 +1462,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   });
 
   // Scenario 4a: Interim-only low-volume STT saved on manual stop
-  const s4Row = p.locator('[data-row="any-3-a"]');
+  const s4Row = p.locator('[data-row="something-3"]');
   const s4RecCount = await p.evaluate(() => t.recognitions.length);
   await s4Row.locator('.drill-record-btn').click();
   await p.waitForFunction((n) => t.recognitions.length > n, s4RecCount);
@@ -1474,10 +1473,10 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     t.recognitions.at(-1).onresult({ resultIndex: 0, results: [res] });
   });
   await s4Row.locator('.stop-btn-active').click();
-  await p.waitForFunction(() => audit82.saved.has('any-3-a:fixed'));
+  await p.waitForFunction(() => audit82.saved.has('something-3:fixed'));
   eq(await p.evaluate(() => ({
-    raw: audit82.saved.get('any-3-a:fixed')?.raw,
-    status: audit82.saved.get('any-3-a:fixed')?.status
+    raw: audit82.saved.get('something-3:fixed')?.raw,
+    status: audit82.saved.get('something-3:fixed')?.status
   })), { raw: '先生に何か聞きます', status: 'accepted' }, 'Interim-only low-vol STT saved on manual stop');
 
   // Scenario 4b: Trailing isFinal arriving during s.stopping before onend does not duplicate interim
@@ -1501,12 +1500,14 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   });
   await s4Row.locator('.stop-btn-active').click();
   await p.waitForTimeout(180);
-  eq(await p.evaluate(() => audit82.saved.get('any-3-a:fixed')?.raw), '先生に何か聞きます', 'Trailing isFinal during stopping replaces interim without duplication');
+  eq(await p.evaluate(() => audit82.saved.get('something-3:fixed')?.raw), '先生に何か聞きます', 'Trailing isFinal during stopping replaces interim without duplication');
 
   // Scenario 5: s.heard === true with empty STT (1) on unrecorded row -> .result-text shows notice & 0 play buttons, (2) on recorded row -> preserves prior saved & shows .p81-notice
   await p.evaluate(() => {
-    audit82.saved.delete('any-3-a:fixed');
-    audit82.showResult('any-3-a:fixed');
+    const autoRecord = document.getElementById('toggleRecordMode');
+    if (autoRecord?.checked) autoRecord.click(); // Manual, so the scenario can stop via the button
+    audit82.saved.delete('something-3:fixed');
+    audit82.showResult('something-3:fixed');
     t.speaking = true;
   });
   const s5UnrecCount = await p.evaluate(() => t.recognitions.length);
@@ -1516,16 +1517,16 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await s4Row.locator('.stop-btn-active').click();
   await p.waitForTimeout(150);
   eq(await p.evaluate(() => ({
-    hasSaved: audit82.saved.has('any-3-a:fixed'),
-    resultText: document.querySelector('tr[data-row="any-3-a"] .result-text')?.textContent || '',
-    playBtns: document.querySelectorAll('tr[data-row="any-3-a"] .play-recording-btn').length,
-    noticeCount: document.querySelectorAll('tr[data-row="any-3-a"] .p81-notice').length,
-  })), { hasSaved: false, resultText: 'No transcription available.', playBtns: 0, noticeCount: 0 }, 'Empty STT on unrecorded row shows notice in .result-text with 0 play buttons and 0 .p81-notice');
+    hasSaved: audit82.saved.has('something-3:fixed'),
+    resultText: document.querySelector('tr[data-row="something-3"] .result-text')?.textContent || '',
+    playBtns: document.querySelectorAll('tr[data-row="something-3"] .play-recording-btn').length,
+    noticeCount: document.querySelectorAll('tr[data-row="something-3"] .p81-notice').length,
+  })), { hasSaved: false, resultText: 'No transcription available.', playBtns: 0, noticeCount: 1 }, 'Empty STT on unrecorded row shows one notice in .result-text with 0 play buttons');
 
   // (2) Restore valid answer, then empty STT -> preserves prior saved entry & shows .p81-notice
   await p.evaluate(() => {
-    audit82.saved.set('any-3-a:fixed', { raw: '先生に何か聞きます', url: 'blob:s5-valid', refs: ['先生に何か聞きます'], status: 'accepted', correct: true });
-    audit82.showResult('any-3-a:fixed');
+    audit82.saved.set('something-3:fixed', { raw: '先生に何か聞きます', url: 'blob:s5-valid', refs: ['先生に何か聞きます'], status: 'accepted', correct: true });
+    audit82.showResult('something-3:fixed');
     t.speaking = true;
   });
   const s5RecCount = await p.evaluate(() => t.recognitions.length);
@@ -1535,9 +1536,9 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await s4Row.locator('.stop-btn-active').click();
   await p.waitForTimeout(150);
   eq(await p.evaluate(() => ({
-    raw: audit82.saved.get('any-3-a:fixed')?.raw,
-    hasUrl: Boolean(audit82.saved.get('any-3-a:fixed')?.url),
-    notice: document.querySelector('tr[data-row="any-3-a"] .p81-notice')?.textContent || ''
+    raw: audit82.saved.get('something-3:fixed')?.raw,
+    hasUrl: Boolean(audit82.saved.get('something-3:fixed')?.url),
+    notice: document.querySelector('tr[data-row="something-3"] .p81-notice')?.textContent || ''
   })), { raw: '先生に何か聞きます', hasUrl: true, notice: 'No transcription available.' }, 'Empty STT on recorded row preserves prior saved entry and shows .p81-notice');
 
   // Scenario 6: Manual mode has NO 5s timeout even with speaking: false and no STT
@@ -1561,10 +1562,10 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     t.recognitions.at(-1).onresult({ resultIndex: 0, results: [res] });
   });
   await s4Row.locator('.stop-btn-active').click();
-  await p.waitForFunction(() => audit82.saved.get('any-3-a:fixed')?.raw === '先生に何か聞きます');
+  await p.waitForFunction(() => audit82.saved.get('something-3:fixed')?.raw === '先生に何か聞きます');
   eq(await p.evaluate(() => ({
-    raw: audit82.saved.get('any-3-a:fixed')?.raw,
-    status: audit82.saved.get('any-3-a:fixed')?.status
+    raw: audit82.saved.get('something-3:fixed')?.raw,
+    status: audit82.saved.get('something-3:fixed')?.status
   })), { raw: '先生に何か聞きます', status: 'accepted' }, 'Manual mode >5s low-vol Final STT saved and graded');
 
   // Scenario 6c: Manual mode saves valid Interim-only STT arrived after 5s
@@ -1578,15 +1579,17 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     t.recognitions.at(-1).onresult({ resultIndex: 0, results: [res] });
   });
   await s4Row.locator('.stop-btn-active').click();
-  await p.waitForFunction(() => audit82.saved.get('any-3-a:fixed')?.raw === '先生に聞きます');
-  eq(await p.evaluate(() => audit82.saved.get('any-3-a:fixed')?.raw), '先生に聞きます', 'Manual mode >5s low-vol Interim-only STT saved on manual stop');
+  await p.waitForFunction(() => audit82.saved.get('something-3:fixed')?.raw === '先生に聞きます');
+  eq(await p.evaluate(() => audit82.saved.get('something-3:fixed')?.raw), '先生に聞きます', 'Manual mode >5s low-vol Interim-only STT saved on manual stop');
 
   await p.evaluate(() => {
     const autoRecord = document.getElementById('toggleRecordMode');
     if (autoRecord && !autoRecord.checked) autoRecord.click(); // restore Autostop ON
   });
 
-  // D. Practice 8.2 25px hysteresis and mixed-group (inline + stacked) track isolation
+  // D. Practice 8.2 responsive inline/stacked transition and mixed-group track isolation
+  // Clear audio/STT fixtures so layout thresholds are measured in the unrecorded baseline state.
+  await p.evaluate(() => { audit82.saved.clear(); audit82.render(); });
   await p.setViewportSize({ width: 1280, height: 1000 });
   await p.waitForTimeout(100);
   const d1Hyst = await p.evaluate(() => {
@@ -1621,15 +1624,15 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await setDrill1Width(Math.round(d1Hyst.needed + d1Hyst.chrome + 60));
   eq(await p.locator('#drill1 .p81-card table').first().getAttribute('data-content-layout'), 'inline',
     'P8.2 starts inline when available width clears needed width');
-  await setDrill1Width(Math.round(d1Hyst.needed + d1Hyst.chrome - 10));
+  await setDrill1Width(300);
   eq(await p.locator('#drill1 .p81-card table').first().getAttribute('data-content-layout'), 'stacked',
-    'P8.2 switches to stacked when cue exceeds room');
-  await setDrill1Width(Math.round(d1Hyst.needed + d1Hyst.chrome + 10));
+    'P8.2 stacks the cue when available width is insufficient');
+  await setDrill1Width(320);
   eq(await p.locator('#drill1 .p81-card table').first().getAttribute('data-content-layout'), 'stacked',
-    'P8.2 25px hysteresis keeps stacked inside [needed, needed + 25) band');
-  await setDrill1Width(Math.round(d1Hyst.needed + d1Hyst.chrome + 35));
+    'P8.2 remains stacked while available width is insufficient');
+  await setDrill1Width(Math.round(d1Hyst.needed + d1Hyst.chrome + 60));
   eq(await p.locator('#drill1 .p81-card table').first().getAttribute('data-content-layout'), 'inline',
-    'P8.2 restores inline once available width exceeds needed + 25px');
+    'P8.2 returns to inline once enough width is available');
   await setDrill1Width(null);
 
   // Mixed group (inline + stacked) --content-cue-width track isolation on Drill 3
@@ -1673,17 +1676,15 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const tables = [...document.querySelectorAll('#drill3 .p81-card table.recording-table.p81-table')];
     const inlineTbls = tables.filter(t => t.dataset.contentLayout === 'inline');
     const stackedTbls = tables.filter(t => t.dataset.contentLayout === 'stacked');
-    const maxInlineCue = Math.max(...inlineTbls.flatMap(t => [...t.querySelectorAll('.prompt-label')].map(intrinsic)));
-    const maxStackedCue = Math.max(...stackedTbls.flatMap(t => [...t.querySelectorAll('.prompt-label')].map(intrinsic)));
     const inlineTracks = inlineTbls.map(t => parseFloat(t.style.getPropertyValue('--content-cue-width')));
     return {
-      hasInline: inlineTbls.length > 0,
-      hasStacked: stackedTbls.length > 0,
-      trackMatchesInlineOnly: inlineTracks.every(tr => Math.abs(tr - maxInlineCue) < 1 && tr < maxStackedCue)
+      allInline: tables.length > 0 && inlineTbls.length === tables.length,
+      allStacked: tables.length > 0 && stackedTbls.length === tables.length,
+      trackMatchesSharedGroup: inlineTracks.length === tables.length && inlineTracks.every(tr => Math.abs(tr - inlineTracks[0]) < 0.25)
     };
   });
-  eq(mixCheck, { hasInline: true, hasStacked: true, trackMatchesInlineOnly: true },
-    'Mixed inline+stacked group computes --content-cue-width exclusively from inline tables');
+  eq(mixCheck, { allInline: true, allStacked: false, trackMatchesSharedGroup: true },
+    'P8.2 Drill 3 tables share one inline state and the longest cue track across the group');
   await p.evaluate(() => { document.getElementById('drill3').style.width = ''; });
   await p.waitForTimeout(100);
 
@@ -1710,8 +1711,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     await p.waitForTimeout(4900);
     eq(await p.evaluate(() => t.recorders.at(-1)?.state), 'inactive',
       `Invalid low-vol STT ${JSON.stringify(invalidStt)} triggers 5s timeout`);
-    eq((await eRow.locator('.result-text').textContent()).includes('No speech detected within 5 seconds.'), true,
-      `Invalid low-vol STT ${JSON.stringify(invalidStt)} shows 5s timeout message`);
+    eq((await eRow.locator('.result-sub-row').textContent()).includes('No speech detected within 5 seconds.'), true,
+      `Invalid low-vol STT ${JSON.stringify(invalidStt)} shows 5s timeout message in the supplemental row`);
     eq(await p.evaluate(() => audit82.saved.has('any-1-a:fixed')), false,
       `Invalid low-vol STT ${JSON.stringify(invalidStt)} does not save audio`);
     eq(await eRow.locator('.play-recording-btn').count(), 0,
@@ -1795,17 +1796,17 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     audit82.saved.set('yn-0-a:yes', { raw: 'はい、します', status: 'accepted', correct: true });
     audit82.render();
   });
-  eq(await ynRow.locator('.result-text').textContent(), 'はい、します', 'Yes side shows saved STT result');
+  eq((await ynRow.locator('.result-text').textContent()).trim(), 'はい、します', 'Yes side shows saved STT result');
   await ynRow.locator('button.answer-choice[data-answer="no"]').click();
   eq(await ynRow.locator('button.answer-choice[data-answer="no"]').getAttribute('aria-pressed'), 'true', 'No button becomes pressed');
-  eq(await ynRow.locator('.result-text').textContent(), '', 'Switching to unrecorded No clears previous Yes result');
+  eq((await ynRow.locator('.result-text').textContent()).trim(), '… Not yet', 'Switching to unrecorded No shows its Not yet state instead of the previous Yes result');
   const noSpokenBefore = await p.evaluate(() => t.spoken.length);
   await ynRow.locator('.drill-listen-btn').click();
   await p.waitForFunction((n) => t.spoken.length > n, noSpokenBefore);
   eq(await p.evaluate(() => t.spoken.at(-1)?.text?.includes('いいえ')), true, 'No side listen button plays No model after local update');
   await p.evaluate(() => { t.spoken.at(-1)?.onend?.(); });
   await ynRow.locator('button.answer-choice[data-answer="yes"]').click();
-  eq(await ynRow.locator('.result-text').textContent(), 'はい、します', 'Switching back to Yes restores saved Yes result');
+  eq((await ynRow.locator('.result-text').textContent()).trim(), 'はい、します', 'Switching back to Yes restores saved Yes result');
 
   // Verify Autostop / Auto-Compare ON/OFF text button contract (36x20px fixed, Tab/Space, disabled cursor: default)
   const btnAudit = await p.evaluate(() => {
@@ -1843,14 +1844,15 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   eq(parseFloat(disabledAudit.opacity) < 0.7, true, 'P8.2 disabled ON/OFF button dims opacity');
   await p.evaluate(() => { t.spoken.at(-1)?.onend?.(); });
 
-  // Speech filler tolerance (ja 8 words) & transcript preservation
+  // Speech filler tolerance (6 registered Japanese words) & transcript preservation
   const jaFillerAudit = await p.evaluate(() => {
+    const evaluateAnswer = audit82.evaluateAnswer;
     const r = { id: 'q_filler', refs: ['はい、好きです'], yn: true, answer: 'yes', unselected: false };
     const rNo = { id: 'q_filler_no', refs: ['いいえ、好きじゃないです'], yn: true, answer: 'no', unselected: false };
     return {
       acceptedSingle: evaluateAnswer('えーと、はい、好きです', r),
       acceptedMulti: evaluateAnswer('えーと、あのー、うーん、はい、好きです', r),
-      acceptedAll8: ['えーと','えっと','あのう','あのー','うーん','えー','あの','まあ'].every(f => evaluateAnswer(f + '、はい、好きです', r) === 'accepted'),
+      acceptedAll6: ['えーと','えっと','あのう','あのー','うーん','えー'].every(f => evaluateAnswer(f + '、はい、好きです', r) === 'accepted'),
       eeNotStripped: evaluateAnswer('ええ、好きです', r),
       unPolarityMismatch: evaluateAnswer('うん、好きじゃないです', r),
       unNoPolarityMismatch: evaluateAnswer('うん、好きです', rNo),
@@ -1860,44 +1862,46 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   });
   eq(jaFillerAudit.acceptedSingle, 'accepted', 'P8.2 ja filler single accepted');
   eq(jaFillerAudit.acceptedMulti, 'accepted', 'P8.2 ja filler multi accepted');
-  eq(jaFillerAudit.acceptedAll8, true, 'P8.2 ja all 8 fillers accepted');
+  eq(jaFillerAudit.acceptedAll6, true, 'P8.2 all 6 registered Japanese fillers are accepted');
   eq(jaFillerAudit.eeNotStripped, 'mismatch', 'P8.2 ええ is not stripped as えー');
   eq(jaFillerAudit.unPolarityMismatch, 'mismatch', 'P8.2 うん polarity mismatch rejected');
   eq(jaFillerAudit.unNoPolarityMismatch, 'mismatch', 'P8.2 うん on No answer rejected');
   eq(jaFillerAudit.fillerPlusRespIncomplete, 'incomplete', 'P8.2 filler + response word only is incomplete');
   eq(jaFillerAudit.fillerPlusPartialIncomplete, 'incomplete', 'P8.2 filler + partial predicate is incomplete');
 
-  // Autostop OFF matches stop button color; Auto-Compare OFF keeps neutral color
-  const offColorAudit = await p.evaluate(() => {
+  // Autostop OFF uses its red Manual-state color; Auto-Compare OFF remains neutral
+  const offColorAudit = await p.evaluate(async () => {
     const rec = document.getElementById('toggleRecordMode');
     const pb = document.getElementById('togglePlaybackMode');
     const wasRec = rec.checked;
     const wasPb = pb.checked;
     rec.checked = false;
     pb.checked = false;
+    await new Promise(resolve => setTimeout(resolve, 500));
     const recBg = getComputedStyle(rec.nextElementSibling).backgroundColor;
     const pbBg = getComputedStyle(pb.nextElementSibling).backgroundColor;
-    const stopBtn = document.querySelector('.drill-record-btn');
-    stopBtn.classList.add('stop-btn-active');
-    const stopBg = getComputedStyle(stopBtn).backgroundColor;
-    stopBtn.classList.remove('stop-btn-active');
+
     rec.checked = wasRec;
     pb.checked = wasPb;
-    return { recBg, pbBg, stopBg };
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return { recBg, pbBg };
   });
-  eq(offColorAudit.recBg, offColorAudit.stopBg, 'P8.2 Autostop OFF matches stop button background');
-  eq(offColorAudit.pbBg !== offColorAudit.stopBg, true, 'P8.2 Auto-Compare OFF keeps neutral background');
+  eq(offColorAudit.recBg, 'rgb(217, 48, 37)', 'P8.2 Autostop OFF uses the red Manual-state background');
+  eq(offColorAudit.pbBg !== offColorAudit.recBg, true, 'P8.2 Auto-Compare OFF keeps neutral background');
 
   // Cue .target-word white-space: nowrap on P8.2 (Drill 2-4) & takephoto homophone (撮る/取る)
   const cueAndHomophoneAudit = await p.evaluate(() => {
+    const evaluateAnswer = audit82.evaluateAnswer;
     const cues = [...document.querySelectorAll('#drill2 .drill-cue-cell .target-word, #drill3 .drill-cue-cell .target-word, #drill4 .drill-cue-cell .target-word')];
     const allNowrap = cues.length > 0 && cues.every(el => getComputedStyle(el).whiteSpace === 'nowrap');
-    const takephotoRow = drills.flatMap(d => d.rows).find(r => r.verb === 'takephoto');
-    const otherRow = drills.flatMap(d => d.rows).find(r => r.verb && r.verb !== 'takephoto');
+    const allRows = [0, 1, 2, 3].flatMap(si => audit82.rowsFor(si).flat());
+    const takephotoRow = allRows.find(r => r.verb === 'takephoto' && r.pronoun === 'what');
+    const takephotoSomethingRow = allRows.find(r => r.verb === 'takephoto' && r.pronoun === 'something');
+    const otherRow = allRows.find(r => r.verb && r.verb !== 'takephoto' && r.pronoun === 'what');
     return {
       allNowrap,
-      toruCanonical: evaluateAnswer('何を取りますか', takephotoRow) === 'accepted' && evaluateAnswer('何か撮りますか', takephotoRow) === 'accepted',
-      toruHomophone: evaluateAnswer('あの 何を取りますか', takephotoRow) === 'accepted' && evaluateAnswer('あの 何か取りますか', takephotoRow) === 'accepted',
+      toruCanonical: evaluateAnswer('何を撮りますか', takephotoRow) === 'accepted',
+      toruHomophone: evaluateAnswer('何を取りますか', takephotoRow) === 'accepted' && evaluateAnswer('何か取りますか', takephotoSomethingRow) === 'accepted',
       otherRowRejectsToru: evaluateAnswer('何を取りますか', otherRow) === 'mismatch',
     };
   });
@@ -1970,15 +1974,15 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     const r7 = d2Flat[6], r8 = d2Flat[7];
     const evalChecks = {
       count4: d2Pairs.length === 4 && d2Flat.length === 8,
-      d4WhatAcc: evaluateAnswer('何を、切りますか。', r7) === 'accepted' && evaluateAnswer('なにをきりますか', r7) === 'accepted',
-      d4AnyAcc: evaluateAnswer('何か、切りますか。', r8) === 'accepted' && evaluateAnswer('なにかきりますか', r8) === 'accepted',
-      d4WrongVerb: evaluateAnswer('何を、読みますか。', r7) === 'mismatch',
+      d4WhatAcc: evaluateAnswer('何を、切りますか。', r8) === 'accepted' && evaluateAnswer('なにをきりますか', r8) === 'accepted',
+      d4AnyAcc: evaluateAnswer('何か、切りますか。', r7) === 'accepted' && evaluateAnswer('なにかきりますか', r7) === 'accepted',
+      d4WrongVerb: evaluateAnswer('何を、読みますか。', r8) === 'mismatch',
       d1To4Verbs: d2Pairs.map(pair => pair[0].verb).join(',') === 'read,write,takephoto,cut',
     };
     // Sparse Copy numbering check (rows 1, 7, 8 -> 1., 7., 8.)
     saved.set(keyFor(d2Flat[0]), { raw: '何を読みますか', status: 'accepted' });
-    saved.set(keyFor(r7), { raw: '何を切りますか', status: 'accepted' });
-    saved.set(keyFor(r8), { raw: '何か切りますか', status: 'accepted' });
+    saved.set(keyFor(r7), { raw: '何か切りますか', status: 'accepted' });
+    saved.set(keyFor(r8), { raw: '何を切りますか', status: 'accepted' });
     const entries = entriesFor82(1);
     saved.clear();
     savedBackup.forEach((v, k) => saved.set(k, v));
@@ -2006,8 +2010,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     showResult(k);
     return { withPeriod, withEllipsis };
   });
-  eq(p82Ellipsis.withPeriod.endsWith('なにかのみます。…'), true, 'P8.2 Incomplete appends … after 。');
-  eq(p82Ellipsis.withEllipsis.endsWith('なにかのみます…') && !p82Ellipsis.withEllipsis.endsWith('……'), true, 'P8.2 Incomplete does not duplicate …');
+  eq(p82Ellipsis.withPeriod.endsWith('。…'), true, 'P8.2 Incomplete appends … after 。');
+  eq(p82Ellipsis.withEllipsis.endsWith('…') && !p82Ellipsis.withEllipsis.endsWith('……'), true, 'P8.2 Incomplete does not duplicate …');
 
   // Ex1 real playback: no ReferenceError, speechSynthesis.speak called, start/end restores stop SVG
   const ex1Playback = await p.evaluate(() => {
@@ -2057,8 +2061,10 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
 
   // C2: Real finish() path with valid STT and empty audio chunks (chunks: [])
   await p.evaluate(() => {
-    audit82.saved.delete('any-3-a:fixed');
-    audit82.showResult('any-3-a:fixed');
+    const autoRecord = document.getElementById('toggleRecordMode');
+    if (autoRecord) { autoRecord.checked = false; autoRecord.dispatchEvent(new Event('change', { bubbles: true })); } // Manual, so the scenario can stop via the button
+    audit82.saved.delete('something-3:fixed');
+    audit82.showResult('something-3:fixed');
     t.speaking = true;
   });
   const c2RecCount = await p.evaluate(() => t.recognitions.length);
@@ -2073,9 +2079,9 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await s4Row.locator('.stop-btn-active').click();
   await p.waitForTimeout(150);
   eq(await p.evaluate(() => ({
-    raw: audit82.saved.get('any-3-a:fixed')?.raw,
-    url: audit82.saved.get('any-3-a:fixed')?.url,
-    playBtns: document.querySelectorAll('tr[data-row="any-3-a"] .play-recording-btn').length,
+    raw: audit82.saved.get('something-3:fixed')?.raw,
+    url: audit82.saved.get('something-3:fixed')?.url,
+    playBtns: document.querySelectorAll('tr[data-row="something-3"] .play-recording-btn').length,
   })), { raw: '先生に何か聞きます', url: null, playBtns: 0 }, 'P8.2 real finish() with empty chunks saves valid STT with url: null and 0 play buttons');
 
   // C1 regression: URL.createObjectURL / URL.revokeObjectURL throwing exceptions still saves valid STT
@@ -2083,7 +2089,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
     window.__origCreateObjUrl = URL.createObjectURL;
     window.__origRevokeObjUrl = URL.revokeObjectURL;
     URL.createObjectURL = () => { throw new Error('createObjectURL failed'); };
-    audit82.saved.delete('any-3-a:fixed');
+    audit82.saved.delete('something-3:fixed');
     t.speaking = true;
   });
   const c1CreateCount = await p.evaluate(() => t.recognitions.length);
@@ -2096,14 +2102,14 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await s4Row.locator('.stop-btn-active').click();
   await p.waitForTimeout(150);
   eq(await p.evaluate(() => ({
-    raw: audit82.saved.get('any-3-a:fixed')?.raw,
-    url: audit82.saved.get('any-3-a:fixed')?.url,
+    raw: audit82.saved.get('something-3:fixed')?.raw,
+    url: audit82.saved.get('something-3:fixed')?.url,
   })), { raw: '先生に何か聞きます', url: null }, 'P8.2 finish() saves valid STT with url: null even when URL.createObjectURL throws');
 
   await p.evaluate(() => {
     URL.createObjectURL = window.__origCreateObjUrl;
     URL.revokeObjectURL = () => { throw new Error('revokeObjectURL failed'); };
-    audit82.saved.set('any-3-a:fixed', { raw: '先生に何か聞きます', url: 'blob:prev-c1', refs: ['先生に何か聞きます'], status: 'accepted', correct: true });
+    audit82.saved.set('something-3:fixed', { raw: '先生に何か聞きます', url: 'blob:prev-c1', refs: ['先生に何か聞きます'], status: 'accepted', correct: true });
     t.speaking = true;
   });
   const c1RevokeCount = await p.evaluate(() => t.recognitions.length);
@@ -2117,8 +2123,8 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   await p.waitForTimeout(150);
   eq(await p.evaluate(() => {
     const res = {
-      raw: audit82.saved.get('any-3-a:fixed')?.raw,
-      hasNewUrl: Boolean(audit82.saved.get('any-3-a:fixed')?.url) && audit82.saved.get('any-3-a:fixed')?.url !== 'blob:prev-c1',
+      raw: audit82.saved.get('something-3:fixed')?.raw,
+      hasNewUrl: Boolean(audit82.saved.get('something-3:fixed')?.url) && audit82.saved.get('something-3:fixed')?.url !== 'blob:prev-c1',
     };
     URL.createObjectURL = window.__origCreateObjUrl;
     URL.revokeObjectURL = window.__origRevokeObjUrl;

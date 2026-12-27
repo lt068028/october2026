@@ -280,7 +280,7 @@
     function vocabularyAt(target) {
         const host=target.closest?.('.tooltip-wrap');
         if(!host || host.querySelector('select,input,textarea,button,a') ||
-            !host.querySelector('.target-word,.optional-particle-label') ||
+            (!host.hasAttribute('data-tap-tooltip') && !host.querySelector('.target-word,.optional-particle-label')) ||
             !host.querySelector('.tooltip-tip'))return null;
         return host;
     }
