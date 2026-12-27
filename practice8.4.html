@@ -14,6 +14,12 @@
         /* P0.0 Ex Q/Y/N rows use the shared five-column example contract. */
         body.practice84-page .p84-example-kind { margin-right: 0; }
         body.practice84-page .p84-model { overflow-wrap: anywhere; }
+        @media (min-width: 761px) {
+            body.practice84-page .recording-table.p81-table > tbody > tr > td.drill-cue-cell {
+                width: 340px;
+                min-width: 340px;
+            }
+        }
         .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: span 3; }
         @container (max-width: 850px) {
             .site-scale.practice84-page .p81-card .p81-table td[rowspan="3"] { grid-row: auto; }
