@@ -97,7 +97,7 @@ const mock=audio.slice(audio.indexOf('function mock()'),audio.indexOf('(async()=
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>({text:el.textContent.trim(),brCount:el.querySelectorAll('br').length})),{text:'ON:Stops automatically after 2s of silence.OFF:Uses the stop button.',brCount:1},'Autostop tooltip text and explicit line break are present in the DOM');
   eq(await p.locator('#labelAutoRecord .custom-tip-box').evaluate(el=>getComputedStyle(el).textAlign),'left','Autostop hover tooltip text is left-aligned');
  eq(await p.locator('.example-box').count(),4,'four Example groups');
- eq(await p.locator('#drill3 .example-box .p81-model').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
+ eq(await p.locator('#drill3 .example-box .p81-model > .p00-model-text').evaluateAll(es=>es.map(e=>{const c=e.cloneNode(true);c.querySelectorAll('.tooltip-tip').forEach(t=>t.remove());return c.textContent})),['お土産に、何か、買いますか。','はい、買います。','いいえ、何も、買いません。'],'Example 3 current-tense souvenir models');
  eq(await p.locator('#unlearnedCounts').textContent(),'ことば(1語) 漢字(3字)','Beyond L8 updated counts');
  eq(await p.locator('.optional-particle-label').textContent(),'を','optional particle is individually marked');
  eq(await p.locator('.optional-particle .tooltip-tip').textContent(),'The particle を is optional and usually omitted after 何か.','optional particle explanation');
