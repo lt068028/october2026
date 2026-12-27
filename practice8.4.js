@@ -7,48 +7,48 @@
             exampleRootId: 'p84Example',
             containerId: 'drill1Container',
             examples: [
-                { role: 'Q', long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
+                { role: 'Q', tips: [['今日', 'today'], ['日曜日', 'Sunday']], long: '今日は、日曜日ですか。', casual: '今日、日曜日？' },
                 { role: 'A', answer: 'yes', long: 'はい、日曜日です。', casual: 'うん、日曜日だよ。' },
                 { role: 'A', answer: 'no', long: 'いいえ、日曜日じゃないです。', casual: 'ううん、日曜日じゃないよ。' }
             ],
             cards: [
                 [
-                    { id: 'p84-d1-1-q', role: 'Q', long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？' },
+                    { id: 'p84-d1-1-q', role: 'Q', tips: [['おとうと', 'younger brother'], ['大学生', 'college student']], long: 'おとうとは、大学生ですか。', casual: 'おとうと、大学生？' },
                     { id: 'p84-d1-1-y', role: 'Y', long: 'はい、大学生です。', casual: 'うん、大学生だよ。' },
                     { id: 'p84-d1-1-n', role: 'N', long: 'いいえ、大学生じゃないです。', casual: 'ううん、大学生じゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-2-q', role: 'Q', long: 'いもうとは、会社員ですか。', casual: 'いもうと、会社員？' },
+                    { id: 'p84-d1-2-q', role: 'Q', tips: [['いもうと', 'younger sister'], ['会社員', 'office worker']], long: 'いもうとは、会社員ですか。', casual: 'いもうと、会社員？' },
                     { id: 'p84-d1-2-y', role: 'Y', long: 'はい、会社員です。', casual: 'うん、会社員だよ。' },
                     { id: 'p84-d1-2-n', role: 'N', long: 'いいえ、会社員じゃないです。', casual: 'ううん、会社員じゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-3-q', role: 'Q', long: 'あそこは、びょういんですか。', casual: 'あそこ、びょういん？' },
+                    { id: 'p84-d1-3-q', role: 'Q', tips: [['あそこ', 'over there'], ['びょういん', 'hospital']], long: 'あそこは、びょういんですか。', casual: 'あそこ、びょういん？' },
                     { id: 'p84-d1-3-y', role: 'Y', long: 'はい、びょういんです。', casual: 'うん、びょういんだよ。' },
                     { id: 'p84-d1-3-n', role: 'N', long: 'いいえ、びょういんじゃないです。', casual: 'ううん、びょういんじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-4-q', role: 'Q', long: 'ここは、本やですか。', casual: 'ここ、本や？' },
+                    { id: 'p84-d1-4-q', role: 'Q', tips: [['ここ', 'here'], ['本や', 'bookstore']], long: 'ここは、本やですか。', casual: 'ここ、本や？' },
                     { id: 'p84-d1-4-y', role: 'Y', long: 'はい、本やです。', casual: 'うん、本やだよ。' },
                     { id: 'p84-d1-4-n', role: 'N', long: 'いいえ、本やじゃないです。', casual: 'ううん、本やじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-5-q', role: 'Q', long: 'あしたは、木曜日ですか。', casual: 'あした、木曜日？' },
+                    { id: 'p84-d1-5-q', role: 'Q', tips: [['あした', 'tomorrow'], ['木曜日', 'Thursday']], long: 'あしたは、木曜日ですか。', casual: 'あした、木曜日？' },
                     { id: 'p84-d1-5-y', role: 'Y', long: 'はい、木曜日です。', casual: 'うん、木曜日だよ。' },
                     { id: 'p84-d1-5-n', role: 'N', long: 'いいえ、木曜日じゃないです。', casual: 'ううん、木曜日じゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-6-q', role: 'Q', long: 'らい月は、四月ですか。', casual: 'らい月、四月？' },
+                    { id: 'p84-d1-6-q', role: 'Q', tips: [['らい月', 'next month'], ['四月', 'April']], long: 'らい月は、四月ですか。', casual: 'らい月、四月？' },
                     { id: 'p84-d1-6-y', role: 'Y', long: 'はい、四月です。', casual: 'うん、四月だよ。' },
                     { id: 'p84-d1-6-n', role: 'N', long: 'いいえ、四月じゃないです。', casual: 'ううん、四月じゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-7-q', role: 'Q', long: 'これは、きょうかしょですか。', casual: 'これ、きょうかしょ？' },
+                    { id: 'p84-d1-7-q', role: 'Q', tips: [['これ', 'this one'], ['きょうかしょ', 'textbook']], long: 'これは、きょうかしょですか。', casual: 'これ、きょうかしょ？' },
                     { id: 'p84-d1-7-y', role: 'Y', long: 'はい、きょうかしょです。', casual: 'うん、きょうかしょだよ。' },
                     { id: 'p84-d1-7-n', role: 'N', long: 'いいえ、きょうかしょじゃないです。', casual: 'ううん、きょうかしょじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d1-8-q', role: 'Q', long: 'それは、日本語ですか。', casual: 'それ、日本語？' },
+                    { id: 'p84-d1-8-q', role: 'Q', tips: [['それ', 'that one'], ['日本語', 'Japanese']], long: 'それは、日本語ですか。', casual: 'それ、日本語？' },
                     { id: 'p84-d1-8-y', role: 'Y', long: 'はい、日本語です。', casual: 'うん、日本語だよ。' },
                     { id: 'p84-d1-8-n', role: 'N', long: 'いいえ、日本語じゃないです。', casual: 'ううん、日本語じゃないよ。' }
                 ]
@@ -59,48 +59,48 @@
             exampleRootId: 'p84Example2',
             containerId: 'drill2Container',
             examples: [
-                { role: 'Q', long: '今日は、ひまですか。', casual: '今日、ひま？' },
+                { role: 'Q', tips: [['今日', 'today'], ['ひま', 'free']], long: '今日は、ひまですか。', casual: '今日、ひま？' },
                 { role: 'A', answer: 'yes', long: 'はい、ひまです。', casual: 'うん、ひまだよ。' },
                 { role: 'A', answer: 'no', long: 'いいえ、ひまじゃないです。', casual: 'ううん、ひまじゃないよ。' }
             ],
             cards: [
                 [
-                    { id: 'p84-d2-1-q', role: 'Q', long: 'さかなが、すきですか。', casual: 'さかな、すき？' },
+                    { id: 'p84-d2-1-q', role: 'Q', tips: [['さかな', 'fish'], ['すき', 'like']], long: 'さかなが、すきですか。', casual: 'さかな、すき？' },
                     { id: 'p84-d2-1-y', role: 'Y', long: 'はい、すきです。', casual: 'うん、すきだよ。' },
                     { id: 'p84-d2-1-n', role: 'N', long: 'いいえ、すきじゃないです。', casual: 'ううん、すきじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-2-q', role: 'Q', long: 'にくが、きらいですか。', casual: 'にく、きらい？' },
+                    { id: 'p84-d2-2-q', role: 'Q', tips: [['にく', 'meat'], ['きらい', 'dislike']], long: 'にくが、きらいですか。', casual: 'にく、きらい？' },
                     { id: 'p84-d2-2-y', role: 'Y', long: 'はい、きらいです。', casual: 'うん、きらいだよ。' },
                     { id: 'p84-d2-2-n', role: 'N', long: 'いいえ、きらいじゃないです。', casual: 'ううん、きらいじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-3-q', role: 'Q', long: 'しゅくだいは、たいへんですか。', casual: 'しゅくだい、たいへん？' },
+                    { id: 'p84-d2-3-q', role: 'Q', tips: [['しゅくだい', 'homework'], ['たいへん', 'tough']], long: 'しゅくだいは、たいへんですか。', casual: 'しゅくだい、たいへん？' },
                     { id: 'p84-d2-3-y', role: 'Y', long: 'はい、たいへんです。', casual: 'うん、たいへんだよ。' },
                     { id: 'p84-d2-3-n', role: 'N', long: 'いいえ、たいへんじゃないです。', casual: 'ううん、たいへんじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-4-q', role: 'Q', long: '先生は、しんせつですか。', casual: '先生、しんせつ？' },
+                    { id: 'p84-d2-4-q', role: 'Q', tips: [['先生', 'teacher'], ['しんせつ', 'kind']], long: '先生は、しんせつですか。', casual: '先生、しんせつ？' },
                     { id: 'p84-d2-4-y', role: 'Y', long: 'はい、しんせつです。', casual: 'うん、しんせつだよ。' },
                     { id: 'p84-d2-4-n', role: 'N', long: 'いいえ、しんせつじゃないです。', casual: 'ううん、しんせつじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-5-q', role: 'Q', long: 'スマホは、べんりですか。', casual: 'スマホ、べんり？' },
+                    { id: 'p84-d2-5-q', role: 'Q', tips: [['スマホ', 'smartphone'], ['べんり', 'convenient']], long: 'スマホは、べんりですか。', casual: 'スマホ、べんり？' },
                     { id: 'p84-d2-5-y', role: 'Y', long: 'はい、べんりです。', casual: 'うん、べんりだよ。' },
                     { id: 'p84-d2-5-n', role: 'N', long: 'いいえ、べんりじゃないです。', casual: 'ううん、べんりじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-6-q', role: 'Q', long: 'そのスポーツは、ゆうめいですか。', casual: 'そのスポーツ、ゆうめい？' },
+                    { id: 'p84-d2-6-q', role: 'Q', tips: [['スポーツ', 'sport'], ['ゆうめい', 'famous']], long: 'そのスポーツは、ゆうめいですか。', casual: 'そのスポーツ、ゆうめい？' },
                     { id: 'p84-d2-6-y', role: 'Y', long: 'はい、ゆうめいです。', casual: 'うん、ゆうめいだよ。' },
                     { id: 'p84-d2-6-n', role: 'N', long: 'いいえ、ゆうめいじゃないです。', casual: 'ううん、ゆうめいじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-7-q', role: 'Q', long: 'このまちは、にぎやかですか。', casual: 'このまち、にぎやか？' },
+                    { id: 'p84-d2-7-q', role: 'Q', tips: [['まち', 'town'], ['にぎやか', 'lively']], long: 'このまちは、にぎやかですか。', casual: 'このまち、にぎやか？' },
                     { id: 'p84-d2-7-y', role: 'Y', long: 'はい、にぎやかです。', casual: 'うん、にぎやかだよ。' },
                     { id: 'p84-d2-7-n', role: 'N', long: 'いいえ、にぎやかじゃないです。', casual: 'ううん、にぎやかじゃないよ。' }
                 ],
                 [
-                    { id: 'p84-d2-8-q', role: 'Q', long: 'このこうえんは、しずかですか。', casual: 'このこうえん、しずか？' },
+                    { id: 'p84-d2-8-q', role: 'Q', tips: [['こうえん', 'park'], ['しずか', 'quiet']], long: 'このこうえんは、しずかですか。', casual: 'このこうえん、しずか？' },
                     { id: 'p84-d2-8-y', role: 'Y', long: 'はい、しずかです。', casual: 'うん、しずかだよ。' },
                     { id: 'p84-d2-8-n', role: 'N', long: 'いいえ、しずかじゃないです。', casual: 'ううん、しずかじゃないよ。' }
                 ]
@@ -111,48 +111,48 @@
             exampleRootId: 'p84Example3',
             containerId: 'drill3Container',
             examples: [
-                { role: 'Q', long: '天気は、いいですか。', casual: '天気、いい？' },
+                { role: 'Q', tips: [['天気', 'weather'], ['いい', 'good']], long: '天気は、いいですか。', casual: '天気、いい？' },
                 { role: 'A', answer: 'yes', long: 'はい、いいです。', casual: 'うん、いいよ。' },
                 { role: 'A', answer: 'no', long: 'いいえ、よくないです。', casual: 'ううん、よくないよ。' }
             ],
             cards: [
                 [
-                    { id: 'p84-d3-1-q', role: 'Q', long: '車は、はやいですか。', casual: '車、はやい？' },
+                    { id: 'p84-d3-1-q', role: 'Q', tips: [['車', 'car'], ['はやい', 'fast']], long: '車は、はやいですか。', casual: '車、はやい？' },
                     { id: 'p84-d3-1-y', role: 'Y', long: 'はい、はやいです。', casual: 'うん、はやいよ。' },
                     { id: 'p84-d3-1-n', role: 'N', long: 'いいえ、はやくないです。', casual: 'ううん、はやくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-2-q', role: 'Q', long: 'バスは、やすいですか。', casual: 'バス、やすい？' },
+                    { id: 'p84-d3-2-q', role: 'Q', tips: [['バス', 'bus'], ['やすい', 'inexpensive']], long: 'バスは、やすいですか。', casual: 'バス、やすい？' },
                     { id: 'p84-d3-2-y', role: 'Y', long: 'はい、やすいです。', casual: 'うん、やすいよ。' },
                     { id: 'p84-d3-2-n', role: 'N', long: 'いいえ、やすくないです。', casual: 'ううん、やすくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-3-q', role: 'Q', long: 'テストは、ながいですか。', casual: 'テスト、ながい？' },
+                    { id: 'p84-d3-3-q', role: 'Q', tips: [['テスト', 'test'], ['ながい', 'long']], long: 'テストは、ながいですか。', casual: 'テスト、ながい？' },
                     { id: 'p84-d3-3-y', role: 'Y', long: 'はい、ながいです。', casual: 'うん、ながいよ。' },
                     { id: 'p84-d3-3-n', role: 'N', long: 'いいえ、ながくないです。', casual: 'ううん、ながくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-4-q', role: 'Q', long: 'パーティーは、みじかいですか。', casual: 'パーティー、みじかい？' },
+                    { id: 'p84-d3-4-q', role: 'Q', tips: [['パーティー', 'party'], ['みじかい', 'short']], long: 'パーティーは、みじかいですか。', casual: 'パーティー、みじかい？' },
                     { id: 'p84-d3-4-y', role: 'Y', long: 'はい、みじかいです。', casual: 'うん、みじかいよ。' },
                     { id: 'p84-d3-4-n', role: 'N', long: 'いいえ、みじかくないです。', casual: 'ううん、みじかくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-5-q', role: 'Q', long: 'ねこは、かわいいですか。', casual: 'ねこ、かわいい？' },
+                    { id: 'p84-d3-5-q', role: 'Q', tips: [['ねこ', 'cat'], ['かわいい', 'cute']], long: 'ねこは、かわいいですか。', casual: 'ねこ、かわいい？' },
                     { id: 'p84-d3-5-y', role: 'Y', long: 'はい、かわいいです。', casual: 'うん、かわいいよ。' },
                     { id: 'p84-d3-5-n', role: 'N', long: 'いいえ、かわいくないです。', casual: 'ううん、かわいくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-6-q', role: 'Q', long: 'その本は、こわいですか。', casual: 'その本、こわい？' },
+                    { id: 'p84-d3-6-q', role: 'Q', tips: [['本', 'book'], ['こわい', 'scary']], long: 'その本は、こわいですか。', casual: 'その本、こわい？' },
                     { id: 'p84-d3-6-y', role: 'Y', long: 'はい、こわいです。', casual: 'うん、こわいよ。' },
                     { id: 'p84-d3-6-n', role: 'N', long: 'いいえ、こわくないです。', casual: 'ううん、こわくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-7-q', role: 'Q', long: 'りょこうは、つまらないですか。', casual: 'りょこう、つまらない？' },
+                    { id: 'p84-d3-7-q', role: 'Q', tips: [['りょこう', 'trip'], ['つまらない', 'boring']], long: 'りょこうは、つまらないですか。', casual: 'りょこう、つまらない？' },
                     { id: 'p84-d3-7-y', role: 'Y', long: 'はい、つまらないです。', casual: 'うん、つまらないよ。' },
                     { id: 'p84-d3-7-n', role: 'N', long: 'いいえ、つまらなくないです。', casual: 'ううん、つまらなくないよ。' }
                 ],
                 [
-                    { id: 'p84-d3-8-q', role: 'Q', long: 'しゅうまつは、いそがしいですか。', casual: 'しゅうまつ、いそがしい？' },
+                    { id: 'p84-d3-8-q', role: 'Q', tips: [['しゅうまつ', 'weekend'], ['いそがしい', 'busy']], long: 'しゅうまつは、いそがしいですか。', casual: 'しゅうまつ、いそがしい？' },
                     { id: 'p84-d3-8-y', role: 'Y', long: 'はい、いそがしいです。', casual: 'うん、いそがしいよ。' },
                     { id: 'p84-d3-8-n', role: 'N', long: 'いいえ、いそがしくないです。', casual: 'ううん、いそがしくないよ。' }
                 ]
@@ -184,6 +184,29 @@
         value = value.replaceAll('きょうかしょ', '__P84_KYOUKASHO__');
         for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kana, kanji);
         return value.replaceAll('__P84_KYOUKASHO__', 'きょうかしょ');
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderCueWithTips(el, text, tips) {
+        const shown = displayText(text);
+        if (!tips || !tips.length) {
+            el.textContent = shown;
+            return;
+        }
+        let html = escapeHtml(shown);
+        for (const [word, gloss] of tips) {
+            const target = escapeHtml(displayText(word));
+            const at = html.indexOf(target);
+            if (at >= 0) {
+                html = html.slice(0, at)
+                    + '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + target + '</span><span class="tooltip-tip" role="tooltip">' + escapeHtml(gloss) + '</span></span>'
+                    + html.slice(at + target.length);
+            }
+        }
+        el.innerHTML = html;
     }
 
     function icon(name) {
@@ -288,7 +311,7 @@ function createLightbulbIcon(){
             role.textContent = row.role;
             const cue = document.createElement('span');
             cue.className = 'p81-example-cue';
-            cue.textContent = displayText(row.long);
+            renderCueWithTips(cue, row.long, row.tips);
             const arrow = document.createElement('span');
             arrow.className = 'p81-arrow';
             arrow.append(createExampleArrowSvg());
@@ -453,7 +476,7 @@ function createLightbulbIcon(){
             role.textContent = row.role === 'Q' ? 'Q' : 'A';
             const longCue = document.createElement('span');
             longCue.className = 'p81-cue-words';
-            longCue.textContent = displayText(row.long);
+            renderCueWithTips(longCue, row.long, row.tips);
             cue.append(role, longCue);
 
             const controlsCell = document.createElement('td');
