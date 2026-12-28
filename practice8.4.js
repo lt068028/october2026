@@ -1050,10 +1050,17 @@ function createLightbulbIcon(){
 
     /* Practice 8.4: Copy my sentences (ported from P0.0) */
     const COPY84_HEADERS = [
-        'Practice 8.4 — Drill 1: Nouns — Polite to Casual',
-        'Practice 8.4 — Drill 2: な-Adjectives — Polite to Casual',
-        'Practice 8.4 — Drill 3: い-Adjectives — Polite to Casual'
+        'Practice 8.4 — Drill 1: Nouns',
+        'Practice 8.4 — Drill 2: な-Adjectives',
+        'Practice 8.4 — Drill 3: い-Adjectives'
     ];
+
+    function updateSpeechStyleHeadings84() {
+        const direction = speechStyle === 'informal' ? 'Polite to Informal' : 'Polite to Casual';
+        document.querySelectorAll('#drill1 .info-panel-title, #drill2 .info-panel-title, #drill3 .info-panel-title').forEach(title => {
+            title.textContent = title.textContent.replace(/ — Polite to (?:Casual|Informal)$/, '') + ' — ' + direction;
+        });
+    }
 
     function getCopy84Date() {
         const now = new Date();
@@ -1111,7 +1118,8 @@ function createLightbulbIcon(){
         for (let i = 0; i <= targetSi; i += 1) {
             const entries = entriesFor84(i);
             if (!entries.length) continue;
-            blocks.push(COPY84_HEADERS[i] + ' — ' + dateStr + '\n' + entries.join('\n'));
+            const direction = speechStyle === 'informal' ? 'Polite to Informal' : 'Polite to Casual';
+            blocks.push(COPY84_HEADERS[i] + ' — ' + direction + ' — ' + dateStr + '\n' + entries.join('\n'));
         }
         return blocks.join('\n\n');
     }
@@ -1231,10 +1239,12 @@ function createLightbulbIcon(){
                     btn.classList.toggle('is-selected', selected);
                     btn.setAttribute('aria-pressed', String(selected));
                 });
+                if (selector === '#speechStyleControl') updateSpeechStyleHeadings84();
                 renderExample();
                 renderDrill();
             });
         });
+        updateSpeechStyleHeadings84();
 
         [
             ['#toggleRecordMode', '#labelAutoRecord', on => { manual = !on; }],
