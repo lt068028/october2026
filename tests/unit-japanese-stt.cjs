@@ -687,8 +687,9 @@ for (const [contracted, full] of [
       `D3 normal Formal question requires か: ${q2Id}`);
     const { r: informal } = getP96Row(q2Id, 'informal');
     const { r: casual } = getP96Row(q2Id, 'casual');
-    check(p96.classifyAnswer(informal.text.replace(/？$/, 'か？'), informal)?.judgment === 'accepted',
-      `D3 Informal question permits registered か: ${q2Id}`);
+    check(p96.classifyAnswer(informal.text, informal)?.judgment === 'accepted' &&
+      p96.classifyAnswer(informal.text.replace(/か？$/, '？'), informal)?.judgment === 'accepted',
+    `D3 Informal question accepts both with and without か: ${q2Id}`);
     check(p96.classifyAnswer(casual.text.replace(/？$/, 'か？'), casual)?.judgment === 'mismatch',
       `D3 Casual question rejects か: ${q2Id}`);
   }
@@ -738,7 +739,7 @@ for (const [contracted, full] of [
   check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話しましたか。', 'dr3-4-q2 formal');
   p96.setStyle('informal');
   check(p96.makeRow('dr3-4-q1', p96.sections[2].cards[3][0]).text.includes('話さなかった。'), 'dr3-4-q1 informal must be 話さなかった (not 話しなかった)');
-  check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話した？', 'dr3-4-q2 informal');
+  check(p96.makeRow('dr3-4-q2', p96.sections[2].cards[3][1]).text === '今日は、もう、話したか？', 'dr3-4-q2 informal');
   check(p96.makeRow('dr1-1-q', p96.sections[0].cards[0][0]).text === 'もう、八時半だ。出かけて。', 'dr1-1-q informal');
   check(p96.makeRow('dr2-ex-a', p96.sections[1].example[1]).text === '[まだだ]。今、作る。', 'dr2-ex-a informal');
   p96.setStyle('casual');
@@ -1051,7 +1052,7 @@ for (const style of ['formal', 'informal', 'casual']) {
   }
   p00.setStyle('informal');
   const question = p00.rowsFor(1)[0][0];
-  check(question.text === 'もう、コーヒーを、飲んだ？', 'P0.0 Informal model must omit か and end with ？');
+  check(question.text === 'もう、コーヒーを、飲んだか？', 'P0.0 Informal model must end with か？');
   for (const ending of ['？', 'か', 'か？']) {
     check(p00.classifyAnswer('もうコーヒーを飲んだ' + ending, question)?.judgment === 'accepted',
       `P0.0 Informal matching question must accept ${ending}`);
@@ -1104,9 +1105,14 @@ for (const style of ['formal', 'informal', 'casual']) {
     for (const word of ['何か', '何かを']) {
       check(p82.classifyAnswer(word + ending, row)?.judgment === 'accepted', `P8.2 optional を: ${style}/${word}`);
     }
-    if (style !== 'formal') {
-      check(row.text.endsWith('読む？'), `P8.2 plain model omits question particle: ${style}`);
-      check(p82.classifyAnswer('何か読むか？', row)?.judgment === (style === 'informal' ? 'accepted' : 'mismatch'),
+    if (style === 'informal') {
+      check(row.text.endsWith('読むか？'), `P8.2 informal model uses か？: ${style}`);
+      check(p82.classifyAnswer('何か読むか？', row)?.judgment === 'accepted' &&
+        p82.classifyAnswer('何か読む？', row)?.judgment === 'accepted',
+      `P8.2 informal accepts both with and without か: ${style}`);
+    } else if (style === 'casual') {
+      check(row.text.endsWith('読む？'), `P8.2 casual model omits question particle: ${style}`);
+      check(p82.classifyAnswer('何か読むか？', row)?.judgment === 'mismatch',
         `P8.2 final question particle: ${style}`);
     }
     for (const answer of ['yes', 'no']) {
