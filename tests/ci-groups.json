@@ -150,6 +150,9 @@
     "tests/practice53-informal.cjs",
     "tests/practice53-stage1.cjs",
     "tests/practice53-stage2.cjs",
-    "tests/practice53-stage3.cjs"
+    "tests/practice53-stage3.cjs",
+    "tests/practice84-stage1.cjs",
+    "tests/practice84-stage3.cjs",
+    "tests/practice84-informal.cjs"
   ]
 }

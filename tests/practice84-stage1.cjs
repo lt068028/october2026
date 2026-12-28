@@ -54,7 +54,9 @@ const server = http.createServer((request, response) => {
             assert.deepEqual(await page.locator('#drill1 .not-recorded-yet').first().evaluate(statusStyle), await reference.locator('#drill10 .not-recorded-yet').first().evaluate(statusStyle), 'Not yet matches P0.0');
             assert.equal(await page.locator('.yn-answer-icon').count(), 0, 'Smile/Frown removed');
             await reference.close();
-            assert.equal(await page.locator('#p84Example .p81-example-row').count(), 3, 'Example has Q/Y/N rows');
+            assert.equal(await page.locator('#p84Example .p81-example-row').count(), 3, 'Example 1 has Q/Y/N rows');
+            assert.equal(await page.locator('#p84Example2 .p81-example-row').count(), 3, 'Example 2 has Q/Y/N rows');
+            assert.equal(await page.locator('#p84Example3 .p81-example-row').count(), 3, 'Example 3 has Q/Y/N rows');
             assert.deepEqual(await page.locator('#p84Example .p84-example-kind .conversation-role-circle').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))), ['Question', 'Answer', 'Answer'], 'Example shows Q/A/A speech bubbles, following P0.0 Ex10');
             assert.equal(await page.locator('#p84Example .p81-arrow').count(), 3, 'Long Form to Casual arrow appears on all three rows');
             assert.equal(await page.locator('#scriptModeControl .p00-script-kana-icon').count(), 1, 'Hiragana button reuses P0.0 icon contract');
@@ -64,21 +66,29 @@ const server = http.createServer((request, response) => {
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model']
             ], 'Example follows P0.0 five-part row structure');
-            assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 3, 'Drill 1-1 has Q/Y/N rows');
-            assert.deepEqual(await page.locator('#drill1 .p84-drill-kind .conversation-role-circle').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-label'))), ['Question', 'Answer', 'Answer'], 'Drill shows Q/A/A bubbles while keeping each Long Form cue');
-            assert.equal(await page.locator('#drill1 .drill-number-cell').getAttribute('rowspan'), '3', 'one drill number spans all answer rows');
-            assert.equal(await page.locator('#drill1 .drill-cue-cell').count(), 3, 'each row contains a Long Form cue');
-            assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').count(), 3, 'each row has a speaker');
-            assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').count(), 3, 'each row has a microphone');
+            assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 24, 'Drill 1 has 8 cards x 3 rows');
+            assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 24, 'Drill 2 has 8 cards x 3 rows');
+            assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 24, 'Drill 3 has 8 cards x 3 rows');
+            assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each of 3 drills has a Copy my sentences button');
+            assert.equal(await page.locator('#unlearnedCounts').innerText(), 'ことば(1語)', 'Beyond L8 Words shows 1 word count');
+            assert.equal(await page.locator('#drill1 .drill-number-cell').first().getAttribute('rowspan'), '3', 'one drill number spans all answer rows');
+            assert.equal(await page.locator('#drill1 .drill-cue-cell').count(), 24, 'each Drill 1 row contains a Long Form cue');
+            assert.equal(await page.locator('#drill1 .p81-controls .drill-listen-btn').count(), 24, 'each Drill 1 row has a speaker');
+            assert.equal(await page.locator('#drill1 .p81-controls .drill-record-btn').count(), 24, 'each Drill 1 row has a microphone');
             const drillText = await page.locator('#drill1').innerText();
             for (const casualAnswer of ['おとうと、大学生？', 'うん、大学生だよ。', 'ううん、大学生じゃないよ。']) {
                 assert.equal(drillText.includes(casualAnswer), false, `Drill does not reveal answer: ${casualAnswer}`);
             }
-            assert.equal(await page.locator('#p84Example .p81-model').nth(0).innerText(), '今日、日曜日？', 'Q model has no よ');
-            assert.equal(await page.locator('#p84Example .p81-model').nth(1).innerText(), 'うん、日曜日だよ。', 'affirmative model uses よ');
-            assert.equal(await page.locator('#p84Example .p81-model').nth(2).innerText(), 'ううん、日曜日じゃないよ。', 'negative model uses よ');
+            assert.equal(await page.locator('#speechStyleControl [data-value="casual"]').getAttribute('aria-pressed'), 'true', 'Casual is default on load');
+            assert.equal(await page.locator('#p84Example .p00-model-text').nth(0).innerText(), '今日、日曜日？', 'Q model has no よ');
+            assert.equal(await page.locator('#p84Example .p00-model-text').nth(1).innerText(), 'うん、日曜日だよ。', 'affirmative model uses よ');
+            assert.equal(await page.locator('#p84Example .p00-model-text').nth(2).innerText(), 'ううん、日曜日じゃないよ。', 'negative model uses よ');
+            await page.locator('#speechStyleControl [data-value="informal"]').click();
+            assert.equal(await page.locator('#p84Example .p00-model-text').nth(0).innerText(), '今日は、日曜日か？', 'Informal Q uses か？');
+            assert.equal(await page.locator('#p84Example .p81-example-cue').nth(1).innerText(), '日曜日です。', 'Informal strips はい、 from left cue');
+            await page.locator('#speechStyleControl [data-value="casual"]').click();
             await page.locator('#scriptModeControl [data-value="hiragana"]').click();
-            assert.equal(await page.locator('#p84Example .p81-model').nth(0).innerText(), 'きょう、にちようび？', 'Hiragana mode converts controlled kanji');
+            assert.equal(await page.locator('#p84Example .p00-model-text').nth(0).innerText(), 'きょう、にちようび？', 'Hiragana mode converts controlled kanji');
             await page.locator('#scriptModeControl [data-value="kanji"]').click();
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px has no horizontal overflow`);
             assert.deepEqual(errors, [], `${width}px has no page errors`);
@@ -88,7 +98,7 @@ const server = http.createServer((request, response) => {
         await browser.close();
         await new Promise(resolve => server.close(resolve));
     }
-    process.stdout.write('PASS: P8.4 Stage 1 P0.0 structure, hidden Drill answers, Casual models, script toggle, and 600/1000/1440px layout.\n');
+    process.stdout.write('PASS: P8.4 full 3-drill structure, Beyond, Copy, Informal/Casual, hidden Drill answers, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;

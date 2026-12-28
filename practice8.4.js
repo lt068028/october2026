@@ -71,7 +71,7 @@
                 ],
                 [
                     { id: 'p84-d2-2-q', role: 'Q', tips: [['にく', 'meat'], ['きらい', 'dislike']], long: 'にくが、きらいですか。', informal: 'にくが、きらいか？', casual: 'にく、きらい？' },
-                    { id: 'p84-d2-2-y', role: 'Y', long: 'はい、きらいです。', informal: 'きらい。', casual: 'うん、きらいだよ。' },
+                    { id: 'p84-d2-2-y', role: 'Y', long: 'はい、きらいです。', informal: 'きらいだ。', casual: 'うん、きらいだよ。' },
                     { id: 'p84-d2-2-n', role: 'N', long: 'いいえ、きらいじゃないです。', informal: 'きらいじゃない。', casual: 'ううん、きらいじゃないよ。' }
                 ],
                 [
@@ -91,7 +91,7 @@
                 ],
                 [
                     { id: 'p84-d2-6-q', role: 'Q', tips: [['スポーツ', 'sport'], ['ゆうめい', 'famous']], long: 'そのスポーツは、ゆうめいですか。', informal: 'そのスポーツは、ゆうめいか？', casual: 'そのスポーツ、ゆうめい？' },
-                    { id: 'p84-d2-6-y', role: 'Y', long: 'はい、ゆうめいです。', informal: 'ゆうめい。', casual: 'うん、ゆうめいだよ。' },
+                    { id: 'p84-d2-6-y', role: 'Y', long: 'はい、ゆうめいです。', informal: 'ゆうめいだ。', casual: 'うん、ゆうめいだよ。' },
                     { id: 'p84-d2-6-n', role: 'N', long: 'いいえ、ゆうめいじゃないです。', informal: 'ゆうめいじゃない。', casual: 'ううん、ゆうめいじゃないよ。' }
                 ],
                 [
@@ -138,7 +138,7 @@
                 ],
                 [
                     { id: 'p84-d3-5-q', role: 'Q', tips: [['ねこ', 'cat'], ['かわいい', 'cute']], long: 'ねこは、かわいいですか。', informal: 'ねこは、かわいいか？', casual: 'ねこ、かわいい？' },
-                    { id: 'p84-d3-5-y', role: 'Y', long: 'はい、かわいいです。', informal: 'いい。', casual: 'うん、かわいいよ。' },
+                    { id: 'p84-d3-5-y', role: 'Y', long: 'はい、かわいいです。', informal: 'かわいい。', casual: 'うん、かわいいよ。' },
                     { id: 'p84-d3-5-n', role: 'N', long: 'いいえ、かわいくないです。', informal: 'かわいくない。', casual: 'ううん、かわいくないよ。' }
                 ],
                 [
@@ -876,7 +876,8 @@ function createLightbulbIcon(){
             const isCurrent = recordingSession?.key === view.row.id;
             view.record.replaceChildren(icon(isCurrent ? 'stop' : 'mic'));
             view.record.classList.toggle('stop-btn-active', isCurrent);
-            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record Drill 1-1 ${view.row.role}`);
+            const rowLabel = view.row.id.replace(/^p84-d(\d+)-(\d+)-.*$/, 'Drill $1-$2');
+            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record ${rowLabel} ${view.row.role}`);
         }
         updateCopyButtons84();
     }
@@ -998,7 +999,8 @@ function createLightbulbIcon(){
             const listen = button('drill-listen-btn', `Play model answer ${row.role}`, 'speaker2', () => speak(modelFor(row), listen));
             listen.replaceChildren(listenContents);
             listen.dataset.audioRole = 'listen';
-            const record = button('drill-record-btn', `Record Drill 1-1 ${row.role}`, 'mic', () => recordAnswer(view));
+            const recordLabel = row.id.replace(/^p84-d(\d+)-(\d+)-.*$/, 'Drill $1-$2');
+            const record = button('drill-record-btn', `Record ${recordLabel} ${row.role}`, 'mic', () => recordAnswer(view));
             record.dataset.audioRole = 'record';
             record.dataset.key = row.id;
             actions.append(listen, record);
@@ -1033,6 +1035,7 @@ function createLightbulbIcon(){
                 replay.hidden = !previous.url;
                 replay.disabled = !previous.url;
                 showResult(view, previous.raw, previous.state);
+                translation.setVisible(translationEligible.has(row.id));
             }
             drillViews.set(row.id, view);
             });

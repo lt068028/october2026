@@ -274,14 +274,11 @@ const PAGE_PROFILES = {
     requiredTranslation: { exampleMin: 27, drillRequired: true }
   },
   'practice8.4.html': {
-    // Stage 1 has only the Casual Ex and first Drill item; translation and Auto-Compare are later stages.
     checks: {
       lesson2: true,
-      autostopTipLine: false,
-      micSvgWidth20: false,
       emptySttPreservation: true
     },
-    requiredTranslation: null
+    requiredTranslation: { exampleMin: 9, drillRequired: true }
   }
 };
 

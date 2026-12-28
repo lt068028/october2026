@@ -113,7 +113,7 @@ node tests/relay-zero-gap.cjs
 - **マニフェスト登録状況（全 102 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 28 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 30 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -134,9 +134,15 @@ node tests/relay-zero-gap.cjs
     - `npm run test:page -- uebung0.0.html`
   - **検証内容**：共通設定の応答、モデル再生・停止・ロック、モックによる録音結果と空 STT 保護、Copy、`600px / 800px / 1440px` × Light / Dark での横スクロールと結果欄の折り返し、ページエラーの有無。
   - **実行場面**：新規ページ完成時・大改訂時の実機受入前確認。
-- **`npm run test:p84-stage1`**（P8.4第1段階のP0.0構造回帰確認、手動実行・Push CI対象外）
-  - **検証内容**：ExのQ/Y/N 5要素行、Drの3つのLong Form Cue行・単一Drill番号・右側スピーカー／マイク、Casual回答がDr本文に表示されないこと、Casualモデルの終助詞、漢字／ひらがな切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
-  - **実行場面**：P8.4第1段階の構造・回答表示・Script Modeを変更したとき。
+- **`npm run test:p84-stage1`**（P8.4のP0.0構造・全3ドリル回帰確認、手動実行・Push CI対象外）
+  - **検証内容**：Ex 3組・Dr 3本（24問・72行）のQ/Y/N行・単一Drill番号・右側スピーカー／マイク、Beyond L8 Words（`ことば(1語)`）、Copyボタン3箇所、Casual既定とInformal切替時の左キュー「はい、／いいえ、」除去、Casual回答がDr本文に表示されないこと、漢字／ひらがな切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
+  - **実行場面**：P8.4の構造・回答表示・Script Mode・Speech Styleを変更したとき。
+- **`node tests/practice84-stage3.cjs`**（P8.4 段階3 翻訳データ静的検証、手動実行・Push CI対象外）
+  - **検証内容**：P8.4の全81文状態（Ex 9行 + Dr 72行）に対する5言語（`en`/`de`/`it`/`fr`/`es`）計405件の翻訳キー網羅・非空検証。
+  - **実行場面**：P8.4の翻訳データ・状態キーを変更したとき。
+- **`node tests/practice84-informal.cjs`**（P8.4 Informal／Casual 静的検証、手動実行・Push CI対象外）
+  - **検証内容**：全81文状態のInformalモデル、「はい、／いいえ、」除去後の左キュー生成、Informalでの「か」あり/なし許容と「よ／ね／よね」拒否、Casualでの終助詞「か」拒否と語彙内「か」（`にぎやか`・`しずか`）保持。
+  - **実行場面**：P8.4のInformal／Casualモデルや回答判定ロジックを変更したとき。
 - **`npm run test:p00-dr7-10`**（P0.0 Dr7〜Dr10専用回帰確認、手動実行・Push CI対象外）
   - **検証内容**：Dr7／Dr8 Select候補、Dr9のQ＋独立回答2行とQ行のみの時制、Dr10のQ/A・Q行のみの時制・未選択Y/Nと録音ロック、対象行のスピーカー／マイクを一度確認する。続けて同じページを再読込せず、`600px / 800px / 1440px` × Light / Darkで共有Cueトラック後の操作位置・折返し・横はみ出しを確認する。フォント読込と画面描画の安定後に寸法を測り、最後にページエラーを確認する。結果には検査件数と所要時間を出す。
   - **実行場面**：P0.0 Dr7〜Dr10の構造・Cue幅・操作配置・選択状態を変更したとき。
