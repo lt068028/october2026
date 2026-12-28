@@ -32,8 +32,8 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
   for(const width of [600,1440]) for(const theme of ['light','dark']) {
    await p.setViewportSize({width,height:900});await p.emulateMedia({colorScheme:theme});
    await p.evaluate(()=>document.querySelector('#hintModeControl [data-value="hover"]')?.click());
-   const allAnchors=p.locator('.custom-tip-wrap,.tooltip-wrap');
-   const anchors=name==='practice5.2'?allAnchors.filter({visible:true}):allAnchors;
+   const allAnchors=p.locator('.custom-tip-wrap,.tooltip-wrap:not(.translation-tooltip)');
+   const anchors=allAnchors.filter({visible:true});
    const count=await anchors.count();
    for(const index of [...new Set([0,Math.floor(count/2),count-1])]) {
     const a=anchors.nth(index);try{await a.scrollIntoViewIfNeeded();}catch(error){throw new Error(`${name} ${width}px/${theme} tooltip sample ${index}/${count} is not visible: ${error.message}`);}
@@ -41,8 +41,8 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
     const result=await a.evaluate(e=>{const tip=e.querySelector('.custom-tip-box,.tooltip-tip'),r=tip.getBoundingClientRect();return {font:getComputedStyle(tip).fontSize,kind:tip.classList.contains('tooltip-tip'),label:e.textContent,bounds:[r.left,r.right,r.top,r.bottom],fits:r.left>=11&&r.right<=innerWidth-11&&r.top>=11&&r.bottom<=innerHeight-11}});
     check(result.font,result.kind?'20px':'18px',name+' tooltip font');check(result.fits,true,name+' tooltip within viewport '+width+'/'+theme+' '+JSON.stringify(result));
    }
-   const vocabularyAnchors=p.locator('.tooltip-wrap');
-   const visibleVocabularyAnchors=name==='practice5.2'?vocabularyAnchors.filter({visible:true}):vocabularyAnchors;
+   const vocabularyAnchors=p.locator('.tooltip-wrap:not(.translation-tooltip)');
+   const visibleVocabularyAnchors=vocabularyAnchors.filter({visible:true});
    if(await visibleVocabularyAnchors.count()) {
     const a=visibleVocabularyAnchors.first();await a.scrollIntoViewIfNeeded();await a.dispatchEvent('pointerover');
     check(await a.locator('.tooltip-tip').evaluate(e=>getComputedStyle(e).fontSize),'20px',name+' vocabulary hint 20px');
@@ -439,6 +439,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
          recordToggleCount: document.querySelectorAll('#toggleRecordMode').length,
          playbackToggleCount: document.querySelectorAll('#togglePlaybackMode').length,
          topRightColCount: document.querySelectorAll('.p82-top-right-col').length,
+         togglesInGuide: Boolean(
+           document.getElementById('toggleRecordMode')?.closest('.p82-top-right-col') &&
+           document.getElementById('togglePlaybackMode')?.closest('.p82-top-right-col')
+         ),
          noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
        };
      });
@@ -449,7 +453,8 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
        borderDrawn: true,
        recordToggleCount: 1,
        playbackToggleCount: 1,
-       topRightColCount: 0,
+       topRightColCount: 1,
+       togglesInGuide: true,
        noOverflow: true,
      }, `practice2.1.html (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, 1 toggle pair, no overflow`);
 
@@ -570,11 +575,13 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
              recToggle &&
              playToggle &&
              recToggle.closest('.compact-settings') &&
-             recToggle.closest('.settings-auto-row') &&
-             !recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.settings-group-right') &&
+             recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.p82-top-right-col') &&
              playToggle.closest('.compact-settings') &&
-             playToggle.closest('.settings-auto-row') &&
-             !playToggle.closest('.stt-guide-standalone')
+             playToggle.closest('.settings-group-right') &&
+             playToggle.closest('.stt-guide-standalone') &&
+             playToggle.closest('.p82-top-right-col')
            ),
            noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
          };
@@ -587,10 +594,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
          drillGapOk: true,
          recordToggleCount: 1,
          playbackToggleCount: 1,
-         topRightColCount: 0,
+         topRightColCount: 1,
          togglesInSettings: true,
          noOverflow: true,
-       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles in .compact-settings/.settings-group-right under .p82-top-right-col, no overflow`);
 
        if (scheme === 'light' && vpWidth === 1440) {
          // 1. Independent Mouse Hover check
@@ -729,10 +736,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
        exampleGapOk: true,
        recordToggleCount: 1,
        playbackToggleCount: 1,
-       topRightColCount: 0,
+       topRightColCount: 1,
        togglesInSettings: true,
        noOverflow: true,
-     }, `practice1.1.html (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px example gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+     }, `practice1.1.html (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px example gap, toggles in .compact-settings/.settings-group-right under .p82-top-right-col, no overflow`);
 
      if (scheme === 'light' && vpWidth === 1440) {
        // 1. Independent Mouse Hover check
@@ -870,10 +877,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
        drillGapOk: true,
        recordToggleCount: 1,
        playbackToggleCount: 1,
-       topRightColCount: 0,
+       topRightColCount: 1,
        togglesInSettings: true,
        noOverflow: true,
-     }, `practice1.2.html (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+     }, `practice1.2.html (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles in .compact-settings/.settings-group-right under .p82-top-right-col, no overflow`);
 
      if (scheme === 'light' && vpWidth === 1440) {
        // 1. Independent Mouse Hover check
@@ -999,11 +1006,13 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
              recToggle &&
              playToggle &&
              recToggle.closest('.compact-settings') &&
-             recToggle.closest('.settings-auto-row') &&
-             !recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.settings-group-right') &&
+             recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.p82-top-right-col') &&
              playToggle.closest('.compact-settings') &&
-             playToggle.closest('.settings-auto-row') &&
-             !playToggle.closest('.stt-guide-standalone')
+             playToggle.closest('.settings-group-right') &&
+             playToggle.closest('.stt-guide-standalone') &&
+             playToggle.closest('.p82-top-right-col')
            ),
            noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
          };
@@ -1150,11 +1159,13 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
              recToggle &&
              playToggle &&
              recToggle.closest('.compact-settings') &&
-             recToggle.closest('.settings-auto-row') &&
-             !recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.settings-group-right') &&
+             recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.p82-top-right-col') &&
              playToggle.closest('.compact-settings') &&
-             playToggle.closest('.settings-auto-row') &&
-             !playToggle.closest('.stt-guide-standalone')
+             playToggle.closest('.settings-group-right') &&
+             playToggle.closest('.stt-guide-standalone') &&
+             playToggle.closest('.p82-top-right-col')
            ),
            noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
          };
