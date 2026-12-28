@@ -7293,6 +7293,166 @@ body.dark-mode.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82
 html[data-theme="dark"] body.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
     color: #cbd5e1;
 }
+body.global-settings-legacy .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+body.global-settings-legacy .back-link .p82-back-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: currentColor;
+    transform: translateY(-0.5px);
+}
+body.global-settings-legacy .voice-select-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+body.global-settings-legacy .voice-select-label .p82-voice-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: currentColor;
+}
+body.global-settings-legacy .compact-settings .settings-onoff .mode-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    font-size: 14.5px;
+    color: #475569;
+}
+body.dark-mode.global-settings-legacy .compact-settings .settings-onoff .mode-label,
+html[data-theme="dark"] body.global-settings-legacy .compact-settings .settings-onoff .mode-label {
+    color: #cbd5e1;
+}
+@media (prefers-color-scheme: dark) {
+    body.global-settings-legacy .compact-settings .settings-onoff .mode-label {
+        color: #cbd5e1;
+    }
+}
+body.global-settings-legacy .settings-onoff .switch {
+    width: 36px;
+    height: 20px;
+    cursor: pointer;
+}
+body.global-settings-legacy .settings-onoff .switch:has(input:disabled) {
+    cursor: default;
+}
+body.global-settings-legacy .settings-onoff .slider {
+    border-radius: 6px;
+    box-sizing: border-box;
+    background-color: #e2e8f0;
+    border: 1px solid #94a3b8;
+    color: #334155;
+    transition: background-color 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+}
+body.global-settings-legacy .settings-onoff .slider::before {
+    content: "OFF";
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    left: 0;
+    bottom: 0;
+    background: transparent;
+    border-radius: inherit;
+    box-shadow: none;
+    transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    color: inherit;
+}
+body.global-settings-legacy .settings-onoff .slider::after {
+    content: none;
+    display: none;
+}
+body.global-settings-legacy .settings-onoff input:checked + .slider {
+    background-color: #3b4d63;
+    border-color: #2b3a4d;
+    color: #ffffff;
+}
+body.global-settings-legacy .settings-onoff #toggleRecordMode:not(:checked) + .slider {
+    background-color: #d93025;
+    border-color: #d93025;
+    color: var(--rec-active-text, #ffffff);
+}
+body.global-settings-legacy .settings-onoff input:checked + .slider::before {
+    content: "ON";
+    transform: none;
+}
+body.global-settings-legacy .settings-onoff .switch:hover input:not(:disabled) + .slider {
+    filter: brightness(0.95);
+}
+body.global-settings-legacy .settings-onoff .switch:active input:not(:disabled) + .slider {
+    transform: translateY(0.5px);
+}
+body.global-settings-legacy .settings-onoff input:focus-visible + .slider {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+body.global-settings-legacy .settings-onoff input:disabled + .slider {
+    opacity: 0.55;
+    cursor: default;
+    filter: none;
+    transform: none;
+}
+@media (prefers-color-scheme: dark) {
+    body.global-settings-legacy .settings-onoff .slider {
+        background-color: #1e293b;
+        border-color: #475569;
+        color: #94a3b8;
+    }
+    body.global-settings-legacy .settings-onoff input:checked + .slider {
+        background-color: var(--accent-color, #38bdf8);
+        border-color: #7dd3fc;
+        color: #0f172a;
+    }
+    body.global-settings-legacy .settings-onoff #toggleRecordMode:not(:checked) + .slider {
+        background-color: #d93025;
+        border-color: #d93025;
+        color: var(--rec-active-text, #ffffff);
+    }
+    body.global-settings-legacy .settings-onoff .switch:hover input:not(:disabled) + .slider {
+        filter: brightness(1.12);
+    }
+    body.global-settings-legacy .settings-onoff input:focus-visible + .slider {
+        outline-color: #60a5fa;
+    }
+}
+body.dark-mode.global-settings-legacy .settings-onoff .slider,
+html[data-theme="dark"] body.global-settings-legacy .settings-onoff .slider {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #94a3b8;
+}
+body.dark-mode.global-settings-legacy .settings-onoff input:checked + .slider,
+html[data-theme="dark"] body.global-settings-legacy .settings-onoff input:checked + .slider {
+    background-color: var(--accent-color, #38bdf8);
+    border-color: #7dd3fc;
+    color: #0f172a;
+}
+body.dark-mode.global-settings-legacy .settings-onoff #toggleRecordMode:not(:checked) + .slider,
+html[data-theme="dark"] body.global-settings-legacy .settings-onoff #toggleRecordMode:not(:checked) + .slider {
+    background-color: #d93025;
+    border-color: #d93025;
+    color: var(--rec-active-text, #ffffff);
+}
+body.dark-mode.global-settings-legacy .settings-onoff .switch:hover input:not(:disabled) + .slider,
+html[data-theme="dark"] body.global-settings-legacy .settings-onoff .switch:hover input:not(:disabled) + .slider {
+    filter: brightness(1.12);
+}
+body.dark-mode.global-settings-legacy .settings-onoff input:focus-visible + .slider,
+html[data-theme="dark"] body.global-settings-legacy .settings-onoff input:focus-visible + .slider {
+    outline-color: #60a5fa;
+}
 
 /* Autostop / Auto-Compare placement beneath standalone speaking guides, matching P0.0 / P8.2 / P9.6. */
 .stt-guide-standalone > .p82-top-right-col {
