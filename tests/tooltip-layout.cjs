@@ -16,6 +16,26 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
   await page.keyboard.press('Tab');
   return host.evaluate(el=>document.activeElement===el);
  }
+ async function asyncLegacyGlobalSettings(page, name) {
+  const audit = await page.evaluate(() => {
+   const buttons = id => [...(document.getElementById(id)?.querySelectorAll('button[data-value]') || [])];
+   const hasIcon = button => Boolean(button.querySelector(':scope > svg.p82-setting-icon'));
+   const script = buttons('scriptModeControl');
+   const speech = buttons('speechStyleControl');
+   const vocab = buttons('hintModeControl');
+   const autoRecord = document.querySelector('#labelAutoRecord > svg.p82-setting-icon');
+   const autoCompare = document.querySelector('#labelAutoPlay > svg.p82-setting-icon');
+   return {
+    script: script.length === 2 && script.every(hasIcon),
+    speech: !document.getElementById('speechStyleControl') || (speech.length === 3 && speech.every(hasIcon)),
+    vocab: !document.getElementById('hintModeControl') || (vocab.length === 3 && vocab.find(b => b.dataset.value === 'off') && !hasIcon(vocab.find(b => b.dataset.value === 'off')) && ['hover','paren'].every(value => hasIcon(vocab.find(b => b.dataset.value === value)))),
+    auto: Boolean(autoRecord && autoCompare),
+    labels: document.querySelector('#labelAutoRecord')?.textContent.trim().startsWith('Autostop') && document.querySelector('#labelAutoPlay')?.textContent.trim().startsWith('Auto-Compare') && document.querySelector('#togglePlaybackMode')?.getAttribute('aria-label') === 'Auto-Compare',
+    noEmoji: !/[🐣🐤👔✏️💬🔎🔡⏹️▶️]/u.test(document.querySelector('.compact-settings')?.textContent || ''),
+   };
+  });
+  check(audit, { script: true, speech: true, vocab: true, auto: true, labels: true, noEmoji: true }, `${name} Global Settings SVGs and labels`);
+ }
  async function open(context,name='practice1.2'){
   const page=await context.newPage();page.setDefaultTimeout(10000);page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));
   await page.route('http://drill.test/**',r=>{
@@ -32,6 +52,7 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
   for(const width of [600,1440]) for(const theme of ['light','dark']) {
    await p.setViewportSize({width,height:900});await p.emulateMedia({colorScheme:theme});
    await p.evaluate(()=>document.querySelector('#hintModeControl [data-value="hover"]')?.click());
+   if (await p.locator('body.global-settings-legacy').count()) { await p.waitForTimeout(30); await asyncLegacyGlobalSettings(p, `${name} ${width}px/${theme}`); }
    const allAnchors=p.locator('.custom-tip-wrap,.tooltip-wrap:not(.translation-tooltip)');
    const anchors=allAnchors.filter({visible:true});
    const count=await anchors.count();
@@ -1123,6 +1144,7 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
        });
        await p8.goto(base + '/' + pageFile, { waitUntil: 'load' });
        await p8.waitForSelector('.stt-guide-standalone .p82-guide-step-card');
+       await asyncLegacyGlobalSettings(p8, `${pageFile} ${scheme}/${vpWidth}px`);
 
        const guideAudit = await p8.evaluate(() => {
          const wrap = document.querySelector('.stt-guide-standalone');

@@ -7261,6 +7261,39 @@ html[data-theme="dark"] :is(.practice82-page, .uebung11-page) .p82-guide-goal-ba
     }
 }
 
+
+/* Legacy Global Settings SVG presentation, applied only to the migration batch. */
+body.global-settings-legacy :is(#scriptModeControl, #speechStyleControl, #hintModeControl, #labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin-block: -1px;
+    transform: none;
+    color: currentColor;
+}
+body.global-settings-legacy :is(#scriptModeControl, #speechStyleControl, #hintModeControl) .segmented-option:is(.is-selected, .active, [aria-pressed="true"]) .p82-setting-icon {
+    color: #fbbf24;
+}
+body.global-settings-legacy :is(#scriptModeControl, #speechStyleControl, #hintModeControl) button:is(:disabled, [aria-disabled="true"]):not([aria-pressed="true"]):not(.is-selected) .p82-setting-icon {
+    opacity: 0.55;
+}
+body.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
+    color: #475569;
+}
+body.global-settings-legacy .settings-onoff:has(input:disabled:not(:checked)) .p82-setting-icon {
+    opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+    body.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
+        color: #cbd5e1;
+    }
+}
+body.dark-mode.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon,
+html[data-theme="dark"] body.global-settings-legacy :is(#labelAutoRecord, #labelAutoPlay) .p82-setting-icon {
+    color: #cbd5e1;
+}
+
 /* Autostop / Auto-Compare placement beneath standalone speaking guides, matching P0.0 / P8.2 / P9.6. */
 .stt-guide-standalone > .p82-top-right-col {
     grid-column: 1;
