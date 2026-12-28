@@ -291,8 +291,8 @@ node tests/relay-zero-gap.cjs
   - **検証内容**: Q/A表示、人物X/Y/Zラベル、TTS専用読み、内部キーと画面表示名の分離検証。
   - **実行場面**: 人物ラベルや話者表示の変更時。
 - **`node tests/qa-icons.cjs` / `node tests/qa-role-policy.cjs` / `node tests/eyeless-answer-icons.cjs` / `node tests/fluent-filled.cjs`**
-  - **対象**: 会話表示を使用する対象ページ群
-  - **検証内容**: Microsoft Fluent アイコンパス、SVGレンダリング、アスペクト比、明暗テーマ色、排他ポリシー。STT学習ガイドの全配置ページでは、ミニアイコンの白い表示面と`currentColor` SVG前景色をLight／Dark（OSテーマ・`body.dark-mode`・`data-theme`）で検証。
+  - **対象**: 会話表示を使用する対象ページ群（`eyeless-answer-icons.cjs` は P1.2, P7.1, P7.2, P7.3, P8.1, P8.2, P8.3）
+  - **検証内容**: Microsoft Fluent アイコンパス、SVGレンダリング、アスペクト比、明暗テーマ色、排他ポリシー。STT学習ガイドの全配置ページでは、ミニアイコンの白い表示面と`currentColor` SVG前景色をLight／Dark（OSテーマ・`body.dark-mode`・`data-theme`）で検証。`eyeless-answer-icons.cjs` では目なしSmile/Frown SVG契約（20×20px）に加え、ページ別の期待Y/Nグループ数・各Yes/Noボタンおよび`.example-box`内音声ボタンのSVG存在保証、外枠・中央仕切り・未選択／選択状態のLight/Dark計算色を照合（Hover・選択outlineは対象外）。
   - **実行場面**: 会話アイコンSVGや表示スタイルの変更時。
 - **`node tests/question-indicator.cjs`**
   - **対象**: Practice 1.1, 1.2, 2.1, 2.2, 2.3, 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, Composition 1
