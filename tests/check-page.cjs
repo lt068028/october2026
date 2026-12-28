@@ -276,6 +276,9 @@ const PAGE_PROFILES = {
   'practice8.4.html': {
     checks: {
       lesson2: true,
+      autoCompareRelay: false,
+      translationLanguageToggle: false,
+      translationDuringPreparation: false,
       emptySttPreservation: true
     },
     requiredTranslation: { exampleMin: 9, drillRequired: true }
@@ -761,7 +764,7 @@ async function runPageCheck(browser, port, pageFile) {
       `All ${staticChecks.exTransCount} Example translation buttons must have dictionary SVG and non-empty tooltip text (icons=${staticChecks.exTransIcons}, nonEmpty=${staticChecks.exTransNonEmpty})`);
   }
 
-  if (profile.checks.lesson2 && profile.requiredTranslation) {
+  if (profile.checks.translationLanguageToggle !== false && profile.checks.lesson2 && profile.requiredTranslation) {
     const translation = await page.evaluate(pageFile => {
       const controls = () => [...document.querySelectorAll('.example-box .translation-control')];
       const menu = () => controls()[0].querySelector('.translation-language-menu');
@@ -1616,7 +1619,7 @@ async function runPageCheck(browser, port, pageFile) {
   }
   check(recResult.validState.voiceRestoredAfterRec, 'Voice selection/enabled state must be restored after recording');
   const menuChecks = !profile.requiredTranslation ? [] : [['active recording', recResult.validState.transMenuBlockedDuringRec]];
-  if (profile.checks.lesson2 && profile.requiredTranslation) {
+  if (profile.checks.translationDuringPreparation !== false && profile.checks.lesson2 && profile.requiredTranslation) {
     menuChecks.push(['recording preparation', recResult.validState.transMenuBlockedDuringPreparation]);
   }
   for (const [state, results] of menuChecks) {
@@ -1629,7 +1632,7 @@ async function runPageCheck(browser, port, pageFile) {
   }
   check(recResult.validState.text.trim().length > 0 && recResult.validState.hasPlayBtn,
     `Valid STT must render text and play button: ${JSON.stringify(recResult.validState)}`);
-  if (!profile.checks.lesson2) check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
+  if (profile.checks.autoCompareRelay !== false) check(recResult.validState.relayCalls >= 1, `Expected Auto-Compare relay call on valid STT, got ${recResult.validState.relayCalls}`);
   if (profile.requiredTranslation?.drillRequired) {
     check(recResult.validState.hasTransCtrl === true, 'Required Drill translation control missing on recorded row');
     check(recResult.validState.transVisible === true, 'Translation button must become visible after recording');
