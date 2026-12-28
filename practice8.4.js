@@ -1041,6 +1041,7 @@ function createLightbulbIcon(){
         });
         }
         window.ConversationDisplay?.format();
+        mountCopyAreas84();
     }
 
 
