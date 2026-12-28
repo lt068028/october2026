@@ -428,6 +428,11 @@
     }
 
 
+    function longFor(row, style = speechStyle) {
+        const base = String(row.long || '');
+        return style === 'informal' ? base.replace(/^(?:はい、|いいえ、)/, '') : base;
+    }
+
     function modelFor(row, style = speechStyle) {
         return style === 'informal' && row.informal ? row.informal : row.casual;
     }
@@ -580,7 +585,7 @@ function createLightbulbIcon(){
             role.textContent = row.role;
             const cue = document.createElement('span');
             cue.className = 'p81-example-cue';
-            renderCueWithTips(cue, row.long, row.tips);
+            renderCueWithTips(cue, longFor(row), row.tips);
             const arrow = document.createElement('span');
             arrow.className = 'p81-arrow';
             arrow.append(createExampleArrowSvg());
@@ -979,7 +984,7 @@ function createLightbulbIcon(){
             role.textContent = row.role === 'Q' ? 'Q' : 'A';
             const longCue = document.createElement('span');
             longCue.className = 'p81-cue-words';
-            renderCueWithTips(longCue, row.long, row.tips);
+            renderCueWithTips(longCue, longFor(row), row.tips);
             cue.append(role, longCue);
 
             const controlsCell = document.createElement('td');

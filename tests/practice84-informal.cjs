@@ -66,4 +66,14 @@ assert.equal(evaluateAnswerState('日曜日じゃないよ。', ex1n, 'informal'
 assert.equal(evaluateAnswerState('はやい。', d31y, 'informal'), 'accepted', 'Informal い-adj affirmative accepted');
 assert.equal(evaluateAnswerState('はやいよ。', d31y, 'informal'), 'mismatch', 'Informal い-adj affirmative with よ rejected');
 
-console.log('PASS: Verified 81 Informal models and Informal/Casual evaluation rules.');
+assert.ok(jsSource.includes("let speechStyle = 'casual';"), 'Default speechStyle remains casual');
+const longMatch = jsSource.match(/function longFor\([\s\S]*?\n    \}/);
+assert.ok(longMatch, 'longFor helper must exist');
+const longFor = new Function(`let speechStyle = 'casual'; ${longMatch[0]}; return longFor;`)();
+for (const row of rows) {
+    assert.ok(!/^(?:はい、|いいえ、)/.test(longFor(row, 'informal')), `Informal left cue must omit はい/いいえ (${row.id})`);
+}
+assert.equal(longFor(ex1y, 'casual'), 'はい、日曜日です。', 'Casual left cue keeps はい、');
+assert.equal(longFor(ex1n, 'casual'), 'いいえ、日曜日じゃないです。', 'Casual left cue keeps いいえ、');
+
+console.log('PASS: Verified 81 Informal models, left-cue stripping, and Informal/Casual evaluation rules.');
