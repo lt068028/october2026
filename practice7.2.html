@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261127-p7-guide">
+    <link rel="stylesheet" href="style.css?v=c6-global-settings">
     <style>
         /* Practice 7.2 copy action. Positioned immediately after each Drill's final card. */
         .practice7-page .p72-copy-area {
@@ -151,49 +151,7 @@
             </div>
 
             <!-- Row 2: Autostop + Autoplay -->
-            <div class="settings-row settings-auto-row">
 
-                <div class="control-item settings-onoff">
-                    <span
-                        id="labelAutoRecord"
-                        class="mode-label active-mode custom-tip-wrap"
-                    >
-                        <span class="icon-emoji">⏹️</span>Autostop
-                        <span class="custom-tip-box">ON: Automatically stops recording when you stop speaking. OFF: Records until you click the stop button.</span>
-                    </span>
-
-                    <label class="switch">
-                        <input
-                            type="checkbox"
-                            id="toggleRecordMode"
-                            aria-label="Autostop"
-                            checked
-                        >
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-                <div class="control-item settings-onoff">
-                    <span
-                        id="labelAutoPlay"
-                        class="mode-label active-mode custom-tip-wrap"
-                    >
-                        <span class="icon-emoji">▶️</span>Autoplay
-                        <span class="custom-tip-box">ON: Plays the model and your voice automatically after recording. OFF: Disables automatic playback.</span>
-                    </span>
-
-                    <label class="switch">
-                        <input
-                            type="checkbox"
-                            id="togglePlaybackMode"
-                            aria-label="Autoplay"
-                            checked
-                        >
-                        <span class="slider"></span>
-                    </label>
-                </div>
-
-            </div>
         </div>
     </div>
 
@@ -299,6 +257,50 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <div class="p82-top-right-col">
+            <div class="control-group settings-group-right compact-settings">
+                <div class="control-item settings-onoff">
+                      <span
+                          id="labelAutoRecord"
+                          class="mode-label active-mode custom-tip-wrap"
+                      >
+                          <span class="icon-emoji">⏹️</span>Autostop
+                          <span class="custom-tip-box">ON: Automatically stops recording when you stop speaking. OFF: Records until you click the stop button.</span>
+                      </span>
+
+                      <label class="switch">
+                          <input
+                              type="checkbox"
+                              id="toggleRecordMode"
+                              aria-label="Autostop"
+                              checked
+                          >
+                          <span class="slider"></span>
+                      </label>
+                  </div>
+
+                  <div class="control-item settings-onoff">
+                      <span
+                          id="labelAutoPlay"
+                          class="mode-label active-mode custom-tip-wrap"
+                      >
+                          <span class="icon-emoji">▶️</span>Autoplay
+                          <span class="custom-tip-box">ON: Plays the model and your voice automatically after recording. OFF: Disables automatic playback.</span>
+                      </span>
+
+                      <label class="switch">
+                          <input
+                              type="checkbox"
+                              id="togglePlaybackMode"
+                              aria-label="Autoplay"
+                              checked
+                          >
+                          <span class="slider"></span>
+                      </label>
+                  </div>
             </div>
         </div>
     </div>

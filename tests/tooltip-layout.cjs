@@ -1025,10 +1025,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
          drillGapOk: true,
          recordToggleCount: 1,
          playbackToggleCount: 1,
-         topRightColCount: 0,
+         topRightColCount: 1,
          togglesInSettings: true,
          noOverflow: true,
-       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px drill gap, toggles under .p82-top-right-col, no overflow`);
 
        if (scheme === 'light' && vpWidth === 1440) {
          // 1. Independent Mouse Hover check
@@ -1178,10 +1178,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
          gapOk: true,
          recordToggleCount: 1,
          playbackToggleCount: 1,
-         topRightColCount: 0,
+         topRightColCount: 1,
          togglesInSettings: true,
          noOverflow: true,
-       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px lexicon/drill gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px lexicon/drill gap, toggles under .p82-top-right-col, no overflow`);
 
        if (scheme === 'light' && vpWidth === 1440) {
          // 1. Independent Mouse Hover check
@@ -1311,11 +1311,13 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
              recToggle.checked === expectedRecChecked &&
              playToggle.checked === true &&
              recToggle.closest('.compact-settings') &&
-             recToggle.closest('.settings-auto-row') &&
-             !recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.settings-group-right') &&
+             recToggle.closest('.stt-guide-standalone') &&
+             recToggle.closest('.p82-top-right-col') &&
              playToggle.closest('.compact-settings') &&
-             playToggle.closest('.settings-auto-row') &&
-             !playToggle.closest('.stt-guide-standalone')
+             playToggle.closest('.settings-group-right') &&
+             playToggle.closest('.stt-guide-standalone') &&
+             playToggle.closest('.p82-top-right-col')
            ),
            noOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
          };
@@ -1328,10 +1330,10 @@ const tooltipPages=process.env.TOOLTIP_PAGES?process.env.TOOLTIP_PAGES.split(','
          gapOk: true,
          recordToggleCount: 1,
          playbackToggleCount: 1,
-         topRightColCount: 0,
+         topRightColCount: 1,
          togglesInSettings: true,
          noOverflow: true,
-       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px section/panel gap, toggles in .compact-settings/.settings-auto-row, no overflow`);
+       }, `${pageFile} (${scheme}/${vpWidth}px) standalone 4-step guide surface/border, >=28px section/panel gap, toggles under .p82-top-right-col, no overflow`);
 
        if (scheme === 'light' && vpWidth === 1440) {
          // 1. Independent Mouse Hover check
