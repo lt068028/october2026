@@ -161,6 +161,7 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
     }
     const leadIcon = resultText.querySelector('.feedback-retry-label, .feedback-status, .p82-incomplete-mark, .uebung-incomplete-mark, svg');
     const leadIconLeft = leadIcon ? leadIcon.getBoundingClientRect().left : null;
+    const leadIconClass = leadIcon ? String(leadIcon.className?.baseVal || leadIcon.className || '') : '';
     const actionsEl = firstRow.querySelector('.stt-result-actions');
     const actionsRect = actionsEl ? actionsEl.getBoundingClientRect() : null;
     const exModel = document.querySelector(exampleModelSelector);
@@ -178,6 +179,7 @@ async function measureLayoutGeometry(page, rowSelector, exampleModelSelector) {
       mainRect: { left: mainRect.left, right: mainRect.right, width: mainRect.width },
       textRect: { left: textRect.left, right: textRect.right, top: textRect.top, bottom: textRect.bottom },
       leadIconLeft,
+      leadIconClass,
       actionsRect: actionsRect ? { left: actionsRect.left, right: actionsRect.right, top: actionsRect.top, bottom: actionsRect.bottom, width: actionsRect.width } : null,
       lineRects,
       exFlexDir,
@@ -197,7 +199,7 @@ async function setViewportAndSettle(page, width) {
   });
 }
 
-function assertWrappingGeometry(geom, label) {
+function assertWrappingGeometry(geom, label, expectedLeadOffset = 0) {
   assert(geom.docOverflow <= 0, `${label}: horizontal overflow ${geom.docOverflow}`);
   assert(geom.lineRects.length >= 2, `${label}: expected wrapped STT lines >= 2, got ${geom.lineRects.length}`);
 
@@ -230,11 +232,14 @@ function assertWrappingGeometry(geom, label) {
   const mainWidthGap = Math.abs(geom.wrapRect.width - geom.mainRect.width);
   assert(mainWidthGap <= 2, `${label}: wrapped .result-main-row width gap ${mainWidthGap.toFixed(1)}px > 2px`);
   const line1StartLeft = geom.leadIconLeft !== null ? Math.min(lines[0].left, geom.leadIconLeft) : lines[0].left;
-  assert(Math.abs(line1StartLeft - geom.mainRect.left) <= 2.5,
-    `${label}: line 1 start (${line1StartLeft.toFixed(1)}) deviates from mainRow.left (${geom.mainRect.left.toFixed(1)})`);
+  // P0.0 shares P8.2's approved retry-label spacing of 8px; D0.0 has no offset.
+  const actualLeadOffset = line1StartLeft - geom.mainRect.left;
+  assert(Math.abs(actualLeadOffset - expectedLeadOffset) <= 2.5,
+    `${label}: line 1 start offset (${actualLeadOffset.toFixed(1)}px) does not match P8.2 baseline (${expectedLeadOffset}px)`);
   for (let i = 1; i < lines.length; i++) {
     const leftDiff = Math.abs(lines[i].left - line1StartLeft);
-    assert(leftDiff <= 2.5, `${label}: wrapped line ${i + 1} left edge diff ${leftDiff.toFixed(1)}px > 2.5px`);
+    assert(Math.abs(leftDiff - expectedLeadOffset) <= 2.5,
+      `${label}: wrapped line ${i + 1} left edge diff ${leftDiff.toFixed(1)}px does not match baseline (${expectedLeadOffset}px)`);
   }
 }
 
@@ -499,7 +504,7 @@ async function runP00Smoke(browser, port) {
       '#drill1Container .drill-row',
       '.p81-example-row .p81-model:has(> .translation-control)'
     );
-    assertWrappingGeometry(wrapGeom, `[P0.0] wrapped STT ${width}px`);
+    assertWrappingGeometry(wrapGeom, `[P0.0] wrapped STT ${width}px`, 8);
     checks++;
   }
 
