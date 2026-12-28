@@ -120,7 +120,7 @@ node tests/relay-zero-gap.cjs
 
 - **`node tests/smoke-p00-d00.cjs`**（`npm run test:smoke`／Push 時 CI 必須）
   - **対象**: Practice 0.0（`practice0.0.html`）および Deutsche Übung 0.0（`uebung0.0.html`）
-  - **検証内容**: 初期表示・`pageerror: 0`・共通 SVG（Script Mode / Display / 翻訳 Dictionary / Lightbulb Regular `currentColor` / マイク 20px）、モード切替（P0.0: Script / Speech Style / English Cues、D0.0: DE / AT / CH・English Cues 時 `.uebung-cue-alt-line` 非表示・`.inactive-mode`）、中核判定・保護（P0.0: Casual 非縮約形許容・`dr2-1-a` `selectionHelp` 解消・Copy Mismatch 保存時基準・空 STT 保護、D0.0: 3 段階判定・Incomplete 末尾 `…` 重複抑止・空 STT 保護）、レイアウト（600px / 1440px、Light / Dark、横はみ出し 0、`… Not yet` 右寄せ、STT 折り返し 2 行目全幅右寄せ、`.result-notice` 18.2px、Autostop Tooltip `2s of silence.`）。375px は対象外。
+  - **検証内容**: 初期表示・`pageerror: 0`・共通 SVG（Script Mode / Display / 翻訳 Dictionary / Lightbulb Regular `currentColor` / マイク 20px）、モード切替（P0.0: Script / Speech Style / English Cues、D0.0: DE / AT / CH・English Cues 時 `.uebung-cue-alt-line` 非表示・`.inactive-mode`）、中核判定・保護（P0.0: Casual 非縮約形許容・`dr2-1-a` `selectionHelp` 解消・Copy Mismatch 保存時基準・空 STT 保護、D0.0: 3 段階判定・Incomplete 末尾 `…` 重複抑止・空 STT 保護）、レイアウト（600px / 1440px、Light / Dark、横はみ出し 0、`… Not yet` 右寄せ、STT折り返しの全幅・操作との重なり防止・ページ別の符号付き開始位置と継続行位置、`.result-notice` 18.2px、Autostop Tooltip `2s of silence.`）。P0.0は固有のMismatch先頭ブロックを含めて判定し、D0.0は独自基準を使う。375px は対象外。
   - **実行場面**: 普段の通常作業・Push 前確認・GitHub Actions Push 時必須チェック。
 - **`node tests/unit-japanese-stt.cjs`**（`npm run test:unit`／Push 時 CI 必須・ブラウザ不要・1〜2 秒）
   - **対象**: `drill-answer-rules.js`・Practice 9.6（全 40 問 × 3 文体）・Practice 0.0（全問 × 3 文体）
@@ -128,6 +128,7 @@ node tests/relay-zero-gap.cjs
   - **実行場面**: 普段の通常作業・Push 前確認・GitHub Actions Push 時必須チェック。
 - **`npm run test:page -- <page>`**（実機受入前テスト、手動実行・Push CI 対象外）
   - **対象**：共通仕様に対応した学習ページ。確認する HTML ファイル名を指定する。
+  - **STT折り返し位置**：`.result-main-row`との開始位置・継続行の開始位置を符号付きで検査する。P0.0のMismatch先頭ブロックとP8.2のretry-label余白はページ固有条件として扱い、P8.2の数値を他ページへ一律適用しない。
   - **実行例**
     - `npm run test:page -- practice0.0.html`
     - `npm run test:page -- practice9.6.html`

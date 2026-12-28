@@ -1647,8 +1647,9 @@ async function runPageCheck(browser, port, pageFile) {
   }
 
   if (profile.checks.emptySttPreservation && recResult.emptyState) {
-    check((recResult.emptyState.text === recResult.validState.text || (profile.checks.lesson2 && recResult.emptyState.text.includes(recResult.validState.text.trim()))) && recResult.emptyState.hasPlayBtn,
-      `Empty STT must preserve existing answer/play button: ${JSON.stringify(recResult.emptyState)}`);
+    const savedVisibleText = String(recResult.validState.text || '').trim();
+    check((recResult.emptyState.text === savedVisibleText || (profile.checks.lesson2 && recResult.emptyState.text.includes(savedVisibleText))) && recResult.emptyState.hasPlayBtn,
+      `Empty STT must preserve existing answer/play button: ${JSON.stringify({ saved: savedVisibleText, afterEmpty: recResult.emptyState })}`);
     if (recResult.validState.hasTransCtrl) {
       check(recResult.emptyState.transVisible === true, 'Empty STT must preserve translation button visibility');
     }
@@ -1765,8 +1766,8 @@ async function runPageCheck(browser, port, pageFile) {
           translationRightGap,
           line1Left: +line1StartLeft.toFixed(1),
           mainLeft: longMain ? +longMain.getBoundingClientRect().left.toFixed(1) : -1,
-          line1OffsetFromMain: longMain ? +Math.abs(line1StartLeft - longMain.getBoundingClientRect().left).toFixed(1) : -1,
-          otherLeftDiffs: lines.slice(1).map(l => +Math.abs(l.left - line1StartLeft).toFixed(1)),
+          line1OffsetFromMain: longMain ? +(line1StartLeft - longMain.getBoundingClientRect().left).toFixed(1) : -1,
+          otherLeftDiffs: lines.slice(1).map(l => +(l.left - line1StartLeft).toFixed(1)),
           overlapsActions,
           line2UsesUnderFloat: lines.length >= 2 && actsRect && actsRect.width > 0 ? lines[1].right > actsRect.left : null,
           mainFullWidthGap: longWrap && longMain ? +Math.abs(longWrap.getBoundingClientRect().width - longMain.getBoundingClientRect().width).toFixed(1) : -1
@@ -1839,9 +1840,16 @@ async function runPageCheck(browser, port, pageFile) {
         check(meas.wrappedInfo.lineCount >= 2, `${scheme}/${width}px expected long STT to wrap >= 2 lines: ${JSON.stringify(meas.wrappedInfo)}`);
         check(!meas.wrappedInfo.overlapsActions, `${scheme}/${width}px wrapped STT overlapped .stt-result-actions`);
         check(meas.wrappedInfo.mainFullWidthGap <= 2, `${scheme}/${width}px wrapped .result-main-row width gap=${meas.wrappedInfo.mainFullWidthGap}px`);
-        check(meas.wrappedInfo.line1OffsetFromMain <= 2.5, `${scheme}/${width}px line 1 offset from mainRow.left=${meas.wrappedInfo.line1OffsetFromMain}px (${JSON.stringify(meas.wrappedInfo)})`);
+        // P8.2's retry label has its own 8px inset; P0.0's mismatch lead chunk
+        // creates the same measured start anchor through its page-specific markup.
+        // These are explicit page expectations, not a blanket P8.2 baseline.
+        const expectedLeadOffset = ['practice0.0.html', 'practice8.2.html'].includes(pageFile) ? 8 : 0;
+        const expectedContinuationOffset = ['practice0.0.html', 'practice8.2.html'].includes(pageFile) ? -8 : 0;
+        check(Math.abs(meas.wrappedInfo.line1OffsetFromMain - expectedLeadOffset) <= 2.5,
+          `${scheme}/${width}px signed line 1 offset from mainRow.left=${meas.wrappedInfo.line1OffsetFromMain}px expected=${expectedLeadOffset}px (${JSON.stringify(meas.wrappedInfo)})`);
         for (const [li, diff] of meas.wrappedInfo.otherLeftDiffs.entries()) {
-          check(diff <= 2.5, `${scheme}/${width}px wrapped line[${li + 2}] left edge diff=${diff}px (${JSON.stringify(meas.wrappedInfo)})`);
+          check(Math.abs(diff - expectedContinuationOffset) <= 2.5,
+            `${scheme}/${width}px signed wrapped line[${li + 2}] offset=${diff}px expected=${expectedContinuationOffset}px (${JSON.stringify(meas.wrappedInfo)})`);
         }
         if (meas.wrappedInfo.line2UsesUnderFloat !== null) {
           check(meas.wrappedInfo.line2UsesUnderFloat === true, `${scheme}/${width}px line 2 must flow under .stt-result-actions (${JSON.stringify(meas.wrappedInfo)})`);

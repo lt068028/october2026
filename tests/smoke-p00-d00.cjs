@@ -199,7 +199,10 @@ async function setViewportAndSettle(page, width) {
   });
 }
 
-function assertWrappingGeometry(geom, label, expectedLeadOffset = 0) {
+function assertWrappingGeometry(geom, label, {
+  leadOffset = 0,
+  continuationOffset = 0
+} = {}) {
   assert(geom.docOverflow <= 0, `${label}: horizontal overflow ${geom.docOverflow}`);
   assert(geom.lineRects.length >= 2, `${label}: expected wrapped STT lines >= 2, got ${geom.lineRects.length}`);
 
@@ -228,18 +231,18 @@ function assertWrappingGeometry(geom, label, expectedLeadOffset = 0) {
     }
   }
 
-  // Wrapped .result-main-row expands to full .recording-result width, and line 2+ left edge aligns to line 1 start (including leading status icon)
+  // Wrapped .result-main-row expands to full .recording-result width. The lead marker and
+  // continuation lines have separate page-specific anchors; do not infer one from the other.
   const mainWidthGap = Math.abs(geom.wrapRect.width - geom.mainRect.width);
   assert(mainWidthGap <= 2, `${label}: wrapped .result-main-row width gap ${mainWidthGap.toFixed(1)}px > 2px`);
   const line1StartLeft = geom.leadIconLeft !== null ? Math.min(lines[0].left, geom.leadIconLeft) : lines[0].left;
-  // P0.0 shares P8.2's approved retry-label spacing of 8px; D0.0 has no offset.
   const actualLeadOffset = line1StartLeft - geom.mainRect.left;
-  assert(Math.abs(actualLeadOffset - expectedLeadOffset) <= 2.5,
-    `${label}: line 1 start offset (${actualLeadOffset.toFixed(1)}px) does not match P8.2 baseline (${expectedLeadOffset}px)`);
+  assert(Math.abs(actualLeadOffset - leadOffset) <= 2.5,
+    `${label}: signed line 1 start offset (${actualLeadOffset.toFixed(1)}px) does not match page expectation (${leadOffset}px)`);
   for (let i = 1; i < lines.length; i++) {
-    const leftDiff = Math.abs(lines[i].left - line1StartLeft);
-    assert(Math.abs(leftDiff - expectedLeadOffset) <= 2.5,
-      `${label}: wrapped line ${i + 1} left edge diff ${leftDiff.toFixed(1)}px does not match baseline (${expectedLeadOffset}px)`);
+    const leftDiff = lines[i].left - line1StartLeft;
+    assert(Math.abs(leftDiff - continuationOffset) <= 2.5,
+      `${label}: signed wrapped line ${i + 1} left edge offset ${leftDiff.toFixed(1)}px does not match page expectation (${continuationOffset}px)`);
   }
 }
 
@@ -504,7 +507,12 @@ async function runP00Smoke(browser, port) {
       '#drill1Container .drill-row',
       '.p81-example-row .p81-model:has(> .translation-control)'
     );
-    assertWrappingGeometry(wrapGeom, `[P0.0] wrapped STT ${width}px`, 8);
+    // P0.0 keeps its mismatch lead chunk as one inline block: the lead starts 8px
+    // after mainRow.left, while following wrapped lines start 8px before that lead.
+    assertWrappingGeometry(wrapGeom, `[P0.0] wrapped STT ${width}px`, {
+      leadOffset: 8,
+      continuationOffset: -8
+    });
     checks++;
   }
 
