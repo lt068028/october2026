@@ -32,6 +32,12 @@ const server = http.createServer((req, res) => {
           const errors = [];
           page.on('pageerror', error => errors.push(error.message));
           await page.goto(`http://127.0.0.1:${server.address().port}/practice${pageName}.html`, { waitUntil: 'networkidle' });
+          if (expectedGroups > 0) {
+            await page.waitForSelector('.yn-segmented-control');
+          } else {
+            await page.waitForSelector('#drill1Container .recording-table, #drill1Container .drill-row');
+          }
+          await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
           const result = await page.evaluate(() => {
             const groups = [...document.querySelectorAll('.yn-segmented-control')];
             const rect = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };

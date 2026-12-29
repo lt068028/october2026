@@ -57,7 +57,13 @@ const THEME_COLORS = {
 };
 
 async function settle(p) {
-  await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await p.evaluate(async () => {
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (document.getAnimations) {
+      await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})));
+    }
+    await new Promise(r => requestAnimationFrame(r));
+  });
 }
 
 async function open(b, dir, name) {
@@ -111,6 +117,10 @@ async function inspect(p) {
             pressed: btn.getAttribute('aria-pressed'),
             iconCount: btn.querySelectorAll('.yn-answer-icon').length,
             bg: bs.backgroundColor,
+            borderTopWidth: bs.borderTopWidth,
+            borderRightWidth: bs.borderRightWidth,
+            borderBottomWidth: bs.borderBottomWidth,
+            borderLeftWidth: bs.borderLeftWidth,
             borderLeftColor: bs.borderLeftColor,
             iconColor: icon ? getComputedStyle(icon).color : null
           };
@@ -147,7 +157,9 @@ async function audit(p, old, key, name, theme) {
       const palette = THEME_COLORS[theme];
       if (palette && group.yes && group.no) {
         check(group.bg === palette.groupBg && group.borderColor === palette.groupBorder, `${key} group ${gi} frame colors (${theme})`, { bg: group.bg, borderColor: group.borderColor });
-        check(group.no.borderLeftColor === palette.divider, `${key} group ${gi} divider color (${theme})`, { divider: group.no.borderLeftColor });
+        check(group.no.borderLeftWidth === '1px' && group.no.borderLeftColor === palette.divider, `${key} group ${gi} center divider color (${theme})`, { width: group.no.borderLeftWidth, divider: group.no.borderLeftColor });
+        check(group.yes.borderTopWidth === '0px' && group.yes.borderRightWidth === '0px' && group.yes.borderBottomWidth === '0px' && group.yes.borderLeftWidth === '0px', `${key} group ${gi} Yes inner borders remain 0px`, group.yes);
+        check(group.no.borderTopWidth === '0px' && group.no.borderRightWidth === '0px' && group.no.borderBottomWidth === '0px', `${key} group ${gi} No non-divider inner borders remain 0px`, group.no);
         if (group.yes.pressed === 'true') {
           check(group.yes.bg === palette.selectedYesBg && group.yes.iconColor === palette.selectedYesIcon, `${key} group ${gi} selected Yes colors (${theme})`, group.yes);
         } else {
@@ -230,12 +242,19 @@ async function audit(p, old, key, name, theme) {
           for (const value of ['yes', 'no']) {
             for (const page of q) {
               const buttons = page.locator(`.answer-choice[data-answer="${value}"]`);
-              if (await buttons.count()) await buttons.first().click();
+              if (await buttons.count()) {
+                await buttons.first().click();
+                await page.mouse.move(0, 0);
+                await page.evaluate(() => document.activeElement?.blur?.());
+              }
             }
             await audit(p, old, key + '/select-' + value, name, theme);
           }
           for (let i = 0; i < await p.locator('.p21-set-switcher button').count(); i++) {
-            for (const page of q) await p.locator('.p21-set-switcher button').nth(i).click();
+            for (const page of q) {
+              await page.locator('.p21-set-switcher button').nth(i).click();
+              await page.mouse.move(0, 0);
+            }
             await audit(p, old, key + '/set-' + i, name, theme);
           }
         }
