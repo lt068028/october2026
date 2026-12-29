@@ -113,7 +113,7 @@ node tests/relay-zero-gap.cjs
 - **マニフェスト登録状況（全 102 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 30 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 31 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -331,6 +331,10 @@ node tests/relay-zero-gap.cjs
   - **対象**: 練習7（7.1, 7.2, 7.3）
   - **検証内容**: 先頭区分、キュー、矢印、音声、本文の列順序、区分の重複禁止、横はみ出し防止。
   - **実行場面**: 練習7のExample構造変更時。`EXAMPLE_ORDER_SMOKE=1 node tests/example-order.cjs` でスモーク実行可能。
+- **`node tests/p73-past-badge.cjs`**
+  - **対象**: Practice 7.3（`practice7.3.html`）
+  - **検証内容**: 600px／1440px × Light／OS Dark（`prefers-color-scheme: dark`）／アプリ Dark（`body.dark-mode`）で、`Past` バッジ（`.tense-badge.tense-badge--past.p73-tense`）の `display: inline-flex`、14×14px SVG、`2px solid` 枠線と §15 計算色、および対象外ラベル（`◀️Past Ongoing` / `⏳Past State`）の保持を確認。
+  - **実行場面**: P7.3 の時制バッジや `.p73-tense` / `.tense-badge--past` CSS・テーマ処理を変更したとき。
 
 ---
 

@@ -153,6 +153,7 @@
     "tests/practice53-stage3.cjs",
     "tests/practice84-stage1.cjs",
     "tests/practice84-stage3.cjs",
-    "tests/practice84-informal.cjs"
+    "tests/practice84-informal.cjs",
+    "tests/p73-past-badge.cjs"
   ]
 }

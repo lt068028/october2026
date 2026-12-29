@@ -631,7 +631,7 @@ body.practice73-page table.recording-table:not([data-content-layout="stacked"]) 
     line-height: 1.8;
 }
 
-#drill1Container .p73-tense {
+#drill1Container .p73-tense:not(.tense-badge) {
     display: inline-block;
     padding: 4px 8px;
     margin: 0 6px;
