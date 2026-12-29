@@ -545,8 +545,8 @@
 
     const COPY85_HEADERS = [
         'Practice 8.5 — Drill 1: Irregular Verbs — Polite to Informal',
-        'Practice 8.5 — Drill 2: ru-Verbs — Polite to Informal',
-        'Practice 8.5 — Drill 3: u-Verbs — Polite to Informal'
+        'Practice 8.5 — Drill 2: Ichidan-Verbs — Polite to Informal',
+        'Practice 8.5 — Drill 3: Godan-Verbs — Polite to Informal'
     ];
 
     function getCopy85Date() {

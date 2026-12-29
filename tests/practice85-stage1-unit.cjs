@@ -102,7 +102,7 @@ p85.saved.set('p85-d2-1', { raw: '見る', state: 'incomplete' });
 const copyText = p85.buildCumulativeCopyText85(1, '2026-12-29');
 assert.equal(
   copyText,
-  'Practice 8.5 — Drill 1: Irregular Verbs — Polite to Informal — 2026-12-29\n1. ✅ べんきょうする／べんきょうしない\n\nPractice 8.5 — Drill 2: ru-Verbs — Polite to Informal — 2026-12-29\n1. 👣 見る',
+  'Practice 8.5 — Drill 1: Irregular Verbs — Polite to Informal — 2026-12-29\n1. ✅ べんきょうする／べんきょうしない\n\nPractice 8.5 — Drill 2: Ichidan-Verbs — Polite to Informal — 2026-12-29\n1. 👣 見る',
   'Cumulative copy outputs P8.5 Polite to Informal headers and pair rows without Q/A labels'
 );
 checks++;
