@@ -65,13 +65,16 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('.yn-segmented-control').count(), 0, 'No Y/N controls in P8.5');
       assert.equal(await page.locator('.translation-control').count(), 0, 'No translation controls in Stage 1');
 
-      // Representative Ex and Dr rows
+      // Full Stage 1 Ex and Dr rows (10 Ex + 48 Dr = 58 items)
+      assert.match(await page.locator('#drill2 .info-panel-title').innerText(), /Ichidan-Verbs/);
+      assert.match(await page.locator('#drill3 .info-panel-title').innerText(), /Godan-Verbs/);
       assert.equal(await page.locator('#p85Example .p81-example-row').count(), 1, 'Ex1 has 1 pair row');
       assert.equal(await page.locator('#p85Example2 .p81-example-row').count(), 1, 'Ex2 has 1 pair row');
-      assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 has 1 pair row');
-      assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 1, 'Dr1 has 1 representative row');
-      assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 1, 'Dr2 has 1 representative row');
-      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 1, 'Dr3 has 1 representative row');
+      assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 top has 1 pair row (う group)');
+      assert.equal(await page.locator('#drill3 .p81-example-row').count(), 7, 'Drill 3 container has 7 additional Godan group Examples');
+      assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 6, 'Dr1 has 6 rows');
+      assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 6, 'Dr2 has 6 rows');
+      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 36, 'Dr3 has 36 rows');
       assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each drill has a Copy button');
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
@@ -90,7 +93,7 @@ const server = http.createServer((request, response) => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  process.stdout.write('PASS: P8.5 Stage 1 representative Ex/Dr browser structure, script toggle, and 600/1000/1440px layout.\n');
+  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 48 Dr) browser structure, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

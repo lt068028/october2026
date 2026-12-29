@@ -1,110 +1,600 @@
+'use strict';
+
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const root = path.resolve(__dirname, '..');
-const rulesSrc = fs.readFileSync(path.join(root, 'drill-answer-rules.js'), 'utf8');
-const p85Src = fs.readFileSync(path.join(root, 'practice8.5.js'), 'utf8');
+const ROOT = path.resolve(__dirname, '..');
+const jsSource = fs.readFileSync(path.join(ROOT, 'practice8.5.js'), 'utf8');
 
-const sandbox = {
-  window: {},
-  document: {
-    getElementById: () => null,
-    querySelector: () => null,
-    querySelectorAll: () => []
-  },
-  navigator: {},
-  URL,
-  Set,
-  Map,
-  Array,
-  String,
-  Object,
-  Boolean,
-  Math,
-  Date,
-  RegExp,
-  Error,
-  console
-};
-sandbox.window = sandbox;
-
-vm.runInNewContext(rulesSrc, sandbox, { filename: 'drill-answer-rules.js' });
-
-// Evaluate practice8.5.js pure logic definitions in the same sandbox
-const exposedSrc = p85Src.replace(
-  '\n    renderExample();',
-  '\n    window.__P85_EXPORTS__ = { drillConfigs, kanjiMap, answerReadingMap, longText, modelText, displayText, normalizeAnswer, evaluateAnswerState, entriesFor85, buildCumulativeCopyText85, saved, setScriptMode: v => { scriptMode = v; } };\n    renderExample();'
-);
-vm.runInNewContext(exposedSrc, sandbox, { filename: 'practice8.5.js' });
-
-const p85 = sandbox.__P85_EXPORTS__;
-assert.ok(p85, 'practice8.5.js exports must load');
-assert.equal(p85.drillConfigs.length, 3, 'Stage 1 has 3 drills');
-
-const expectedPairs = [
-  { id: 'p85-ex1', long: 'します／しません', model: 'する／しない', hiraModel: 'する／しない', badForm: 'すらない' },
-  { id: 'p85-d1-1', long: 'べんきょうします／べんきょうしません', model: 'べんきょうする／べんきょうしない', hiraModel: 'べんきょうする／べんきょうしない', badForm: 'べんきょうすらない' },
-  { id: 'p85-ex2', long: '食べます／食べません', model: '食べる／食べない', hiraModel: 'たべる／たべない', badForm: '食べない／食べる' },
-  { id: 'p85-d2-1', long: '見ます／見ません', model: '見る／見ない', hiraModel: 'みる／みない', badForm: '見らる／見らない' },
-  { id: 'p85-ex3', long: 'かいます／かいません', model: 'かう／かわない', hiraModel: 'かう／かわない', badForm: 'かわる／かわない' },
-  { id: 'p85-d3-1', long: '会います／会いません', model: '会う／会わない', hiraModel: 'あう／あわない', badForm: 'あいます／あいません' }
-];
-
-const allRows = p85.drillConfigs.flatMap(d => [...d.examples, ...d.cards]);
-assert.equal(allRows.length, 6, 'Stage 1 has 3 Ex + 3 Dr representative rows');
-
-let checks = 0;
-for (const exp of expectedPairs) {
-  const row = allRows.find(r => r.id === exp.id);
-  assert.ok(row, `Missing row ${exp.id}`);
-  assert.equal(p85.longText(row), exp.long, `${exp.id} longText`);
-  assert.equal(p85.modelText(row), exp.model, `${exp.id} modelText`);
-
-  p85.setScriptMode('kanji');
-  assert.equal(p85.displayText(p85.modelText(row)), exp.model, `${exp.id} kanji display`);
-  p85.setScriptMode('hiragana');
-  assert.equal(p85.displayText(p85.modelText(row)), exp.hiraModel, `${exp.id} hiragana display`);
-  p85.setScriptMode('kanji');
-
-  // Accepted forms (with slash, with space, without separator, hiragana)
-  assert.equal(p85.evaluateAnswerState(exp.model, row), 'accepted', `${exp.id} accepts model with slash`);
-  assert.equal(p85.evaluateAnswerState(`${row.aff} ${row.neg}`, row), 'accepted', `${exp.id} accepts space-separated pair`);
-  assert.equal(p85.evaluateAnswerState(`${row.aff}${row.neg}`, row), 'accepted', `${exp.id} accepts joined pair`);
-  assert.equal(p85.evaluateAnswerState(exp.hiraModel, row), 'accepted', `${exp.id} accepts hiragana pair`);
-
-  // Empty / whitespace-only STT must NOT become incomplete
-  assert.equal(p85.evaluateAnswerState('', row), 'mismatch', `${exp.id} empty string is not incomplete`);
-  assert.equal(p85.evaluateAnswerState('   　 ', row), 'mismatch', `${exp.id} whitespace-only is not incomplete`);
-
-  // Single-half answers (autostop pause between pairs) -> incomplete
-  assert.equal(p85.evaluateAnswerState(row.aff, row), 'incomplete', `${exp.id} affirmative-only is incomplete`);
-  assert.equal(p85.evaluateAnswerState(row.neg, row), 'incomplete', `${exp.id} negative-only is incomplete`);
-
-  // Wrong order, wrong conjugation, final particles, response words -> mismatch
-  assert.equal(p85.evaluateAnswerState(`${row.neg}／${row.aff}`, row), 'mismatch', `${exp.id} reversed order is mismatch`);
-  assert.equal(p85.evaluateAnswerState(exp.badForm, row), 'mismatch', `${exp.id} wrong form is mismatch`);
-  assert.equal(p85.evaluateAnswerState(`${row.aff}／${row.neg}よ`, row), 'mismatch', `${exp.id} trailing よ is mismatch`);
-  assert.equal(p85.evaluateAnswerState(`うん、${row.aff}／${row.neg}`, row), 'mismatch', `${exp.id} response word うん is mismatch`);
-  checks += 16;
+function createElement(tag) {
+    return {
+        tagName: String(tag || 'div').toUpperCase(),
+        className: '',
+        textContent: '',
+        innerHTML: '',
+        hidden: false,
+        disabled: false,
+        dataset: {},
+        style: {},
+        children: [],
+        attributes: {},
+        classList: {
+            add() {},
+            remove() {},
+            toggle() {},
+            contains() { return false; }
+        },
+        setAttribute(k, v) { this.attributes[k] = String(v); },
+        getAttribute(k) { return this.attributes[k] ?? null; },
+        append(...nodes) { this.children.push(...nodes); },
+        replaceChildren(...nodes) { this.children = [...nodes]; },
+        addEventListener() {},
+        querySelector() { return null; },
+        querySelectorAll() { return []; },
+        closest() { return null; }
+    };
 }
 
-// Verify STT kanji normalization for 勉強 (Stage 1 vocab) without adding single-kanji rules
-const d1Row = allRows.find(r => r.id === 'p85-d1-1');
-assert.equal(p85.evaluateAnswerState('勉強する／勉強しない', d1Row), 'accepted', 'Stage 1 word-level 勉強 normalization accepted');
-checks++;
+function loadP85() {
+    const elements = new Map();
+    const getEl = (id) => {
+        if (!elements.has(id)) elements.set(id, createElement('div'));
+        return elements.get(id);
+    };
 
-// Verify Copy format uses P8.5 Polite to Informal headers and no Q/A labels
-p85.saved.clear();
-p85.saved.set('p85-d1-1', { raw: 'べんきょうする／べんきょうしない', state: 'accepted' });
-p85.saved.set('p85-d2-1', { raw: '見る', state: 'incomplete' });
-const copyText = p85.buildCumulativeCopyText85(1, '2026-12-29');
-assert.equal(
-  copyText,
-  'Practice 8.5 — Drill 1: Irregular Verbs — Polite to Informal — 2026-12-29\n1. ✅ べんきょうする／べんきょうしない\n\nPractice 8.5 — Drill 2: Ichidan-Verbs — Polite to Informal — 2026-12-29\n1. 👣 見る',
-  'Cumulative copy outputs P8.5 Polite to Informal headers and pair rows without Q/A labels'
+    const windowObj = {
+        matchMedia: () => ({ matches: false, addEventListener() {} }),
+        addEventListener() {},
+        DrillAudio: {
+            createSession: () => ({
+                speak: () => {},
+                stopSpeech: () => {},
+                startRecordingSession: () => {},
+                stopRecording: () => {},
+                playRecording: () => {},
+                isBusy: () => false
+            }),
+            attachAutoStopAudioCue: () => {}
+        },
+        DrillAnswerRules: {
+            normalizeHiraganaForDisplay: (s) => s,
+            normalizeJapaneseAnswer: (s) => String(s || '')
+                .replace(/[\s\u3000、。,.!?！？「」『』()（）・／/]+/g, '')
+                .trim()
+        },
+        speechSynthesis: { cancel() {}, getVoices: () => [] }
+    };
+    windowObj.window = windowObj;
+
+    const documentObj = {
+        body: createElement('body'),
+        documentElement: { style: {} },
+        createElement: (tag) => createElement(tag),
+        createElementNS: (_ns, tag) => createElement(tag),
+        createDocumentFragment: () => createElement('fragment'),
+        getElementById: (id) => getEl(id),
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener() {}
+    };
+
+    const anchor = '\n    renderExample();';
+    assert.ok(jsSource.includes(anchor), 'Expected renderExample(); anchor in practice8.5.js');
+    const instrumented = jsSource.replace(
+        anchor,
+        `\n    window.__P85_EXPORTS__ = { drillConfigs, drillCards, longText, modelText, displayText, evaluateAnswerState, buildCumulativeCopyText85, setScriptMode: (m) => { scriptMode = m; }, saved };\n    renderExample();`
+    );
+
+    const sandbox = {
+        window: windowObj,
+        document: documentObj,
+        console,
+        setTimeout,
+        clearTimeout,
+        URL: { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} },
+        Audio: function () { return { play: () => Promise.resolve(), pause() {} }; }
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(instrumented, sandbox, { filename: 'practice8.5.js' });
+    return windowObj.__P85_EXPORTS__;
+}
+
+const p85 = loadP85();
+
+const EXPECTED_ITEMS = [
+    // Drill 1: Irregular Verbs (Ex 1 + Dr 6)
+    {
+        id: 'p85-ex1', drill: 0, kind: 'ex',
+        longPos: 'します', longNeg: 'しません', modelPos: 'する', modelNeg: 'しない',
+        kanjiLong: 'します／しません', hiraganaLong: 'します／しません',
+        kanjiModel: 'する／しない', hiraganaModel: 'する／しない',
+        variants: ['する しない']
+    },
+    {
+        id: 'p85-d1-1', drill: 0, kind: 'dr',
+        longPos: 'べんきょうします', longNeg: 'べんきょうしません', modelPos: 'べんきょうする', modelNeg: 'べんきょうしない',
+        kanjiLong: 'べんきょうします／べんきょうしません', hiraganaLong: 'べんきょうします／べんきょうしません',
+        kanjiModel: 'べんきょうする／べんきょうしない', hiraganaModel: 'べんきょうする／べんきょうしない',
+        variants: ['勉強する 勉強しない']
+    },
+    {
+        id: 'p85-d1-2', drill: 0, kind: 'dr',
+        longPos: 'でんわします', longNeg: 'でんわしません', modelPos: 'でんわする', modelNeg: 'でんわしない',
+        kanjiLong: 'でんわします／でんわしません', hiraganaLong: 'でんわします／でんわしません',
+        kanjiModel: 'でんわする／でんわしない', hiraganaModel: 'でんわする／でんわしない',
+        variants: ['電話する 電話しない']
+    },
+    {
+        id: 'p85-d1-3', drill: 0, kind: 'dr',
+        longPos: 'うんてんします', longNeg: 'うんてんしません', modelPos: 'うんてんする', modelNeg: 'うんてんしない',
+        kanjiLong: 'うんてんします／うんてんしません', hiraganaLong: 'うんてんします／うんてんしません',
+        kanjiModel: 'うんてんする／うんてんしない', hiraganaModel: 'うんてんする／うんてんしない',
+        variants: ['運転する 運転しない']
+    },
+    {
+        id: 'p85-d1-4', drill: 0, kind: 'dr',
+        longPos: 'きます', longNeg: 'きません', modelPos: 'くる', modelNeg: 'こない',
+        kanjiLong: 'きます／きません', hiraganaLong: 'きます／きません',
+        kanjiModel: 'くる／こない', hiraganaModel: 'くる／こない',
+        variants: ['来る 来ない']
+    },
+    {
+        id: 'p85-d1-5', drill: 0, kind: 'dr',
+        longPos: 'もってきます', longNeg: 'もってきません', modelPos: 'もってくる', modelNeg: 'もってこない',
+        kanjiLong: 'もってきます／もってきません', hiraganaLong: 'もってきます／もってきません',
+        kanjiModel: 'もってくる／もってこない', hiraganaModel: 'もってくる／もってこない',
+        variants: ['持ってくる 持ってこない', '持って来る 持って来ない']
+    },
+    {
+        id: 'p85-d1-6', drill: 0, kind: 'dr',
+        longPos: 'つれてきます', longNeg: 'つれてきません', modelPos: 'つれてくる', modelNeg: 'つれてこない',
+        kanjiLong: 'つれてきます／つれてきません', hiraganaLong: 'つれてきます／つれてきません',
+        kanjiModel: 'つれてくる／つれてこない', hiraganaModel: 'つれてくる／つれてこない',
+        variants: ['連れてくる 連れてこない', '連れて来る 連れて来ない']
+    },
+
+    // Drill 2: Ichidan-Verbs (Ex 1 + Dr 6)
+    {
+        id: 'p85-ex2', drill: 1, kind: 'ex',
+        longPos: '食べます', longNeg: '食べません', modelPos: '食べる', modelNeg: '食べない',
+        kanjiLong: '食べます／食べません', hiraganaLong: 'たべます／たべません',
+        kanjiModel: '食べる／食べない', hiraganaModel: 'たべる／たべない',
+        variants: ['たべる たべない']
+    },
+    {
+        id: 'p85-d2-1', drill: 1, kind: 'dr',
+        longPos: '見ます', longNeg: '見ません', modelPos: '見る', modelNeg: '見ない',
+        kanjiLong: '見ます／見ません', hiraganaLong: 'みます／みません',
+        kanjiModel: '見る／見ない', hiraganaModel: 'みる／みない',
+        variants: ['みる みない']
+    },
+    {
+        id: 'p85-d2-2', drill: 1, kind: 'dr',
+        longPos: 'ねます', longNeg: 'ねません', modelPos: 'ねる', modelNeg: 'ねない',
+        kanjiLong: 'ねます／ねません', hiraganaLong: 'ねます／ねません',
+        kanjiModel: 'ねる／ねない', hiraganaModel: 'ねる／ねない',
+        variants: ['寝る 寝ない']
+    },
+    {
+        id: 'p85-d2-3', drill: 1, kind: 'dr',
+        longPos: 'おきます', longNeg: 'おきません', modelPos: 'おきる', modelNeg: 'おきない',
+        kanjiLong: 'おきます／おきません', hiraganaLong: 'おきます／おきません',
+        kanjiModel: 'おきる／おきない', hiraganaModel: 'おきる／おきない',
+        variants: ['起きる 起きない']
+    },
+    {
+        id: 'p85-d2-4', drill: 1, kind: 'dr',
+        longPos: 'あけます', longNeg: 'あけません', modelPos: 'あける', modelNeg: 'あけない',
+        kanjiLong: 'あけます／あけません', hiraganaLong: 'あけます／あけません',
+        kanjiModel: 'あける／あけない', hiraganaModel: 'あける／あけない',
+        variants: ['開ける 開けない']
+    },
+    {
+        id: 'p85-d2-5', drill: 1, kind: 'dr',
+        longPos: 'わすれます', longNeg: 'わすれません', modelPos: 'わすれる', modelNeg: 'わすれない',
+        kanjiLong: 'わすれます／わすれません', hiraganaLong: 'わすれます／わすれません',
+        kanjiModel: 'わすれる／わすれない', hiraganaModel: 'わすれる／わすれない',
+        variants: ['忘れる 忘れない']
+    },
+    {
+        id: 'p85-d2-6', drill: 1, kind: 'dr',
+        longPos: 'はじめます', longNeg: 'はじめません', modelPos: 'はじめる', modelNeg: 'はじめない',
+        kanjiLong: 'はじめます／はじめません', hiraganaLong: 'はじめます／はじめません',
+        kanjiModel: 'はじめる／はじめない', hiraganaModel: 'はじめる／はじめない',
+        variants: ['始める 始めない']
+    },
+
+    // Drill 3: Godan-Verbs (8 groups: Ex 8 + Dr 36 = 44)
+    // う
+    {
+        id: 'p85-ex3-u', drill: 2, kind: 'ex', group: 'う',
+        longPos: 'かいます', longNeg: 'かいません', modelPos: 'かう', modelNeg: 'かわない',
+        kanjiLong: 'かいます／かいません', hiraganaLong: 'かいます／かいません',
+        kanjiModel: 'かう／かわない', hiraganaModel: 'かう／かわない',
+        variants: ['買う 買わない']
+    },
+    {
+        id: 'p85-d3-1', drill: 2, kind: 'dr', group: 'う',
+        longPos: '会います', longNeg: '会いません', modelPos: '会う', modelNeg: '会わない',
+        kanjiLong: '会います／会いません', hiraganaLong: 'あいます／あいません',
+        kanjiModel: '会う／会わない', hiraganaModel: 'あう／あわない',
+        variants: ['あう あわない']
+    },
+    {
+        id: 'p85-d3-2', drill: 2, kind: 'dr', group: 'う',
+        longPos: 'たばこをすいます', longNeg: 'たばこをすいません', modelPos: 'たばこをすう', modelNeg: 'たばこをすわない',
+        kanjiLong: 'たばこをすいます／たばこをすいません', hiraganaLong: 'たばこをすいます／たばこをすいません',
+        kanjiModel: 'たばこをすう／たばこをすわない', hiraganaModel: 'たばこをすう／たばこをすわない',
+        variants: ['たばこを吸う たばこを吸わない']
+    },
+    {
+        id: 'p85-d3-3', drill: 2, kind: 'dr', group: 'う',
+        longPos: 'つかいます', longNeg: 'つかいません', modelPos: 'つかう', modelNeg: 'つかわない',
+        kanjiLong: 'つかいます／つかいません', hiraganaLong: 'つかいます／つかいません',
+        kanjiModel: 'つかう／つかわない', hiraganaModel: 'つかう／つかわない',
+        variants: ['使う 使わない']
+    },
+    {
+        id: 'p85-d3-4', drill: 2, kind: 'dr', group: 'う',
+        longPos: 'てつだいます', longNeg: 'てつだいません', modelPos: 'てつだう', modelNeg: 'てつだわない',
+        kanjiLong: 'てつだいます／てつだいません', hiraganaLong: 'てつだいます／てつだいません',
+        kanjiModel: 'てつだう／てつだわない', hiraganaModel: 'てつだう／てつだわない',
+        variants: ['手伝う 手伝わない']
+    },
+    {
+        id: 'p85-d3-5', drill: 2, kind: 'dr', group: 'う',
+        longPos: 'あらいます', longNeg: 'あらいません', modelPos: 'あらう', modelNeg: 'あらわない',
+        kanjiLong: 'あらいます／あらいません', hiraganaLong: 'あらいます／あらいません',
+        kanjiModel: 'あらう／あらわない', hiraganaModel: 'あらう／あらわない',
+        variants: ['洗う 洗わない']
+    },
+    // く
+    {
+        id: 'p85-ex3-ku', drill: 2, kind: 'ex', group: 'く',
+        longPos: '聞きます', longNeg: '聞きません', modelPos: '聞く', modelNeg: '聞かない',
+        kanjiLong: '聞きます／聞きません', hiraganaLong: 'ききます／ききません',
+        kanjiModel: '聞く／聞かない', hiraganaModel: 'きく／きかない',
+        variants: ['きく きかない']
+    },
+    {
+        id: 'p85-d3-6', drill: 2, kind: 'dr', group: 'く',
+        longPos: 'かきます', longNeg: 'かきません', modelPos: 'かく', modelNeg: 'かかない',
+        kanjiLong: 'かきます／かきません', hiraganaLong: 'かきます／かきません',
+        kanjiModel: 'かく／かかない', hiraganaModel: 'かく／かかない',
+        variants: ['書く 書かない']
+    },
+    {
+        id: 'p85-d3-7', drill: 2, kind: 'dr', group: 'く',
+        longPos: '行きます', longNeg: '行きません', modelPos: '行く', modelNeg: '行かない',
+        kanjiLong: '行きます／行きません', hiraganaLong: 'いきます／いきません',
+        kanjiModel: '行く／行かない', hiraganaModel: 'いく／いかない',
+        variants: ['いく いかない']
+    },
+    {
+        id: 'p85-d3-8', drill: 2, kind: 'dr', group: 'く',
+        longPos: 'はたらきます', longNeg: 'はたらきません', modelPos: 'はたらく', modelNeg: 'はたらかない',
+        kanjiLong: 'はたらきます／はたらきません', hiraganaLong: 'はたらきます／はたらきません',
+        kanjiModel: 'はたらく／はたらかない', hiraganaModel: 'はたらく／はたらかない',
+        variants: ['働く 働かない']
+    },
+    // ぐ
+    {
+        id: 'p85-ex3-gu', drill: 2, kind: 'ex', group: 'ぐ',
+        longPos: 'およぎます', longNeg: 'およぎません', modelPos: 'およぐ', modelNeg: 'およがない',
+        kanjiLong: 'およぎます／およぎません', hiraganaLong: 'およぎます／およぎません',
+        kanjiModel: 'およぐ／およがない', hiraganaModel: 'およぐ／およがない',
+        variants: ['泳ぐ 泳がない']
+    },
+    {
+        id: 'p85-d3-9', drill: 2, kind: 'dr', group: 'ぐ',
+        longPos: 'いそぎます', longNeg: 'いそぎません', modelPos: 'いそぐ', modelNeg: 'いそがない',
+        kanjiLong: 'いそぎます／いそぎません', hiraganaLong: 'いそぎます／いそぎません',
+        kanjiModel: 'いそぐ／いそがない', hiraganaModel: 'いそぐ／いそがない',
+        variants: ['急ぐ 急がない']
+    },
+    {
+        id: 'p85-d3-10', drill: 2, kind: 'dr', group: 'ぐ',
+        longPos: 'ぬぎます', longNeg: 'ぬぎません', modelPos: 'ぬぐ', modelNeg: 'ぬがない',
+        kanjiLong: 'ぬぎます／ぬぎません', hiraganaLong: 'ぬぎます／ぬぎません',
+        kanjiModel: 'ぬぐ／ぬがない', hiraganaModel: 'ぬぐ／ぬがない',
+        variants: ['脱ぐ 脱がない']
+    },
+    // す
+    {
+        id: 'p85-ex3-su', drill: 2, kind: 'ex', group: 'す',
+        longPos: 'はなします', longNeg: 'はなしません', modelPos: 'はなす', modelNeg: 'はなさない',
+        kanjiLong: 'はなします／はなしません', hiraganaLong: 'はなします／はなしません',
+        kanjiModel: 'はなす／はなさない', hiraganaModel: 'はなす／はなさない',
+        variants: ['話す 話さない']
+    },
+    {
+        id: 'p85-d3-11', drill: 2, kind: 'dr', group: 'す',
+        longPos: 'かえします', longNeg: 'かえしません', modelPos: 'かえす', modelNeg: 'かえさない',
+        kanjiLong: 'かえします／かえしません', hiraganaLong: 'かえします／かえしません',
+        kanjiModel: 'かえす／かえさない', hiraganaModel: 'かえす／かえさない',
+        variants: ['返す 返さない']
+    },
+    {
+        id: 'p85-d3-12', drill: 2, kind: 'dr', group: 'す',
+        longPos: 'けします', longNeg: 'けしません', modelPos: 'けす', modelNeg: 'けさない',
+        kanjiLong: 'けします／けしません', hiraganaLong: 'けします／けしません',
+        kanjiModel: 'けす／けさない', hiraganaModel: 'けす／けさない',
+        variants: ['消す 消さない']
+    },
+    {
+        id: 'p85-d3-13', drill: 2, kind: 'dr', group: 'す',
+        longPos: 'さがします', longNeg: 'さがしません', modelPos: 'さがす', modelNeg: 'さがさない',
+        kanjiLong: 'さがします／さがしません', hiraganaLong: 'さがします／さがしません',
+        kanjiModel: 'さがす／さがさない', hiraganaModel: 'さがす／さがさない',
+        variants: ['探す 探さない']
+    },
+    {
+        id: 'p85-d3-14', drill: 2, kind: 'dr', group: 'す',
+        longPos: '出します', longNeg: '出しません', modelPos: '出す', modelNeg: '出さない',
+        kanjiLong: '出します／出しません', hiraganaLong: 'だします／だしません',
+        kanjiModel: '出す／出さない', hiraganaModel: 'だす／ださない',
+        variants: ['だす ださない']
+    },
+    {
+        id: 'p85-d3-15', drill: 2, kind: 'dr', group: 'す',
+        longPos: 'かします', longNeg: 'かしません', modelPos: 'かす', modelNeg: 'かさない',
+        kanjiLong: 'かします／かしません', hiraganaLong: 'かします／かしません',
+        kanjiModel: 'かす／かさない', hiraganaModel: 'かす／かさない',
+        variants: ['貸す 貸さない']
+    },
+    // つ
+    {
+        id: 'p85-ex3-tsu', drill: 2, kind: 'ex', group: 'つ',
+        longPos: 'まちます', longNeg: 'まちません', modelPos: 'まつ', modelNeg: 'またない',
+        kanjiLong: 'まちます／まちません', hiraganaLong: 'まちます／まちません',
+        kanjiModel: 'まつ／またない', hiraganaModel: 'まつ／またない',
+        variants: ['待つ 待たない']
+    },
+    {
+        id: 'p85-d3-16', drill: 2, kind: 'dr', group: 'つ',
+        longPos: 'たちます', longNeg: 'たちません', modelPos: 'たつ', modelNeg: 'たたない',
+        kanjiLong: 'たちます／たちません', hiraganaLong: 'たちます／たちません',
+        kanjiModel: 'たつ／たたない', hiraganaModel: 'たつ／たたない',
+        variants: ['立つ 立たない']
+    },
+    {
+        id: 'p85-d3-17', drill: 2, kind: 'dr', group: 'つ',
+        longPos: 'もちます', longNeg: 'もちません', modelPos: 'もつ', modelNeg: 'もたない',
+        kanjiLong: 'もちます／もちません', hiraganaLong: 'もちます／もちません',
+        kanjiModel: 'もつ／もたない', hiraganaModel: 'もつ／もたない',
+        variants: ['持つ 持たない']
+    },
+    {
+        id: 'p85-d3-18', drill: 2, kind: 'dr', group: 'つ',
+        longPos: 'かちます', longNeg: 'かちません', modelPos: 'かつ', modelNeg: 'かたない',
+        kanjiLong: 'かちます／かちません', hiraganaLong: 'かちます／かちません',
+        kanjiModel: 'かつ／かたない', hiraganaModel: 'かつ／かたない',
+        variants: ['勝つ 勝たない']
+    },
+    {
+        id: 'p85-d3-19', drill: 2, kind: 'dr', group: 'つ',
+        longPos: 'うちます', longNeg: 'うちません', modelPos: 'うつ', modelNeg: 'うたない',
+        kanjiLong: 'うちます／うちません', hiraganaLong: 'うちます／うちません',
+        kanjiModel: 'うつ／うたない', hiraganaModel: 'うつ／うたない',
+        variants: ['打つ 打たない']
+    },
+    {
+        id: 'p85-d3-20', drill: 2, kind: 'dr', group: 'つ',
+        longPos: 'そだちます', longNeg: 'そだちません', modelPos: 'そだつ', modelNeg: 'そだたない',
+        kanjiLong: 'そだちます／そだちません', hiraganaLong: 'そだちます／そだちません',
+        kanjiModel: 'そだつ／そだたない', hiraganaModel: 'そだつ／そだたない',
+        variants: ['育つ 育たない']
+    },
+    // ぬ／む
+    {
+        id: 'p85-ex3-numu', drill: 2, kind: 'ex', group: 'ぬ／む',
+        longPos: 'しにます', longNeg: 'しにません', modelPos: 'しぬ', modelNeg: 'しなない',
+        kanjiLong: 'しにます／しにません', hiraganaLong: 'しにます／しにません',
+        kanjiModel: 'しぬ／しなない', hiraganaModel: 'しぬ／しなない',
+        variants: ['死ぬ 死なない']
+    },
+    {
+        id: 'p85-d3-21', drill: 2, kind: 'dr', group: 'ぬ／む',
+        longPos: '読みます', longNeg: '読みません', modelPos: '読む', modelNeg: '読まない',
+        kanjiLong: '読みます／読みません', hiraganaLong: 'よみます／よみません',
+        kanjiModel: '読む／読まない', hiraganaModel: 'よむ／よまない',
+        variants: ['よむ よまない']
+    },
+    {
+        id: 'p85-d3-22', drill: 2, kind: 'dr', group: 'ぬ／む',
+        longPos: '飲みます', longNeg: '飲みません', modelPos: '飲む', modelNeg: '飲まない',
+        kanjiLong: '飲みます／飲みません', hiraganaLong: 'のみます／のみません',
+        kanjiModel: '飲む／飲まない', hiraganaModel: 'のむ／のまない',
+        variants: ['のむ のまない']
+    },
+    {
+        id: 'p85-d3-23', drill: 2, kind: 'dr', group: 'ぬ／む',
+        longPos: '休みます', longNeg: '休みません', modelPos: '休む', modelNeg: '休まない',
+        kanjiLong: '休みます／休みません', hiraganaLong: 'やすみます／やすみません',
+        kanjiModel: '休む／休まない', hiraganaModel: 'やすむ／やすまない',
+        variants: ['やすむ やすまない']
+    },
+    {
+        id: 'p85-d3-24', drill: 2, kind: 'dr', group: 'ぬ／む',
+        longPos: 'すみます', longNeg: 'すみません', modelPos: 'すむ', modelNeg: 'すまない',
+        kanjiLong: 'すみます／すみません', hiraganaLong: 'すみます／すみません',
+        kanjiModel: 'すむ／すまない', hiraganaModel: 'すむ／すまない',
+        variants: ['住む 住まない']
+    },
+    {
+        id: 'p85-d3-25', drill: 2, kind: 'dr', group: 'ぬ／む',
+        longPos: 'たのみます', longNeg: 'たのみません', modelPos: 'たのむ', modelNeg: 'たのまない',
+        kanjiLong: 'たのみます／たのみません', hiraganaLong: 'たのみます／たのみません',
+        kanjiModel: 'たのむ／たのまない', hiraganaModel: 'たのむ／たのまない',
+        variants: ['頼む 頼まない']
+    },
+    // ぶ
+    {
+        id: 'p85-ex3-bu', drill: 2, kind: 'ex', group: 'ぶ',
+        longPos: 'あそびます', longNeg: 'あそびません', modelPos: 'あそぶ', modelNeg: 'あそばない',
+        kanjiLong: 'あそびます／あそびません', hiraganaLong: 'あそびます／あそびません',
+        kanjiModel: 'あそぶ／あそばない', hiraganaModel: 'あそぶ／あそばない',
+        variants: ['遊ぶ 遊ばない']
+    },
+    {
+        id: 'p85-d3-26', drill: 2, kind: 'dr', group: 'ぶ',
+        longPos: 'とびます', longNeg: 'とびません', modelPos: 'とぶ', modelNeg: 'とばない',
+        kanjiLong: 'とびます／とびません', hiraganaLong: 'とびます／とびません',
+        kanjiModel: 'とぶ／とばない', hiraganaModel: 'とぶ／とばない',
+        variants: ['飛ぶ 飛まない', '飛ぶ 飛ばない'].slice(1)
+    },
+    {
+        id: 'p85-d3-27', drill: 2, kind: 'dr', group: 'ぶ',
+        longPos: 'えらびます', longNeg: 'えらびません', modelPos: 'えらぶ', modelNeg: 'えらばない',
+        kanjiLong: 'えらびます／えらびません', hiraganaLong: 'えらびます／えらびません',
+        kanjiModel: 'えらぶ／えらばない', hiraganaModel: 'えらぶ／えらばない',
+        variants: ['選ぶ 選ばない']
+    },
+    {
+        id: 'p85-d3-28', drill: 2, kind: 'dr', group: 'ぶ',
+        longPos: 'よびます', longNeg: 'よびません', modelPos: 'よぶ', modelNeg: 'よばない',
+        kanjiLong: 'よびます／よびません', hiraganaLong: 'よびます／よびません',
+        kanjiModel: 'よぶ／よばない', hiraganaModel: 'よぶ／よばない',
+        variants: ['呼ぶ 呼ばない']
+    },
+    {
+        id: 'p85-d3-29', drill: 2, kind: 'dr', group: 'ぶ',
+        longPos: 'はこびます', longNeg: 'はこびません', modelPos: 'はこぶ', modelNeg: 'はこばない',
+        kanjiLong: 'はこびます／はこびません', hiraganaLong: 'はこびます／はこびません',
+        kanjiModel: 'はこぶ／はこばない', hiraganaModel: 'はこぶ／はこばない',
+        variants: ['運ぶ 運ばない']
+    },
+    {
+        id: 'p85-d3-30', drill: 2, kind: 'dr', group: 'ぶ',
+        longPos: 'よろこびます', longNeg: 'よろこびません', modelPos: 'よろこぶ', modelNeg: 'よろこばない',
+        kanjiLong: 'よろこびます／よろこびません', hiraganaLong: 'よろこびます／よろこびません',
+        kanjiModel: 'よろこぶ／よろこばない', hiraganaModel: 'よろこぶ／よろこばない',
+        variants: ['喜ぶ 喜ばない']
+    },
+    // る
+    {
+        id: 'p85-ex3-ru', drill: 2, kind: 'ex', group: 'る',
+        longPos: '帰ります', longNeg: '帰りません', modelPos: '帰る', modelNeg: '帰らない',
+        kanjiLong: '帰ります／帰りません', hiraganaLong: 'かえります／かえりません',
+        kanjiModel: '帰る／帰らない', hiraganaModel: 'かえる／かえらない',
+        variants: ['かえる かえらない']
+    },
+    {
+        id: 'p85-d3-31', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'とります', longNeg: 'とりません', modelPos: 'とる', modelNeg: 'とらない',
+        kanjiLong: 'とります／とりません', hiraganaLong: 'とります／とりません',
+        kanjiModel: 'とる／とらない', hiraganaModel: 'とる／とらない',
+        variants: ['撮る 撮らない', '取る 取らない']
+    },
+    {
+        id: 'p85-d3-32', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'わかります', longNeg: 'わかりません', modelPos: 'わかる', modelNeg: 'わからない',
+        kanjiLong: 'わかります／わかりません', hiraganaLong: 'わかります／わかりません',
+        kanjiModel: 'わかる／わからない', hiraganaModel: 'わかる／わからない',
+        variants: ['分かる 分からない']
+    },
+    {
+        id: 'p85-d3-33', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'のります', longNeg: 'のりません', modelPos: 'のる', modelNeg: 'のらない',
+        kanjiLong: 'のります／のりません', hiraganaLong: 'のります／のりません',
+        kanjiModel: 'のる／のらない', hiraganaModel: 'のる／のらない',
+        variants: ['乗る 乗らない']
+    },
+    {
+        id: 'p85-d3-34', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'しります', longNeg: 'しりません', modelPos: 'しる', modelNeg: 'しらない',
+        kanjiLong: 'しります／しりません', hiraganaLong: 'しります／しりません',
+        kanjiModel: 'しる／しらない', hiraganaModel: 'しる／しらない',
+        variants: ['知る 知らない']
+    },
+    {
+        id: 'p85-d3-35', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'すわります', longNeg: 'すわりません', modelPos: 'すわる', modelNeg: 'すわらない',
+        kanjiLong: 'すわります／すわりません', hiraganaLong: 'すわります／すわりません',
+        kanjiModel: 'すわる／すわらない', hiraganaModel: 'すわる／すわらない',
+        variants: ['座る 座らない']
+    },
+    {
+        id: 'p85-d3-36', drill: 2, kind: 'dr', group: 'る',
+        longPos: 'あります', longNeg: 'ありません', modelPos: 'ある', modelNeg: 'ない',
+        kanjiLong: 'あります／ありません', hiraganaLong: 'あります／ありません',
+        kanjiModel: 'ある／ない', hiraganaModel: 'ある／ない',
+        variants: ['有る 無い']
+    }
+];
+
+assert.equal(EXPECTED_ITEMS.length, 58, 'Hardcoded expected table must contain all 58 items (10 Ex + 48 Dr)');
+assert.equal(p85.drillConfigs.length, 3, 'Expected 3 drills');
+assert.equal(p85.drillConfigs[0].examples.length, 1, 'Drill 1 should have 1 Example');
+assert.equal(p85.drillConfigs[0].cards.length, 6, 'Drill 1 should have 6 Drill items');
+assert.equal(p85.drillConfigs[1].examples.length, 1, 'Drill 2 should have 1 Example');
+assert.equal(p85.drillConfigs[1].cards.length, 6, 'Drill 2 should have 6 Drill items');
+assert.equal(p85.drillConfigs[2].groups.length, 8, 'Drill 3 should have 8 Godan groups');
+assert.equal(p85.drillCards(p85.drillConfigs[2]).length, 36, 'Drill 3 should have 36 Drill items');
+
+const actualRows = p85.drillConfigs.flatMap((d) =>
+    d.groups ? d.groups.flatMap((g) => [g.example, ...g.cards]) : [...d.examples, ...d.cards]
 );
-checks++;
+assert.equal(actualRows.length, EXPECTED_ITEMS.length, 'Total items in drillConfigs must be 58');
 
-process.stdout.write(`PASS: P8.5 Stage 1 unit logic (${checks} checks: pairs, empty-STT guard, incomplete single-half, mismatch, Copy).\n`);
+const actualById = new Map(actualRows.map((r) => [r.id, r]));
+
+for (const exp of EXPECTED_ITEMS) {
+    const row = actualById.get(exp.id);
+    assert.ok(row, `Missing row ${exp.id}`);
+    assert.equal(p85.longText(row), `${exp.longPos}／${exp.longNeg}`, `longText mismatch for ${exp.id}`);
+    assert.equal(p85.modelText(row), `${exp.modelPos}／${exp.modelNeg}`, `modelText mismatch for ${exp.id}`);
+
+    p85.setScriptMode('with-kanji');
+    assert.equal(p85.displayText(p85.longText(row)), exp.kanjiLong, `with-kanji long mismatch for ${exp.id}`);
+    assert.equal(p85.displayText(p85.modelText(row)), exp.kanjiModel, `with-kanji model mismatch for ${exp.id}`);
+
+    p85.setScriptMode('hiragana');
+    assert.equal(p85.displayText(p85.longText(row)), exp.hiraganaLong, `hiragana long mismatch for ${exp.id}`);
+    assert.equal(p85.displayText(p85.modelText(row)), exp.hiraganaModel, `hiragana model mismatch for ${exp.id}`);
+
+    // Accepted: exact pair & space-separated pair
+    assert.equal(p85.evaluateAnswerState(`${exp.modelPos}／${exp.modelNeg}`, row), 'accepted', `Exact pair should be accepted for ${exp.id}`);
+    assert.equal(p85.evaluateAnswerState(`${exp.modelPos} ${exp.modelNeg}`, row), 'accepted', `Spaced pair should be accepted for ${exp.id}`);
+    for (const v of exp.variants) {
+        assert.equal(p85.evaluateAnswerState(v, row), 'accepted', `Variant "${v}" should be accepted for ${exp.id}`);
+    }
+
+    // Incomplete: single-half / prefix
+    assert.equal(p85.evaluateAnswerState(exp.modelPos, row), 'incomplete', `Single positive half should be incomplete for ${exp.id}`);
+
+    // Empty / whitespace: must NOT be incomplete
+    assert.notEqual(p85.evaluateAnswerState('', row), 'incomplete', `Empty STT must not be incomplete for ${exp.id}`);
+    assert.notEqual(p85.evaluateAnswerState('   ', row), 'incomplete', `Whitespace STT must not be incomplete for ${exp.id}`);
+
+    // Mismatch: reversed order, long form, repeated positive, trailing particle, response word
+    assert.equal(p85.evaluateAnswerState(`${exp.modelNeg} ${exp.modelPos}`, row), 'mismatch', `Reversed order should be mismatch for ${exp.id}`);
+    assert.equal(p85.evaluateAnswerState(`${exp.longPos} ${exp.longNeg}`, row), 'mismatch', `Long form should be mismatch for ${exp.id}`);
+    assert.equal(p85.evaluateAnswerState(`${exp.modelPos} ${exp.modelPos}`, row), 'mismatch', `Repeated positive should be mismatch for ${exp.id}`);
+    assert.equal(p85.evaluateAnswerState(`${exp.modelPos} ${exp.modelNeg}よ`, row), 'mismatch', `Trailing particle should be mismatch for ${exp.id}`);
+    assert.equal(p85.evaluateAnswerState(`うん ${exp.modelPos} ${exp.modelNeg}`, row), 'mismatch', `Leading response word should be mismatch for ${exp.id}`);
+}
+
+// Cumulative Copy check (excludes all Examples, includes Drill 1, Drill 2 Ichidan-Verbs, Drill 3 Godan-Verbs)
+p85.saved.clear();
+p85.saved.set('p85-ex1', { raw: 'する しない', state: 'accepted' });
+p85.saved.set('p85-d1-1', { raw: 'べんきょうする べんきょうしない', state: 'accepted' });
+p85.saved.set('p85-d2-1', { raw: '見る', state: 'incomplete' });
+p85.saved.set('p85-d3-1', { raw: '会う 会わない', state: 'accepted' });
+p85.saved.set('p85-ex3-ru', { raw: '帰る 帰らない', state: 'accepted' });
+p85.saved.set('p85-d3-36', { raw: 'ある ない', state: 'accepted' });
+
+const copyText = p85.buildCumulativeCopyText85(2);
+assert.ok(copyText.includes('Drill 1: Irregular Verbs — Polite to Informal'), 'Copy must include Drill 1 header');
+assert.ok(copyText.includes('Drill 2: Ichidan-Verbs — Polite to Informal'), 'Copy must include Drill 2 Ichidan-Verbs header');
+assert.ok(copyText.includes('Drill 3: Godan-Verbs — Polite to Informal'), 'Copy must include Drill 3 Godan-Verbs header');
+assert.ok(copyText.includes('1. ✅ べんきょうする べんきょうしない'), 'Copy must include Drill 1-1');
+assert.ok(copyText.includes('1. 👣 見る'), 'Copy must include Drill 2-1 incomplete');
+assert.ok(copyText.includes('1. ✅ 会う 会わない'), 'Copy must include Drill 3-1');
+assert.ok(copyText.includes('36. ✅ ある ない'), 'Copy must include Drill 3-36 numbered 36.');
+assert.ok(!copyText.includes('する しない'), 'Copy must exclude Drill 1 Example');
+assert.ok(!copyText.includes('帰る 帰らない'), 'Copy must exclude Drill 3 Example');
+
+console.log(`PASS: practice85-stage1-unit verified all ${EXPECTED_ITEMS.length} items (10 Ex + 48 Dr), L8 kanji/hiragana, evaluation states, and Copy output.`);

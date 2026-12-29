@@ -10,7 +10,12 @@
                 { id: 'p85-ex1', longAff: 'します', longNeg: 'しません', aff: 'する', neg: 'しない' }
             ],
             cards: [
-                { id: 'p85-d1-1', longAff: 'べんきょうします', longNeg: 'べんきょうしません', aff: 'べんきょうする', neg: 'べんきょうしない' }
+                { id: 'p85-d1-1', longAff: 'べんきょうします', longNeg: 'べんきょうしません', aff: 'べんきょうする', neg: 'べんきょうしない' },
+                { id: 'p85-d1-2', longAff: 'でんわします', longNeg: 'でんわしません', aff: 'でんわする', neg: 'でんわしない' },
+                { id: 'p85-d1-3', longAff: 'うんてんします', longNeg: 'うんてんしません', aff: 'うんてんする', neg: 'うんてんしない' },
+                { id: 'p85-d1-4', longAff: 'きます', longNeg: 'きません', aff: 'くる', neg: 'こない' },
+                { id: 'p85-d1-5', longAff: 'もってきます', longNeg: 'もってきません', aff: 'もってくる', neg: 'もってこない' },
+                { id: 'p85-d1-6', longAff: 'つれてきます', longNeg: 'つれてきません', aff: 'つれてくる', neg: 'つれてこない' }
             ]
         },
         {
@@ -21,32 +26,174 @@
                 { id: 'p85-ex2', longAff: '食べます', longNeg: '食べません', aff: '食べる', neg: '食べない' }
             ],
             cards: [
-                { id: 'p85-d2-1', longAff: '見ます', longNeg: '見ません', aff: '見る', neg: '見ない' }
+                { id: 'p85-d2-1', longAff: '見ます', longNeg: '見ません', aff: '見る', neg: '見ない' },
+                { id: 'p85-d2-2', longAff: 'ねます', longNeg: 'ねません', aff: 'ねる', neg: 'ねない' },
+                { id: 'p85-d2-3', longAff: 'おきます', longNeg: 'おきません', aff: 'おきる', neg: 'おきない' },
+                { id: 'p85-d2-4', longAff: 'あけます', longNeg: 'あけません', aff: 'あける', neg: 'あけない' },
+                { id: 'p85-d2-5', longAff: 'わすれます', longNeg: 'わすれません', aff: 'わすれる', neg: 'わすれない' },
+                { id: 'p85-d2-6', longAff: 'はじめます', longNeg: 'はじめません', aff: 'はじめる', neg: 'はじめない' }
             ]
         },
         {
             id: 'drill3',
             exampleRootId: 'p85Example3',
             containerId: 'drill3Container',
-            examples: [
-                { id: 'p85-ex3', longAff: 'かいます', longNeg: 'かいません', aff: 'かう', neg: 'かわない' }
-            ],
-            cards: [
-                { id: 'p85-d3-1', longAff: '会います', longNeg: '会いません', aff: '会う', neg: '会わない' }
+            groups: [
+                {
+                    group: 'う',
+                    example: { id: 'p85-ex3-u', longAff: 'かいます', longNeg: 'かいません', aff: 'かう', neg: 'かわない' },
+                    cards: [
+                        { id: 'p85-d3-1', longAff: '会います', longNeg: '会いません', aff: '会う', neg: '会わない' },
+                        { id: 'p85-d3-2', longAff: 'たばこをすいます', longNeg: 'たばこをすいません', aff: 'たばこをすう', neg: 'たばこをすわない' },
+                        { id: 'p85-d3-3', longAff: 'つかいます', longNeg: 'つかいません', aff: 'つかう', neg: 'つかわない' },
+                        { id: 'p85-d3-4', longAff: 'てつだいます', longNeg: 'てつだいません', aff: 'てつだう', neg: 'てつだわない' },
+                        { id: 'p85-d3-5', longAff: 'あらいます', longNeg: 'あらいません', aff: 'あらう', neg: 'あらわない' }
+                    ]
+                },
+                {
+                    group: 'く',
+                    example: { id: 'p85-ex3-ku', longAff: '聞きます', longNeg: '聞きません', aff: '聞く', neg: '聞かない' },
+                    cards: [
+                        { id: 'p85-d3-6', longAff: 'かきます', longNeg: 'かきません', aff: 'かく', neg: 'かかない' },
+                        { id: 'p85-d3-7', longAff: '行きます', longNeg: '行きません', aff: '行く', neg: '行かない' },
+                        { id: 'p85-d3-8', longAff: 'はたらきます', longNeg: 'はたらきません', aff: 'はたらく', neg: 'はたらかない' }
+                    ]
+                },
+                {
+                    group: 'ぐ',
+                    example: { id: 'p85-ex3-gu', longAff: 'およぎます', longNeg: 'およぎません', aff: 'およぐ', neg: 'およがない' },
+                    cards: [
+                        { id: 'p85-d3-9', longAff: 'いそぎます', longNeg: 'いそぎません', aff: 'いそぐ', neg: 'いそがない' },
+                        { id: 'p85-d3-10', longAff: 'ぬぎます', longNeg: 'ぬぎません', aff: 'ぬぐ', neg: 'ぬがない' }
+                    ]
+                },
+                {
+                    group: 'す',
+                    example: { id: 'p85-ex3-su', longAff: 'はなします', longNeg: 'はなしません', aff: 'はなす', neg: 'はなさない' },
+                    cards: [
+                        { id: 'p85-d3-11', longAff: 'かえします', longNeg: 'かえしません', aff: 'かえす', neg: 'かえさない' },
+                        { id: 'p85-d3-12', longAff: 'けします', longNeg: 'けしません', aff: 'けす', neg: 'けさない' },
+                        { id: 'p85-d3-13', longAff: 'さがします', longNeg: 'さがしません', aff: 'さがす', neg: 'さがさない' },
+                        { id: 'p85-d3-14', longAff: '出します', longNeg: '出しません', aff: '出す', neg: '出さない' },
+                        { id: 'p85-d3-15', longAff: 'かします', longNeg: 'かしません', aff: 'かす', neg: 'かさない' }
+                    ]
+                },
+                {
+                    group: 'つ',
+                    example: { id: 'p85-ex3-tsu', longAff: 'まちます', longNeg: 'まちません', aff: 'まつ', neg: 'またない' },
+                    cards: [
+                        { id: 'p85-d3-16', longAff: 'たちます', longNeg: 'たちません', aff: 'たつ', neg: 'たたない' },
+                        { id: 'p85-d3-17', longAff: 'もちます', longNeg: 'もちません', aff: 'もつ', neg: 'もたない' },
+                        { id: 'p85-d3-18', longAff: 'かちます', longNeg: 'かちません', aff: 'かつ', neg: 'かたない' },
+                        { id: 'p85-d3-19', longAff: 'うちます', longNeg: 'うちません', aff: 'うつ', neg: 'うたない' },
+                        { id: 'p85-d3-20', longAff: 'そだちます', longNeg: 'そだちません', aff: 'そだつ', neg: 'そだたない' }
+                    ]
+                },
+                {
+                    group: 'ぬ／む',
+                    example: { id: 'p85-ex3-numu', longAff: 'しにます', longNeg: 'しにません', aff: 'しぬ', neg: 'しなない' },
+                    cards: [
+                        { id: 'p85-d3-21', longAff: '読みます', longNeg: '読みません', aff: '読む', neg: '読まない' },
+                        { id: 'p85-d3-22', longAff: '飲みます', longNeg: '飲みません', aff: '飲む', neg: '飲まない' },
+                        { id: 'p85-d3-23', longAff: '休みます', longNeg: '休みません', aff: '休む', neg: '休まない' },
+                        { id: 'p85-d3-24', longAff: 'すみます', longNeg: 'すみません', aff: 'すむ', neg: 'すまない' },
+                        { id: 'p85-d3-25', longAff: 'たのみます', longNeg: 'たのみません', aff: 'たのむ', neg: 'たのまない' }
+                    ]
+                },
+                {
+                    group: 'ぶ',
+                    example: { id: 'p85-ex3-bu', longAff: 'あそびます', longNeg: 'あそびません', aff: 'あそぶ', neg: 'あそばない' },
+                    cards: [
+                        { id: 'p85-d3-26', longAff: 'とびます', longNeg: 'とびません', aff: 'とぶ', neg: 'とばない' },
+                        { id: 'p85-d3-27', longAff: 'えらびます', longNeg: 'えらびません', aff: 'えらぶ', neg: 'えらばない' },
+                        { id: 'p85-d3-28', longAff: 'よびます', longNeg: 'よびません', aff: 'よぶ', neg: 'よばない' },
+                        { id: 'p85-d3-29', longAff: 'はこびます', longNeg: 'はこびません', aff: 'はこぶ', neg: 'はこばない' },
+                        { id: 'p85-d3-30', longAff: 'よろこびます', longNeg: 'よろこびません', aff: 'よろこぶ', neg: 'よろこばない' }
+                    ]
+                },
+                {
+                    group: 'る',
+                    example: { id: 'p85-ex3-ru', longAff: '帰ります', longNeg: '帰りません', aff: '帰る', neg: '帰らない' },
+                    cards: [
+                        { id: 'p85-d3-31', longAff: 'とります', longNeg: 'とりません', aff: 'とる', neg: 'とらない' },
+                        { id: 'p85-d3-32', longAff: 'わかります', longNeg: 'わかりません', aff: 'わかる', neg: 'わからない' },
+                        { id: 'p85-d3-33', longAff: 'のります', longNeg: 'のりません', aff: 'のる', neg: 'のらない' },
+                        { id: 'p85-d3-34', longAff: 'しります', longNeg: 'しりません', aff: 'しる', neg: 'しらない' },
+                        { id: 'p85-d3-35', longAff: 'すわります', longNeg: 'すわりません', aff: 'すわる', neg: 'すわらない' },
+                        { id: 'p85-d3-36', longAff: 'あります', longNeg: 'ありません', aff: 'ある', neg: 'ない' }
+                    ]
+                }
             ]
         }
     ];
 
+    function drillCards(drill) {
+        return drill.groups ? drill.groups.flatMap(g => g.cards) : (drill.cards || []);
+    }
+
     const kanjiMap = [
         ['たべます', '食べます'], ['たべません', '食べません'], ['たべる', '食べる'], ['たべない', '食べない'],
         ['みます', '見ます'], ['みません', '見ません'], ['みる', '見る'], ['みない', '見ない'],
-        ['あいます', '会います'], ['あいません', '会いません'], ['あう', '会う'], ['あわない', '会わない']
+        ['あいます', '会います'], ['あいません', '会いません'], ['あう', '会う'], ['あわない', '会わない'],
+        ['ききます', '聞きます'], ['ききません', '聞きません'], ['きく', '聞く'], ['きかない', '聞かない'],
+        ['いきます', '行きます'], ['いきません', '行きません'], ['いく', '行く'], ['いかない', '行かない'],
+        ['だします', '出します'], ['だしません', '出しません'], ['だす', '出す'], ['ださない', '出さない'],
+        ['よみます', '読みます'], ['よみません', '読みません'], ['よむ', '読む'], ['よまない', '読まない'],
+        ['のみます', '飲みます'], ['のみません', '飲みません'], ['のむ', '飲む'], ['のまない', '飲まない'],
+        ['やすみます', '休みます'], ['やすみません', '休みません'], ['やすむ', '休む'], ['やすまない', '休まない'],
+        ['かえります', '帰ります'], ['かえりません', '帰りません'], ['かえる', '帰る'], ['かえらない', '帰らない']
     ];
 
     const answerReadingMap = [
         ...kanjiMap,
-        ['べんきょうします', '勉強します'], ['べんきょうしません', '勉強しません'],
-        ['べんきょうする', '勉強する'], ['べんきょうしない', '勉強しない']
+        ['べんきょうします', '勉強します'], ['べんきょうしません', '勉強しません'], ['べんきょうする', '勉強する'], ['べんきょうしない', '勉強しない'],
+        ['でんわする', '電話する'], ['でんわしない', '電話しない'],
+        ['うんてんする', '運転する'], ['うんてんしない', '運転しない'],
+        ['もってくる', '持って来る'], ['もってくる', '持ってくる'], ['もってこない', '持って来ない'], ['もってこない', '持ってこない'],
+        ['つれてくる', '連れて来る'], ['つれてくる', '連れてくる'], ['つれてくる', 'つれて来る'],
+        ['つれてこない', '連れて来ない'], ['つれてこない', '連れてこない'], ['つれてこない', 'つれて来ない'],
+        ['くる', '来る'], ['こない', '来ない'],
+        ['ねる', '寝る'], ['ねない', '寝ない'],
+        ['おきる', '起きる'], ['おきない', '起きない'],
+        ['あける', '開ける'], ['あけない', '開けない'],
+        ['わすれる', '忘れる'], ['わすれない', '忘れない'],
+        ['はじめる', '始める'], ['はじめない', '始めない'],
+        ['かう', '買う'], ['かわない', '買わない'],
+        ['たばこをすう', 'タバコを吸う'], ['たばこをすう', 'たばこを吸う'], ['たばこをすわない', 'タバコを吸わない'], ['たばこをすわない', 'たばこを吸わない'],
+        ['つかう', '使う'], ['つかわない', '使わない'],
+        ['てつだう', '手伝う'], ['てつだわない', '手伝わない'],
+        ['あらう', '洗う'], ['あらわない', '洗わない'],
+        ['かく', '書く'], ['かかない', '書かない'],
+        ['はたらく', '働く'], ['はたらかない', '働かない'],
+        ['およぐ', '泳ぐ'], ['およがない', '泳がない'],
+        ['いそぐ', '急ぐ'], ['いそがない', '急がない'],
+        ['ぬぐ', '脱ぐ'], ['ぬがない', '脱がない'],
+        ['はなす', '話す'], ['はなさない', '話さない'],
+        ['かえす', '返す'], ['かえさない', '返さない'],
+        ['けす', '消す'], ['けさない', '消さない'],
+        ['さがす', '探す'], ['さがさない', '探さない'],
+        ['かす', '貸す'], ['かさない', '貸さない'],
+        ['まつ', '待つ'], ['またない', '待たない'],
+        ['たつ', '立つ'], ['たたない', '立たない'],
+        ['もつ', '持つ'], ['もたない', '持たない'],
+        ['かつ', '勝つ'], ['かたない', '勝たない'],
+        ['うつ', '打つ'], ['うたない', '打たない'],
+        ['そだつ', '育つ'], ['そだたない', '育たない'],
+        ['しぬ', '死ぬ'], ['しなない', '死なない'],
+        ['すむ', '住む'], ['すまない', '住まない'],
+        ['たのむ', '頼む'], ['たのまない', '頼まない'],
+        ['あそぶ', '遊ぶ'], ['あそばない', '遊ばない'],
+        ['とぶ', '飛ぶ'], ['とばない', '飛ばない'],
+        ['えらぶ', '選ぶ'], ['えらばない', '選ばない'],
+        ['よぶ', '呼ぶ'], ['よばない', '呼ばない'],
+        ['はこぶ', '運ぶ'], ['はこばない', '運ばない'],
+        ['よろこぶ', '喜ぶ'], ['よろこばない', '喜ばない'],
+        ['とる', '取る'], ['とらない', '取らない'], ['とる', '撮る'], ['とらない', '撮らない'],
+        ['わかる', '分かる'], ['わからない', '分からない'],
+        ['のる', '乗る'], ['のらない', '乗らない'],
+        ['しる', '知る'], ['しらない', '知らない'],
+        ['すわる', '座る'], ['すわらない', '座らない'],
+        ['ある', '有る'], ['ない', '無い']
     ];
 
     const $ = (selector, root = document) => root.querySelector(selector);
@@ -75,7 +222,6 @@
             for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kanji, kana);
             return value;
         }
-        for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kana, kanji);
         return value;
     }
 
@@ -167,30 +313,35 @@
         return e;
     }
 
+    function buildExampleRow(row) {
+        const line = document.createElement('div');
+        line.className = 'p81-example-row';
+        const cue = document.createElement('span');
+        cue.className = 'p81-example-cue';
+        cue.textContent = displayText(longText(row));
+        const arrow = document.createElement('span');
+        arrow.className = 'p81-arrow';
+        arrow.append(createExampleArrowSvg());
+        const contents = document.createDocumentFragment();
+        contents.append(icon('speaker2'));
+        const listen = button('ex-audio-btn', `Play Example ${row.id}`, 'speaker2', () => speak(modelText(row), listen));
+        listen.replaceChildren(contents);
+        listen.dataset.isExAudio = 'true';
+        const model = document.createElement('span');
+        model.className = 'p81-model p85-model';
+        model.append(node('span', 'p00-model-text', displayText(modelText(row))));
+        line.append(cue, arrow, listen, model);
+        return line;
+    }
+
     function renderExample() {
         for (const drill of drillConfigs) {
             const root = document.getElementById(drill.exampleRootId);
             if (!root) continue;
             root.replaceChildren();
-            for (const row of drill.examples) {
-                const line = document.createElement('div');
-                line.className = 'p81-example-row';
-                const cue = document.createElement('span');
-                cue.className = 'p81-example-cue';
-                cue.textContent = displayText(longText(row));
-                const arrow = document.createElement('span');
-                arrow.className = 'p81-arrow';
-                arrow.append(createExampleArrowSvg());
-                const contents = document.createDocumentFragment();
-                contents.append(icon('speaker2'));
-                const listen = button('ex-audio-btn', `Play Example ${row.id}`, 'speaker2', () => speak(modelText(row), listen));
-                listen.replaceChildren(contents);
-                listen.dataset.isExAudio = 'true';
-                const model = document.createElement('span');
-                model.className = 'p81-model p85-model';
-                model.append(node('span', 'p00-model-text', displayText(modelText(row))));
-                line.append(cue, arrow, listen, model);
-                root.append(line);
+            const examples = drill.groups ? [drill.groups[0].example] : drill.examples;
+            for (const row of examples) {
+                root.append(buildExampleRow(row));
             }
         }
     }
@@ -468,76 +619,88 @@
             const root = document.getElementById(drill.containerId);
             if (!root) continue;
             root.replaceChildren();
-            drill.cards.forEach((row, cardIndex) => {
-                const card = document.createElement('div');
-                card.className = 'drill-row p81-card';
-                const table = document.createElement('table');
-                table.className = 'recording-table p81-table';
-                const body = document.createElement('tbody');
-                table.append(body);
-
-                const tr = document.createElement('tr');
-                tr.dataset.row = row.id;
-                const number = document.createElement('td');
-                number.className = 'drill-number-cell';
-                number.textContent = `${cardIndex + 1}.`;
-
-                const cue = document.createElement('td');
-                cue.className = 'prompt-label drill-cue-cell';
-                const longCue = document.createElement('span');
-                longCue.className = 'p81-cue-words';
-                longCue.textContent = displayText(longText(row));
-                cue.append(longCue);
-
-                const controlsCell = document.createElement('td');
-                controlsCell.className = 'p81-controls';
-                const controls = document.createElement('div');
-                controls.className = 'recording-controls';
-                const actions = document.createElement('div');
-                actions.className = 'recording-actions';
-                const recordLabel = row.id.replace(/^p85-d(\d+)-(\d+)$/, 'Drill $1-$2');
-                const listen = button('drill-listen-btn', `Play model answer for ${recordLabel}`, 'speaker2', () => speak(modelText(row), listen));
-                listen.dataset.audioRole = 'listen';
-                const record = button('drill-record-btn', `Record ${recordLabel}`, 'mic', () => recordAnswer(view));
-                record.dataset.audioRole = 'record';
-                record.dataset.key = row.id;
-                actions.append(listen, record);
-
-                const resultWrap = document.createElement('span');
-                resultWrap.className = 'recording-result';
-                const mainRow = document.createElement('div');
-                mainRow.className = 'result-main-row';
-                const result = document.createElement('span');
-                result.className = 'result-text not-recorded-yet';
-                result.setAttribute('aria-live', 'polite');
-                result.textContent = '… Not yet';
-                const replay = button('play-recording-btn', `Play recorded answer for ${recordLabel}`, 'playCircle', () => playRecorded(view));
-                replay.disabled = true;
-                replay.hidden = true;
-                const sttActions = document.createElement('span');
-                sttActions.className = 'stt-result-actions';
-                sttActions.append(replay);
-                const subRow = document.createElement('div');
-                subRow.className = 'result-sub-row';
-                subRow.hidden = true;
-                mainRow.append(sttActions, result);
-                resultWrap.append(mainRow, subRow);
-                controls.append(actions, resultWrap);
-                controlsCell.append(controls);
-                tr.append(number, cue, controlsCell);
-                body.append(tr);
-
-                const view = { row, listen, record, result, subRow, replay, audioUrl: null };
-                const previous = saved.get(row.id);
-                if (previous) {
-                    view.audioUrl = previous.url;
-                    replay.hidden = !previous.url;
-                    replay.disabled = !previous.url;
-                    showResult(view, previous.raw, previous.state);
+            const groups = drill.groups || [{ example: null, cards: drill.cards }];
+            let cardIndex = 0;
+            groups.forEach((group, gi) => {
+                if (gi > 0 && group.example) {
+                    const exBox = document.createElement('div');
+                    exBox.className = 'example-box example-text-layout p81-example';
+                    exBox.append(buildExampleRow(group.example));
+                    root.append(exBox);
                 }
-                drillViews.set(row.id, view);
-                card.append(table);
-                root.append(card);
+                group.cards.forEach((row) => {
+                    const displayIndex = cardIndex;
+                    cardIndex += 1;
+                    const card = document.createElement('div');
+                    card.className = 'drill-row p81-card';
+                    const table = document.createElement('table');
+                    table.className = 'recording-table p81-table';
+                    const body = document.createElement('tbody');
+                    table.append(body);
+
+                    const tr = document.createElement('tr');
+                    tr.dataset.row = row.id;
+                    const number = document.createElement('td');
+                    number.className = 'drill-number-cell';
+                    number.textContent = `${displayIndex + 1}.`;
+
+                    const cue = document.createElement('td');
+                    cue.className = 'prompt-label drill-cue-cell';
+                    const longCue = document.createElement('span');
+                    longCue.className = 'p81-cue-words';
+                    longCue.textContent = displayText(longText(row));
+                    cue.append(longCue);
+
+                    const controlsCell = document.createElement('td');
+                    controlsCell.className = 'p81-controls';
+                    const controls = document.createElement('div');
+                    controls.className = 'recording-controls';
+                    const actions = document.createElement('div');
+                    actions.className = 'recording-actions';
+                    const recordLabel = row.id.replace(/^p85-d(\d+)-(\d+)$/, 'Drill $1-$2');
+                    const listen = button('drill-listen-btn', `Play model answer for ${recordLabel}`, 'speaker2', () => speak(modelText(row), listen));
+                    listen.dataset.audioRole = 'listen';
+                    const record = button('drill-record-btn', `Record ${recordLabel}`, 'mic', () => recordAnswer(view));
+                    record.dataset.audioRole = 'record';
+                    record.dataset.key = row.id;
+                    actions.append(listen, record);
+
+                    const resultWrap = document.createElement('span');
+                    resultWrap.className = 'recording-result';
+                    const mainRow = document.createElement('div');
+                    mainRow.className = 'result-main-row';
+                    const result = document.createElement('span');
+                    result.className = 'result-text not-recorded-yet';
+                    result.setAttribute('aria-live', 'polite');
+                    result.textContent = '… Not yet';
+                    const replay = button('play-recording-btn', `Play recorded answer for ${recordLabel}`, 'playCircle', () => playRecorded(view));
+                    replay.disabled = true;
+                    replay.hidden = true;
+                    const sttActions = document.createElement('span');
+                    sttActions.className = 'stt-result-actions';
+                    sttActions.append(replay);
+                    const subRow = document.createElement('div');
+                    subRow.className = 'result-sub-row';
+                    subRow.hidden = true;
+                    mainRow.append(sttActions, result);
+                    resultWrap.append(mainRow, subRow);
+                    controls.append(actions, resultWrap);
+                    controlsCell.append(controls);
+                    tr.append(number, cue, controlsCell);
+                    body.append(tr);
+
+                    const view = { row, listen, record, result, subRow, replay, audioUrl: null };
+                    const previous = saved.get(row.id);
+                    if (previous) {
+                        view.audioUrl = previous.url;
+                        replay.hidden = !previous.url;
+                        replay.disabled = !previous.url;
+                        showResult(view, previous.raw, previous.state);
+                    }
+                    drillViews.set(row.id, view);
+                    card.append(table);
+                    root.append(card);
+                });
             });
         }
         mountCopyAreas85();
@@ -580,7 +743,7 @@
         const entries = [];
         const drill = drillConfigs[si];
         if (!drill) return entries;
-        drill.cards.forEach((row, index) => {
+        drillCards(drill).forEach((row, index) => {
             const entry = saved.get(row.id);
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
