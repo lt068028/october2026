@@ -628,8 +628,8 @@ function collectText(node) {
 for (const mode of ['with-kanji', 'hiragana']) {
     p85.setScriptMode(mode);
     const ex2Row = p85.buildExampleRow(actualById.get('p85-ex2'));
-    assert.deepEqual(collectByClass(ex2Row, 'p85-ending-highlight'), ['ます', 'ません', 'る', 'ない'], `Ex2 highlights mismatch in ${mode}`);
-    assert.deepEqual(collectByClass(ex2Row, 'p51-na-highlight'), [], `Ex2 must not use p51-na-highlight in ${mode}`);
+    assert.deepEqual(collectByClass(ex2Row, 'p51-na-highlight'), ['ます', 'ません', 'る', 'ない'], `Ex2 highlights mismatch in ${mode}`);
+    assert.deepEqual(collectByClass(ex2Row, 'p85-ending-highlight'), [], `Ex2 must not use p85-ending-highlight in ${mode}`);
     const expectedEx2 = mode === 'with-kanji' ? '食べます／食べません🔊食べる／食べない' : 'たべます／たべません🔊たべる／たべない';
     assert.equal(collectText(ex2Row), expectedEx2, `Ex2 combined text mismatch in ${mode}`);
 

@@ -338,7 +338,7 @@
             if (ending && part.endsWith(ending)) {
                 container.append(
                     document.createTextNode(part.slice(0, -ending.length)),
-                    node('span', 'p85-ending-highlight', ending)
+                    node('span', 'p51-na-highlight', ending)
                 );
             } else {
                 container.append(document.createTextNode(part));

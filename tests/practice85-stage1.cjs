@@ -80,7 +80,13 @@ const server = http.createServer((request, response) => {
         await p00.emulateMedia({ colorScheme: theme });
         p00HighlightStyles[theme] = await p00.locator('.p51-na-highlight').first().evaluate(n => {
           const cs = getComputedStyle(n);
-          return { backgroundColor: cs.backgroundColor, color: cs.color };
+          return {
+            backgroundColor: cs.backgroundColor,
+            color: cs.color,
+            borderRadius: cs.borderRadius,
+            padding: cs.padding,
+            fontWeight: cs.fontWeight
+          };
         });
       }
       await p00.emulateMedia({ colorScheme: 'light' });
@@ -154,28 +160,37 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), '行きkiます／行きません');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行くku／行かkaない');
 
-      // Ex2 ending highlight: only ます, ません, る, ない (stem 食べ/たべ is not highlighted)
-      assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
-      assert.equal(await page.locator('#p85Example .p85-ending-highlight').count(), 0);
-      assert.equal(await page.locator('#p85Example3 .p85-ending-highlight').count(), 0);
+      // Ex2 ending highlight: only ます, ません, る, ない using P0.0's .p51-na-highlight (stem 食べ/たべ is not highlighted)
+      assert.deepEqual(await page.locator('#p85Example2 .p51-na-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
+      assert.equal(await page.locator('.p85-ending-highlight').count(), 0);
 
-      // Ex3 romaji highlight: only きki (first), くku, かka using P0.0's .p51-na-highlight Light/Dark background
+      // Ex3 romaji highlight: only きki (first), くku, かka using P0.0's .p51-na-highlight
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
       assert.equal(await page.locator('#p85Example .p51-na-highlight').count(), 0);
-      assert.equal(await page.locator('#p85Example2 .p51-na-highlight').count(), 0);
       for (const theme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: theme });
-        const ex3HighlightStyle = await page.locator('#p85Example3 .p51-na-highlight').first().evaluate(n => {
-          const cs = getComputedStyle(n);
-          return { backgroundColor: cs.backgroundColor, color: cs.color };
-        });
-        assert.deepEqual(ex3HighlightStyle, p00HighlightStyles[theme], `Ex3 highlight style matches P0.0 in ${theme} mode`);
+        for (const [label, selector] of [
+          ['Ex2', '#p85Example2 .p51-na-highlight'],
+          ['Ex3', '#p85Example3 .p51-na-highlight']
+        ]) {
+          const highlightStyle = await page.locator(selector).first().evaluate(n => {
+            const cs = getComputedStyle(n);
+            return {
+              backgroundColor: cs.backgroundColor,
+              color: cs.color,
+              borderRadius: cs.borderRadius,
+              padding: cs.padding,
+              fontWeight: cs.fontWeight
+            };
+          });
+          assert.deepEqual(highlightStyle, p00HighlightStyles[theme], `${label} highlight style matches P0.0 in ${theme} mode`);
+        }
       }
       await page.emulateMedia({ colorScheme: 'light' });
 
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
-      assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
+      assert.deepEqual(await page.locator('#p85Example2 .p51-na-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
       assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), 'いきkiます／いきません');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), 'いくku／いかkaない');
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
