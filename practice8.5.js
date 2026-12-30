@@ -951,6 +951,44 @@
             });
         }
 
+        const scriptItem = scriptCtrl?.closest('.control-item');
+        if (scriptItem && !$('#speechStyleControl')) {
+            const item = document.createElement('div');
+            item.className = 'control-item';
+            const control = document.createElement('div');
+            control.id = 'speechStyleControl';
+            control.className = 'segmented-control';
+            control.setAttribute('role', 'group');
+            control.setAttribute('aria-label', 'Speech style');
+
+            [
+                ['formal', 'buildingFilled', 'Formal', 'Polite speech for work or unfamiliar people.', true],
+                ['informal', 'editLineHorizontal3Filled', 'Informal', 'Plain forms used in writing.', false],
+                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.', true]
+            ].forEach(([value, iconName, label, tip, unavailable]) => {
+                const buttonElement = document.createElement('button');
+                buttonElement.type = 'button';
+                buttonElement.className = `segmented-option custom-tip-wrap${unavailable ? ' practice85-speech-style-unavailable' : ' is-selected'}`;
+                buttonElement.dataset.value = value;
+                buttonElement.setAttribute('aria-pressed', String(!unavailable));
+                if (unavailable) {
+                    buttonElement.disabled = true;
+                    buttonElement.setAttribute('aria-disabled', 'true');
+                }
+                if (window.FluentIcons?.create) {
+                    buttonElement.append(window.FluentIcons.create(iconName, 24, 'p82-setting-icon', 'filled'));
+                }
+                buttonElement.append(document.createTextNode(label));
+                const tipElement = document.createElement('span');
+                tipElement.className = 'custom-tip-box';
+                tipElement.textContent = tip;
+                buttonElement.append(tipElement);
+                control.append(buttonElement);
+            });
+            item.append(control);
+            scriptItem.after(item);
+        }
+
         [
             ['#toggleRecordMode', '#labelAutoRecord', on => { manual = !on; }],
             ['#togglePlaybackMode', '#labelAutoPlay', on => { autoplay = on; }]

@@ -149,8 +149,19 @@ const server = http.createServer((request, response) => {
         ],
         'P8.5 Speech Style is Informal-only'
       );
-      assert.equal(await speechStyle.locator('[data-value="formal"]').evaluate(button => getComputedStyle(button).cursor), 'default', 'Formal is non-applicable, not forbidden');
-      assert.equal(await speechStyle.locator('[data-value="casual"]').evaluate(button => getComputedStyle(button).cursor), 'default', 'Casual is non-applicable, not forbidden');
+      assert.equal(await speechStyle.locator('[data-value="formal"] .p82-setting-icon').count(), 1, 'Formal uses the common SVG icon');
+      assert.equal(await speechStyle.locator('[data-value="informal"] .p82-setting-icon').count(), 1, 'Informal uses the common SVG icon');
+      assert.equal(await speechStyle.locator('[data-value="casual"] .p82-setting-icon').count(), 1, 'Casual uses the common SVG icon');
+      for (const value of ['formal', 'casual']) {
+        const appearance = await speechStyle.locator(`[data-value="${value}"]`).evaluate(button => {
+          const style = getComputedStyle(button);
+          return { opacity: style.opacity, backgroundColor: style.backgroundColor, borderStyle: style.borderStyle, cursor: style.cursor };
+        });
+        assert.equal(appearance.opacity, '0.55', `${value} is visibly lighter than the common inactive state`);
+        assert.equal(appearance.backgroundColor, 'rgba(0, 0, 0, 0)', `${value} has no individual button background`);
+        assert.equal(appearance.borderStyle, 'none', `${value} has no individual button border`);
+        assert.equal(appearance.cursor, 'default', `${value} is non-applicable, not forbidden`);
+      }
       assert.equal(await page.locator('#hintModeControl').count(), 0, 'No Vocabulary Display toggle in Stage 1');
       assert.equal(await page.locator('#unlearnedAccordion').count(), 0, 'No Beyond section in Stage 1');
       assert.equal(await page.locator('.conversation-role-circle').count(), 0, 'No Q/A bubbles in P8.5 pair structure');
