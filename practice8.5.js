@@ -205,6 +205,9 @@
     ];
 
     const P85_VOCAB_TOOLTIPS = Object.freeze({
+        'p85-ex1': 'do', 'p85-ex2': 'eat', 'p85-ex3-ku': 'go', 'p85-ex3-gu': 'connect',
+        'p85-ex3-su': 'speak', 'p85-ex3-tsu': 'hit', 'p85-ex3-numu': 'live',
+        'p85-ex3-bu': 'be glad', 'p85-ex3-ru': 'go home', 'p85-ex3-u': 'wash',
         'p85-d1-1': 'study', 'p85-d1-2': 'make a phone call', 'p85-d1-3': 'come',
         'p85-d1-4': 'bring', 'p85-d1-5': 'bring someone',
         'p85-d2-1': 'see／watch', 'p85-d2-2': 'sleep', 'p85-d2-3': 'wake up／get up',
@@ -406,6 +409,43 @@
         container.append(host, document.createTextNode('／'), document.createTextNode(negative));
     }
 
+    function appendExampleCueWithVocabTooltip(container, row, godanTargets) {
+        const gloss = P85_VOCAB_TOOLTIPS[row.id];
+        if (!gloss) {
+            if (row.id === 'p85-ex2') {
+                appendHighlightedPair(container, displayText(longText(row)), ['ます', 'ません']);
+            } else if (godanTargets) {
+                appendEx3RomajiPair(container, displayText(longText(row)), godanTargets.cue);
+            } else {
+                container.textContent = displayText(longText(row));
+            }
+            return;
+        }
+
+        const host = node('span', 'tooltip-wrap');
+        host.tabIndex = 0;
+        const target = node('span', 'target-word');
+        const positive = displayText(row.longAff);
+        if (row.id === 'p85-ex2') {
+            appendHighlightedPair(target, positive, ['ます']);
+        } else if (godanTargets) {
+            appendEx3RomajiPair(target, positive, godanTargets.cue);
+        } else {
+            target.textContent = positive;
+        }
+        const tip = node('span', 'tooltip-tip', gloss);
+        tip.id = `p85-vocab-tooltip-${++p85VocabTooltipSequence}`;
+        tip.setAttribute('role', 'tooltip');
+        host.setAttribute('aria-describedby', tip.id);
+        host.append(target, tip);
+        container.append(host, document.createTextNode('／'));
+        if (row.id === 'p85-ex2') {
+            appendHighlightedPair(container, displayText(row.longNeg), ['ません']);
+        } else {
+            container.append(document.createTextNode(displayText(row.longNeg)));
+        }
+    }
+
     const GODAN_EX_ROMAJI_TARGETS = Object.freeze({
         'p85-ex3-ku': {
             cue: [{ kana: 'き', romaji: 'ki' }],
@@ -447,13 +487,7 @@
         const cue = document.createElement('span');
         cue.className = 'p81-example-cue';
         const godanTargets = GODAN_EX_ROMAJI_TARGETS[row.id];
-        if (row.id === 'p85-ex2') {
-            appendHighlightedPair(cue, displayText(longText(row)), ['ます', 'ません']);
-        } else if (godanTargets) {
-            appendEx3RomajiPair(cue, displayText(longText(row)), godanTargets.cue);
-        } else {
-            cue.textContent = displayText(longText(row));
-        }
+        appendExampleCueWithVocabTooltip(cue, row, godanTargets);
         const arrow = document.createElement('span');
         arrow.className = 'p81-arrow';
         arrow.append(createExampleArrowSvg());

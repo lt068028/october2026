@@ -620,6 +620,7 @@ function collectByClass(node, targetClass) {
 }
 function collectText(node) {
     if (!node) return '';
+    if (typeof node.className === 'string' && node.className.split(/\s+/).includes('tooltip-tip')) return '';
     if (Array.isArray(node.children) && node.children.length > 0) {
         return node.children.map(collectText).join('');
     }
