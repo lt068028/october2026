@@ -47,16 +47,20 @@ const server = http.createServer((req, res) => {
                 const row = group.closest('tr');
                 const audio = row?.querySelector('.drill-listen-btn');
                 const gr = rect(group), ar = audio ? rect(audio) : null;
+                const gcs = getComputedStyle(group);
                 return {
                   answers: buttons.map(button => button.dataset.answer),
                   pressed: buttons.map(button => button.getAttribute('aria-pressed')),
                   labels: buttons.map(button => button.getAttribute('aria-label')),
                   role: group.getAttribute('role'), label: group.getAttribute('aria-label'),
                   box: gr, audio: ar,
+                  buttonBoxes: buttons.map(rect),
                   centerDelta: ar ? Math.abs((gr.y + gr.h / 2) - (ar.y + ar.h / 2)) : null,
                   cue: !!group.closest('.drill-cue-cell, .prompt-label'),
-                  width: getComputedStyle(group).width,
-                  height: getComputedStyle(group).height
+                  width: gcs.width,
+                  height: gcs.height,
+                  flexWrap: gcs.flexWrap,
+                  gap: gcs.gap
                 };
               }),
               looseButtons: [...document.querySelectorAll('.answer-choice')].filter(button => !button.closest('.yn-segmented-control')).length,
@@ -73,6 +77,18 @@ const server = http.createServer((req, res) => {
             assert(group.labels.every(Boolean), `${pageName} group ${index}: button accessible names`); checks++;
             assert.equal(group.width, '96px', `${pageName} group ${index}: width`); checks++;
             assert.equal(group.height, '34px', `${pageName} group ${index}: height`); checks++;
+            assert.equal(group.flexWrap, 'nowrap', `${pageName} group ${index}: flex-wrap nowrap`); checks++;
+            assert.equal(group.gap, '0px', `${pageName} group ${index}: gap 0px`); checks++;
+            assert.equal(group.buttonBoxes.length, 2, `${pageName} group ${index}: 2 button boxes`); checks++;
+            const [yesBox, noBox] = group.buttonBoxes;
+            for (const [btnLabel, btnBox] of [['yes', yesBox], ['no', noBox]]) {
+              assert(btnBox.w >= 46 && btnBox.w <= 48, `${pageName} group ${index} ${btnLabel}: button width ~47px (${btnBox.w})`); checks++;
+              assert(btnBox.h >= 31 && btnBox.h <= 33, `${pageName} group ${index} ${btnLabel}: button height ~32px (${btnBox.h})`); checks++;
+              assert(btnBox.x >= group.box.x - 0.5 && btnBox.x + btnBox.w <= group.box.x + group.box.w + 0.5, `${pageName} group ${index} ${btnLabel}: horizontally inside outer box`); checks++;
+              assert(btnBox.y >= group.box.y - 0.5 && btnBox.y + btnBox.h <= group.box.y + group.box.h + 0.5, `${pageName} group ${index} ${btnLabel}: vertically inside outer box`); checks++;
+            }
+            assert(Math.abs(yesBox.y - noBox.y) <= 1, `${pageName} group ${index}: Yes and No on same row (${yesBox.y} vs ${noBox.y})`); checks++;
+            assert(noBox.x >= yesBox.x + yesBox.w - 1, `${pageName} group ${index}: No sits to the right of Yes (${yesBox.x}+${yesBox.w} vs ${noBox.x})`); checks++;
             if (pageName !== '0.0' && pageName !== '8.3' && pageName !== '9.6') {
               assert(group.cue, `${pageName} group ${index}: in response cue`); checks++;
               if (width >= 800) assert(group.centerDelta <= 1, `${pageName} group ${index}: vertical center within 1px`), checks++;

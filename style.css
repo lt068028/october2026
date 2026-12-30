@@ -42,6 +42,7 @@ table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :i
 .yn-segmented-control {
     box-sizing: border-box;
     display: inline-flex;
+    flex-wrap: nowrap;
     flex: 0 0 96px;
     align-items: center;
     justify-content: center;
@@ -2726,7 +2727,7 @@ body.site-scale {
     column-gap: 4px;
 }
 .practice12-page .drill-example-table > tbody { display: contents; }
-.practice12-page .drill-cue-cell > span:has(> button) {
+.practice12-page .drill-cue-cell > span:not(.yn-segmented-control):has(> button) {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
