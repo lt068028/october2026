@@ -73,8 +73,10 @@
                     left: 'メアリーさん、\n「来月、バーベキューをします。」',
                     ttsText: 'メアリーさんが、来月、バーベキューをすると、言っていました。',
                     modelDisplayParts: [
-                        { text: 'メアリーさんが、来月、\nバーベキューをする' },
-                        { text: 'と、言っていました', highlight: true },
+                        { text: 'メアリーさん' },
+                        { text: 'が', highlight: 'grammar' },
+                        { text: '、来月、\nバーベキューをする' },
+                        { text: 'と、言っていました', highlight: 'grammar' },
                         { text: '。' }
                     ]
                 }
@@ -131,7 +133,13 @@
                 {
                     id: 'p86-ex3',
                     left: 'まどをあけてもいいですか。',
-                    ttsText: 'いいえ、開けないでください。'
+                    ttsText: 'いいえ、開けないでください。',
+                    modelDisplayParts: [
+                        { text: 'いいえ、開け' },
+                        { text: 'ないで', highlight: 'negative' },
+                        { text: 'ください', highlight: 'grammar' },
+                        { text: '。' }
+                    ]
                 }
             ],
             cards: [
@@ -422,7 +430,11 @@
                 if (Array.isArray(row.modelDisplayParts)) {
                     for (const part of row.modelDisplayParts) {
                         const partText = scriptMode === 'hiragana' ? toHiraganaDisplay(part.text) : part.text;
-                        if (part.highlight) {
+                        if (part.highlight === 'negative') {
+                            const hl = node('span', 'semantic-negative');
+                            appendTextWithBreaks(hl, partText);
+                            modelTextEl.append(hl);
+                        } else if (part.highlight) {
                             const hl = node('span', 'grammar-highlight');
                             appendTextWithBreaks(hl, partText);
                             modelTextEl.append(hl);

@@ -84,8 +84,12 @@ const server = http.createServer((request, response) => {
       assert.equal(ex1Kanji.trim(), '明日は、天気がいい、と思います。');
       const ex1Hl = await page.locator('#p86Example .grammar-highlight').textContent();
       assert.equal(ex1Hl.trim(), 'と思います');
-      const ex2Hl = await page.locator('#p86Example2 .grammar-highlight').textContent();
-      assert.equal(ex2Hl.trim(), 'と、言っていました');
+      const ex2Hls = await page.locator('#p86Example2 .grammar-highlight').allTextContents();
+      assert.deepEqual(ex2Hls.map(s => s.trim()), ['が', 'と、言っていました']);
+      const ex3Neg = await page.locator('#p86Example3 .semantic-negative').textContent();
+      assert.equal(ex3Neg.trim(), 'ないで');
+      const ex3Hl = await page.locator('#p86Example3 .grammar-highlight').textContent();
+      assert.equal(ex3Hl.trim(), 'ください');
 
       await page.click('#scriptModeControl [data-value="hiragana"]');
       const ex1Hiragana = await page.locator('#p86Example .p00-model-text').textContent();
