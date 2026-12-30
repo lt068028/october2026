@@ -203,6 +203,26 @@ const server = http.createServer((request, response) => {
       assert.deepEqual(await page.locator('#p85Example2 .p51-na-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
       assert.equal(await page.locator('.p85-ending-highlight').count(), 0);
 
+      const vocabTooltips = [
+        ['#drill2 .drill-row', 0, '見ます', 'see／watch'],
+        ['#drill3 .drill-row', 0, '聞きます', 'listen／ask'],
+        ['#drill3 .drill-row', 4, 'ひきます', 'pull'],
+        ['#drill3 .drill-row', 9, 'さわぎます', 'make noise'],
+        ['#drill3 .drill-row', 10, 'かえします', 'return something'],
+        ['#drill3 .drill-row', 13, '出します', 'take out'],
+        ['#drill3 .drill-row', 35, 'あります', 'exist']
+      ];
+      for (const [rowSelector, rowIndex, cueText, gloss] of vocabTooltips) {
+        const row = page.locator(rowSelector).nth(rowIndex);
+        const tooltip = row.locator('.tooltip-wrap');
+        assert.equal(await tooltip.count(), 1, `${cueText} has one Vocab Tooltip`);
+        assert.equal(await tooltip.locator('.target-word').innerText(), cueText, `${cueText} targets the first polite form`);
+        assert.equal(await tooltip.locator('.tooltip-tip').textContent(), gloss, `${cueText} uses the approved gloss`);
+        assert.equal(await tooltip.getAttribute('aria-describedby') !== null, true, `${cueText} links its tooltip accessibly`);
+        assert.equal(await row.locator('.tooltip-wrap .target-word').count(), 1, `${cueText} does not tooltip the negative form`);
+      }
+      assert.equal(await page.locator('.p81-cue-words .tooltip-wrap').count(), 7, 'Only seven requested P8.5 Drill cues have Vocab Tooltips');
+
       // Ex3-Ex10 romaji highlights using P0.0's .p51-na-highlight
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
       assert.equal(await page.locator('#p85Example .p51-na-highlight').count(), 0);

@@ -204,6 +204,17 @@
         ['ある', '有る'], ['ない', '無い']
     ];
 
+    const P85_VOCAB_TOOLTIPS = Object.freeze({
+        'p85-d3-1': 'listen／ask',
+        'p85-d2-1': 'see／watch',
+        'p85-d3-5': 'pull',
+        'p85-d3-14': 'take out',
+        'p85-d3-36': 'exist',
+        'p85-d3-11': 'return something',
+        'p85-d3-10': 'make noise'
+    });
+    let p85VocabTooltipSequence = 0;
+
     const $ = (selector, root = document) => root.querySelector(selector);
     let scriptMode = 'kanji';
     let manual = false;
@@ -361,6 +372,26 @@
                 container.append(document.createTextNode(part));
             }
         });
+    }
+
+    function appendDrillCueWithVocabTooltip(container, row) {
+        const positive = displayText(row.longAff);
+        const negative = displayText(row.longNeg);
+        const gloss = P85_VOCAB_TOOLTIPS[row.id];
+        if (!gloss) {
+            container.textContent = `${positive}／${negative}`;
+            return;
+        }
+
+        const host = node('span', 'tooltip-wrap');
+        host.tabIndex = 0;
+        const target = node('span', 'target-word', positive);
+        const tip = node('span', 'tooltip-tip', gloss);
+        tip.id = `p85-vocab-tooltip-${++p85VocabTooltipSequence}`;
+        tip.setAttribute('role', 'tooltip');
+        host.setAttribute('aria-describedby', tip.id);
+        host.append(target, tip);
+        container.append(host, document.createTextNode('／'), document.createTextNode(negative));
     }
 
     const GODAN_EX_ROMAJI_TARGETS = Object.freeze({
@@ -748,7 +779,7 @@
                     cue.className = 'prompt-label drill-cue-cell';
                     const longCue = document.createElement('span');
                     longCue.className = 'p81-cue-words';
-                    longCue.textContent = displayText(longText(row));
+                    appendDrillCueWithVocabTooltip(longCue, row);
                     cue.append(longCue);
 
                     const controlsCell = document.createElement('td');

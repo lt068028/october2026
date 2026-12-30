@@ -85,7 +85,7 @@ function loadP85() {
     assert.ok(jsSource.includes(anchor), 'Expected renderExample(); anchor in practice8.5.js');
     const instrumented = jsSource.replace(
         anchor,
-        `\n    window.__P85_EXPORTS__ = { drillConfigs, drillCards, longText, modelText, displayText, buildExampleRow, evaluateAnswerState, buildCumulativeCopyText85, setScriptMode: (m) => { scriptMode = m; }, saved };\n    renderExample();`
+        `\n    window.__P85_EXPORTS__ = { drillConfigs, drillCards, longText, modelText, displayText, buildExampleRow, appendDrillCueWithVocabTooltip, evaluateAnswerState, buildCumulativeCopyText85, setScriptMode: (m) => { scriptMode = m; }, saved };\n    renderExample();`
     );
 
     const sandbox = {
@@ -657,6 +657,43 @@ for (const mode of ['with-kanji', 'hiragana']) {
         assert.deepEqual(collectByClass(row, 'p85-negative-highlight'), expectedNegHighlights, `${id} negative highlights mismatch in ${mode}`);
         assert.deepEqual(collectByClass(row, 'p85-ending-highlight'), [], `${id} must not use p85-ending-highlight in ${mode}`);
         assert.equal(collectText(row), mode === 'with-kanji' ? kanjiText : hiraText, `${id} combined text mismatch in ${mode}`);
+    }
+}
+
+// Requested Vocab Tooltip checks: only the first polite-form cue is annotated.
+function findByClass(node, targetClass) {
+    if (!node) return null;
+    if (typeof node.className === 'string' && node.className.split(/\s+/).includes(targetClass)) return node;
+    if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+            const hit = findByClass(child, targetClass);
+            if (hit) return hit;
+        }
+    }
+    return null;
+}
+const expectedTooltips = [
+    ['p85-d2-1', '見ます', 'see／watch'],
+    ['p85-d3-1', '聞きます', 'listen／ask'],
+    ['p85-d3-5', 'ひきます', 'pull'],
+    ['p85-d3-10', 'さわぎます', 'make noise'],
+    ['p85-d3-11', 'かえします', 'return something'],
+    ['p85-d3-14', '出します', 'take out'],
+    ['p85-d3-36', 'あります', 'exist']
+];
+for (const mode of ['with-kanji', 'hiragana']) {
+    p85.setScriptMode(mode);
+    for (const [id, targetText, gloss] of expectedTooltips) {
+        const cue = createElement('span');
+        p85.appendDrillCueWithVocabTooltip(cue, actualById.get(id));
+        const host = findByClass(cue, 'tooltip-wrap');
+        assert.ok(host, `${id} must have a Vocab Tooltip in ${mode}`);
+        const target = findByClass(host, 'target-word');
+        const tip = findByClass(host, 'tooltip-tip');
+        assert.equal(target.textContent, p85.displayText(actualById.get(id).longAff), `${id} tooltip target mismatch in ${mode}`);
+        assert.equal(tip.textContent, gloss, `${id} tooltip gloss mismatch in ${mode}`);
+        assert.equal(host.attributes['aria-describedby'], tip.id, `${id} tooltip ARIA linkage mismatch in ${mode}`);
+        assert.equal(cue.children.filter(child => child.className === 'tooltip-wrap').length, 1, `${id} must annotate only one cue part in ${mode}`);
     }
 }
 
