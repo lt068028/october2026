@@ -1137,7 +1137,7 @@ function showResult(key, notice = '') {
 
     if (value?.url) {
         const play = button(
-            '▶️',
+            window.FluentIcons ? window.FluentIcons.create('playCircle', 24, '', 'regular') : '▶️',
             () => playRecording(key, play),
             'Play your recorded voice'
         );

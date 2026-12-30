@@ -55,6 +55,7 @@ function mock(){
  }
  const seedP2=p=>p.evaluate(()=>{savedAudioUrls[0]='blob:saved';savedResults[0]={rawTranscript:'天気がいいです'};p2Show(p2.views[0])});
  const pair=p=>p.evaluate(()=>[p2.views[0].listen.textContent,p2.views[0].result.querySelector('.play-recording-btn').textContent]);
+ const playNormalP2=p=>p.evaluate(()=>{const b=p2.views[0].result.querySelector('.play-recording-btn');return Boolean(b&&b.querySelector('svg.fluent-icon-playCircle[width="24"][height="24"]:not(.fluent-icon-filled)')&&!b.querySelector('svg.fluent-icon-stop')&&!b.textContent.includes('▶️'))});
  const stopPair=p=>p.evaluate(()=>[p2.views[0].listen,p2.views[0].result.querySelector('.play-recording-btn')].map(b=>Boolean(b&&!b.disabled&&b.getAttribute('aria-label')==='Stop playback'&&(b.querySelector('svg')||b.textContent.trim()==='Stop'))));
  // Timed-out TTS cancels the whole relay; late completion cannot affect a new task.
  {
@@ -81,16 +82,16 @@ function mock(){
   ok((await stopPair(p))[1],'known duration does not expire before margin');
   await p.clock.fastForward(2);
   ok(await p.evaluate(()=>t.audios.at(-1).paused),'duration + 3 seconds pauses Audio');
-  ok((await pair(p))[1].startsWith('▶️'),'Audio timeout restores button');
+  ok(await playNormalP2(p),'Audio timeout restores button');
   ok(await p.evaluate(()=>savedAudioUrls[0]==='blob:saved'),'Audio timeout keeps URL');
   await p.evaluate(()=>{p2Play(0,false);t.newAudio=t.audios.at(-1);t.oldAudioEnd()});
   ok(await p.evaluate(()=>!t.newAudio.paused),'late Audio completion cannot stop a new task');
   await p.clock.fastForward(22999);
   ok((await stopPair(p))[1],'unknown duration permits 23 seconds');
   await p.clock.fastForward(2);
-  ok((await pair(p))[1].startsWith('▶️'),'unknown duration fallback expires');
+  ok(await playNormalP2(p),'unknown duration fallback expires');
   await p.evaluate(()=>{t.rejectPlay=true;p2Play(0,false)});await p.waitForTimeout(10);
-  ok((await pair(p))[1].startsWith('▶️'),'play rejection restores button');
+  ok(await playNormalP2(p),'play rejection restores button');
   ok(await p.evaluate(()=>savedAudioUrls[0]==='blob:saved'),'rejection keeps saved recording');
   assert.deepEqual(p.errors,[]);await p.close();
  }
@@ -99,9 +100,10 @@ function mock(){
   const p=await open('composition1');
   await p.evaluate(()=>{savedAudioUrls[0]='blob:composition';savedResults[0]={rawTranscript:'天気がいいです'};compositionShow(compositionState.views[0])});
   const labels=()=>p.evaluate(()=>{const v=compositionState.views[0];return[v.listenBtn.textContent,v.resultSpan.querySelector('.play-recording-btn').textContent]});
+  const playNormalComp=()=>p.evaluate(()=>{const b=compositionState.views[0].resultSpan.querySelector('.play-recording-btn');return Boolean(b&&b.querySelector('svg.fluent-icon-playCircle[width="24"][height="24"]:not(.fluent-icon-filled)')&&!b.querySelector('svg.fluent-icon-stop')&&!b.textContent.includes('▶️'))});
   const stopLabels=()=>p.evaluate(()=>{const v=compositionState.views[0];return[v.listenBtn,v.resultSpan.querySelector('.play-recording-btn')].map(b=>Boolean(b&&!b.disabled&&b.getAttribute('aria-label')==='Stop playback'&&(b.querySelector('svg')||b.textContent.trim()==='Stop')))});
   await p.evaluate(()=>compositionState.views[0].listenBtn.click());
-  ok((await stopLabels())[0]&&!(await stopLabels())[1]&&(await labels())[1].startsWith('▶️'),'composition manual model marks only listen with Stop icon');
+  ok((await stopLabels())[0]&&!(await stopLabels())[1]&&(await playNormalComp()),'composition manual model marks only listen with Stop icon');
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok((await labels())[0].startsWith('🔊きく'),'composition model restores label');
   await p.evaluate(()=>compositionState.views[0].resultSpan.querySelector('.play-recording-btn').click());
@@ -113,7 +115,7 @@ function mock(){
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok((await stopLabels()).every(Boolean),'composition relay marks both with Stop icon during own');
   await p.evaluate(()=>t.audios.at(-1).onended());
-  ok((await stopLabels()).every(v=>!v)&&(await labels())[0].startsWith('🔊きく')&&(await labels())[1].startsWith('▶️'),'composition completion restores both');
+  ok((await stopLabels()).every(v=>!v)&&(await labels())[0].startsWith('🔊きく')&&(await playNormalComp()),'composition completion restores both');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),'composition relay unlocks Autoplay');
   assert.deepEqual(p.errors,[]);await p.close();
  }

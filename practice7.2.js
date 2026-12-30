@@ -2344,7 +2344,8 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         "example-button play-recording-btn custom-tip-wrap";
     button.style.marginLeft = "8px";
     button.innerHTML =
-        '▶️<span class="custom-tip-box">Play your recorded voice</span>';
+        (window.FluentIcons ? window.FluentIcons.markup('playCircle', 24, '', 'regular') : '▶️') +
+        '<span class="custom-tip-box">Play your recorded voice</span>';
 
     button.onclick = () => {
         if (activeRecognitionSession ||

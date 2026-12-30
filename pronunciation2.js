@@ -1006,7 +1006,10 @@ function p2Show(view, notice = "") {
             "example-button play-recording-btn custom-tip-wrap";
 
         play.innerHTML =
-            '▶️<span class="custom-tip-box">Play your recorded voice</span>';
+            (typeof FluentIcons !== "undefined" && FluentIcons.markup
+                ? FluentIcons.markup("playCircle", 24, "", "regular")
+                : "▶️") +
+            '<span class="custom-tip-box">Play your recorded voice</span>';
 
         play.setAttribute(
             "aria-label",
@@ -1804,7 +1807,11 @@ function initPitchLab() {
             const element = document.createElement("button");
             element.type = "button";
             element.className = `example-button ${className}`;
-            element.textContent = text;
+            if (text instanceof Node) {
+                element.append(text);
+            } else {
+                element.textContent = text;
+            }
 
             element.setAttribute(
                 "aria-label",
@@ -1849,7 +1856,9 @@ function initPitchLab() {
         );
 
         const playBtn = button(
-            "▶️",
+            typeof FluentIcons !== "undefined" && FluentIcons.create
+                ? FluentIcons.create("playCircle", 24, "", "regular")
+                : "▶️",
             "pitch-play play-recording-btn",
             "Play your recording",
             "Play your recorded voice"

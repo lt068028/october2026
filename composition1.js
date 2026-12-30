@@ -983,7 +983,11 @@ function compositionShow(view, message = "") {
         play.type = "button";
         play.className =
             "example-button play-recording-btn custom-tip-wrap";
-        play.textContent = "▶️";
+        play.append(
+            typeof FluentIcons !== "undefined" && FluentIcons.create
+                ? FluentIcons.create("playCircle", 24, "", "regular")
+                : "▶️"
+        );
 
         play.setAttribute(
             "aria-label",

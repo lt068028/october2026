@@ -946,7 +946,7 @@ function showResult(key,notice='') {
         }
     }else {v.result.textContent='… Not yet';v.result.classList.add('not-recorded-yet');}
     if(value?.url) {
-        const play=button('▶️',()=>playRecording(key,play),'Play your recorded voice');
+        const play=button(window.FluentIcons?window.FluentIcons.create('playCircle',24,'','regular'):'▶️',()=>playRecording(key,play),'Play your recorded voice');
         play.classList.add('play-recording-btn');
         if(v.sttActions)v.sttActions.prepend(play);
         else v.result.append(play);

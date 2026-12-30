@@ -77,6 +77,7 @@ function mock(){
  {
   const p=await open('pronunciation2');
   const pair=()=>p.evaluate(()=>[p2.views[0].listen.textContent,p2.views[0].result.querySelector('.play-recording-btn').textContent]);
+  const playNormal=()=>p.evaluate(()=>{const b=p2.views[0].result.querySelector('.play-recording-btn');return Boolean(b&&b.querySelector('svg.fluent-icon-playCircle[width="24"][height="24"]:not(.fluent-icon-filled)')&&!b.querySelector('svg.fluent-icon-stop')&&!b.textContent.includes('▶️'))});
   const stopPair=()=>p.evaluate(()=>[p2.views[0].listen,p2.views[0].result.querySelector('.play-recording-btn')].map(b=>Boolean(b&&!b.disabled&&b.getAttribute('aria-label')==='Stop playback'&&(b.querySelector('svg')||b.textContent.trim()==='Stop'))));
   await start(p);await finish(p);
   assert.deepEqual(await stopPair(),[true,true],'both buttons show Stop icon during model stage');checks++;
@@ -88,11 +89,11 @@ function mock(){
   assert.deepEqual(await stopPair(),[true,true],'both buttons show Stop icon during own stage');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'Autoplay available during own audio');checks++;
   await p.evaluate(()=>t.audios.at(-1).onended());await p.waitForTimeout(20);
-  assert(await p.evaluate(()=>p2.views[0].listen.textContent.startsWith('🔊きく')&&p2.views[0].result.querySelector('.play-recording-btn').textContent.startsWith('▶️')),'relay labels restored');checks++;
+  assert(await p.evaluate(()=>p2.views[0].listen.textContent.startsWith('🔊きく'))&&await playNormal(),'relay labels restored');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'relay unlocks toggle');checks++;
   await p.evaluate(()=>p2.views[0].listen.click());await p.waitForTimeout(10);
   assert.deepEqual(await stopPair(),[true,false],'manual model marks only listen with Stop icon');checks++;
-  assert((await pair())[1].startsWith('▶️'),'manual model keeps own label');checks++;
+  assert(await playNormal(),'manual model keeps own label');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'manual playback does not lock Autoplay');checks++;
   await p.evaluate(()=>t.spoken.at(-1).onend());await p.waitForTimeout(10);
   await p.evaluate(()=>p2.views[0].result.querySelector('.play-recording-btn').click());await p.waitForTimeout(10);
@@ -103,12 +104,12 @@ function mock(){
   const audioCount=await p.evaluate(()=>t.audios.length);
   await p.evaluate(()=>p2Play(0,true,true));await p.evaluate(()=>t.spoken.at(-1).onerror({error:'synthesis-failed'}));await p.waitForTimeout(10);
   assert.equal(await p.evaluate(()=>t.audios.length),audioCount,'TTS error does not start own audio');checks++;
-  assert((await pair())[0].startsWith('🔊きく')&&(await pair())[1].startsWith('▶️'),'error restores both labels');checks++;
+  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'error restores both labels');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'error unlocks toggle');checks++;
   // New row recording cancels a relay and releases its labels.
   await p.evaluate(()=>{const toggle=document.querySelector('#togglePlaybackMode');if(!toggle.checked)toggle.click()});
   await p.evaluate(()=>p2Play(0,true,true));await start(p,1);
-  assert((await pair())[0].startsWith('🔊きく')&&(await pair())[1].startsWith('▶️'),'next row restores old labels');checks++;
+  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'next row restores old labels');checks++;
   await finish(p);await p.evaluate(()=>t.spoken.at(-1).onend());await p.waitForTimeout(10);await p.evaluate(()=>t.audios.at(-1).onended());
   const casual=p.locator('#speechStyleControl [data-value="casual"]');
   assert.equal(await casual.isDisabled(),true,'Casual remains permanently disabled');checks++;
@@ -132,7 +133,7 @@ function mock(){
   const beforeOff=await p.evaluate(()=>[t.spoken.length,t.audios.length]);
   await start(p);await finish(p);
   assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),beforeOff,'Autoplay OFF does not start either audio');checks++;
-  assert((await pair())[0].startsWith('🔊きく')&&(await pair())[1].startsWith('▶️'),'OFF keeps labels normal');checks++;
+  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'OFF keeps labels normal');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'OFF permits setting after recording');checks++;
   assert.deepEqual(p.errors,[],'relay UI runtime errors');await p.close();
  }
