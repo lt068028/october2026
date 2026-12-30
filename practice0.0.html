@@ -403,7 +403,7 @@
             margin-right: 4px;
             vertical-align: middle;
         }
-        body[data-practice="0.0"] :is(#drill9, #drill10) .answer-choice {
+        body[data-practice="0.0"] :is(#drill9, #drill10) :not(.yn-segmented-control) > .answer-choice {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -557,89 +557,8 @@
             position: relative;
             top: 4px;
         }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control {
-            box-sizing: border-box;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0;
-            width: 96px;
-            height: 34px;
-            border: 1px solid #94a3b8;
-            border-radius: 4px;
-            background: #e2e8f0;
-            overflow: hidden;
-        }
-        @media (prefers-color-scheme: dark) {
-            body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control {
-                background: #334155;
-                border-color: #64748b;
-            }
-        }
-        body.dark-mode[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control {
-            background: #334155;
-            border-color: #64748b;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice {
-            box-sizing: border-box;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 47px;
-            width: 47px;
-            min-width: 47px;
-            height: 32px;
-            min-height: 32px;
-            padding: 0;
-            margin: 0;
-            border: 0;
-            border-radius: 0;
-            background: transparent;
-            outline: 0;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice + .answer-choice {
-            border-left: 1px solid #94a3b8;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
-            background: #4ade80;
-            color: #14532d;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
-            background: #fca5a5;
-            color: #7f1d1d;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice:hover:not(:disabled):not([aria-pressed="true"]) {
-            background: transparent;
-        }
-        body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice:focus-visible {
-            position: relative;
-            z-index: 1;
-            outline: 2px solid var(--accent-primary, #1f6feb);
-            outline-offset: -3px;
-        }
-        @media (prefers-color-scheme: dark) {
-            body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice + .answer-choice {
-                border-left-color: #64748b;
-            }
-            body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
-                background: #14532d;
-                color: #bbf7d0;
-            }
-            body[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
-                background: #7f1d1d;
-                color: #fecaca;
-            }
-        }
-        body.dark-mode[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice + .answer-choice {
-            border-left-color: #64748b;
-        }
-        body.dark-mode[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="yes"][aria-pressed="true"] {
-            background: #14532d;
-            color: #bbf7d0;
-        }
-        body.dark-mode[data-practice="0.0"] :is(#drill2, #drill10) .p00-yn-segmented-control > .answer-choice[data-answer="no"][aria-pressed="true"] {
-            background: #7f1d1d;
-            color: #fecaca;
+        body[data-practice="0.0"] #drill10 .p00-yn-segmented-control {
+            margin-right: 0;
         }
         /* Ex10 Y/N icons stay inside their independent P8.2-style playback buttons. */
         body[data-practice="0.0"] #drill10 > .example-box .ex-audio-btn[data-answer] {

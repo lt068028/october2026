@@ -74,26 +74,31 @@ table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :i
     background: transparent;
     line-height: 1;
 }
+.yn-segmented-control > .example-button.answer-choice:is([aria-pressed="true"], .is-selected):not(:focus-visible) {
+    outline: 0;
+}
 .yn-segmented-control > .answer-choice + .answer-choice,
 .yn-segmented-control > .example-button.answer-choice + .answer-choice:is([aria-pressed="true"], .is-selected),
 .yn-segmented-control > .example-button.answer-choice + .answer-choice:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     border-left: 1px solid #94a3b8;
 }
-.yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+.yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected),
+.yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     background: #4ade80;
     color: #14532d;
 }
-.yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+.yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected),
+.yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     background: #fca5a5;
     color: #7f1d1d;
 }
-.yn-segmented-control > .answer-choice:focus-visible {
+.yn-segmented-control > .example-button.answer-choice:focus-visible {
     position: relative;
     z-index: 1;
     outline: 2px solid var(--accent-primary, #1f6feb);
     outline-offset: -3px;
 }
-.yn-segmented-control > .answer-choice:hover:not(:disabled):not([aria-pressed="true"]) {
+.yn-segmented-control > .example-button.answer-choice:hover:not(:disabled):not([aria-pressed="true"]):not(.is-selected) {
     background: transparent;
 }
 @media (prefers-color-scheme: dark) {
@@ -106,11 +111,13 @@ table.recording-table:not([data-content-layout="stacked"]) > tbody > tr:has(> :i
     .yn-segmented-control > .example-button.answer-choice + .answer-choice:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
         border-left-color: #64748b;
     }
-    .yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+    .yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected),
+    .yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
         background: #14532d;
         color: #bbf7d0;
     }
-    .yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+    .yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected),
+    .yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
         background: #7f1d1d;
         color: #fecaca;
     }
@@ -124,11 +131,13 @@ body.dark-mode .yn-segmented-control > .example-button.answer-choice + .answer-c
 body.dark-mode .yn-segmented-control > .example-button.answer-choice + .answer-choice:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     border-left-color: #64748b;
 }
-body.dark-mode .yn-segmented-control > .answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected) {
+body.dark-mode .yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected),
+body.dark-mode .yn-segmented-control > .example-button.answer-choice[data-answer="yes"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     background: #14532d;
     color: #bbf7d0;
 }
-body.dark-mode .yn-segmented-control > .answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected) {
+body.dark-mode .yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected),
+body.dark-mode .yn-segmented-control > .example-button.answer-choice[data-answer="no"]:is([aria-pressed="true"], .is-selected):hover:not(:disabled) {
     background: #7f1d1d;
     color: #fecaca;
 }

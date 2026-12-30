@@ -100,12 +100,51 @@ const server = http.createServer((req, res) => {
 
           if (result.groups.length) {
             const first = page.locator('.yn-segmented-control').first();
-            await first.locator('[data-answer="yes"]').click();
-            assert.equal(await first.locator('[data-answer="yes"]').getAttribute('aria-pressed'), 'true', `${pageName}: selecting Yes`); checks++;
-            assert.equal(await first.locator('[data-answer="no"]').getAttribute('aria-pressed'), 'false', `${pageName}: selecting Yes keeps No false`); checks++;
-            await first.locator('[data-answer="no"]').click();
-            assert.equal(await first.locator('[data-answer="yes"]').getAttribute('aria-pressed'), 'false', `${pageName}: switching to No clears Yes`); checks++;
-            assert.equal(await first.locator('[data-answer="no"]').getAttribute('aria-pressed'), 'true', `${pageName}: selecting No`); checks++;
+            const yesBtn = first.locator('[data-answer="yes"]');
+            const noBtn = first.locator('[data-answer="no"]');
+            const expectedDividerColor = theme === 'light' ? 'rgb(148, 163, 184)' : 'rgb(100, 116, 139)';
+            const readStyle = loc => loc.evaluate(b => {
+              const cs = getComputedStyle(b);
+              return {
+                bg: cs.backgroundColor,
+                outlineWidth: cs.outlineWidth,
+                outlineStyle: cs.outlineStyle,
+                outlineOffset: cs.outlineOffset,
+                borderLeftWidth: cs.borderLeftWidth,
+                borderLeftColor: cs.borderLeftColor
+              };
+            });
+
+            await yesBtn.click();
+            await page.mouse.move(0, 0);
+            await page.evaluate(() => document.activeElement?.blur?.());
+            assert.equal(await yesBtn.getAttribute('aria-pressed'), 'true', `${pageName}: selecting Yes`); checks++;
+            assert.equal(await noBtn.getAttribute('aria-pressed'), 'false', `${pageName}: selecting Yes keeps No false`); checks++;
+            const yesSelected = await readStyle(yesBtn);
+            assert(yesSelected.outlineStyle === 'none' || yesSelected.outlineWidth === '0px', `${pageName} ${theme} ${width}: selected Yes has no outer outline`); checks++;
+            await yesBtn.hover();
+            const yesHovered = await readStyle(yesBtn);
+            assert.equal(yesHovered.bg, yesSelected.bg, `${pageName} ${theme} ${width}: selected Yes keeps background on hover`); checks++;
+
+            await noBtn.click();
+            await page.mouse.move(0, 0);
+            await page.evaluate(() => document.activeElement?.blur?.());
+            assert.equal(await yesBtn.getAttribute('aria-pressed'), 'false', `${pageName}: switching to No clears Yes`); checks++;
+            assert.equal(await noBtn.getAttribute('aria-pressed'), 'true', `${pageName}: selecting No`); checks++;
+            const noSelected = await readStyle(noBtn);
+            assert(noSelected.outlineStyle === 'none' || noSelected.outlineWidth === '0px', `${pageName} ${theme} ${width}: selected No has no outer outline`); checks++;
+            assert.equal(noSelected.borderLeftWidth, '1px', `${pageName} ${theme} ${width}: center divider width remains 1px`); checks++;
+            assert.equal(noSelected.borderLeftColor, expectedDividerColor, `${pageName} ${theme} ${width}: center divider stays gray when No is selected`); checks++;
+            await noBtn.hover();
+            const noHovered = await readStyle(noBtn);
+            assert.equal(noHovered.bg, noSelected.bg, `${pageName} ${theme} ${width}: selected No keeps background on hover`); checks++;
+
+            await page.mouse.move(0, 0);
+            await yesBtn.focus();
+            await page.keyboard.press('Tab');
+            const noFocused = await readStyle(noBtn);
+            assert.equal(noFocused.outlineWidth, '2px', `${pageName} ${theme} ${width}: keyboard focus shows 2px outline`); checks++;
+            assert.equal(noFocused.outlineOffset, '-3px', `${pageName} ${theme} ${width}: keyboard focus outline sits inside segment`); checks++;
           }
           await page.close();
         }
