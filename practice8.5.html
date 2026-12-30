@@ -37,6 +37,24 @@
             background-color: var(--grammar-highlight-color);
             color: #000000;
         }
+        /* P0.0 .p51-na-highlight (scoped to P8.5 Ex3) */
+        body.practice85-page .p51-na-highlight {
+            background: rgba(245, 127, 23, 0.16);
+            color: var(--grammar-highlight-color);
+            border-radius: 4px;
+            padding: 0 3px;
+            font-weight: 700;
+        }
+        @media (prefers-color-scheme: dark) {
+            body.practice85-page .p51-na-highlight {
+                background: rgba(255, 209, 102, 0.22);
+                color: var(--grammar-highlight-color);
+            }
+        }
+        body.dark-mode.practice85-page .p51-na-highlight {
+            background: rgba(255, 209, 102, 0.22);
+            color: var(--grammar-highlight-color);
+        }
         /* P0.0 inline three-stage Mismatch feedback (scoped to P8.5) */
         body.practice85-page .p00-mismatch-content { display: inline; }
         body.practice85-page .p00-mismatch-start { display: inline-block; white-space: nowrap; }

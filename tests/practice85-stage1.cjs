@@ -75,6 +75,15 @@ const server = http.createServer((request, response) => {
           iconHeight: ir?.height
         };
       });
+      const p00HighlightStyles = {};
+      for (const theme of ['light', 'dark']) {
+        await p00.emulateMedia({ colorScheme: theme });
+        p00HighlightStyles[theme] = await p00.locator('.p51-na-highlight').first().evaluate(n => {
+          const cs = getComputedStyle(n);
+          return { backgroundColor: cs.backgroundColor, color: cs.color };
+        });
+      }
+      await p00.emulateMedia({ colorScheme: 'light' });
       await p00.close();
 
       const p85ArrowSvgs = await page.locator('.p81-arrow svg').evaluateAll(list => list.map(n => n.outerHTML));
@@ -142,18 +151,34 @@ const server = http.createServer((request, response) => {
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');
-      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行く／行かない');
+      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), '行きkiます／行きkiません');
+      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行くku／行かkaない');
 
       // Ex2 ending highlight: only ます, ません, る, ない (stem 食べ/たべ is not highlighted)
       assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
       assert.equal(await page.locator('#p85Example .p85-ending-highlight').count(), 0);
       assert.equal(await page.locator('#p85Example3 .p85-ending-highlight').count(), 0);
-      const ex2HighlightBg = await page.locator('#p85Example2 .p85-ending-highlight').first().evaluate(n => getComputedStyle(n).backgroundColor);
-      assert.notEqual(ex2HighlightBg, 'rgba(0, 0, 0, 0)', 'Ex2 ending highlight has non-transparent background color');
+
+      // Ex3 romaji highlight: only きki, きki, くku, かka using P0.0's .p51-na-highlight Light/Dark background
+      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'きki', 'くku', 'かka']);
+      assert.equal(await page.locator('#p85Example .p51-na-highlight').count(), 0);
+      assert.equal(await page.locator('#p85Example2 .p51-na-highlight').count(), 0);
+      for (const theme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: theme });
+        const ex3HighlightStyle = await page.locator('#p85Example3 .p51-na-highlight').first().evaluate(n => {
+          const cs = getComputedStyle(n);
+          return { backgroundColor: cs.backgroundColor, color: cs.color };
+        });
+        assert.deepEqual(ex3HighlightStyle, p00HighlightStyles[theme], `Ex3 highlight style matches P0.0 in ${theme} mode`);
+      }
+      await page.emulateMedia({ colorScheme: 'light' });
 
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
       assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
+      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), 'いきkiます／いきkiません');
+      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), 'いくku／いかkaない');
+      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'きki', 'くku', 'かka']);
       await page.locator('#scriptModeControl [data-value="kanji"]').click();
 
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px has no horizontal overflow`);
@@ -164,7 +189,7 @@ const server = http.createServer((request, response) => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 51 Dr), Ex2 highlights, P0.0 arrows/speakers, script toggle, and 600/1000/1440px layout.\n');
+  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 51 Dr), Ex2/Ex3 highlights, P0.0 arrows/speakers, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

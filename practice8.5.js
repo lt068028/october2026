@@ -346,6 +346,23 @@
         });
     }
 
+    function appendEx3RomajiPair(container, text, targets) {
+        const parts = String(text || '').split('／');
+        parts.forEach((part, index) => {
+            if (index > 0) container.append(document.createTextNode('／'));
+            const spec = targets[index];
+            const pos = spec ? part.indexOf(spec.kana) : -1;
+            if (pos !== -1) {
+                if (pos > 0) container.append(document.createTextNode(part.slice(0, pos)));
+                container.append(node('span', 'p51-na-highlight', `${spec.kana}${spec.romaji}`));
+                const rest = part.slice(pos + spec.kana.length);
+                if (rest) container.append(document.createTextNode(rest));
+            } else {
+                container.append(document.createTextNode(part));
+            }
+        });
+    }
+
     function buildExampleRow(row) {
         const line = document.createElement('div');
         line.className = 'p81-example-row';
@@ -353,6 +370,8 @@
         cue.className = 'p81-example-cue';
         if (row.id === 'p85-ex2') {
             appendHighlightedPair(cue, displayText(longText(row)), ['ます', 'ません']);
+        } else if (row.id === 'p85-ex3-ku') {
+            appendEx3RomajiPair(cue, displayText(longText(row)), [{ kana: 'き', romaji: 'ki' }, { kana: 'き', romaji: 'ki' }]);
         } else {
             cue.textContent = displayText(longText(row));
         }
@@ -369,6 +388,8 @@
         const modelTextEl = node('span', 'p00-model-text');
         if (row.id === 'p85-ex2') {
             appendHighlightedPair(modelTextEl, displayText(modelText(row)), ['る', 'ない']);
+        } else if (row.id === 'p85-ex3-ku') {
+            appendEx3RomajiPair(modelTextEl, displayText(modelText(row)), [{ kana: 'く', romaji: 'ku' }, { kana: 'か', romaji: 'ka' }]);
         } else {
             modelTextEl.textContent = displayText(modelText(row));
         }

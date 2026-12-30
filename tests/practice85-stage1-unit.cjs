@@ -606,15 +606,15 @@ for (const exp of EXPECTED_ITEMS) {
     assert.equal(p85.evaluateAnswerState(`うん ${exp.modelPos} ${exp.modelNeg}`, row), 'mismatch', `Leading response word should be mismatch for ${exp.id}`);
 }
 
-// Ex2 ending highlight unit check (only ます, ません, る, ない; stem 食べ/たべ is not highlighted)
-function collectHighlights(node) {
+// Ex2 & Ex3 ending highlight unit checks
+function collectByClass(node, targetClass) {
     const hits = [];
     if (!node) return hits;
-    if (typeof node.className === 'string' && node.className.split(/\s+/).includes('p85-ending-highlight')) {
+    if (typeof node.className === 'string' && node.className.split(/\s+/).includes(targetClass)) {
         hits.push(node.textContent);
     }
     if (Array.isArray(node.children)) {
-        for (const child of node.children) hits.push(...collectHighlights(child));
+        for (const child of node.children) hits.push(...collectByClass(child, targetClass));
     }
     return hits;
 }
@@ -628,11 +628,23 @@ function collectText(node) {
 for (const mode of ['with-kanji', 'hiragana']) {
     p85.setScriptMode(mode);
     const ex2Row = p85.buildExampleRow(actualById.get('p85-ex2'));
-    assert.deepEqual(collectHighlights(ex2Row), ['ます', 'ません', 'る', 'ない'], `Ex2 highlights mismatch in ${mode}`);
-    const expectedText = mode === 'with-kanji' ? '食べます／食べません🔊食べる／食べない' : 'たべます／たべません🔊たべる／たべない';
-    assert.equal(collectText(ex2Row), expectedText, `Ex2 combined text mismatch in ${mode}`);
+    assert.deepEqual(collectByClass(ex2Row, 'p85-ending-highlight'), ['ます', 'ません', 'る', 'ない'], `Ex2 highlights mismatch in ${mode}`);
+    assert.deepEqual(collectByClass(ex2Row, 'p51-na-highlight'), [], `Ex2 must not use p51-na-highlight in ${mode}`);
+    const expectedEx2 = mode === 'with-kanji' ? '食べます／食べません🔊食べる／食べない' : 'たべます／たべません🔊たべる／たべない';
+    assert.equal(collectText(ex2Row), expectedEx2, `Ex2 combined text mismatch in ${mode}`);
+
+    const ex3Row = p85.buildExampleRow(actualById.get('p85-ex3-ku'));
+    assert.deepEqual(collectByClass(ex3Row, 'p51-na-highlight'), ['きki', 'きki', 'くku', 'かka'], `Ex3 highlights mismatch in ${mode}`);
+    assert.deepEqual(collectByClass(ex3Row, 'p85-ending-highlight'), [], `Ex3 must not use p85-ending-highlight in ${mode}`);
+    const expectedEx3 = mode === 'with-kanji' ? '行きkiます／行きkiません🔊行くku／行かkaない' : 'いきkiます／いきkiません🔊いくku／いかkaない';
+    assert.equal(collectText(ex3Row), expectedEx3, `Ex3 combined text mismatch in ${mode}`);
+
     const ex1Row = p85.buildExampleRow(actualById.get('p85-ex1'));
-    assert.deepEqual(collectHighlights(ex1Row), [], `Ex1 must have no ending highlights in ${mode}`);
+    assert.deepEqual(collectByClass(ex1Row, 'p85-ending-highlight'), [], `Ex1 must have no ending highlights in ${mode}`);
+    assert.deepEqual(collectByClass(ex1Row, 'p51-na-highlight'), [], `Ex1 must have no p51-na-highlight in ${mode}`);
+
+    const ex3GuRow = p85.buildExampleRow(actualById.get('p85-ex3-gu'));
+    assert.deepEqual(collectByClass(ex3GuRow, 'p51-na-highlight'), [], `Ex3 ぐ must have no p51-na-highlight in ${mode}`);
 }
 
 // Cumulative Copy check (excludes all Examples, includes Drill 1, Drill 2 Ichidan-Verbs, Drill 3 Godan-Verbs)
