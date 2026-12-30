@@ -23,11 +23,31 @@
         }
         /* P8.5 is Informal-only: keep the common segment appearance and fade non-applicable styles. */
         body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled {
+            position: relative;
             opacity: 0.55;
             background: transparent;
             border-color: transparent;
             box-shadow: none;
             cursor: default;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled::after {
+                content: "🚫";
+                position: absolute;
+                top: 50%;
+                right: 3px;
+                z-index: 1;
+                font-size: 12px;
+                line-height: 1;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-50%);
+                transition: opacity 0.15s ease;
+            }
+            body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled:hover::after,
+            body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled:focus-visible::after {
+                opacity: 1;
+            }
         }
         /* P0.0 .p51-na-highlight (scoped to P8.5 Ex2/Ex3) */
         body.practice85-page .p51-na-highlight {

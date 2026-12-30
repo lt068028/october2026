@@ -162,6 +162,15 @@ const server = http.createServer((request, response) => {
         assert.equal(appearance.borderStyle, 'none', `${value} has no individual button border`);
         assert.equal(appearance.cursor, 'default', `${value} is non-applicable, not forbidden`);
       }
+      for (const value of ['formal', 'casual']) {
+        const button = speechStyle.locator(`[data-value="${value}"]`);
+        await button.hover();
+        assert.notEqual(
+          await button.evaluate(element => getComputedStyle(element, '::after').content),
+          'none',
+          `${value} has a PC hover-only non-applicable marker`
+        );
+      }
       assert.equal(await page.locator('#hintModeControl').count(), 0, 'No Vocabulary Display toggle in Stage 1');
       assert.equal(await page.locator('#unlearnedAccordion').count(), 0, 'No Beyond section in Stage 1');
       assert.equal(await page.locator('.conversation-role-circle').count(), 0, 'No Q/A bubbles in P8.5 pair structure');
