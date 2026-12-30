@@ -53,7 +53,27 @@ const server = http.createServer((request, response) => {
         const selector = `#scriptModeControl [data-value="${value}"]`;
         assert.deepEqual(await page.locator(selector).evaluate(appearance), await reference.locator(selector).evaluate(appearance), 'Script button matches P8.4');
       }
-      assert.equal(await page.locator('#p85Example .p81-arrow svg').first().evaluate(n => n.outerHTML), await reference.locator('#p84Example .p81-arrow svg').first().evaluate(n => n.outerHTML), 'Arrow matches P8.4 SVG');
+      const p00 = await browser.newPage({ viewport: { width, height: 1000 } });
+      await p00.goto(`http://127.0.0.1:${server.address().port}/practice0.0.html`);
+      await p00.waitForSelector('#drill1 .p81-arrow svg');
+      const p00ArrowSvg = await p00.locator('#drill1 .p81-arrow svg').first().evaluate(n => n.outerHTML);
+      const p00ArrowBox = await p00.locator('#drill1 .p81-arrow svg').first().evaluate(n => {
+        const r = n.getBoundingClientRect();
+        return { width: r.width, height: r.height, display: getComputedStyle(n).display };
+      });
+      await p00.close();
+
+      const p85ArrowSvgs = await page.locator('.p81-arrow svg').evaluateAll(list => list.map(n => n.outerHTML));
+      assert.equal(p85ArrowSvgs.length, 9, 'P8.5 has 9 Example arrows (1 + 1 + 7)');
+      for (const svgHtml of p85ArrowSvgs) {
+        assert.equal(svgHtml, p00ArrowSvg, 'Example arrow SVG matches P0.0');
+      }
+      const p85ArrowBox = await page.locator('#p85Example .p81-arrow svg').first().evaluate(n => {
+        const r = n.getBoundingClientRect();
+        return { width: r.width, height: r.height, display: getComputedStyle(n).display };
+      });
+      assert.deepEqual(p85ArrowBox, p00ArrowBox, 'Example arrow dimensions and display match P0.0');
+
       assert.equal(await page.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), await reference.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), 'Lightbulb matches P8.4 SVG');
       await reference.close();
 
@@ -65,21 +85,21 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('.yn-segmented-control').count(), 0, 'No Y/N controls in P8.5');
       assert.equal(await page.locator('.translation-control').count(), 0, 'No translation controls in Stage 1');
 
-      // Full Stage 1 Ex and Dr rows (10 Ex + 48 Dr = 58 items)
+      // Full Stage 1 Ex and Dr rows (9 Ex + 49 Dr = 58 items)
       assert.match(await page.locator('#drill2 .info-panel-title').innerText(), /Ichidan-Verbs/);
       assert.match(await page.locator('#drill3 .info-panel-title').innerText(), /Godan-Verbs/);
       assert.equal(await page.locator('#p85Example .p81-example-row').count(), 1, 'Ex1 has 1 pair row');
       assert.equal(await page.locator('#p85Example2 .p81-example-row').count(), 1, 'Ex2 has 1 pair row');
-      assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 top has 1 pair row (う group)');
-      assert.equal(await page.locator('#drill3 .p81-example-row').count(), 7, 'Drill 3 container has 7 additional Godan group Examples');
+      assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 top has 1 pair row (く group)');
+      assert.equal(await page.locator('#drill3 .p81-example-row').count(), 6, 'Drill 3 container has 6 additional Godan group Examples (ぐ has none)');
       assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 6, 'Dr1 has 6 rows');
       assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 6, 'Dr2 has 6 rows');
-      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 36, 'Dr3 has 36 rows');
+      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 37, 'Dr3 has 37 rows');
       assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each drill has a Copy button');
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');
-      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), 'かう／かわない');
+      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '聞く／聞かない');
 
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
@@ -93,7 +113,7 @@ const server = http.createServer((request, response) => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 48 Dr) browser structure, script toggle, and 600/1000/1440px layout.\n');
+  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (9 Ex + 49 Dr), P0.0 arrows, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;

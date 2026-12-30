@@ -145,10 +145,10 @@ node tests/relay-zero-gap.cjs
   - **検証内容**：全81文状態のInformalモデル、「はい、／いいえ、」除去後の左キュー生成、Informalでの「か」あり/なし許容と「よ／ね／よね」拒否、Casualでの終助詞「か」拒否と語彙内「か」（`にぎやか`・`しずか`）保持。
   - **実行場面**：P8.4のInformal／Casualモデルや回答判定ロジックを変更したとき。
 - **`node tests/practice85-stage1-unit.cjs`**（P8.5 第1段階 単体ロジック検証、ブラウザ不要・手動実行・Push CI対象外）
-  - **検証内容**：全58問（Ex 10組・Dr 48問：Dr1 6問、Dr2 Ichidan-Verbs 6問、Dr3 Godan-Verbs 8グループ36問）の肯定／否定ペア表示、L8漢字制御と語単位読み正規化、正解ペア受理、片方のみ（肯定のみ／否定のみ）のIncomplete判定、空文字・空白のみSTTのIncomplete非該当（保護）、順序違い・活用違い・終助詞・応答詞付きのMismatch判定、およびP8.5用Copy形式（Ex除外、`Ichidan-Verbs`／`Godan-Verbs`見出し）。
+  - **検証内容**：全58問（Ex 9組・Dr 49問：Dr1 6問、Dr2 Ichidan-Verbs 6問、Dr3 Godan-Verbs 8グループ〔く・ぐ・す・つ・ぬ／む・ぶ・る・う〕Ex 7組〔ぐはExampleなし〕＋Dr 37問）の肯定／否定ペア表示、L8漢字制御と語単位読み正規化、正解ペア受理、片方のみ（肯定のみ／否定のみ）のIncomplete判定、空文字・空白のみSTTのIncomplete非該当（保護）、順序違い・活用違い・終助詞・応答詞付きのMismatch判定、およびP8.5用Copy形式（Ex除外、`Ichidan-Verbs`／`Godan-Verbs`見出し）。
   - **実行場面**：P8.5の第1段階データ・ペア判定・Copy形式を変更したとき。
 - **`node tests/practice85-stage1.cjs`**（P8.5 第1段階 ブラウザ構造・レイアウト検証、Playwright必須・手動実行・Push CI対象外）
-  - **検証内容**：P8.4との共通UI（Global Settings・矢印・電球）比較、Speech Style切替／Hint切替／Beyond／Q・Y・N／翻訳非存在確認、全Ex 10行（Dr3グループ見本7行含む）・Dr 48行（Dr1: 6、Dr2: 6、Dr3: 36）・`Ichidan-Verbs`／`Godan-Verbs`見出し・Copyボタン3箇所、漢字／ひらがな切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
+  - **検証内容**：P8.4との共通UI（Global Settings・電球）比較、P0.0との全9 Example矢印SVG・寸法比較、Speech Style切替／Hint切替／Beyond／Q・Y・N／翻訳非存在確認、全Ex 9行（Dr3グループ見本6行含む、ぐグループExampleなし）・Dr 49行（Dr1: 6、Dr2: 6、Dr3: 37）・`Ichidan-Verbs`／`Godan-Verbs`見出し・Copyボタン3箇所、漢字／ひらがな切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
   - **実行場面**：P8.5第1段階のDOM構造・CSS・画面表示を変更したとき。
 - **`npm run test:p00-dr7-10`**（P0.0 Dr7〜Dr10専用回帰確認、手動実行・Push CI対象外）
   - **検証内容**：Dr7／Dr8 Select候補、Dr9のQ＋独立回答2行とQ行のみの時制、Dr10のQ/A・Q行のみの時制・未選択Y/Nと録音ロック、対象行のスピーカー／マイクを一度確認する。続けて同じページを再読込せず、`600px / 800px / 1440px` × Light / Darkで共有Cueトラック後の操作位置・折返し・横はみ出しを確認する。フォント読込と画面描画の安定後に寸法を測り、最後にページエラーを確認する。結果には検査件数と所要時間を出す。
