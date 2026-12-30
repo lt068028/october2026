@@ -86,6 +86,7 @@ const server = http.createServer((request, response) => {
             assert.equal(formalStyle.cursor, 'default', 'Formal is non-applicable, not forbidden');
             await speechStyle.locator('[data-value="formal"]').hover();
             assert.notEqual(await speechStyle.locator('[data-value="formal"]').evaluate(button => getComputedStyle(button, '::after').content), 'none', 'Formal has a PC hover-only non-applicable marker');
+            assert.equal(await speechStyle.locator('[data-value="formal"]').evaluate(button => getComputedStyle(button).opacity), '1', 'Formal hover marker is not faded by the normal disabled opacity');
             assert.deepEqual(await page.locator('#p84Example .p81-example-row').evaluateAll(rows => rows.map(row => [...row.children].map(child => child.classList[0]))), [
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],

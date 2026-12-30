@@ -170,6 +170,7 @@ const server = http.createServer((request, response) => {
           'none',
           `${value} has a PC hover-only non-applicable marker`
         );
+        assert.equal(await button.evaluate(element => getComputedStyle(element).opacity), '1', `${value} hover marker is not faded by the normal disabled opacity`);
       }
       assert.equal(await page.locator('#hintModeControl').count(), 0, 'No Vocabulary Display toggle in Stage 1');
       assert.equal(await page.locator('#unlearnedAccordion').count(), 0, 'No Beyond section in Stage 1');

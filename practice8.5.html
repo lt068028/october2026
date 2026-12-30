@@ -35,16 +35,19 @@
                 content: "🚫";
                 position: absolute;
                 top: 50%;
-                right: 3px;
+                left: 50%;
                 z-index: 1;
-                font-size: 12px;
+                font-size: 22px;
                 line-height: 1;
                 opacity: 0;
                 pointer-events: none;
-                transform: translateY(-50%);
+                transform: translate(-50%, -50%);
                 transition: opacity 0.15s ease;
             }
             body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled:hover::after {
+                opacity: 1;
+            }
+            body.practice85-page #speechStyleControl .practice85-speech-style-unavailable:disabled:hover {
                 opacity: 1;
             }
         }
