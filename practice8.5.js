@@ -205,13 +205,25 @@
     ];
 
     const P85_VOCAB_TOOLTIPS = Object.freeze({
-        'p85-d3-1': 'listen／ask',
-        'p85-d2-1': 'see／watch',
-        'p85-d3-5': 'pull',
-        'p85-d3-14': 'take out',
-        'p85-d3-36': 'exist',
-        'p85-d3-11': 'return something',
-        'p85-d3-10': 'make noise'
+        'p85-d1-1': 'study', 'p85-d1-2': 'make a phone call', 'p85-d1-3': 'come',
+        'p85-d1-4': 'bring', 'p85-d1-5': 'bring someone',
+        'p85-d2-1': 'see／watch', 'p85-d2-2': 'sleep', 'p85-d2-3': 'wake up／get up',
+        'p85-d2-4': 'open', 'p85-d2-5': 'forget',
+        'p85-d3-1': 'listen／ask', 'p85-d3-2': 'write', 'p85-d3-3': 'work',
+        'p85-d3-4': 'wear footwear', 'p85-d3-5': 'pull',
+        'p85-d3-6': 'swim', 'p85-d3-7': 'hurry', 'p85-d3-8': 'take off',
+        'p85-d3-9': 'earn', 'p85-d3-10': 'make noise',
+        'p85-d3-11': 'return something', 'p85-d3-12': 'erase', 'p85-d3-13': 'look for',
+        'p85-d3-14': 'take out', 'p85-d3-15': 'lend',
+        'p85-d3-16': 'hit', 'p85-d3-17': 'wait', 'p85-d3-18': 'hold',
+        'p85-d3-19': 'win', 'p85-d3-20': 'grow',
+        'p85-d3-21': 'live', 'p85-d3-22': 'read', 'p85-d3-23': 'drink',
+        'p85-d3-24': 'rest', 'p85-d3-25': 'ask', 'p85-d3-26': 'die',
+        'p85-d3-27': 'be glad', 'p85-d3-28': 'play', 'p85-d3-29': 'fly',
+        'p85-d3-30': 'choose', 'p85-d3-31': 'call', 'p85-d3-32': 'carry',
+        'p85-d3-33': 'go home', 'p85-d3-34': 'take', 'p85-d3-35': 'understand',
+        'p85-d3-36': 'exist', 'p85-d3-37': 'buy', 'p85-d3-38': 'meet',
+        'p85-d3-39': 'smoke', 'p85-d3-40': 'use', 'p85-d3-41': 'help'
     });
     let p85VocabTooltipSequence = 0;
 

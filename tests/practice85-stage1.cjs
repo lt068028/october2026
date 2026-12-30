@@ -221,7 +221,7 @@ const server = http.createServer((request, response) => {
         assert.equal(await tooltip.getAttribute('aria-describedby') !== null, true, `${cueText} links its tooltip accessibly`);
         assert.equal(await row.locator('.tooltip-wrap .target-word').count(), 1, `${cueText} does not tooltip the negative form`);
       }
-      assert.equal(await page.locator('.p81-cue-words .tooltip-wrap').count(), 7, 'Only seven requested P8.5 Drill cues have Vocab Tooltips');
+      assert.equal(await page.locator('.p81-cue-words .tooltip-wrap').count(), 51, 'All P8.5 Drill cues have Vocab Tooltips');
 
       // Ex3-Ex10 romaji highlights using P0.0's .p51-na-highlight
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
