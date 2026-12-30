@@ -131,8 +131,26 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), await reference.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), 'Lightbulb matches P8.4 SVG');
       await reference.close();
 
-      // Stage 1 exclusions
-      assert.equal(await page.locator('#speechStyleControl').count(), 0, 'No Speech Style toggle in Stage 1');
+      // P8.5 is Informal-only: show all labels, but only Informal is applicable.
+      const speechStyle = page.locator('#speechStyleControl');
+      assert.equal(await speechStyle.count(), 1, 'Speech Style control exists');
+      assert.deepEqual(
+        await speechStyle.locator('button[data-value]').evaluateAll(buttons => buttons.map(button => ({
+          value: button.dataset.value,
+          disabled: button.disabled,
+          ariaDisabled: button.getAttribute('aria-disabled'),
+          pressed: button.getAttribute('aria-pressed'),
+          selected: button.classList.contains('is-selected')
+        }))),
+        [
+          { value: 'formal', disabled: true, ariaDisabled: 'true', pressed: 'false', selected: false },
+          { value: 'informal', disabled: false, ariaDisabled: null, pressed: 'true', selected: true },
+          { value: 'casual', disabled: true, ariaDisabled: 'true', pressed: 'false', selected: false }
+        ],
+        'P8.5 Speech Style is Informal-only'
+      );
+      assert.equal(await speechStyle.locator('[data-value="formal"]').evaluate(button => getComputedStyle(button).cursor), 'default', 'Formal is non-applicable, not forbidden');
+      assert.equal(await speechStyle.locator('[data-value="casual"]').evaluate(button => getComputedStyle(button).cursor), 'default', 'Casual is non-applicable, not forbidden');
       assert.equal(await page.locator('#hintModeControl').count(), 0, 'No Vocabulary Display toggle in Stage 1');
       assert.equal(await page.locator('#unlearnedAccordion').count(), 0, 'No Beyond section in Stage 1');
       assert.equal(await page.locator('.conversation-role-circle').count(), 0, 'No Q/A bubbles in P8.5 pair structure');
