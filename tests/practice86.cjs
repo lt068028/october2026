@@ -81,7 +81,7 @@ const server = http.createServer((request, response) => {
 
       // Verify fixed Examples, grammar-highlight, and Script Mode toggle
       const ex1Kanji = await page.locator('#p86Example .p00-model-text').textContent();
-      assert.equal(ex1Kanji.trim(), '明日は、天気がいい、と思います。');
+      assert.equal(ex1Kanji.trim(), 'あしたは、天気がいい、と思います。');
       const ex1Hl = await page.locator('#p86Example .grammar-highlight').textContent();
       assert.equal(ex1Hl.trim(), 'と思います');
       const ex2Hls = await page.locator('#p86Example2 .grammar-highlight').allTextContents();

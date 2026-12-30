@@ -110,9 +110,9 @@ const EXPECTED_DRILLS = [
                 id: 'p86-ex1',
                 leftKanji: 'あしたは、天気がいいです。',
                 leftHiragana: 'あしたは、てんきがいいです。',
-                modelKanji: '明日は、天気がいい、と思います。',
+                modelKanji: 'あしたは、天気がいい、と思います。',
                 modelHiragana: 'あしたは、てんきがいい、とおもいます。',
-                tts: '明日は、天気がいいと、思います。'
+                tts: 'あしたは、天気がいいと、思います。'
             }
         ],
         cards: [
@@ -158,9 +158,9 @@ const EXPECTED_DRILLS = [
                 id: 'p86-ex3',
                 leftKanji: 'まどをあけてもいいですか。',
                 leftHiragana: 'まどをあけてもいいですか。',
-                modelKanji: 'いいえ、開けないでください。',
+                modelKanji: 'いいえ、あけないでください。',
                 modelHiragana: 'いいえ、あけないでください。',
-                tts: 'いいえ、開けないでください。'
+                tts: 'いいえ、あけないでください。'
             }
         ],
         cards: [

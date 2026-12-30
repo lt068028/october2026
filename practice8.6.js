@@ -11,9 +11,9 @@
                 {
                     id: 'p86-ex1',
                     left: 'あしたは、天気がいいです。',
-                    ttsText: '明日は、天気がいいと、思います。',
+                    ttsText: 'あしたは、天気がいいと、思います。',
                     modelDisplayParts: [
-                        { text: '明日は、天気がいい、' },
+                        { text: 'あしたは、天気がいい、' },
                         { text: 'と思います', highlight: true },
                         { text: '。' }
                     ]
@@ -133,9 +133,9 @@
                 {
                     id: 'p86-ex3',
                     left: 'まどをあけてもいいですか。',
-                    ttsText: 'いいえ、開けないでください。',
+                    ttsText: 'いいえ、あけないでください。',
                     modelDisplayParts: [
-                        { text: 'いいえ、開け' },
+                        { text: 'いいえ、あけ' },
                         { text: 'ないで', highlight: 'negative' },
                         { text: 'ください', highlight: 'grammar' },
                         { text: '。' }
