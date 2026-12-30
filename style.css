@@ -7879,7 +7879,7 @@ body.practice00-page table.recording-table tr:has(.answer-choice) > :is(.prompt-
     padding-top: 0;
     padding-bottom: 0;
 }
-body.site-scale.practice00-page .answer-choice {
+body.site-scale.practice00-page :not(.yn-segmented-control) > .answer-choice {
     box-sizing: border-box;
     padding: 4px 8px;
     min-height: calc(26px * var(--practice12-scale));
