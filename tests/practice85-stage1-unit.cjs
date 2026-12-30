@@ -526,10 +526,10 @@ const EXPECTED_ITEMS = [
     },
     {
         id: 'p85-d3-39', drill: 2, kind: 'dr', group: 'う',
-        longPos: 'たばこをすいます', longNeg: 'たばこをすいません', modelPos: 'たばこをすう', modelNeg: 'たばこをすわない',
-        kanjiLong: 'たばこをすいます／たばこをすいません', hiraganaLong: 'たばこをすいます／たばこをすいません',
-        kanjiModel: 'たばこをすう／たばこをすわない', hiraganaModel: 'たばこをすう／たばこをすわない',
-        variants: ['たばこを吸う たばこを吸わない']
+        longPos: '(たばこを)すいます', longNeg: 'すいません', modelPos: 'すう', modelNeg: 'すわない',
+        kanjiLong: '(たばこを)すいます／すいません', hiraganaLong: '(たばこを)すいます／すいません',
+        kanjiModel: 'すう／すわない', hiraganaModel: 'すう／すわない',
+        variants: []
     },
     {
         id: 'p85-d3-40', drill: 2, kind: 'dr', group: 'う',

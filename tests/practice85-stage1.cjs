@@ -188,11 +188,32 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 5, 'Dr1 has 5 rows');
       assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 5, 'Dr2 has 5 rows');
       assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 41, 'Dr3 has 41 rows');
+      assert.equal(await page.locator('#drill3Container > .p85-drill-cue-group').count(), 8, 'Dr3 has one cue-width group per godan ending');
       assert.deepEqual(await page.locator('#drill1 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
       assert.deepEqual(await page.locator('#drill2 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
       assert.equal(await page.locator('#drill3 .drill-number-cell').first().innerText(), '1.');
       assert.equal(await page.locator('#drill3 .drill-number-cell').last().innerText(), '41.');
       assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each drill has a Copy button');
+
+      const p85D3N39 = page.locator('#drill3 .drill-row').nth(38);
+      assert.equal(await p85D3N39.locator('.drill-cue-cell').innerText(), '(たばこを)すいます／すいません', 'Dr3-39 cue uses the optional tobacco phrase');
+      assert.equal(await p85D3N39.locator('.drill-listen-btn').getAttribute('aria-label'), 'Play model answer for Drill 3-39', 'Dr3-39 model audio control remains present');
+
+      const cueGroups = await page.locator('.p85-drill-cue-group').evaluateAll(groups => groups.map(group => {
+        const rows = [...group.querySelectorAll(':scope > .drill-row')];
+        const cues = rows.map(row => row.querySelector('.drill-cue-cell')?.getBoundingClientRect());
+        const actions = rows.map(row => row.querySelector('.recording-actions')?.getBoundingClientRect());
+        return {
+          cueWidths: cues.map(rect => rect ? rect.width : null),
+          actionLefts: actions.map(rect => rect ? rect.left : null)
+        };
+      }));
+      for (const [index, metrics] of cueGroups.entries()) {
+        const widths = metrics.cueWidths.filter(value => value !== null);
+        const lefts = metrics.actionLefts.filter(value => value !== null);
+        assert.ok(Math.max(...widths) - Math.min(...widths) <= 1, `Cue widths align within Dr3 group ${index + 1}`);
+        assert.ok(Math.max(...lefts) - Math.min(...lefts) <= 1, `Speaker/mic action positions align within Dr3 group ${index + 1}`);
+      }
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');

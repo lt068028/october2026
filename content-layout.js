@@ -280,7 +280,7 @@
                 return intrinsic(cell.querySelector('.recording-actions')) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
             }));
             const group = targetPage
-                ? (table.closest('body.practice00-page[data-practice="0.0"] .p81-section,body.uebung00-page .drill-section,body.practice82-page .p81-section,body.uebung11-page .drill-section') || table.parentElement)
+                ? (table.closest('[data-content-layout-group]') || table.closest('body.practice00-page[data-practice="0.0"] .p81-section,body.uebung00-page .drill-section,body.practice82-page .p81-section,body.uebung11-page .drill-section') || table.parentElement)
                 : (table.closest('.practice-qa-section,.p81-section,[id^="drill"][id$="Container"],[id^="task"][id$="Container"],.practice-section') || table.parentElement);
             const info = {
                 table, cues, controls, numbers, number, cue, actions,

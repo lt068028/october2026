@@ -121,7 +121,7 @@
                     cards: [
                         { id: 'p85-d3-37', longAff: 'かいます', longNeg: 'かいません', aff: 'かう', neg: 'かわない' },
                         { id: 'p85-d3-38', longAff: '会います', longNeg: '会いません', aff: '会う', neg: '会わない' },
-                        { id: 'p85-d3-39', longAff: 'たばこをすいます', longNeg: 'たばこをすいません', aff: 'たばこをすう', neg: 'たばこをすわない' },
+                        { id: 'p85-d3-39', longAff: '(たばこを)すいます', longNeg: 'すいません', aff: 'すう', neg: 'すわない' },
                         { id: 'p85-d3-40', longAff: 'つかいます', longNeg: 'つかいません', aff: 'つかう', neg: 'つかわない' },
                         { id: 'p85-d3-41', longAff: 'てつだいます', longNeg: 'てつだいません', aff: 'てつだう', neg: 'てつだわない' }
                     ]
@@ -799,11 +799,14 @@
             const groups = drill.groups || [{ example: null, cards: drill.cards }];
             let cardIndex = 0;
             groups.forEach((group, gi) => {
+                const groupRoot = document.createElement('div');
+                groupRoot.className = 'p85-drill-cue-group';
+                groupRoot.dataset.contentLayoutGroup = `${drill.id}-${gi}`;
                 if (gi > 0 && group.example) {
                     const exBox = document.createElement('div');
                     exBox.className = 'example-box example-text-layout p81-example';
                     exBox.append(buildExampleRow(group.example));
-                    root.append(exBox);
+                    groupRoot.append(exBox);
                 }
                 group.cards.forEach((row) => {
                     const displayIndex = cardIndex;
@@ -876,8 +879,9 @@
                     }
                     drillViews.set(row.id, view);
                     card.append(table);
-                    root.append(card);
+                    groupRoot.append(card);
                 });
+                root.append(groupRoot);
             });
         }
         mountCopyAreas85();
@@ -960,7 +964,7 @@
         for (let si = 0; si < drillConfigs.length; si += 1) {
             const group = document.getElementById(drillConfigs[si].containerId);
             if (!group) continue;
-            const cards = group.querySelectorAll(':scope > .drill-row');
+            const cards = group.querySelectorAll(':scope > .p85-drill-cue-group > .drill-row');
             const lastCard = [...cards].at(-1);
             if (!lastCard) continue;
             let area = group.querySelector(':scope > .p82-copy-area[data-drill-index="' + si + '"]');
