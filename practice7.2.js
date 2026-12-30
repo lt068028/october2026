@@ -581,8 +581,9 @@ document.addEventListener('DOMContentLoaded', () => {
             'span',
             'info-panel-desc instruction-steps'
         );
+        if (window.FluentIcons?.create) desc.append(window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular'));
         desc.append(
-            document.createTextNode('💡Ask a Yes/No question.\nChoose '),
+            document.createTextNode('Ask a Yes/No question.\nChoose '),
             window.AnswerIcons.create('yes', true),
             document.createTextNode(' or '),
             window.AnswerIcons.create('no', true),
@@ -1344,8 +1345,9 @@ function renderAll() {
     const instruction = container.querySelector('.info-panel-desc');
 
     if (instruction) {
+        const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
         instruction.innerHTML =
-            '<span class="practice72-instruction-line">💡Make both sentences from the cues.</span> ' +
+            '<span class="practice72-instruction-line">' + bulb + 'Make both sentences from the cues.</span> ' +
             '<span class="practice72-instruction-line">Present State: start time + <strong class="grammar-highlight">から</strong>.</span>';
     }
 }
@@ -2523,8 +2525,10 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
 
         const description = document.createElement("span");
         description.className = "info-panel-desc drill-cue-description";
-        description.textContent =
-            "💡Make the same sentences from English cues.";
+        if (window.FluentIcons?.create) description.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
+        description.append(
+            document.createTextNode("Make the same sentences from English cues.")
+        );
 
         const button = document.createElement("button");
         button.id = "practice7EnglishCueButton";

@@ -1684,9 +1684,17 @@ let processResult, practice2ShowResult, preparePractice2Answer;
             "info-panel info-panel-task1"
         );
 
+        const desc = node("span", "info-panel-desc instruction-steps");
+        if (typeof instruction === "string" && instruction.startsWith("💡")) {
+            if (window.FluentIcons?.create) desc.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
+            desc.append(document.createTextNode(instruction.replace(/^💡\s*/, "")));
+        } else if (instruction) {
+            desc.append(instruction);
+        }
+
         panel.append(
             node("span", "info-panel-title", title),
-            node("span", "info-panel-desc instruction-steps", instruction)
+            desc
         );
 
         return {container, panel};
@@ -1696,8 +1704,9 @@ let processResult, practice2ShowResult, preparePractice2Answer;
         practice2State.ui ??= {};
 
         const drill1Desc = document.createDocumentFragment();
+        if (window.FluentIcons?.create) drill1Desc.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
         drill1Desc.append(
-            document.createTextNode("💡Ask a Yes/No question.\nPractise both "),
+            document.createTextNode("Ask a Yes/No question.\nPractise both "),
             window.AnswerIcons.create("yes", true),
             document.createTextNode(" and "),
             window.AnswerIcons.create("no", true),
@@ -2736,7 +2745,8 @@ function renderEnglishCuePanel() {
 
     const desc = document.createElement("span");
     desc.className = "info-panel-desc drill-cue-description";
-    desc.textContent = "💡Use English cues for Drills 1–2.";
+    if (window.FluentIcons?.create) desc.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
+    desc.append(document.createTextNode("Use English cues for Drills 1–2."));
 
     copy.append(title, desc);
 

@@ -1082,7 +1082,10 @@ function render(){
   const group=node('section','p81-section');group.id='drill'+(si+1);addExample(group,si);
   const panel=node('div','info-panel info-panel-task1');
   panel.append(node('span','info-panel-title',scriptMode==='kanji'?section.title:displayKana(section.title)));
-  panel.append(node('span','info-panel-desc',scriptMode==='kanji'?section.instruction:displayKana(section.instruction)));
+  const desc=node('span','info-panel-desc');
+  if(window.FluentIcons?.create)desc.append(window.FluentIcons.create('lightbulb',20,'p82-lightbulb-icon','regular'));
+  desc.append(document.createTextNode((scriptMode==='kanji'?section.instruction:displayKana(section.instruction)).replace(/^💡\s*/,'')));
+  panel.append(desc);
   if(si===2){
    const actions=node('div','info-panel-actions');
    const noteBtn=button('🧩 Behind the Cues',openCuesDrawer);
@@ -1125,7 +1128,10 @@ function renderEnglishCuePanel(){
  if(!container)return;
  container.replaceChildren();
  const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
- copy.append(node('span','info-panel-title drill-cue-title','Drill 5: Practice with English cues'),node('span','info-panel-desc drill-cue-description','💡Use English cues for Drills 1–4.'));
+ const cueDesc=node('span','info-panel-desc drill-cue-description');
+ if(window.FluentIcons?.create)cueDesc.append(window.FluentIcons.create('lightbulb',20,'p82-lightbulb-icon','regular'));
+ cueDesc.append(document.createTextNode('Use English cues for Drills 1–4.'));
+ copy.append(node('span','info-panel-title drill-cue-title','Drill 5: Practice with English cues'),cueDesc);
  const toggle=node('button','drill-cue-button',englishCues?'Display Japanese Cues':'Display English Cues');
  toggle.type='button';
  toggle.classList.toggle('is-english',Boolean(englishCues));

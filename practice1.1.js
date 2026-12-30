@@ -1325,13 +1325,15 @@ function section(
 
     if (!container) return null;
 
+    const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
+    const instructionHtml = String(instruction || '').replace(/^💡\s*/, bulb);
     container.innerHTML = `
         <div
             class="info-panel ${className}"
             style="margin-top:var(${margin});"
         >
             <span class="info-panel-title">${title}</span>
-            <span class="info-panel-desc instruction-steps">${instruction}</span>
+            <span class="info-panel-desc instruction-steps">${instructionHtml}</span>
         </div>
     `;
 
@@ -1661,9 +1663,12 @@ function renderEnglishCuePanel() {
 
     const panel = makeElement("section", "info-panel info-panel-task1 drill-cue-panel");
     const copy = makeElement("div", "drill-cue-copy");
+    const cueDesc = makeElement("span", "info-panel-desc drill-cue-description");
+    if (window.FluentIcons?.create) cueDesc.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
+    cueDesc.append(document.createTextNode("Use English cues for Drill 1."));
     copy.append(
         makeElement("span", "info-panel-title drill-cue-title", "Drill 4: Practice with English cues"),
-        makeElement("span", "info-panel-desc drill-cue-description", "💡Use English cues for Drill 1.")
+        cueDesc
     );
 
     const toggle = makeElement(

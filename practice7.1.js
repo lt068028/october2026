@@ -488,8 +488,9 @@ document.addEventListener('DOMContentLoaded', () => {
             'span',
             'info-panel-desc instruction-steps'
         );
+        if (window.FluentIcons?.create) desc.append(window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular'));
         desc.append(
-            document.createTextNode('💡Ask a Yes/No question.\nChoose '),
+            document.createTextNode('Ask a Yes/No question.\nChoose '),
             createAnswerIcon('yes', true),
             document.createTextNode(' or '),
             createAnswerIcon('no', true),
@@ -2246,12 +2247,14 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         const info = document.createElement('div');
         info.className = 'info-panel info-panel-task1';
 
+        const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
         info.innerHTML =
             '<span class="info-panel-title">' +
             'Drill 1: Compare Habit &amp; Ongoing' +
             '</span>' +
             '<span class="info-panel-desc">' +
-            '💡Use all cues; start with いつも or いま.' +
+            bulb +
+            'Use all cues; start with いつも or いま.' +
             '</span>';
 
         const list = document.createElement('div');
@@ -3017,7 +3020,12 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
 
         const desc = document.createElement('span');
         desc.className = 'info-panel-desc';
-        desc.textContent = description;
+        if (typeof description === 'string' && description.startsWith('💡')) {
+            if (window.FluentIcons?.create) desc.append(window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular'));
+            desc.append(document.createTextNode(description.replace(/^💡\s*/, '')));
+        } else {
+            desc.textContent = description;
+        }
 
         copy.append(heading, desc);
 
@@ -3065,11 +3073,15 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
         );
 
         if (desc) {
-            desc.textContent = stage === 1
-                ? '💡Use all cues; start with いつも or いま.'
+            const text = stage === 1
+                ? 'Use all cues; start with いつも or いま.'
                 : stage === 2
-                    ? '💡Use all cues.\nPlace: で · With someone: と.\nKeep 先生に with 聞く. No extra cues for 急ぐ.'
-                    : '💡Use all English cues; start with いつも or いま.';
+                    ? 'Use all cues.\nPlace: で · With someone: と.\nKeep 先生に with 聞く. No extra cues for 急ぐ.'
+                    : 'Use all English cues; start with いつも or いま.';
+            desc.replaceChildren(
+                ...(window.FluentIcons?.create ? [window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular')] : []),
+                document.createTextNode(text)
+            );
             desc.classList.toggle('instruction-steps', stage === 2);
         }
 

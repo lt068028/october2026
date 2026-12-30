@@ -1220,6 +1220,7 @@ function render() {
 
         const panel = document.createElement('div');
         panel.className = 'info-panel info-panel-task1';
+        const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
         panel.innerHTML =
             `<span class="info-panel-title">` +
             escape(section.title.replace(
@@ -1228,7 +1229,8 @@ function render() {
             )) +
             `</span>` +
             `<span class="info-panel-desc">` +
-            escape(section.instruction) +
+            bulb +
+            escape(section.instruction.replace(/^💡\s*/, '')) +
             `</span>`;
 
         root.append(panel);
@@ -1392,11 +1394,12 @@ function render() {
 
     const copy = document.createElement('div');
     copy.className = 'drill-cue-copy';
+    const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
     copy.innerHTML =
         '<span class="info-panel-title drill-cue-title">' +
         'Drill 4: Practice with English cues</span>' +
         '<span class="info-panel-desc drill-cue-description">' +
-        '💡Use English cues for Drills 1–3.</span>';
+        bulb + 'Use English cues for Drills 1–3.</span>';
 
     const toggle = button(
         englishCues
@@ -2134,8 +2137,9 @@ render = function () {
 
     const panelDesc = document.createElement('span');
     panelDesc.className = 'info-panel-desc instruction-steps';
+    if (window.FluentIcons?.create) panelDesc.append(window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular'));
     panelDesc.append(
-        document.createTextNode('💡Ask a Yes/No question.\nChoose '),
+        document.createTextNode('Ask a Yes/No question.\nChoose '),
         window.AnswerIcons.create('yes', true),
         document.createTextNode(' or '),
         window.AnswerIcons.create('no', true),
@@ -2315,8 +2319,11 @@ render = function () {
     copy.querySelector('.info-panel-title').textContent =
         'Drill 5: Practice with English cues';
 
-    copy.querySelector('.info-panel-desc').textContent =
-        '💡Use English cues for Drills 1–4.';
+    const cueDesc = copy.querySelector('.info-panel-desc');
+    cueDesc.replaceChildren(
+        ...(window.FluentIcons?.create ? [window.FluentIcons.create('lightbulb', 20, 'p82-lightbulb-icon', 'regular')] : []),
+        document.createTextNode('Use English cues for Drills 1–4.')
+    );
 
     sync();
 };

@@ -523,9 +523,10 @@ function renderDrill1Section() {
     const infoPanel = document.createElement("div");
     infoPanel.className = "info-panel info-panel-task1";
     infoPanel.style.marginTop = "25px";
+    const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
     infoPanel.innerHTML = `
         <span class="info-panel-title">Drill 1</span>
-        <span class="info-panel-desc">💡Say a Japanese sentence with an い-adjective for each situation.</span>
+        <span class="info-panel-desc">${bulb}Say a Japanese sentence with an い-adjective for each situation.</span>
     `;
 
     container.appendChild(infoPanel);
@@ -556,9 +557,10 @@ function renderDrill2Section() {
     const infoPanel = document.createElement("div");
     infoPanel.className = "info-panel info-panel-task2";
     infoPanel.style.marginTop = "30px";
+    const bulb = window.FluentIcons?.markup?.('lightbulb', 20, 'p82-lightbulb-icon', 'regular') || '';
     infoPanel.innerHTML = `
         <span class="info-panel-title">Drill 2: Self-Check Your Sounds</span>
-        <span class="info-panel-desc">💡Record, listen, and check your pronunciation.</span>
+        <span class="info-panel-desc">${bulb}Record, listen, and check your pronunciation.</span>
     `;
 
     container.appendChild(infoPanel);
@@ -1362,10 +1364,11 @@ function compositionCreateRow(
             );
 
             if (description) {
-                description.textContent =
-                    description.textContent
-                        .trim()
-                        .replace(/^💡\s*/, "💡");
+                for (const child of description.childNodes) {
+                    if (child.nodeType === 3) {
+                        child.textContent = child.textContent.replace(/^💡\s*/, "");
+                    }
+                }
             }
 
             const tables = Array.from(

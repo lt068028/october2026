@@ -70,9 +70,10 @@ function mock(){
   const peopleTargets=p.locator('.p2x-people-picture .p2x-person-target');
   for(let i=0;i<3;i++){await peopleTargets.nth(i).hover();check(await p.locator('.p21-image-tip-host .tooltip-tip').last().textContent(),['メアリー','たけし','ロバート'][i],'person hover is name only');await p.mouse.move(0,0);}
 
-  check(await p.locator('#drill1Container > .info-panel .info-panel-desc').textContent(),'💡Name the item and say its price.','D1 concise instruction');
-  check(await p.locator('#drill2Container > .info-panel .info-panel-desc').textContent(),'💡X: Ask the price and answer.','D2 requested instruction');
-  check(await p.locator('#drill3Container > .info-panel .info-panel-desc').textContent(),'💡Ask with どの＋noun.','D3 keeps instruction icon');
+  check(await p.locator('#drill1Container > .info-panel .info-panel-desc').textContent(),'Name the item and say its price.','D1 concise instruction');
+  check(await p.locator('#drill2Container > .info-panel .info-panel-desc').textContent(),'X: Ask the price and answer.','D2 requested instruction');
+  check(await p.locator('#drill3Container > .info-panel .info-panel-desc').textContent(),'Ask with どの＋noun.','D3 keeps instruction icon');
+  check(await p.locator('#drill3Container > .info-panel .info-panel-desc .p82-lightbulb-icon').count(),1,'D3 uses lightbulb SVG');
   check(await p.title(),number==='2.2'?'Practice 2.2: この・その・あの・どの — Demonstrative Adjectives':'Practice 2.3: ここ・そこ・あそこ・どこ',number+' page title');
   check(await p.locator('#scriptModeControl [aria-pressed="true"]').getAttribute('data-value'),'hiragana',number+' hiragana default');
   check(await p.locator('.p21-model-line').count(),6,number+' six example models');
@@ -102,7 +103,7 @@ function mock(){
    check(await p.locator('#drill3Container .drill-number-cell').allTextContents(),['1','','2','','3',''],'D3 numbered 1 through 3');
    check(await p.locator('#drill3Container .recording-table tr').evaluateAll(es=>es.map(e=>e.dataset.drillSpeaker)),['A','B','A','B','A','B'],'D3 A asks only');
    check(await p.locator('#drill1Container,#drill2Container,#drill3Container').evaluateAll(es=>es.every(e=>e.firstElementChild.matches('.example-box')&&Boolean(e.firstElementChild.nextElementSibling?.matches('.info-panel')))),true,'each Example precedes its Drill');
-   check(await p.locator('#drill4Container > .example-box').count(),0,'E4 removed');check(await p.locator('#drill4Container > .info-panel .info-panel-desc').textContent(),'💡Use だれ to ask who a person is.','D4 introduces who in instruction');check(await p.locator('#drill4Container .info-panel-desc strong.grammar-highlight').textContent(),'だれ','who is highlighted');check(await p.locator('#drill4Container > .info-panel .info-panel-title').textContent(),'Drill 4: だれ for people, instead of どれ for object','D4 title');check(await p.locator('#peopleContainer').count(),0,'old under-review people section removed');check(await p.locator('[data-set-state="choosingSet"] button').allTextContents(),['おにぎり','おべんとう'],'D3 contains only noun-selection topics');
+   check(await p.locator('#drill4Container > .example-box').count(),0,'E4 removed');check(await p.locator('#drill4Container > .info-panel .info-panel-desc').textContent(),'Use だれ to ask who a person is.','D4 introduces who in instruction');check(await p.locator('#drill4Container > .info-panel .info-panel-desc .p82-lightbulb-icon').count(),1,'D4 uses lightbulb SVG');check(await p.locator('#drill4Container .info-panel-desc strong.grammar-highlight').textContent(),'だれ','who is highlighted');check(await p.locator('#drill4Container > .info-panel .info-panel-title').textContent(),'Drill 4: だれ for people, instead of どれ for object','D4 title');check(await p.locator('#peopleContainer').count(),0,'old under-review people section removed');check(await p.locator('[data-set-state="choosingSet"] button').allTextContents(),['おにぎり','おべんとう'],'D3 contains only noun-selection topics');
    check(await p.locator('.p2x-price-example button,.p2x-food-example button').evaluateAll(es=>es.every(e=>e.firstChild.textContent==='🔊きく')),true,'no repeated A/B on example buttons');
 
    check(await p.locator('.p2x-price-example').evaluate(e=>getComputedStyle(e,'::before').content!=='none'),true,'Example2 badge restored');

@@ -1247,6 +1247,17 @@ function practice2ShowNotice(resultSpan, message) {
         };
     }
 
+    function instructionDesc(className, content) {
+        const el = node("span", className);
+        if (typeof content === "string" && content.startsWith("💡")) {
+            if (window.FluentIcons?.create) el.append(window.FluentIcons.create("lightbulb", 20, "p82-lightbulb-icon", "regular"));
+            el.append(document.createTextNode(content.replace(/^💡\s*/, "")));
+        } else if (content) {
+            el.append(content);
+        }
+        return el;
+    }
+
     function section(id, title, instruction) {
         const container = document.getElementById(id);
         container.replaceChildren();
@@ -1258,7 +1269,7 @@ function practice2ShowNotice(resultSpan, message) {
 
         panel.append(
             node("span", "info-panel-title", title),
-            node("span", "info-panel-desc instruction-steps", instruction)
+            instructionDesc("info-panel-desc instruction-steps", instruction)
         );
 
         return {container, panel};
@@ -1396,7 +1407,7 @@ function practice2ShowNotice(resultSpan, message) {
         const drill=node('section','p21-drill1');
         const panel=node('div','info-panel info-panel-task1');
         panel.append(node('span','info-panel-title','Drill 1: Describe the objects'),
-            node('span','info-panel-desc',setIndex===0?'💡Complete three sentences as X, then as Y.':'💡X: Ask. Y: Say no and give the correct name.'));
+            instructionDesc('info-panel-desc',setIndex===0?'💡Complete three sentences as X, then as Y.':'💡X: Ask. Y: Say no and give the correct name.'));
         drill.append(panel);
         const switcher=node('div','p21-set-switcher p21-set-switcher-latin');
         switcher.setAttribute('role','group');switcher.setAttribute('aria-label','Practice set');
@@ -1550,7 +1561,7 @@ function practice2ShowNotice(resultSpan, message) {
     function renderLaterDrills() {
         const item=kind=>Practice21.items.find(o=>o.kind===kind);
         const d2=document.getElementById('drill2Container');d2.hidden=false;
-        const panel2=node('div','info-panel info-panel-task1');panel2.append(node('span','info-panel-title','Drill 2: What is it?'),node('span','info-panel-desc','💡X: Ask what each object is. Y: Answer.'));d2.append(panel2);
+        const panel2=node('div','info-panel info-panel-task1');panel2.append(node('span','info-panel-title','Drill 2: What is it?'),instructionDesc('info-panel-desc','💡X: Ask what each object is. Y: Answer.'));d2.append(panel2);
         const s2=setButtons(d2,['Set 1','Set 2'],'namingSet');
         const kinds=s2===0?['onigiri','bento','sandwich']:['sweatshirt','jeans','shoes'];
         const objects=kinds.map((kind,i)=>({...item(kind),zone:['A','B','far'][i]}));
@@ -1596,7 +1607,7 @@ function practice2ShowNotice(resultSpan, message) {
             line.append(sound,practice2TranslatedModel(key,modelText(text,phone,true,{withWordTooltips:false})));models.append(line);
         }
         exampleBox.append(models);d3.append(exampleBox);showExample('A');
-        const panel3=node('div','info-panel info-panel-task1');panel3.append(node('span','info-panel-title','Drill 3: Which one?'),node('span','info-panel-desc','💡Take turns asking. Use これ／それ／あれ for the color shown.'));d3.append(panel3);
+        const panel3=node('div','info-panel info-panel-task1');panel3.append(node('span','info-panel-title','Drill 3: Which one?'),instructionDesc('info-panel-desc','💡Take turns asking. Use これ／それ／あれ for the color shown.'));d3.append(panel3);
         const s3=setButtons(d3,[noun(item('dictionary')),noun(item('wallet'))],'choosingSet');
         const nounItem=item(['dictionary','wallet'][s3]);
         const choices=['red','blue','green'].map((colorName,i)=>({...nounItem,zone:['A','B','far'][i],colorName}));
@@ -1625,7 +1636,7 @@ function practice2ShowNotice(resultSpan, message) {
     function renderEnglishCuePanel() {
         const container=document.getElementById('drill4Container');container.hidden=false;
         const panel=node('section','info-panel info-panel-task1 drill-cue-panel'),copy=node('div','drill-cue-copy');
-        copy.append(node('span','info-panel-title drill-cue-title','Drill 4: Practice with English cues'),node('span','info-panel-desc drill-cue-description','💡Use English cues for Drills 1–3.'));
+        copy.append(node('span','info-panel-title drill-cue-title','Drill 4: Practice with English cues'),instructionDesc('info-panel-desc drill-cue-description','💡Use English cues for Drills 1–3.'));
         const toggle=node('button','drill-cue-button',practice2State.englishCues?'Display Japanese Cues':'Display English Cues');toggle.type='button';
         toggle.classList.toggle('is-english',Boolean(practice2State.englishCues));toggle.setAttribute('aria-pressed',String(Boolean(practice2State.englishCues)));
         toggle.onclick=()=>{

@@ -122,7 +122,8 @@ function mock(){
    check(await p.locator('#drill1Container > .p23-city-picture .p23-city-hint').evaluateAll((es,words)=>es.map((e,i)=>e.getAttribute('aria-label').includes(words[i])),hintMeanings),[true,true,true],'image hints match the selected category');
    const firstHint=p.locator('#drill1Container > .p23-city-picture .p23-city-hint').first();await firstHint.focus();
    check((await p.locator('#'+await firstHint.getAttribute('aria-describedby')).textContent()).includes(hintMeanings[0]),true,'the visible hover tooltip follows the category');
-   check(await p.locator('#drill1Container .info-panel-desc').textContent(),'💡You are A. Make each sentence using ここ, そこ, or あそこ.','D1 explicitly requests demonstratives');
+   check(await p.locator('#drill1Container .info-panel-desc').textContent(),'You are A. Make each sentence using ここ, そこ, or あそこ.','D1 explicitly requests demonstratives');
+   check(await p.locator('#drill1Container .info-panel-desc .p82-lightbulb-icon').count(),1,'D1 lightbulb SVG');
    check(await p.locator('#drill1Container .drill-cue-cell strong').count(),0,'D2 cues omit redundant A labels');
    check(await p.locator('#drill1Container .recording-table tr').evaluateAll(es=>es.every(e=>e.dataset.drillSpeaker==='A')),true,'all D2 roles are A');
    for(let i=0;i<3;i++){

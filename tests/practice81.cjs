@@ -32,7 +32,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  check(await page.locator('#drill3 .example-box .p81-gold').allTextContents(),['は','のが','のが'],'Example3 topic and nominalizer highlighted');
  check(await page.locator('#drill1 .p81-gold').first().evaluate(e=>getComputedStyle(e).color),'rgb(245, 127, 23)','common light gold');
  check(await page.evaluate(()=>audit81.speechText('ううん、好きじゃない。')),'ううんん、好きじゃない。','No TTS only pronunciation exception');
- check(await page.locator('.info-panel-desc').allTextContents().then(a=>a.every(s=>s.startsWith('💡'))),true,'instructions start with bulb');
+ check(await page.locator('.info-panel-desc').evaluateAll(a=>a.every(e=>Boolean(e.querySelector(':scope > .p82-lightbulb-icon'))&&!e.textContent.startsWith('💡'))),true,'instructions start with lightbulb SVG');
  check(await page.locator('#drill1 tr').count(),6,'three paired comparisons');
  check(await page.locator('#drill2 select').count(),0,'fixed preference cues, no preference dropdown');
  check(await page.locator('#drill2 tr').count(),8,'four Question Response pairs');
