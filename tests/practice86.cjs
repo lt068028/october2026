@@ -49,6 +49,7 @@ const server = http.createServer((request, response) => {
         d2Rows: document.querySelectorAll('#drill2Container tr').length,
         d3Rows: document.querySelectorAll('#drill3Container tr').length,
         formulas: Array.from(document.querySelectorAll('.p86-formula')).map(el => el.textContent.trim()),
+        descs: Array.from(document.querySelectorAll('.info-panel-desc')).map(el => el.textContent.trim()),
         lightbulbs: document.querySelectorAll('.info-panel-desc svg').length,
         copyButtons: document.querySelectorAll('.p82-copy-button').length,
         speechStyle: document.querySelectorAll('#speechStyleControl').length,
@@ -63,11 +64,12 @@ const server = http.createServer((request, response) => {
       assert.equal(counts.d1Rows, 8, `Expected 8 Drill 1 rows at ${width}px`);
       assert.equal(counts.d2Rows, 8, `Expected 8 Drill 2 rows at ${width}px`);
       assert.equal(counts.d3Rows, 8, `Expected 8 Drill 3 rows at ${width}px`);
-      assert.deepEqual(counts.formulas, [
-        '[Short Form] + と思います',
-        '〜さんは [Short Form] と言っていました',
-        '〜てもいいですか？ ⇨ いいえ、〜ないでください'
-      ], `Expected exact .p86-formula texts at ${width}px`);
+      assert.deepEqual(counts.formulas, [], `Expected no .p86-formula at ${width}px`);
+      assert.deepEqual(counts.descs, [
+        'Convert each sentence into a quotation with 〜と思います.',
+        'Report what each person said using 〜と言っていました.',
+        'Refuse each request politely using いいえ、〜ないでください.'
+      ], `Expected exact .info-panel-desc texts at ${width}px`);
       assert.equal(counts.lightbulbs, 3, `Expected 3 Lightbulb SVGs at ${width}px`);
       assert.equal(counts.copyButtons, 3, `Expected 3 Copy buttons at ${width}px`);
       assert.equal(counts.speechStyle, 0, 'Speech Style control must be absent');
@@ -77,20 +79,24 @@ const server = http.createServer((request, response) => {
       assert.equal(counts.translations, 0, 'Translation controls must be absent');
       assert.ok(counts.overflow <= 0, `Horizontal overflow at ${width}px: ${counts.overflow}`);
 
-      // Verify fixed Examples and Script Mode toggle (With漢字 -> Hiragana -> With漢字)
+      // Verify fixed Examples, grammar-highlight, and Script Mode toggle
       const ex1Kanji = await page.locator('#p86Example .p00-model-text').textContent();
-      assert.equal(ex1Kanji.trim(), '明日は、天気がいいと思います。');
+      assert.equal(ex1Kanji.trim(), '明日は、天気がいい、と思います。');
+      const ex1Hl = await page.locator('#p86Example .grammar-highlight').textContent();
+      assert.equal(ex1Hl.trim(), 'と思います');
+      const ex2Hl = await page.locator('#p86Example2 .grammar-highlight').textContent();
+      assert.equal(ex2Hl.trim(), 'と、言っていました');
 
       await page.click('#scriptModeControl [data-value="hiragana"]');
       const ex1Hiragana = await page.locator('#p86Example .p00-model-text').textContent();
-      assert.equal(ex1Hiragana.trim(), 'あしたは、てんきがいいとおもいます。');
+      assert.equal(ex1Hiragana.trim(), 'あしたは、てんきがいい、とおもいます。');
 
       const ex2HiraganaLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
-      assert.equal(ex2HiraganaLeft.trim(), 'メアリー「らいげつ、バーベキューをします。」');
+      assert.ok(ex2HiraganaLeft.includes('メアリー、') && ex2HiraganaLeft.includes('「らいげつ、バーベキューをします。」'));
 
       await page.click('#scriptModeControl [data-value="kanji"]');
       const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
-      assert.equal(ex2KanjiLeft.trim(), 'メアリー「らい月、バーベキューをします。」');
+      assert.ok(ex2KanjiLeft.includes('メアリー、') && ex2KanjiLeft.includes('「来月、バーベキューをします。」'));
 
       assert.deepEqual(errors, [], `Unexpected page errors at ${width}px: ${errors.join('; ')}`);
       await page.close();

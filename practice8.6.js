@@ -11,7 +11,12 @@
                 {
                     id: 'p86-ex1',
                     left: 'あしたは、天気がいいです。',
-                    ttsText: '明日は、天気がいいと、思います。'
+                    ttsText: '明日は、天気がいいと、思います。',
+                    modelDisplayParts: [
+                        { text: '明日は、天気がいい、' },
+                        { text: 'と思います', highlight: true },
+                        { text: '。' }
+                    ]
                 }
             ],
             cards: [
@@ -65,8 +70,13 @@
             examples: [
                 {
                     id: 'p86-ex2',
-                    left: 'メアリー「らい月、バーベキューをします。」',
-                    ttsText: 'メアリーさんが、来月、バーベキューをすると、言っていました。'
+                    left: 'メアリー、\n「来月、バーベキューをします。」',
+                    ttsText: 'メアリーさんが、来月、バーベキューをすると、言っていました。',
+                    modelDisplayParts: [
+                        { text: 'メアリーさんが、来月、\nバーベキューをする' },
+                        { text: 'と、言っていました', highlight: true },
+                        { text: '。' }
+                    ]
                 }
             ],
             cards: [
@@ -269,6 +279,10 @@
     }
 
     function modelDisplayText(row) {
+        if (Array.isArray(row.modelDisplayParts)) {
+            const raw = row.modelDisplayParts.map(part => part.text).join('');
+            return scriptMode === 'hiragana' ? toHiraganaDisplay(raw) : raw;
+        }
         const base = modelText(row);
         if (scriptMode === 'hiragana') return toHiraganaDisplay(base);
         return base;
@@ -375,6 +389,14 @@
         return e;
     }
 
+    function appendTextWithBreaks(parent, text) {
+        const lines = String(text || '').split('\n');
+        lines.forEach((line, index) => {
+            if (index > 0) parent.append(document.createElement('br'));
+            if (line) parent.append(document.createTextNode(line));
+        });
+    }
+
     function renderExample() {
         for (const drill of drillConfigs) {
             const root = document.getElementById(drill.exampleRootId);
@@ -385,7 +407,7 @@
                 line.className = 'p81-example-row';
                 const cue = document.createElement('span');
                 cue.className = 'p81-example-cue';
-                cue.textContent = leftDisplayText(row);
+                appendTextWithBreaks(cue, leftDisplayText(row));
                 const arrow = document.createElement('span');
                 arrow.className = 'p81-arrow';
                 arrow.append(createExampleArrowSvg());
@@ -396,7 +418,21 @@
                 listen.dataset.isExAudio = 'true';
                 const model = document.createElement('span');
                 model.className = 'p81-model p86-model';
-                const modelTextEl = node('span', 'p00-model-text', modelDisplayText(row));
+                const modelTextEl = node('span', 'p00-model-text');
+                if (Array.isArray(row.modelDisplayParts)) {
+                    for (const part of row.modelDisplayParts) {
+                        const partText = scriptMode === 'hiragana' ? toHiraganaDisplay(part.text) : part.text;
+                        if (part.highlight) {
+                            const hl = node('span', 'grammar-highlight');
+                            appendTextWithBreaks(hl, partText);
+                            modelTextEl.append(hl);
+                        } else {
+                            appendTextWithBreaks(modelTextEl, partText);
+                        }
+                    }
+                } else {
+                    appendTextWithBreaks(modelTextEl, modelDisplayText(row));
+                }
                 model.append(modelTextEl);
                 line.append(cue, arrow, listen, model);
                 root.append(line);

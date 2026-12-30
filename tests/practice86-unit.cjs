@@ -110,8 +110,8 @@ const EXPECTED_DRILLS = [
                 id: 'p86-ex1',
                 leftKanji: 'あしたは、天気がいいです。',
                 leftHiragana: 'あしたは、てんきがいいです。',
-                modelKanji: '明日は、天気がいいと思います。',
-                modelHiragana: 'あしたは、てんきがいいとおもいます。',
+                modelKanji: '明日は、天気がいい、と思います。',
+                modelHiragana: 'あしたは、てんきがいい、とおもいます。',
                 tts: '明日は、天気がいいと、思います。'
             }
         ],
@@ -132,10 +132,10 @@ const EXPECTED_DRILLS = [
         examples: [
             {
                 id: 'p86-ex2',
-                leftKanji: 'メアリー「らい月、バーベキューをします。」',
-                leftHiragana: 'メアリー「らいげつ、バーベキューをします。」',
-                modelKanji: 'メアリーさんが、来月、バーベキューをすると言っていました。',
-                modelHiragana: 'メアリーさんが、らいげつ、バーベキューをするといっていました。',
+                leftKanji: 'メアリー、\n「来月、バーベキューをします。」',
+                leftHiragana: 'メアリー、\n「らいげつ、バーベキューをします。」',
+                modelKanji: 'メアリーさんが、来月、\nバーベキューをすると、言っていました。',
+                modelHiragana: 'メアリーさんが、らいげつ、\nバーベキューをすると、いっていました。',
                 tts: 'メアリーさんが、来月、バーベキューをすると、言っていました。'
             }
         ],
@@ -201,24 +201,28 @@ for (let dIdx = 0; dIdx < EXPECTED_DRILLS.length; dIdx++) {
         assert.equal(p86.leftDisplayText(a), e.leftKanji, `${e.id} kanji leftDisplayText`);
         assert.equal(p86.modelDisplayText(a), e.modelKanji, `${e.id} kanji modelDisplayText`);
         assert.equal(p86.ttsText(a), e.tts, `${e.id} ttsText`);
-        assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} modelDisplayText must not include と、`);
+        if (e.id !== 'p86-ex2') {
+            assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} modelDisplayText must not include と、`);
+        }
 
         p86.setScriptMode('hiragana');
         assert.equal(p86.leftDisplayText(a), e.leftHiragana, `${e.id} hiragana leftDisplayText`);
         if (e.modelHiragana) {
             assert.equal(p86.modelDisplayText(a), e.modelHiragana, `${e.id} hiragana modelDisplayText`);
         }
-        assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} hiragana modelDisplayText must not include と、`);
+        if (e.id !== 'p86-ex2') {
+            assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} hiragana modelDisplayText must not include と、`);
+        }
     }
 }
 
 assert.equal(totalItems, 27, 'Total items must be 27 (3 Ex + 24 Dr)');
 
-// L8 kanji boundary check: 來月 must not leak into Drill 2 Ex leftDisplayText
+// Ex2 leftDisplayText check
 p86.setScriptMode('kanji');
 assert.ok(
-    !p86.leftDisplayText(p86.drillConfigs[1].examples[0]).includes('来月'),
-    'Drill 2 Ex leftDisplayText must keep らい月 (no 来月 leak)'
+    p86.leftDisplayText(p86.drillConfigs[1].examples[0]).includes('メアリー、\n「来月、バーベキューをします。」'),
+    'Drill 2 Ex leftDisplayText must match updated format'
 );
 
 // Evaluation tests: Drill 1, Drill 2, Drill 3
