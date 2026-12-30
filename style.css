@@ -6420,7 +6420,7 @@ body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .p
     padding-top: 0;
     padding-bottom: 0;
 }
-body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .answer-choice {
+body.site-scale.practice81-page.practice82-page:not(.practice96-page) #drill3 .answer-choice:not(.yn-segmented-control > .answer-choice) {
     box-sizing: border-box;
     padding: 4px 8px;
     min-height: calc(26px * var(--practice12-scale));
