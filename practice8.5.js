@@ -371,7 +371,7 @@
         if (row.id === 'p85-ex2') {
             appendHighlightedPair(cue, displayText(longText(row)), ['ます', 'ません']);
         } else if (row.id === 'p85-ex3-ku') {
-            appendEx3RomajiPair(cue, displayText(longText(row)), [{ kana: 'き', romaji: 'ki' }, { kana: 'き', romaji: 'ki' }]);
+            appendEx3RomajiPair(cue, displayText(longText(row)), [{ kana: 'き', romaji: 'ki' }]);
         } else {
             cue.textContent = displayText(longText(row));
         }

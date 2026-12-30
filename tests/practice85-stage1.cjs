@@ -151,7 +151,7 @@ const server = http.createServer((request, response) => {
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');
-      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), '行きkiます／行きkiません');
+      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), '行きkiます／行きません');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行くku／行かkaない');
 
       // Ex2 ending highlight: only ます, ません, る, ない (stem 食べ/たべ is not highlighted)
@@ -159,8 +159,8 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#p85Example .p85-ending-highlight').count(), 0);
       assert.equal(await page.locator('#p85Example3 .p85-ending-highlight').count(), 0);
 
-      // Ex3 romaji highlight: only きki, きki, くku, かka using P0.0's .p51-na-highlight Light/Dark background
-      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'きki', 'くku', 'かka']);
+      // Ex3 romaji highlight: only きki (first), くku, かka using P0.0's .p51-na-highlight Light/Dark background
+      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
       assert.equal(await page.locator('#p85Example .p51-na-highlight').count(), 0);
       assert.equal(await page.locator('#p85Example2 .p51-na-highlight').count(), 0);
       for (const theme of ['light', 'dark']) {
@@ -176,9 +176,9 @@ const server = http.createServer((request, response) => {
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
       assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
-      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), 'いきkiます／いきkiません');
+      assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), 'いきkiます／いきません');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), 'いくku／いかkaない');
-      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'きki', 'くku', 'かka']);
+      assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
       await page.locator('#scriptModeControl [data-value="kanji"]').click();
 
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px has no horizontal overflow`);
