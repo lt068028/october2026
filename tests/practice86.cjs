@@ -1,0 +1,104 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.json': 'application/json'
+};
+
+const server = http.createServer((request, response) => {
+  const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  const file = path.resolve(root, `.${pathname}`);
+  if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    response.writeHead(404).end();
+    return;
+  }
+  response.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(response);
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: process.env.CHROMIUM_PATH || process.env.CHROME_BIN || '/usr/bin/chromium',
+    args: ['--no-sandbox']
+  });
+  try {
+    for (const width of [600, 1000, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 1000 } });
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.goto(`http://127.0.0.1:${server.address().port}/practice8.6.html`);
+      await page.waitForSelector('#drill1 .recording-table');
+
+      // Structural counts: 3 fixed Examples + 24 Drill rows = 27 items
+      const counts = await page.evaluate(() => ({
+        examples: document.querySelectorAll('.p81-example-row').length,
+        d1Rows: document.querySelectorAll('#drill1Container tr').length,
+        d2Rows: document.querySelectorAll('#drill2Container tr').length,
+        d3Rows: document.querySelectorAll('#drill3Container tr').length,
+        formulas: Array.from(document.querySelectorAll('.p86-formula')).map(el => el.textContent.trim()),
+        lightbulbs: document.querySelectorAll('.info-panel-desc svg').length,
+        copyButtons: document.querySelectorAll('.p82-copy-button').length,
+        speechStyle: document.querySelectorAll('#speechStyleControl').length,
+        hintMode: document.querySelectorAll('#hintModeControl').length,
+        beyond: document.querySelectorAll('#unlearnedAccordion').length,
+        tooltips: document.querySelectorAll('.tooltip-wrap').length,
+        translations: document.querySelectorAll('.translation-control').length,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      }));
+
+      assert.equal(counts.examples, 3, `Expected 3 fixed Examples at ${width}px`);
+      assert.equal(counts.d1Rows, 8, `Expected 8 Drill 1 rows at ${width}px`);
+      assert.equal(counts.d2Rows, 8, `Expected 8 Drill 2 rows at ${width}px`);
+      assert.equal(counts.d3Rows, 8, `Expected 8 Drill 3 rows at ${width}px`);
+      assert.deepEqual(counts.formulas, [
+        '[Short Form] + と思います',
+        '〜さんは [Short Form] と言っていました',
+        '〜てもいいですか？ ⇨ いいえ、〜ないでください'
+      ], `Expected exact .p86-formula texts at ${width}px`);
+      assert.equal(counts.lightbulbs, 3, `Expected 3 Lightbulb SVGs at ${width}px`);
+      assert.equal(counts.copyButtons, 3, `Expected 3 Copy buttons at ${width}px`);
+      assert.equal(counts.speechStyle, 0, 'Speech Style control must be absent');
+      assert.equal(counts.hintMode, 0, 'Vocab/Hint mode control must be absent');
+      assert.equal(counts.beyond, 0, 'Beyond accordion must be absent');
+      assert.equal(counts.tooltips, 0, 'Tooltip wraps must be absent');
+      assert.equal(counts.translations, 0, 'Translation controls must be absent');
+      assert.ok(counts.overflow <= 0, `Horizontal overflow at ${width}px: ${counts.overflow}`);
+
+      // Verify fixed Examples and Script Mode toggle (With漢字 -> Hiragana -> With漢字)
+      const ex1Kanji = await page.locator('#p86Example .p00-model-text').textContent();
+      assert.equal(ex1Kanji.trim(), '明日は、天気がいいと思います。');
+
+      await page.click('#scriptModeControl [data-value="hiragana"]');
+      const ex1Hiragana = await page.locator('#p86Example .p00-model-text').textContent();
+      assert.equal(ex1Hiragana.trim(), 'あしたは、てんきがいいとおもいます。');
+
+      const ex2HiraganaLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
+      assert.equal(ex2HiraganaLeft.trim(), 'メアリー「らいげつ、バーベキューをします。」');
+
+      await page.click('#scriptModeControl [data-value="kanji"]');
+      const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
+      assert.equal(ex2KanjiLeft.trim(), 'メアリー「らい月、バーベキューをします。」');
+
+      assert.deepEqual(errors, [], `Unexpected page errors at ${width}px: ${errors.join('; ')}`);
+      await page.close();
+    }
+
+    console.log('practice86.cjs: ALL PASS (600/1000/1440px, 27 items, formulas, Script toggle, exclusions)');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+})();

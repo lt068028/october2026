@@ -110,10 +110,10 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **マニフェスト登録状況（全 102 テスト、`tests/ci-groups.json`）**：
+- **マニフェスト登録状況（全 104 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 33 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 35 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -150,6 +150,12 @@ node tests/relay-zero-gap.cjs
 - **`node tests/practice85-stage1.cjs`**（P8.5 第1段階 ブラウザ構造・レイアウト検証、Playwright必須・手動実行・Push CI対象外）
   - **検証内容**：P8.4との共通UI（Global Settings・電球）比較、P8.5のSpeech Style（Informal選択、Formal／Casual非対応表示）確認、P0.0との全10 Example矢印SVG・スピーカーラッパー（`.ex-audio-icon`）・寸法・矢印とスピーカーアイコン中心揃え比較、Ex2の語尾強調表示（`ます`・`ません`・`る`・`ない`のみ）、Ex3〜Ex10のローマ字表示・強調、Ex2〜Ex10のP0.0 `.p51-na-highlight` およびEx10 `わwa` の否定色 `.p85-negative-highlight` とLight/Dark背景色・文字色・角丸・余白・太字一致、Ex 10組・Dr 51問の肯定ます形Tooltip（`ローマ字, 意味` 文言・否定形／モデル側への非付与・Hover/Focus表示と画面内収まり）、DrillごとのCue幅共有とスピーカー／マイク位置整列、Dr3-39の括弧付きCueおよび短形式モデル音声データ、Hint切替／Beyond／Q・Y・N／翻訳非存在確認、全Ex 10行（Dr3グループ見本7行含む）・Dr 51行（Dr1: 5、Dr2: 5、Dr3: 41）・`Ichidan-Verbs`／`Godan-Verbs`見出し・Copyボタン3箇所、漢字／ひらがな切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
   - **実行場面**：P8.5第1段階のDOM構造・CSS・画面表示を変更したとき。
+- **`node tests/practice86-unit.cjs`**（P8.6 Formalページ 単体ロジック検証、ブラウザ不要・手動実行・Push CI対象外）
+  - **検証内容**：全27問（Dr1〜3各Ex 1＋Dr 8）の `leftDisplayText`（With漢字／Hiragana）・`modelDisplayText`（`と、` 非表示）・`ttsText`（Dr1/Dr2 `と、` 付与）、L8漢字制御境界（`らい月` に `来月` 非混入）、Dr1〜3の正誤・Incomplete判定（Dr3は `いいえ、` 有無双方を受理、空STTはIncomplete非該当）、およびP8.6用Copy出力（Ex除外、`Practice 8.6 — Drill N: ... — Formal — YYYY-MM-DD`）を検証。
+  - **実行場面**：P8.6の教材データ・表記・判定・Copy出力を変更したとき。
+- **`node tests/practice86.cjs`**（P8.6 Formalページ ブラウザ構造・レイアウト検証、Playwright必須・手動実行・Push CI対象外）
+  - **検証内容**：全27問（固定Ex 3行・Dr 24行）、固定公式 `.p86-formula` 3件、電球SVG 3件、Copyボタン3箇所、Speech Style／Vocab／Beyond／Tooltip／翻訳UIの非存在、With漢字／Hiragana切替、600px / 1000px / 1440pxの横はみ出し、およびページエラー。
+  - **実行場面**：P8.6のDOM構造・CSS・画面表示を変更したとき。
 - **`npm run test:p00-dr7-10`**（P0.0 Dr7〜Dr10専用回帰確認、手動実行・Push CI対象外）
   - **検証内容**：Dr7／Dr8 Select候補、Dr9のQ＋独立回答2行とQ行のみの時制、Dr10のQ/A・Q行のみの時制・未選択Y/Nと録音ロック、対象行のスピーカー／マイクを一度確認する。続けて同じページを再読込せず、`600px / 800px / 1440px` × Light / Darkで共有Cueトラック後の操作位置・折返し・横はみ出しを確認する。フォント読込と画面描画の安定後に寸法を測り、最後にページエラーを確認する。結果には検査件数と所要時間を出す。
   - **実行場面**：P0.0 Dr7〜Dr10の構造・Cue幅・操作配置・選択状態を変更したとき。

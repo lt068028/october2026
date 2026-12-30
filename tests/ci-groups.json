@@ -156,6 +156,8 @@
     "tests/practice84-informal.cjs",
     "tests/p73-past-badge.cjs",
     "tests/practice85-stage1-unit.cjs",
-    "tests/practice85-stage1.cjs"
+    "tests/practice85-stage1.cjs",
+    "tests/practice86-unit.cjs",
+    "tests/practice86.cjs"
   ]
 }
