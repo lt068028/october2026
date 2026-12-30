@@ -57,22 +57,61 @@ const server = http.createServer((request, response) => {
       await p00.goto(`http://127.0.0.1:${server.address().port}/practice0.0.html`);
       await p00.waitForSelector('#drill1 .p81-arrow svg');
       const p00ArrowSvg = await p00.locator('#drill1 .p81-arrow svg').first().evaluate(n => n.outerHTML);
-      const p00ArrowBox = await p00.locator('#drill1 .p81-arrow svg').first().evaluate(n => {
-        const r = n.getBoundingClientRect();
-        return { width: r.width, height: r.height, display: getComputedStyle(n).display };
+      const p00ExampleMetrics = await p00.locator('#drill1 .p81-example-row').first().evaluate(row => {
+        const arrowSvg = row.querySelector('.p81-arrow svg');
+        const btn = row.querySelector('.ex-audio-btn');
+        const iconWrap = btn?.querySelector(':scope > .ex-audio-icon');
+        const iconSvg = iconWrap?.querySelector('svg');
+        const br = btn?.getBoundingClientRect();
+        const ir = iconSvg?.getBoundingClientRect();
+        const ar = arrowSvg?.getBoundingClientRect();
+        return {
+          hasWrapper: Boolean(iconWrap),
+          arrowWidth: ar?.width,
+          arrowHeight: ar?.height,
+          btnWidth: br ? Math.round(br.width * 10) / 10 : null,
+          btnHeight: br ? Math.round(br.height * 10) / 10 : null,
+          iconWidth: ir?.width,
+          iconHeight: ir?.height
+        };
       });
       await p00.close();
 
       const p85ArrowSvgs = await page.locator('.p81-arrow svg').evaluateAll(list => list.map(n => n.outerHTML));
-      assert.equal(p85ArrowSvgs.length, 9, 'P8.5 has 9 Example arrows (1 + 1 + 7)');
+      assert.equal(p85ArrowSvgs.length, 10, 'P8.5 has 10 Example arrows (1 + 1 + 8)');
       for (const svgHtml of p85ArrowSvgs) {
         assert.equal(svgHtml, p00ArrowSvg, 'Example arrow SVG matches P0.0');
       }
-      const p85ArrowBox = await page.locator('#p85Example .p81-arrow svg').first().evaluate(n => {
-        const r = n.getBoundingClientRect();
-        return { width: r.width, height: r.height, display: getComputedStyle(n).display };
-      });
-      assert.deepEqual(p85ArrowBox, p00ArrowBox, 'Example arrow dimensions and display match P0.0');
+      const p85ExampleRowsMetrics = await page.locator('.p81-example-row').evaluateAll(rows => rows.map(row => {
+        const arrowSvg = row.querySelector('.p81-arrow svg');
+        const btn = row.querySelector('.ex-audio-btn');
+        const iconWrap = btn?.querySelector(':scope > .ex-audio-icon');
+        const iconSvg = iconWrap?.querySelector('svg');
+        const br = btn?.getBoundingClientRect();
+        const ir = iconSvg?.getBoundingClientRect();
+        const ar = arrowSvg?.getBoundingClientRect();
+        const arrowCenterY = ar ? ar.top + ar.height / 2 : null;
+        const iconCenterY = ir ? ir.top + ir.height / 2 : null;
+        return {
+          hasWrapper: Boolean(iconWrap),
+          arrowWidth: ar?.width,
+          arrowHeight: ar?.height,
+          btnWidth: br ? Math.round(br.width * 10) / 10 : null,
+          btnHeight: br ? Math.round(br.height * 10) / 10 : null,
+          iconWidth: ir?.width,
+          iconHeight: ir?.height,
+          centerDiffY: arrowCenterY !== null && iconCenterY !== null ? Math.abs(arrowCenterY - iconCenterY) : null
+        };
+      }));
+      assert.equal(p85ExampleRowsMetrics.length, 10, 'All 10 Example rows measured');
+      for (const m of p85ExampleRowsMetrics) {
+        assert.equal(m.hasWrapper, true, 'P8.5 uses .ex-audio-icon wrapper matching P0.0');
+        assert.equal(m.iconWidth, p00ExampleMetrics.iconWidth, 'Speaker icon width matches P0.0 (20px)');
+        assert.equal(m.iconHeight, p00ExampleMetrics.iconHeight, 'Speaker icon height matches P0.0 (20px)');
+        assert.ok(Math.abs(m.btnWidth - p00ExampleMetrics.btnWidth) <= 0.5, `Speaker button width (${m.btnWidth}) matches P0.0 (${p00ExampleMetrics.btnWidth})`);
+        assert.ok(Math.abs(m.btnHeight - p00ExampleMetrics.btnHeight) <= 0.5, `Speaker button height (${m.btnHeight}) matches P0.0 (${p00ExampleMetrics.btnHeight})`);
+        assert.ok(m.centerDiffY !== null && m.centerDiffY <= 1, `Arrow SVG and speaker icon centers align within 1px (got ${m.centerDiffY}px)`);
+      }
 
       assert.equal(await page.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), await reference.locator('#drill1 .info-panel-desc svg').evaluate(n => n.outerHTML), 'Lightbulb matches P8.4 SVG');
       await reference.close();
@@ -85,21 +124,25 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('.yn-segmented-control').count(), 0, 'No Y/N controls in P8.5');
       assert.equal(await page.locator('.translation-control').count(), 0, 'No translation controls in Stage 1');
 
-      // Full Stage 1 Ex and Dr rows (9 Ex + 49 Dr = 58 items)
+      // Full Stage 1 Ex and Dr rows (10 Ex + 52 Dr = 62 items)
       assert.match(await page.locator('#drill2 .info-panel-title').innerText(), /Ichidan-Verbs/);
       assert.match(await page.locator('#drill3 .info-panel-title').innerText(), /Godan-Verbs/);
       assert.equal(await page.locator('#p85Example .p81-example-row').count(), 1, 'Ex1 has 1 pair row');
       assert.equal(await page.locator('#p85Example2 .p81-example-row').count(), 1, 'Ex2 has 1 pair row');
       assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 top has 1 pair row (く group)');
-      assert.equal(await page.locator('#drill3Container .p81-example-row').count(), 6, 'Drill 3 container has 6 additional Godan group Examples (ぐ has none)');
-      assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 6, 'Dr1 has 6 rows');
-      assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 6, 'Dr2 has 6 rows');
-      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 37, 'Dr3 has 37 rows');
+      assert.equal(await page.locator('#drill3Container .p81-example-row').count(), 7, 'Drill 3 container has 7 additional Godan group Examples');
+      assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 5, 'Dr1 has 5 rows');
+      assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 5, 'Dr2 has 5 rows');
+      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 42, 'Dr3 has 42 rows');
+      assert.deepEqual(await page.locator('#drill1 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
+      assert.deepEqual(await page.locator('#drill2 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
+      assert.equal(await page.locator('#drill3 .drill-number-cell').first().innerText(), '1.');
+      assert.equal(await page.locator('#drill3 .drill-number-cell').last().innerText(), '42.');
       assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each drill has a Copy button');
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');
-      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '聞く／聞かない');
+      assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行く／行かない');
 
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
@@ -113,7 +156,7 @@ const server = http.createServer((request, response) => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (9 Ex + 49 Dr), P0.0 arrows, script toggle, and 600/1000/1440px layout.\n');
+  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 52 Dr), P0.0 arrows/speakers, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
