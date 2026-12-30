@@ -354,7 +354,7 @@
             const pos = spec ? part.indexOf(spec.kana) : -1;
             if (pos !== -1) {
                 if (pos > 0) container.append(document.createTextNode(part.slice(0, pos)));
-                container.append(node('span', 'p51-na-highlight', `${spec.kana}${spec.romaji}`));
+                container.append(node('span', spec.className || 'p51-na-highlight', `${spec.kana}${spec.romaji}`));
                 const rest = part.slice(pos + spec.kana.length);
                 if (rest) container.append(document.createTextNode(rest));
             } else {
@@ -394,7 +394,7 @@
         },
         'p85-ex3-u': {
             cue: [{ kana: 'い', romaji: 'i' }],
-            model: [{ kana: 'う', romaji: 'u' }, { kana: 'わ', romaji: 'wa' }]
+            model: [{ kana: 'う', romaji: 'u' }, { kana: 'わ', romaji: 'wa', className: 'p85-negative-highlight' }]
         }
     });
 

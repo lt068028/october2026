@@ -173,14 +173,15 @@ const server = http.createServer((request, response) => {
         { highlights: ['ちchi', 'つtsu', 'たta'], cue: 'うちchiます／うちません', model: 'うつtsu／うたtaない', hiraCue: 'うちchiます／うちません', hiraModel: 'うつtsu／うたtaない' },
         { highlights: ['みmi', 'むmu', 'まma'], cue: 'すみmiます／すみません', model: 'すむmu／すまmaない', hiraCue: 'すみmiます／すみません', hiraModel: 'すむmu／すまmaない' },
         { highlights: ['びbi', 'ぶbu', 'ばba'], cue: 'よろこびbiます／よろこびません', model: 'よろこぶbu／よろこばbaない', hiraCue: 'よろこびbiます／よろこびません', hiraModel: 'よろこぶbu／よろこばbaない' },
-        { highlights: ['りri', 'るru', 'らra'], cue: '帰りriます／帰りません', model: '帰るru／帰らraない', hiraCue: 'かえりriます／かえりません', hiraModel: 'かえるru／かえらraない' },
-        { highlights: ['いi', 'うu', 'わwa'], cue: 'あらいiます／あらいません', model: 'あらうu／あらわwaない', hiraCue: 'あらいiます／あらいません', hiraModel: 'あらうu／あらわwaない' }
+        { highlights: ['りri', 'るru', 'らra'], negHighlights: [], cue: '帰りriます／帰りません', model: '帰るru／帰らraない', hiraCue: 'かえりriます／かえりません', hiraModel: 'かえるru／かえらraない' },
+        { highlights: ['いi', 'うu'], negHighlights: ['わwa'], cue: 'あらいiます／あらいません', model: 'あらうu／あらわwaない', hiraCue: 'あらいiます／あらいません', hiraModel: 'あらうu／あらわwaない' }
       ];
       for (let idx = 0; idx < expectedEx4To10.length; idx++) {
         const row = page.locator('#drill3Container .p81-example-row').nth(idx);
         assert.equal(await row.locator('.p81-example-cue').innerText(), expectedEx4To10[idx].cue);
         assert.equal(await row.locator('.p00-model-text').innerText(), expectedEx4To10[idx].model);
         assert.deepEqual(await row.locator('.p51-na-highlight').allInnerTexts(), expectedEx4To10[idx].highlights);
+        assert.deepEqual(await row.locator('.p85-negative-highlight').allInnerTexts(), expectedEx4To10[idx].negHighlights || []);
       }
       for (const theme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: theme });
@@ -201,6 +202,23 @@ const server = http.createServer((request, response) => {
           });
           assert.deepEqual(highlightStyle, p00HighlightStyles[theme], `${label} highlight style matches P0.0 in ${theme} mode`);
         }
+        const negStyle = await page.locator('#drill3Container .p85-negative-highlight').first().evaluate(n => {
+          const cs = getComputedStyle(n);
+          return {
+            backgroundColor: cs.backgroundColor,
+            color: cs.color,
+            borderRadius: cs.borderRadius,
+            padding: cs.padding,
+            fontWeight: cs.fontWeight
+          };
+        });
+        assert.deepEqual(negStyle, {
+          backgroundColor: theme === 'light' ? 'rgba(225, 29, 72, 0.14)' : 'rgba(255, 138, 165, 0.22)',
+          color: theme === 'light' ? 'rgb(225, 29, 72)' : 'rgb(255, 138, 165)',
+          borderRadius: '4px',
+          padding: '0px 3px',
+          fontWeight: '700'
+        }, `Ex10 negative highlight style matches --semantic-negative-color in ${theme} mode`);
       }
       await page.emulateMedia({ colorScheme: 'light' });
 
@@ -215,6 +233,7 @@ const server = http.createServer((request, response) => {
         assert.equal(await row.locator('.p81-example-cue').innerText(), expectedEx4To10[idx].hiraCue);
         assert.equal(await row.locator('.p00-model-text').innerText(), expectedEx4To10[idx].hiraModel);
         assert.deepEqual(await row.locator('.p51-na-highlight').allInnerTexts(), expectedEx4To10[idx].highlights);
+        assert.deepEqual(await row.locator('.p85-negative-highlight').allInnerTexts(), expectedEx4To10[idx].negHighlights || []);
       }
       await page.locator('#scriptModeControl [data-value="kanji"]').click();
 

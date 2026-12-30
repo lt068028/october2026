@@ -39,6 +39,24 @@
             background: rgba(255, 209, 102, 0.22);
             color: var(--grammar-highlight-color);
         }
+        /* Negative-color highlight for P8.5 Ex10 special う->わ transformation */
+        body.practice85-page .p85-negative-highlight {
+            background: rgba(225, 29, 72, 0.14);
+            color: var(--semantic-negative-color);
+            border-radius: 4px;
+            padding: 0 3px;
+            font-weight: 700;
+        }
+        @media (prefers-color-scheme: dark) {
+            body.practice85-page .p85-negative-highlight {
+                background: rgba(255, 138, 165, 0.22);
+                color: var(--semantic-negative-color);
+            }
+        }
+        body.dark-mode.practice85-page .p85-negative-highlight {
+            background: rgba(255, 138, 165, 0.22);
+            color: var(--semantic-negative-color);
+        }
         /* P0.0 inline three-stage Mismatch feedback (scoped to P8.5) */
         body.practice85-page .p00-mismatch-content { display: inline; }
         body.practice85-page .p00-mismatch-start { display: inline-block; white-space: nowrap; }

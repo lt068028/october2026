@@ -643,17 +643,18 @@ for (const mode of ['with-kanji', 'hiragana']) {
     assert.deepEqual(collectByClass(ex1Row, 'p51-na-highlight'), [], `Ex1 must have no p51-na-highlight in ${mode}`);
 
     const expectedGodanExamples = [
-        ['p85-ex3-gu', ['ぎgi', 'ぐgu', 'がga'], 'つなぎgiます／つなぎません🔊つなぐgu／つながgaない', 'つなぎgiます／つなぎません🔊つなぐgu／つながgaない'],
-        ['p85-ex3-su', ['しshi', 'すsu', 'さsa'], 'はなしshiます／はなしません🔊はなすsu／はなさsaない', 'はなしshiます／はなしません🔊はなすsu／はなさsaない'],
-        ['p85-ex3-tsu', ['ちchi', 'つtsu', 'たta'], 'うちchiます／うちません🔊うつtsu／うたtaない', 'うちchiます／うちません🔊うつtsu／うたtaない'],
-        ['p85-ex3-numu', ['みmi', 'むmu', 'まma'], 'すみmiます／すみません🔊すむmu／すまmaない', 'すみmiます／すみません🔊すむmu／すまmaない'],
-        ['p85-ex3-bu', ['びbi', 'ぶbu', 'ばba'], 'よろこびbiます／よろこびません🔊よろこぶbu／よろこばbaない', 'よろこびbiます／よろこびません🔊よろこぶbu／よろこばbaない'],
-        ['p85-ex3-ru', ['りri', 'るru', 'らra'], '帰りriます／帰りません🔊帰るru／帰らraない', 'かえりriます／かえりません🔊かえるru／かえらraない'],
-        ['p85-ex3-u', ['いi', 'うu', 'わwa'], 'あらいiます／あらいません🔊あらうu／あらわwaない', 'あらいiます／あらいません🔊あらうu／あらわwaない']
+        ['p85-ex3-gu', ['ぎgi', 'ぐgu', 'がga'], [], 'つなぎgiます／つなぎません🔊つなぐgu／つながgaない', 'つなぎgiます／つなぎません🔊つなぐgu／つながgaない'],
+        ['p85-ex3-su', ['しshi', 'すsu', 'さsa'], [], 'はなしshiます／はなしません🔊はなすsu／はなさsaない', 'はなしshiます／はなしません🔊はなすsu／はなさsaない'],
+        ['p85-ex3-tsu', ['ちchi', 'つtsu', 'たta'], [], 'うちchiます／うちません🔊うつtsu／うたtaない', 'うちchiます／うちません🔊うつtsu／うたtaない'],
+        ['p85-ex3-numu', ['みmi', 'むmu', 'まma'], [], 'すみmiます／すみません🔊すむmu／すまmaない', 'すみmiます／すみません🔊すむmu／すまmaない'],
+        ['p85-ex3-bu', ['びbi', 'ぶbu', 'ばba'], [], 'よろこびbiます／よろこびません🔊よろこぶbu／よろこばbaない', 'よろこびbiます／よろこびません🔊よろこぶbu／よろこばbaない'],
+        ['p85-ex3-ru', ['りri', 'るru', 'らra'], [], '帰りriます／帰りません🔊帰るru／帰らraない', 'かえりriます／かえりません🔊かえるru／かえらraない'],
+        ['p85-ex3-u', ['いi', 'うu'], ['わwa'], 'あらいiます／あらいません🔊あらうu／あらわwaない', 'あらいiます／あらいません🔊あらうu／あらわwaない']
     ];
-    for (const [id, expectedHighlights, kanjiText, hiraText] of expectedGodanExamples) {
+    for (const [id, expectedHighlights, expectedNegHighlights, kanjiText, hiraText] of expectedGodanExamples) {
         const row = p85.buildExampleRow(actualById.get(id));
         assert.deepEqual(collectByClass(row, 'p51-na-highlight'), expectedHighlights, `${id} highlights mismatch in ${mode}`);
+        assert.deepEqual(collectByClass(row, 'p85-negative-highlight'), expectedNegHighlights, `${id} negative highlights mismatch in ${mode}`);
         assert.deepEqual(collectByClass(row, 'p85-ending-highlight'), [], `${id} must not use p85-ending-highlight in ${mode}`);
         assert.equal(collectText(row), mode === 'with-kanji' ? kanjiText : hiraText, `${id} combined text mismatch in ${mode}`);
     }
