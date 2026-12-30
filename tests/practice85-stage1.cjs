@@ -91,7 +91,7 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#p85Example .p81-example-row').count(), 1, 'Ex1 has 1 pair row');
       assert.equal(await page.locator('#p85Example2 .p81-example-row').count(), 1, 'Ex2 has 1 pair row');
       assert.equal(await page.locator('#p85Example3 .p81-example-row').count(), 1, 'Ex3 top has 1 pair row (く group)');
-      assert.equal(await page.locator('#drill3 .p81-example-row').count(), 6, 'Drill 3 container has 6 additional Godan group Examples (ぐ has none)');
+      assert.equal(await page.locator('#drill3Container .p81-example-row').count(), 6, 'Drill 3 container has 6 additional Godan group Examples (ぐ has none)');
       assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 6, 'Dr1 has 6 rows');
       assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 6, 'Dr2 has 6 rows');
       assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 37, 'Dr3 has 37 rows');
