@@ -92,11 +92,11 @@ const server = http.createServer((request, response) => {
       assert.equal(ex1Hiragana.trim(), 'あしたは、てんきがいい、とおもいます。');
 
       const ex2HiraganaLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
-      assert.ok(ex2HiraganaLeft.includes('メアリー、') && ex2HiraganaLeft.includes('「らいげつ、バーベキューをします。」'));
+      assert.ok(ex2HiraganaLeft.includes('メアリーさん、') && ex2HiraganaLeft.includes('「らいげつ、バーベキューをします。」'));
 
       await page.click('#scriptModeControl [data-value="kanji"]');
       const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
-      assert.ok(ex2KanjiLeft.includes('メアリー、') && ex2KanjiLeft.includes('「来月、バーベキューをします。」'));
+      assert.ok(ex2KanjiLeft.includes('メアリーさん、') && ex2KanjiLeft.includes('「来月、バーベキューをします。」'));
 
       assert.deepEqual(errors, [], `Unexpected page errors at ${width}px: ${errors.join('; ')}`);
       await page.close();
