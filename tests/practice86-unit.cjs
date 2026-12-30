@@ -280,4 +280,61 @@ assert.ok(copyD3.includes('Practice 8.6 — Drill 3: Negative Requests — Forma
 assert.ok(copyD3.includes('1. ✅ 洗濯しないでください'), 'Copy D3 must include Drill 3 item');
 assert.ok(!copyD3.includes('まどをあけてもいいですか。'), 'Copy D3 must exclude Example');
 
-console.log('practice86-unit.cjs: ALL PASS (27 items, L8 kanji/TTS separation, Dr1-3 eval, Copy)');
+// Default Speech Style is formal
+assert.equal(p86.getSpeechStyle(), 'formal');
+
+// Informal mode checks across all 27 items
+p86.setSpeechStyle('informal');
+p86.setScriptMode('kanji');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいい、と思う。');
+assert.equal(p86.ttsText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいいと、思う。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、\nバーベキューをする、と言っていた。');
+assert.equal(p86.ttsText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、バーベキューをすると、言っていた。');
+assert.equal(p86.leftDisplayText(p86.drillConfigs[2].examples[0]), 'まどをあけてもいいか。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'いや、あけないで。');
+assert.equal(p86.ttsText(p86.drillConfigs[2].examples[0]), 'いや、あけないで。');
+
+p86.setScriptMode('hiragana');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、てんきがいい、とおもう。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、らいげつ、\nバーベキューをする、といっていた。');
+assert.equal(p86.leftDisplayText(p86.drillConfigs[2].cards[1]), 'にちようびにきてもいいか。');
+
+p86.setScriptMode('kanji');
+for (const row of p86.drillConfigs[0].cards) {
+    assert.ok(p86.ttsText(row).endsWith('と、思う。'), `${row.id} informal ttsText`);
+    assert.ok(p86.modelText(row).endsWith('と思う。'), `${row.id} informal modelText`);
+}
+for (const row of p86.drillConfigs[1].cards) {
+    assert.ok(p86.ttsText(row).endsWith('と、言っていた。'), `${row.id} informal ttsText`);
+    assert.ok(p86.modelText(row).endsWith('と言っていた。'), `${row.id} informal modelText`);
+}
+for (const row of p86.drillConfigs[2].cards) {
+    const left = p86.leftDisplayText(row);
+    const model = p86.modelText(row);
+    assert.ok(left.endsWith('いいか。'), `${row.id} informal left ends with いいか。`);
+    assert.ok(model.startsWith('いや、') && model.endsWith('ないで。'), `${row.id} informal model starts with いや、 and ends with ないで。`);
+    assert.ok(!model.includes('いいえ') && !model.includes('ください'), `${row.id} informal must not mix Formal forms`);
+}
+
+// Informal evaluation
+assert.equal(p86.evaluateAnswerState('あさっては休みだと思う', d1_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('あさっては休みだと思います', d1_1), 'mismatch');
+assert.equal(p86.evaluateAnswerState('ゆいさんが毎朝朝ご飯を作ると言っていた', d2_7), 'accepted');
+assert.equal(p86.evaluateAnswerState('ゆいさんが毎朝朝ご飯を作ると言っていました', d2_7), 'mismatch');
+assert.equal(p86.evaluateAnswerState('いや、洗濯しないで', d3_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('洗濯しないで', d3_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('いや', d3_1), 'incomplete');
+assert.equal(p86.evaluateAnswerState('洗濯しないでください', d3_1), 'mismatch');
+assert.equal(p86.evaluateAnswerState('いいえ、洗濯しないでください', d3_1), 'mismatch');
+assert.equal(p86.evaluateAnswerState('いや、来ないで', d3_2), 'accepted');
+assert.equal(p86.evaluateAnswerState('こないで', d3_2), 'accepted');
+
+// Copy header in Informal
+assert.match(p86.buildCumulativeCopyText86(0), /^Practice 8\.6 — Drill 1: Quotations of thoughts — Informal — \d{4}-\d{2}-\d{2}/);
+
+// Restore Formal
+p86.setSpeechStyle('formal');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいい、と思います。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'いいえ、あけないでください。');
+
+console.log('practice86-unit.cjs: ALL PASS (27 items Formal+Informal, L8 kanji/TTS separation, Dr1-3 eval, Copy)');

@@ -53,6 +53,13 @@ const server = http.createServer((request, response) => {
         lightbulbs: document.querySelectorAll('.info-panel-desc svg').length,
         copyButtons: document.querySelectorAll('.p82-copy-button').length,
         speechStyle: document.querySelectorAll('#speechStyleControl').length,
+        speechStyleButtons: Array.from(document.querySelectorAll('#speechStyleControl button[data-value]')).map(btn => ({
+          value: btn.dataset.value,
+          disabled: btn.disabled,
+          ariaDisabled: btn.getAttribute('aria-disabled'),
+          ariaPressed: btn.getAttribute('aria-pressed'),
+          selected: btn.classList.contains('is-selected')
+        })),
         hintMode: document.querySelectorAll('#hintModeControl').length,
         beyond: document.querySelectorAll('#unlearnedAccordion').length,
         tooltips: document.querySelectorAll('.tooltip-wrap').length,
@@ -72,7 +79,12 @@ const server = http.createServer((request, response) => {
       ], `Expected exact .info-panel-desc texts at ${width}px`);
       assert.equal(counts.lightbulbs, 3, `Expected 3 Lightbulb SVGs at ${width}px`);
       assert.equal(counts.copyButtons, 3, `Expected 3 Copy buttons at ${width}px`);
-      assert.equal(counts.speechStyle, 0, 'Speech Style control must be absent');
+      assert.equal(counts.speechStyle, 1, 'Speech Style control must be present');
+      assert.deepEqual(counts.speechStyleButtons, [
+        { value: 'formal', disabled: false, ariaDisabled: null, ariaPressed: 'true', selected: true },
+        { value: 'informal', disabled: false, ariaDisabled: null, ariaPressed: 'false', selected: false },
+        { value: 'casual', disabled: true, ariaDisabled: 'true', ariaPressed: 'false', selected: false }
+      ], 'Speech Style initial state must be Formal selected, Informal enabled, Casual disabled');
       assert.equal(counts.hintMode, 0, 'Vocab/Hint mode control must be absent');
       assert.equal(counts.beyond, 0, 'Beyond accordion must be absent');
       assert.equal(counts.tooltips, 0, 'Tooltip wraps must be absent');
@@ -101,6 +113,31 @@ const server = http.createServer((request, response) => {
       await page.click('#scriptModeControl [data-value="kanji"]');
       const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
       assert.ok(ex2KanjiLeft.includes('メアリーさん、') && ex2KanjiLeft.includes('「来月、バーベキューをします。」'));
+
+      // Casual click must not change Formal state
+      await page.click('#speechStyleControl [data-value="casual"]', { force: true });
+      assert.equal(await page.locator('#p86Example .p00-model-text').textContent(), 'あしたは、天気がいい、と思います。');
+
+      // Switch to Informal
+      await page.click('#speechStyleControl [data-value="informal"]');
+      assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいい、と思う。');
+      assert.ok((await page.locator('#p86Example2 .p00-model-text').textContent()).includes('と言っていた。'));
+      assert.equal((await page.locator('#p86Example3 .p81-example-cue').textContent()).trim(), 'まどをあけてもいいか。');
+      assert.equal((await page.locator('#p86Example3 .p00-model-text').textContent()).trim(), 'いや、あけないで。');
+      assert.equal((await page.locator('#drill3Container tr').first().locator('.p81-cue-words').textContent()).trim(), 'よる、せんたくしてもいいか。');
+      assert.deepEqual(
+        (await page.locator('.info-panel-desc').allTextContents()).map(s => s.trim()),
+        [
+          'Convert each sentence into a quotation with 〜と思う.',
+          'Report what each person said using 〜と言っていた.',
+          'Refuse each request using 〜ないで.'
+        ]
+      );
+
+      // Switch back to Formal
+      await page.click('#speechStyleControl [data-value="formal"]');
+      assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいい、と思います。');
+      assert.equal((await page.locator('#p86Example3 .p00-model-text').textContent()).trim(), 'いいえ、あけないでください。');
 
       assert.deepEqual(errors, [], `Unexpected page errors at ${width}px: ${errors.join('; ')}`);
       await page.close();

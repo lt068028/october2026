@@ -16,6 +16,11 @@
                         { text: 'あしたは、天気がいい、' },
                         { text: 'と思います', highlight: true },
                         { text: '。' }
+                    ],
+                    informalModelDisplayParts: [
+                        { text: 'あしたは、天気がいい、' },
+                        { text: 'と思う', highlight: true },
+                        { text: '。' }
                     ]
                 }
             ],
@@ -78,6 +83,13 @@
                         { text: '、来月、\nバーベキューをする、' },
                         { text: 'と言っていました', highlight: 'grammar' },
                         { text: '。' }
+                    ],
+                    informalModelDisplayParts: [
+                        { text: 'メアリーさん' },
+                        { text: 'が', highlight: 'grammar' },
+                        { text: '、来月、\nバーベキューをする、' },
+                        { text: 'と言っていた', highlight: 'grammar' },
+                        { text: '。' }
                     ]
                 }
             ],
@@ -139,6 +151,11 @@
                         { text: 'ないで', highlight: 'negative' },
                         { text: 'ください', highlight: 'grammar' },
                         { text: '。' }
+                    ],
+                    informalModelDisplayParts: [
+                        { text: 'いや、あけ' },
+                        { text: 'ないで', highlight: 'negative' },
+                        { text: '。' }
                     ]
                 }
             ],
@@ -189,6 +206,7 @@
 
     const displayKanaMap = [
         ['言っていました', 'いっていました'],
+        ['言っていた', 'いっていた'],
         ['朝ご飯', 'あさごはん'],
         ['お父さん', 'おとうさん'],
         ['お母さん', 'おかあさん'],
@@ -198,6 +216,7 @@
         ['面白く', 'おもしろく'],
         ['難しく', 'むずかしく'],
         ['思います', 'おもいます'],
+        ['思う', 'おもう'],
         ['明日', 'あした'],
         ['今日', 'きょう'],
         ['天気', 'てんき'],
@@ -255,6 +274,7 @@
 
     const $ = (selector, root = document) => root.querySelector(selector);
     let scriptMode = 'kanji';
+    let speechStyle = 'formal';
     let manual = false;
     let autoplay = true;
     let activeUtterance = null;
@@ -277,27 +297,54 @@
         return value;
     }
 
+    function isDrill3Row(row) {
+        return Boolean(row && (row.id.startsWith('p86-d3-') || row.id === 'p86-ex3'));
+    }
+
     function leftDisplayText(row) {
-        if (scriptMode === 'hiragana') return toHiraganaDisplay(row.left);
-        return row.left;
-    }
-
-    function modelText(row) {
-        return stripTtsPause(row.ttsText);
-    }
-
-    function modelDisplayText(row) {
-        if (Array.isArray(row.modelDisplayParts)) {
-            const raw = row.modelDisplayParts.map(part => part.text).join('');
-            return scriptMode === 'hiragana' ? toHiraganaDisplay(raw) : raw;
+        let base = row.left;
+        if (speechStyle === 'informal' && isDrill3Row(row)) {
+            base = base.replace(/いいですか。$/, 'いいか。');
         }
-        const base = modelText(row);
         if (scriptMode === 'hiragana') return toHiraganaDisplay(base);
         return base;
     }
 
     function ttsText(row) {
-        return row.ttsText;
+        const base = row.ttsText;
+        if (speechStyle !== 'informal') return base;
+        if (row.id === 'p86-ex1' || row.id.startsWith('p86-d1-')) {
+            return base.replace(/と、思います。$/, 'と、思う。');
+        }
+        if (row.id === 'p86-ex2' || row.id.startsWith('p86-d2-')) {
+            return base.replace(/と、言っていました。$/, 'と、言っていた。');
+        }
+        if (isDrill3Row(row)) {
+            return base.replace(/^いいえ、/, 'いや、').replace(/ないでください。$/, 'ないで。');
+        }
+        return base;
+    }
+
+    function modelText(row) {
+        return stripTtsPause(ttsText(row));
+    }
+
+    function modelDisplayPartsForRow(row) {
+        if (speechStyle === 'informal' && Array.isArray(row.informalModelDisplayParts)) {
+            return row.informalModelDisplayParts;
+        }
+        return Array.isArray(row.modelDisplayParts) ? row.modelDisplayParts : null;
+    }
+
+    function modelDisplayText(row) {
+        const parts = modelDisplayPartsForRow(row);
+        if (parts) {
+            const raw = parts.map(part => part.text).join('');
+            return scriptMode === 'hiragana' ? toHiraganaDisplay(raw) : raw;
+        }
+        const base = modelText(row);
+        if (scriptMode === 'hiragana') return toHiraganaDisplay(base);
+        return base;
     }
 
     function icon(name) {
@@ -427,8 +474,9 @@
                 const model = document.createElement('span');
                 model.className = 'p81-model p86-model';
                 const modelTextEl = node('span', 'p00-model-text');
-                if (Array.isArray(row.modelDisplayParts)) {
-                    for (const part of row.modelDisplayParts) {
+                const modelParts = modelDisplayPartsForRow(row);
+                if (modelParts) {
+                    for (const part of modelParts) {
                         const partText = scriptMode === 'hiragana' ? toHiraganaDisplay(part.text) : part.text;
                         if (part.highlight === 'negative') {
                             const hl = node('span', 'semantic-negative');
@@ -465,8 +513,10 @@
         const model = modelText(row);
         const expected = normalizeAnswer(model);
         const set = new Set([model, expected]);
-        if (row.id.startsWith('p86-d3-') || row.id === 'p86-ex3') {
-            if (expected.startsWith('いいえ')) {
+        if (isDrill3Row(row)) {
+            if (speechStyle === 'informal' && expected.startsWith('いや')) {
+                set.add(expected.slice(2));
+            } else if (expected.startsWith('いいえ')) {
                 set.add(expected.slice(3));
             }
         }
@@ -484,7 +534,8 @@
         if (!actual) return 'mismatch';
         const candidates = candidatesForRow(row).map(normalizeAnswer).filter(Boolean);
         if (candidates.includes(actual)) return 'accepted';
-        if ((row.id.startsWith('p86-d3-') || row.id === 'p86-ex3') && actual === 'いいえ') {
+        if (isDrill3Row(row) &&
+            ((speechStyle === 'informal' && actual === 'いや') || (speechStyle !== 'informal' && actual === 'いいえ'))) {
             return 'incomplete';
         }
         if (candidates.some(c => c.startsWith(actual) && actual.length > 0 && actual.length < c.length)) {
@@ -647,7 +698,9 @@
         const playbackLock = Boolean(recordingSession || preparing || activeUtterance || playingAudio);
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
-        document.querySelectorAll('#scriptModeControl button').forEach(control => { control.disabled = playbackLock; });
+        document.querySelectorAll('#scriptModeControl button, #speechStyleControl button').forEach(control => { control.disabled = playbackLock; });
+        const unavailableSpeechStyle = document.querySelector('#speechStyleControl .practice86-speech-style-unavailable');
+        if (unavailableSpeechStyle) unavailableSpeechStyle.disabled = true;
         ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
         for (const view of drillViews.values()) {
             view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
@@ -862,10 +915,11 @@
     function buildCumulativeCopyText86(targetSi) {
         const dateStr = getCopy86Date();
         const blocks = [];
+        const styleLabel = speechStyle === 'informal' ? 'Informal' : 'Formal';
         for (let i = 0; i <= targetSi; i += 1) {
             const entries = entriesFor86(i);
             if (!entries.length) continue;
-            blocks.push(drillConfigs[i].copyHeader + ' — Formal — ' + dateStr + '\n' + entries.join('\n'));
+            blocks.push(drillConfigs[i].copyHeader + ' — ' + styleLabel + ' — ' + dateStr + '\n' + entries.join('\n'));
         }
         return blocks.join('\n\n');
     }
@@ -935,23 +989,86 @@
         updateCopyButtons86();
     }
 
+    function updateSpeechStyleDescriptions86() {
+        const descriptions = speechStyle === 'informal'
+            ? {
+                drill1: 'Convert each sentence into a quotation with 〜と思う.',
+                drill2: 'Report what each person said using 〜と言っていた.',
+                drill3: 'Refuse each request using 〜ないで.'
+            }
+            : {
+                drill1: 'Convert each sentence into a quotation with 〜と思います.',
+                drill2: 'Report what each person said using 〜と言っていました.',
+                drill3: 'Refuse each request politely using 〜ないでください.'
+            };
+        Object.entries(descriptions).forEach(([sectionId, text]) => {
+            const desc = document.querySelector(`#${sectionId} .info-panel-desc`);
+            if (!desc) return;
+            const svg = desc.querySelector('.p82-lightbulb-icon');
+            desc.replaceChildren(...(svg ? [svg] : []), document.createTextNode(text));
+        });
+    }
+
     function initControls() {
-        const scriptControl = $('#scriptModeControl');
-        if (scriptControl) {
-            scriptControl.addEventListener('click', event => {
+        const anchor = $('#scriptModeControl')?.closest('.control-item');
+        if (anchor && !$('#speechStyleControl')) {
+            const item = document.createElement('div');
+            item.className = 'control-item';
+            const control = document.createElement('div');
+            control.id = 'speechStyleControl';
+            control.className = 'segmented-control';
+            control.setAttribute('role', 'group');
+            control.setAttribute('aria-label', 'Speech style');
+            [
+                ['formal', 'buildingFilled', 'Formal', 'Polite speech for work or unfamiliar people.', false],
+                ['informal', 'editLineHorizontal3Filled', 'Informal', 'Plain forms used in writing.', false],
+                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.', true]
+            ].forEach(([value, iconKind, label, tipText, unavailable]) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'segmented-option custom-tip-wrap' + (unavailable ? ' practice86-speech-style-unavailable' : (value === speechStyle ? ' is-selected' : ''));
+                btn.dataset.value = value;
+                btn.setAttribute('aria-pressed', String(!unavailable && value === speechStyle));
+                if (unavailable) {
+                    btn.disabled = true;
+                    btn.setAttribute('aria-disabled', 'true');
+                }
+                if (window.FluentIcons) {
+                    btn.append(window.FluentIcons.create(iconKind, 24, 'p82-setting-icon', 'filled'));
+                }
+                btn.append(document.createTextNode(label));
+                const tip = document.createElement('span');
+                tip.className = 'custom-tip-box';
+                tip.textContent = tipText;
+                btn.append(tip);
+                control.append(btn);
+            });
+            item.append(control);
+            anchor.after(item);
+        }
+
+        [
+            ['#scriptModeControl', () => scriptMode, v => { scriptMode = v; }],
+            ['#speechStyleControl', () => speechStyle, v => { speechStyle = v; }]
+        ].forEach(([selector, get, set]) => {
+            const control = $(selector);
+            if (!control) return;
+            control.addEventListener('click', event => {
                 const buttonElement = event.target.closest('button[data-value]');
-                if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === scriptMode) return;
+                if (!buttonElement || buttonElement.disabled || recordingSession || preparing || buttonElement.dataset.value === get()) return;
                 stopPlayback();
-                scriptMode = buttonElement.dataset.value;
-                scriptControl.querySelectorAll('button[data-value]').forEach(btn => {
-                    const selected = btn === buttonElement;
+                set(buttonElement.dataset.value);
+                control.querySelectorAll('button[data-value]').forEach(btn => {
+                    const selected = !btn.disabled && btn === buttonElement;
                     btn.classList.toggle('is-selected', selected);
                     btn.setAttribute('aria-pressed', String(selected));
                 });
+                if (selector === '#speechStyleControl') updateSpeechStyleDescriptions86();
                 renderExample();
                 renderDrill();
             });
-        }
+        });
+        updateSpeechStyleDescriptions86();
 
         [
             ['#toggleRecordMode', '#labelAutoRecord', on => { manual = !on; }],
@@ -1008,7 +1125,9 @@
             buildCumulativeCopyText86,
             saved,
             setScriptMode: mode => { scriptMode = mode; },
-            getScriptMode: () => scriptMode
+            getScriptMode: () => scriptMode,
+            setSpeechStyle: style => { speechStyle = style === 'informal' ? 'informal' : 'formal'; },
+            getSpeechStyle: () => speechStyle
         };
     }
 
