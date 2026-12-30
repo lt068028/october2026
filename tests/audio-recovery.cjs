@@ -27,7 +27,7 @@ function mock(){
   await p.evaluate(({index,lab})=>{
    t.speaking=true;
    const toggle=document.querySelector('#toggleRecordMode');if(toggle.checked)toggle.click();
-   const rec=lab?states[index].recordBtn:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.startsWith('🎙️とる'))[index];
+   const rec=lab?states[index].recordBtn:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる'))[index];
    if(rec.disabled)throw Error('record disabled before start '+index);
    document.querySelector('[data-test-record]')?.removeAttribute('data-test-record');rec.setAttribute('data-test-record','');
   },{index,lab});

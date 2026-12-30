@@ -62,7 +62,7 @@ async function open(browser,hasTouch=false){const page=await browser.newPage({vi
  await page.locator('#togglePlaybackMode').evaluate(e=>e.checked&&e.click());await page.locator('#toggleRecordMode').evaluate(e=>e.checked&&e.click());
  await page.evaluate(()=>{const a=final81;a.saved.clear();a.choices.set('degree-0','washDish');for(const r of a.rowsFor(4).flat())a.choices.set(r.id,r.adjective);a.render();});
  const records=await page.evaluate(()=>[final81.rowsFor(0)[0][1],final81.rowsFor(1)[0][0],final81.rowsFor(2)[0][0],final81.rowsFor(3)[0][0],final81.rowsFor(4)[0][0]].map(r=>({id:r.id,text:r.text,key:final81.keyFor(r)})));
- for(const r of records){const n=await page.evaluate(()=>t.recognitions.length);await page.locator('[data-row="'+r.id+'"] button').filter({hasText:'🎙️とる'}).click();await page.waitForFunction(n=>t.recognitions.length>n,n);
+ for(const r of records){const n=await page.evaluate(()=>t.recognitions.length);await page.locator('[data-row="'+r.id+'"] button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();await page.waitForFunction(n=>t.recognitions.length>n,n);
   await page.evaluate(text=>{const value=[{transcript:text}];value.isFinal=true;t.recognitions.at(-1).onresult({resultIndex:0,results:[value]});},r.text);await page.locator('.stop-btn-active').click();await page.waitForFunction(key=>final81.saved.has(key),r.key);
   eq(await page.evaluate(key=>{const v=final81.saved.get(key);return [v.raw,v.correct,Boolean(v.url)];},r.key),[r.text,true,true],'actual record/STT/save '+r.id);
  }

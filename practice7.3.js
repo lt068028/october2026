@@ -1298,9 +1298,11 @@ function render() {
                 if (type) type.innerHTML = badge(r, si);
 
                 const rec = button(
-                    '🎙️とる',
+                    'とる',
                     () => record(key, r)
                 );
+                rec.dataset.audioRole = 'record';
+                rec.prepend(window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'));
 
                 const stop = button('⏹️', () => {
                     if (session?.key === key) session.stop();
@@ -2256,11 +2258,13 @@ render = function () {
 
             if (!enabled) listen.dataset.selectionHelp = 'Choose Yes/No first.';
 
-            const rec = button('🎙️とる', () => {
+            const rec = button('とる', () => {
                 if (enabled && !session && !preparing) {
                     record(key, r);
                 }
             });
+            rec.dataset.audioRole = 'record';
+            rec.prepend(window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'));
 
             if (!enabled) rec.dataset.selectionHelp = 'Choose Yes/No first.';
 

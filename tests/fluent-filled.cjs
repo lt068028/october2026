@@ -45,7 +45,7 @@ async function inspect(p){await settle(p);return p.evaluate(()=>{
  }
  // Real controls with mocked microphone/STT/audio callbacks.
  await p.evaluate(()=>{for(const id of ['toggleRecordMode','togglePlaybackMode']){const e=document.getElementById(id);if(e?.checked)e.click();}t.speaking=true;});
- const record=p.locator('.recording-actions button').filter({hasText:/^(🎙️|⏺️)とる/}).first();
+ const record=p.locator('.recording-actions button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).first();
  await record.click();await p.waitForFunction(()=>t.recorders.at(-1)?.state==='recording');
  await p.evaluate(()=>{const result=[{transcript:'これはほんです'}];result.isFinal=true;t.recognitions.at(-1)?.onresult?.({resultIndex:0,results:[result]});t.recognitions.at(-1)?.onspeechstart?.();});
  await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForFunction(()=>t.recorders.at(-1)?.state==='inactive'&&!!document.querySelector('.play-recording-btn'));

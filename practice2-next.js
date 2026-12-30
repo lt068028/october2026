@@ -1335,9 +1335,11 @@ function practice2ShowNotice(resultSpan, message) {
         const listenBtn = listen(getText);
 
         const recordBtn = button(
-            "🎙️とる",
+            "とる",
             "Record your voice."
         );
+        recordBtn.dataset.audioRole = "record";
+        recordBtn.prepend(window.FluentIcons ? window.FluentIcons.create("mic", 20) : document.createTextNode("🎙️"));
 
         const stopBtn = button(
             "⏹️",

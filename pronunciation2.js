@@ -1175,9 +1175,11 @@ function createDrill1Row(
     );
 
     const record = button(
-        "🎙️とる",
+        "とる",
         "Record your voice."
     );
+    record.dataset.audioRole = "record";
+    record.prepend(window.FluentIcons ? window.FluentIcons.create("mic", 20) : document.createTextNode("🎙️"));
 
     const stop = button(
         "⏹️",
@@ -1842,11 +1844,13 @@ function initPitchLab() {
         );
 
         const recordBtn = button(
-            "🎙️とる",
+            "とる",
             "pitch-record",
             "Record",
             "Record your voice."
         );
+        recordBtn.dataset.audioRole = "record";
+        recordBtn.prepend(window.FluentIcons ? window.FluentIcons.create("mic", 20) : document.createTextNode("🎙️"));
 
         const stopBtn = button(
             "⏹️",

@@ -27,7 +27,7 @@ function mock(){
   await p.evaluate(({index,lab})=>{
    t.speaking=true;
    const toggle=document.querySelector('#toggleRecordMode');if(toggle.checked)toggle.click();
-   const rec=lab?states[index].recordBtn:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.startsWith('🎙️とる'))[index];
+   const rec=lab?states[index].recordBtn:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる'))[index];
    if(rec.disabled)throw Error('record disabled before start '+index);
    document.querySelector('[data-test-record]')?.removeAttribute('data-test-record');rec.setAttribute('data-test-record','');
   },{index,lab});
@@ -42,8 +42,8 @@ function mock(){
   await p.locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(70);
  }
 
- for(const name of names){const p=await open(name);await start(p);await finish(p);const trace=await p.evaluate(()=>({records:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.startsWith('🎙️とる')).slice(0,3).map(b=>b.disabled),toggles:[...document.querySelectorAll('.compact-settings input')].map(b=>b.disabled),voice:document.querySelector('#voiceDropdownBtn').disabled,spoken:t.spoken.length}));console.log('TRACE',name,JSON.stringify(trace));if(!process.env.BASELINE){assert.equal(trace.records[1],false,name+' next row available during autoplay');assert.deepEqual(trace.toggles,[false,false],name+' both toggles available during playback');checks+=2;
- assert.notEqual(await p.evaluate(()=>getComputedStyle([...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.startsWith('🎙️とる'))[1]).cursor),'not-allowed',name+' enabled record cursor');checks++;
+ for(const name of names){const p=await open(name);await start(p);await finish(p);const trace=await p.evaluate(()=>({records:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる')).slice(0,3).map(b=>b.disabled),toggles:[...document.querySelectorAll('.compact-settings input')].map(b=>b.disabled),voice:document.querySelector('#voiceDropdownBtn').disabled,spoken:t.spoken.length}));console.log('TRACE',name,JSON.stringify(trace));if(!process.env.BASELINE){assert.equal(trace.records[1],false,name+' next row available during autoplay');assert.deepEqual(trace.toggles,[false,false],name+' both toggles available during playback');checks+=2;
+ assert.notEqual(await p.evaluate(()=>getComputedStyle([...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる'))[1]).cursor),'not-allowed',name+' enabled record cursor');checks++;
  await start(p,1);await finish(p);await start(p,0);await finish(p);assert.deepEqual(p.errors,[],name);checks++}await p.close()}
  for(const name of ['pronunciation1','pronunciation2']){const p=await open(name);await p.evaluate(()=>states[0].listenBtn.click());await p.waitForTimeout(30);console.log('MODEL',name,await p.evaluate(()=>({record:states[0].recordBtn.disabled,otherListen:states[1]?.listenBtn.disabled,toggle:document.querySelector('#toggleRecordMode').disabled})));if(!process.env.BASELINE){assert(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.startsWith('🔊きく')).every(b=>b.disabled)),name+' other listens blocked during mic capture');checks++;
  assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' Voice disabled during model capture');checks++;

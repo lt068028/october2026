@@ -79,13 +79,13 @@ for(const name of pages){
    __speak(()=>testAudio.chained++);testAudio.late=testAudio.spoken.at(-1).onend;
    testAudio.defer=true;
    const toggle=document.querySelector('#toggleRecordMode');if(name!=='practice8.1'&&toggle?.checked)toggle.click();
-   const rec=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🎙️とる'));
+   const rec=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.trim().startsWith('とる'));
    if(!rec)throw Error('no enabled recording button');rec.click();
  },name);
  await p.waitForTimeout(50);
  assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' pending Voice lock');checks++;
  await p.evaluate(()=>testAudio.late());assert.equal(await p.evaluate(()=>testAudio.chained),0,name+' record start cancels autoplay');checks++;
- assert.equal(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.startsWith('🎙️とる')).every(b=>b.disabled)),true,name+' pending other rows locked');checks++;
+ assert.equal(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.trim().startsWith('とる')).every(b=>b.disabled)),true,name+' pending other rows locked');checks++;
  await p.evaluate(()=>testAudio.requests.at(-1)());await p.waitForTimeout(40);
  assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' recording Voice lock');checks++;
  assert.equal(await p.locator('.stop-btn-active:not(:disabled)').count(),1,name+' Manual stop usable');checks++;
@@ -97,7 +97,7 @@ for(const name of pages){
 for(const name of pages){
  for(const pending of [true,false]){
   const p=await open(name);console.log('LEAVE',name,pending);
-  await p.evaluate(pending=>{testAudio.defer=pending;const rec=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🎙️とる'));rec.click()},pending);await p.waitForTimeout(30);
+  await p.evaluate(pending=>{testAudio.defer=pending;const rec=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.trim().startsWith('とる'));rec.click()},pending);await p.waitForTimeout(30);
   // Capture handler must run while allowing native link navigation.
   await p.evaluate(()=>{document.querySelector('.back-link').addEventListener('click',e=>e.preventDefault());document.querySelector('.back-link').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))});
   if(pending)await p.evaluate(()=>testAudio.requests.at(-1)());

@@ -1166,9 +1166,11 @@ function compositionCreateRow(
     }
 
     const recordBtn = button(
-        "🎙️とる",
+        "とる",
         "Record your voice."
     );
+    recordBtn.dataset.audioRole = "record";
+    recordBtn.prepend(window.FluentIcons ? window.FluentIcons.create("mic", 20) : document.createTextNode("🎙️"));
 
     const stopBtn = button(
         "⏹️",

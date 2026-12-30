@@ -12,12 +12,12 @@ async function open(browser,hasTouch=false){const page=await browser.newPage({vi
   await p.locator('#togglePlaybackMode').evaluate(e=>e.click());
   if(['upper','denied'].includes(scenario))await p.locator('#toggleRecordMode').evaluate(e=>e.click());
   if(scenario==='denied')await p.evaluate(()=>t.deny=true);
-  await p.locator('[data-row="compare-0-action"] button').filter({hasText:'🎙️とる'}).click();
+  await p.locator('[data-row="compare-0-action"] button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();
   if(scenario==='denied'){
    await p.waitForFunction(()=>!document.querySelector('#voiceDropdownBtn').disabled);
    eq(await p.evaluate(()=>final81.saved.size),0,'denied saves nothing');
    await p.evaluate(()=>t.deny=false);
-   await p.locator('[data-row="compare-0-action"] button').filter({hasText:'🎙️とる'}).click();
+   await p.locator('[data-row="compare-0-action"] button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();
    await p.waitForFunction(()=>document.querySelector('.stop-btn-active'));await p.locator('.stop-btn-active').click();await p.waitForFunction(()=>!document.querySelector('#voiceDropdownBtn').disabled);
    eq(await p.locator('#voiceDropdownBtn').isDisabled(),false,'retry recovered');
   }else{

@@ -215,7 +215,7 @@ async function recordValidSample(page) {
         if (autoStop && autoStop.checked) autoStop.click();
         const autoCompare = document.querySelector('#togglePlaybackMode');
         if (autoCompare && autoCompare.checked) autoCompare.click();
-        const rec = [...document.querySelectorAll('button')].find(b => /^(🎙️|⏺️)とる/.test(b.textContent));
+        const rec = [...document.querySelectorAll('button')].find(b => /^(?:🎙️|⏺️)?とる/.test(b.textContent));
         if (!rec || rec.disabled) throw new Error('Record button unavailable');
         rec.click();
     });

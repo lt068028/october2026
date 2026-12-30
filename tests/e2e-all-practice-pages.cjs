@@ -787,7 +787,7 @@ async function setupPage(browser, pageName, width = 1440) {
                         check(await page.evaluate(() => window.t.spoken.length > 0), 'Practice 7.2 Model TTS started');
 
                         // Start recording on row 2 to interrupt row 1 TTS
-                        const recBtn = page.locator('#drill1List button').filter({ hasText: /^(🎙️|⏺️)とる/ }).nth(1);
+                        const recBtn = page.locator('#drill1List button').filter({ hasText: /^(?:🎙️|⏺️)?とる/ }).nth(1);
                         if (await recBtn.count() > 0) {
                             await recBtn.click();
                             await page.waitForTimeout(100);

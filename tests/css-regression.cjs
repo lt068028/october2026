@@ -66,7 +66,7 @@ const pages=['index','practice1.1','practice1.2','practice7.1','practice7.2','pr
    await settle(before);await listen.click();await compare('playing');
    await p.evaluate(()=>cssUtterance?.onend?.());
    await settle(before);
-   await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&/^(🎙️|⏺️)とる/.test(b.textContent))?.click());
+   await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&/^(?:🎙️|⏺️)?とる/.test(b.textContent))?.click());
    await compare('microphone-permission-lock');
   }
   assert.deepEqual(errors,[],name+' runtime errors');await p.close();console.log('CSS',name,colorScheme,width);

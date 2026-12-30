@@ -192,7 +192,7 @@ function mock() {
         });
         await page.waitForTimeout(50);
 
-        const recButtons = page.locator('#drill1List button').filter({ hasText: /^(🎙️|⏺️)とる/ });
+        const recButtons = page.locator('#drill1List button').filter({ hasText: /^(?:🎙️|⏺️)?とる/ });
         const rec1 = recButtons.nth(0);
         const rec2 = recButtons.nth(1);
 

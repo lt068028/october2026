@@ -84,7 +84,7 @@ const root=path.resolve(__dirname,'..'),key='october2026.practice12.displaySize'
  let row=p.locator('#drill1Container .drill-row').first();
  check(await row.locator('.drill-cue-cell button').evaluateAll(es=>es.map(e=>e.dataset.answer||e.firstChild.textContent.trim())),['yes','no'],'only Yes/No remain in the cue group');
  await p.locator('#drill2Container select.custom-select').first().selectOption('せいじ');
- check(await p.locator('#drill2Container .drill-row').first().locator('.recording-actions').last().locator('button').filter({hasText:/^🎙️とる/}).isEnabled(),true,'major selection still enables response recording');
+ check(await p.locator('#drill2Container .drill-row').first().locator('.recording-actions').last().locator('button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).isEnabled(),true,'major selection still enables response recording');
  check(await p.locator('button').evaluateAll(es=>es.filter(b=>/^(👀Text|🕶️Hide)/.test(b.textContent)).length),0,'no Text or Hide controls');
  const box=await p.locator('body').boundingBox();
  check(box.width<=1280&&box.x>=32,true,'agreed width and outer gutters');

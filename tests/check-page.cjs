@@ -2347,7 +2347,7 @@ async function runPageCheck(browser, port, pageFile) {
     const savedAudio = row.locator('.play-recording-btn');
     const translation = row.locator('.translation-control');
     await exampleTranslation.locator('.translation-trigger').click();
-    if(isP81) await row.getByRole('button',{name:'🎙️とる',exact:true}).click();
+    if(isP81) await row.getByRole('button',{name:'とる',exact:true}).click();
     else await row.locator('.drill-record-btn').click();
     const checkBusy = async state => {
       const report = await exampleTranslation.evaluate(control => ({

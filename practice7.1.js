@@ -313,10 +313,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ready) sound.dataset.selectionHelp = 'Choose Yes/No first.';
 
         const record = button(
-            '🎙️とる',
+            'とる',
             'Record your sentence.',
             () => {}
         );
+        record.dataset.audioRole = 'record';
+        record.prepend(window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'));
 
         const stop = button(
             '⏹️',
@@ -1177,7 +1179,8 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
 
     const recordBtn1 = document.createElement("button");
     recordBtn1.className = "example-button custom-tip-wrap";
-    recordBtn1.innerHTML = '⏺️とる<span class="custom-tip-box">Record past tense.</span>';
+    recordBtn1.dataset.audioRole = "record";
+    recordBtn1.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("mic", 20) : "🎙️") + 'とる<span class="custom-tip-box">Record past tense.</span>';
 
     const stopBtn1 = document.createElement("button");
     stopBtn1.className = "example-button custom-tip-wrap";
@@ -1263,7 +1266,8 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
 
     const recordBtn2 = document.createElement("button");
     recordBtn2.className = "example-button custom-tip-wrap";
-    recordBtn2.innerHTML = '⏺️とる<span class="custom-tip-box">Record Habit perfect.</span>';
+    recordBtn2.dataset.audioRole = "record";
+    recordBtn2.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("mic", 20) : "🎙️") + 'とる<span class="custom-tip-box">Record Habit perfect.</span>';
 
     const stopBtn2 = document.createElement("button");
     stopBtn2.className = "example-button custom-tip-wrap";
@@ -2318,8 +2322,10 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
                     '.custom-tip-box'
                 );
 
+                view.recordBtn.dataset.audioRole = 'record';
                 view.recordBtn.replaceChildren(
-                    document.createTextNode('🎙️とる')
+                    window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'),
+                    document.createTextNode('とる')
                 );
 
                 if (tip) {

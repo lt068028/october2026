@@ -1156,7 +1156,9 @@ function buildCard(rows,index,si) {
         const cueBody=r.comparison?node('span','p81-cue-body'):cue;if(r.comparison)cue.append(cueBody);
         const listen=button('🔊きく',()=>{if(!session&&!preparing&&!r.pending&&!(r.selectKind==='activity'&&!choices.get(r.id)))speak(r.text,listen);});
         listen.classList.add('drill-listen-btn');listen.dataset.keepPlayback='true';listen.dataset.audioRole='listen';
-        const rec=button('🎙️とる',()=>record(key,r));
+        const rec=button('とる',()=>record(key,r));
+        rec.dataset.audioRole='record';
+        rec.prepend(window.FluentIcons?window.FluentIcons.create('mic',20):document.createTextNode('🎙️'));
         const stop=button('⏹️',()=>{if(session?.key===key)session.stop();});stop.classList.add('stop-record-btn');stop.disabled=true;stop.setAttribute('aria-disabled','true');
         const content=node('span','p81-cue-words');
         if(r.selectKind==='activity'){

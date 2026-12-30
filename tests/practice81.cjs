@@ -164,7 +164,7 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  await page.locator('label.switch').first().click();
  await page.locator('[data-response="self-0-response"][data-answer="yes"]').click();
  const spokenBeforeRecording=await page.evaluate(()=>t.spoken.length);
- await page.locator('[data-row="self-0-response"] button').filter({hasText:'🎙️とる'}).click();
+ await page.locator('[data-row="self-0-response"] button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();
  await page.waitForFunction(()=>t.recognitions.length>0);
  await page.evaluate(()=>{t.speaking=true;});
  await page.waitForTimeout(360);
@@ -180,14 +180,14 @@ const mock=audioSource.slice(audioSource.indexOf('function mock()'),audioSource.
  check(await page.locator('#drill2 .p81-feedback:not([hidden])').count(),0,'no pragmatics outside D5');
  check(await page.evaluate(()=>audit81.saved.get('self-0-response:yes').raw),'  コーヒーを飲むのが好きです。　','recognition raw whitespace saved');
  const first=page.locator('[data-row="comparison-3-good"]'),second=page.locator('[data-row="comparison-3-strong"]');
- await first.locator('button').filter({hasText:'🎙️とる'}).click();
+ await first.locator('button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();
  await page.waitForFunction(()=>t.recognitions.length===2);
  await page.waitForTimeout(360);
  await page.evaluate(()=>{const result=[{transcript:'私は掃除をするのが上手です。'}];result.isFinal=true;t.recognitions.at(-1).onresult({resultIndex:0,results:[result]});});
  await page.locator('.stop-btn-active').click();await page.waitForFunction(()=>audit81.saved.has('comparison-3-good:good'));
  check(await first.locator('.result-text [data-feedback-status="accepted"]').count().then(n=>n>0),true,'first expression recording correct');
  check(await second.locator('.p81-cue-actions .not-recorded-yet').isHidden(),false,'second recording remains independent');
- await second.locator('button').filter({hasText:'🎙️とる'}).click();
+ await second.locator('button').filter({hasText:/^(?:🎙️|⏺️)?とる/}).click();
  await page.waitForFunction(()=>t.recognitions.length===3);
  await page.waitForTimeout(360);
  check(await first.locator('.result-text [data-feedback-status="accepted"]').count().then(n=>n>0),true,'first result stays on screen while recording the second');

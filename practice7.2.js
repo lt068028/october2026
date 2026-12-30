@@ -419,10 +419,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!ready) sound.dataset.selectionHelp = 'Choose Yes/No first.';
 
         const record = button(
-            '🎙️とる',
+            'とる',
             'Record your sentence.',
             () => {}
         );
+        record.dataset.audioRole = 'record';
+        record.prepend(window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'));
 
         const stop = button(
             '⏹️',
@@ -1579,9 +1581,11 @@ function createPractice7TableCard(
         const badge = createPersistentTenseBadge(badgeClass.replace('tense-badge--', ''), label);
 
         const record = makeButton(
-            '🎙️とる',
+            'とる',
             `Record ${description}.`
         );
+        record.dataset.audioRole = 'record';
+        record.prepend(window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'));
 
         const stop = makeButton(
             '⏹️',
@@ -2861,8 +2865,10 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
                 '.custom-tip-box'
             );
 
+            view.recordBtn.dataset.audioRole = 'record';
             view.recordBtn.replaceChildren(
-                document.createTextNode('🎙️とる')
+                window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'),
+                document.createTextNode('とる')
             );
 
             if (tip) view.recordBtn.append(tip);

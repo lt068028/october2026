@@ -853,8 +853,10 @@ function makeRow(
     type.title = negative ? "Negative" : "Affirmative";
 
     const record = makeElement(
-        "button", "example-button", "⏺️とる"
+        "button", "example-button", "とる"
     );
+    record.dataset.audioRole = "record";
+    record.prepend(window.FluentIcons ? window.FluentIcons.create("mic", 20) : document.createTextNode("🎙️"));
 
     const stop = makeElement(
         "button", "example-button", "⏹️"
@@ -2019,7 +2021,11 @@ window.addEventListener("pagehide", () => {
             view.correction
         );
 
-        view.record.textContent = '🎙️とる';
+        view.record.dataset.audioRole = 'record';
+        view.record.replaceChildren(
+            window.FluentIcons ? window.FluentIcons.create('mic', 20) : document.createTextNode('🎙️'),
+            document.createTextNode('とる')
+        );
         view.correctionListen.style.display = 'none';
 
         return view;
