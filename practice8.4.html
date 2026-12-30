@@ -14,6 +14,33 @@
         /* P0.0 Ex Q/Y/N rows use the shared five-column example contract. */
         body.practice84-page .p84-example-kind { margin-right: 0; }
         body.practice84-page .p84-model { overflow-wrap: anywhere; }
+        /* P8.4 does not support Formal: keep the common segment appearance and fade it. */
+        body.practice84-page #speechStyleControl .practice84-speech-style-unavailable:disabled {
+            position: relative;
+            opacity: 0.55;
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            body.practice84-page #speechStyleControl .practice84-speech-style-unavailable:disabled::after {
+                content: "🚫";
+                position: absolute;
+                top: 50%;
+                right: 3px;
+                z-index: 1;
+                font-size: 12px;
+                line-height: 1;
+                opacity: 0;
+                pointer-events: none;
+                transform: translateY(-50%);
+                transition: opacity 0.15s ease;
+            }
+            body.practice84-page #speechStyleControl .practice84-speech-style-unavailable:disabled:hover::after {
+                opacity: 1;
+            }
+        }
         /* Cue width uses content-layout.js --content-cue-width (shared P0.0 rule: 8px column-gap after each Drill's longest cue). */
         /* Override P8.2 #drill3 row 2 flex-end alignment inherited via .practice82-page */
         body.site-scale.practice81-page.practice82-page.practice84-page #drill3 .p81-card table.recording-table.p81-table:not([data-content-layout="stacked"]) > tbody > tr:nth-of-type(2) > :is(.prompt-label, .drill-cue-cell) {

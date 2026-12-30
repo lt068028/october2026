@@ -869,6 +869,11 @@ function createLightbulbIcon(){
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
         document.querySelectorAll('#scriptModeControl button, #speechStyleControl button, #hintModeControl button').forEach(control => { control.disabled = playbackLock; });
+        const unavailableSpeechStyle = document.querySelector('#speechStyleControl .practice84-speech-style-unavailable');
+        if (unavailableSpeechStyle) {
+            unavailableSpeechStyle.disabled = true;
+            unavailableSpeechStyle.setAttribute('aria-disabled', 'true');
+        }
         ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
         if (recordingSession || preparing) closeTranslationMenus();
         for (const view of drillViews.values()) {
@@ -1200,14 +1205,19 @@ function createLightbulbIcon(){
             control.setAttribute('role', 'group');
             control.setAttribute('aria-label', 'Speech style');
             [
-                ['informal', 'editLineHorizontal3Filled', 'Informal', 'Plain forms used in writing.'],
-                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.']
-            ].forEach(([value, iconKind, label, tipText]) => {
+                ['formal', 'buildingFilled', 'Formal', 'Polite speech for work or unfamiliar people.', true],
+                ['informal', 'editLineHorizontal3Filled', 'Informal', 'Plain forms used in writing.', false],
+                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.', false]
+            ].forEach(([value, iconKind, label, tipText, unavailable]) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'segmented-option custom-tip-wrap' + (value === speechStyle ? ' is-selected' : '');
+                btn.className = 'segmented-option custom-tip-wrap' + (unavailable ? ' practice84-speech-style-unavailable' : (value === speechStyle ? ' is-selected' : ''));
                 btn.dataset.value = value;
                 btn.setAttribute('aria-pressed', String(value === speechStyle));
+                if (unavailable) {
+                    btn.disabled = true;
+                    btn.setAttribute('aria-disabled', 'true');
+                }
                 if (window.FluentIcons) {
                     btn.append(window.FluentIcons.create(iconKind, 24, 'p82-setting-icon', 'filled'));
                 }

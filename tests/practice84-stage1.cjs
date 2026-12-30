@@ -61,6 +61,31 @@ const server = http.createServer((request, response) => {
             assert.equal(await page.locator('#p84Example .p81-arrow').count(), 3, 'Long Form to Casual arrow appears on all three rows');
             assert.equal(await page.locator('#scriptModeControl .p00-script-kana-icon').count(), 1, 'Hiragana button reuses P0.0 icon contract');
             assert.equal(await page.locator('#scriptModeControl .p00-script-kanji-icon').count(), 1, 'With Kanji button reuses P0.0 icon contract');
+            const speechStyle = page.locator('#speechStyleControl');
+            assert.deepEqual(await speechStyle.locator('button[data-value]').evaluateAll(buttons => buttons.map(button => ({
+                value: button.dataset.value,
+                disabled: button.disabled,
+                ariaDisabled: button.getAttribute('aria-disabled'),
+                pressed: button.getAttribute('aria-pressed'),
+                selected: button.classList.contains('is-selected')
+            }))), [
+                { value: 'formal', disabled: true, ariaDisabled: 'true', pressed: 'false', selected: false },
+                { value: 'informal', disabled: false, ariaDisabled: null, pressed: 'false', selected: false },
+                { value: 'casual', disabled: false, ariaDisabled: null, pressed: 'true', selected: true }
+            ], 'P8.4 supports Informal/Casual; Formal is non-applicable');
+            for (const value of ['formal', 'informal', 'casual']) {
+                assert.equal(await speechStyle.locator(`[data-value="${value}"] .p82-setting-icon`).count(), 1, `${value} uses the common SVG icon`);
+            }
+            const formalStyle = await speechStyle.locator('[data-value="formal"]').evaluate(button => {
+                const style = getComputedStyle(button);
+                return { opacity: style.opacity, backgroundColor: style.backgroundColor, borderStyle: style.borderStyle, cursor: style.cursor };
+            });
+            assert.equal(formalStyle.opacity, '0.55', 'Formal is visibly lighter than an available inactive style');
+            assert.equal(formalStyle.backgroundColor, 'rgba(0, 0, 0, 0)', 'Formal has no individual button background');
+            assert.equal(formalStyle.borderStyle, 'none', 'Formal has no individual button border');
+            assert.equal(formalStyle.cursor, 'default', 'Formal is non-applicable, not forbidden');
+            await speechStyle.locator('[data-value="formal"]').hover();
+            assert.notEqual(await speechStyle.locator('[data-value="formal"]').evaluate(button => getComputedStyle(button, '::after').content), 'none', 'Formal has a PC hover-only non-applicable marker');
             assert.deepEqual(await page.locator('#p84Example .p81-example-row').evaluateAll(rows => rows.map(row => [...row.children].map(child => child.classList[0]))), [
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
                 ['example-label-title', 'p81-example-cue', 'p81-arrow', 'example-button', 'p81-model'],
