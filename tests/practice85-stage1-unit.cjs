@@ -73,6 +73,7 @@ function loadP85() {
         documentElement: { style: {} },
         createElement: (tag) => createElement(tag),
         createElementNS: (_ns, tag) => createElement(tag),
+        createTextNode: (text) => ({ nodeType: 3, textContent: String(text ?? ''), children: [] }),
         createDocumentFragment: () => createElement('fragment'),
         getElementById: (id) => getEl(id),
         querySelector: () => null,
@@ -84,7 +85,7 @@ function loadP85() {
     assert.ok(jsSource.includes(anchor), 'Expected renderExample(); anchor in practice8.5.js');
     const instrumented = jsSource.replace(
         anchor,
-        `\n    window.__P85_EXPORTS__ = { drillConfigs, drillCards, longText, modelText, displayText, evaluateAnswerState, buildCumulativeCopyText85, setScriptMode: (m) => { scriptMode = m; }, saved };\n    renderExample();`
+        `\n    window.__P85_EXPORTS__ = { drillConfigs, drillCards, longText, modelText, displayText, buildExampleRow, evaluateAnswerState, buildCumulativeCopyText85, setScriptMode: (m) => { scriptMode = m; }, saved };\n    renderExample();`
     );
 
     const sandbox = {
@@ -236,13 +237,6 @@ const EXPECTED_ITEMS = [
         kanjiModel: 'ひく／ひかない', hiraganaModel: 'ひく／ひかない',
         variants: ['弾く 弾かない', '引く 引かない']
     },
-    {
-        id: 'p85-d3-6', drill: 2, kind: 'dr', group: 'く',
-        longPos: 'もっていきます', longNeg: 'もっていきません', modelPos: 'もっていく', modelNeg: 'もっていかない',
-        kanjiLong: 'もっていきます／もっていきません', hiraganaLong: 'もっていきます／もっていきません',
-        kanjiModel: 'もっていく／もっていかない', hiraganaModel: 'もっていく／もっていかない',
-        variants: ['持って行く 持って行かない', '持っていく 持っていかない']
-    },
     // 2. ぐ
     {
         id: 'p85-ex3-gu', drill: 2, kind: 'ex', group: 'ぐ',
@@ -252,35 +246,35 @@ const EXPECTED_ITEMS = [
         variants: ['繋ぐ 繋がない']
     },
     {
-        id: 'p85-d3-7', drill: 2, kind: 'dr', group: 'ぐ',
+        id: 'p85-d3-6', drill: 2, kind: 'dr', group: 'ぐ',
         longPos: 'およぎます', longNeg: 'およぎません', modelPos: 'およぐ', modelNeg: 'およがない',
         kanjiLong: 'およぎます／およぎません', hiraganaLong: 'およぎます／およぎません',
         kanjiModel: 'およぐ／およがない', hiraganaModel: 'およぐ／およがない',
         variants: ['泳ぐ 泳がない']
     },
     {
-        id: 'p85-d3-8', drill: 2, kind: 'dr', group: 'ぐ',
+        id: 'p85-d3-7', drill: 2, kind: 'dr', group: 'ぐ',
         longPos: 'いそぎます', longNeg: 'いそぎません', modelPos: 'いそぐ', modelNeg: 'いそがない',
         kanjiLong: 'いそぎます／いそぎません', hiraganaLong: 'いそぎます／いそぎません',
         kanjiModel: 'いそぐ／いそがない', hiraganaModel: 'いそぐ／いそがない',
         variants: ['急ぐ 急がない']
     },
     {
-        id: 'p85-d3-9', drill: 2, kind: 'dr', group: 'ぐ',
+        id: 'p85-d3-8', drill: 2, kind: 'dr', group: 'ぐ',
         longPos: 'ぬぎます', longNeg: 'ぬぎません', modelPos: 'ぬぐ', modelNeg: 'ぬがない',
         kanjiLong: 'ぬぎます／ぬぎません', hiraganaLong: 'ぬぎます／ぬぎません',
         kanjiModel: 'ぬぐ／ぬがない', hiraganaModel: 'ぬぐ／ぬがない',
         variants: ['脱ぐ 脱がない']
     },
     {
-        id: 'p85-d3-10', drill: 2, kind: 'dr', group: 'ぐ',
+        id: 'p85-d3-9', drill: 2, kind: 'dr', group: 'ぐ',
         longPos: 'かせぎます', longNeg: 'かせぎません', modelPos: 'かせぐ', modelNeg: 'かせがない',
         kanjiLong: 'かせぎます／かせぎません', hiraganaLong: 'かせぎます／かせぎません',
         kanjiModel: 'かせぐ／かせがない', hiraganaModel: 'かせぐ／かせがない',
         variants: ['稼ぐ 稼がない']
     },
     {
-        id: 'p85-d3-11', drill: 2, kind: 'dr', group: 'ぐ',
+        id: 'p85-d3-10', drill: 2, kind: 'dr', group: 'ぐ',
         longPos: 'さわぎます', longNeg: 'さわぎません', modelPos: 'さわぐ', modelNeg: 'さわがない',
         kanjiLong: 'さわぎます／さわぎません', hiraganaLong: 'さわぎます／さわぎません',
         kanjiModel: 'さわぐ／さわがない', hiraganaModel: 'さわぐ／さわがない',
@@ -295,35 +289,35 @@ const EXPECTED_ITEMS = [
         variants: ['話す 話さない']
     },
     {
-        id: 'p85-d3-12', drill: 2, kind: 'dr', group: 'す',
+        id: 'p85-d3-11', drill: 2, kind: 'dr', group: 'す',
         longPos: 'かえします', longNeg: 'かえしません', modelPos: 'かえす', modelNeg: 'かえさない',
         kanjiLong: 'かえします／かえしません', hiraganaLong: 'かえします／かえしません',
         kanjiModel: 'かえす／かえさない', hiraganaModel: 'かえす／かえさない',
         variants: ['返す 返さない']
     },
     {
-        id: 'p85-d3-13', drill: 2, kind: 'dr', group: 'す',
+        id: 'p85-d3-12', drill: 2, kind: 'dr', group: 'す',
         longPos: 'けします', longNeg: 'けしません', modelPos: 'けす', modelNeg: 'けさない',
         kanjiLong: 'けします／けしません', hiraganaLong: 'けします／けしません',
         kanjiModel: 'けす／けさない', hiraganaModel: 'けす／けさない',
         variants: ['消す 消さない']
     },
     {
-        id: 'p85-d3-14', drill: 2, kind: 'dr', group: 'す',
+        id: 'p85-d3-13', drill: 2, kind: 'dr', group: 'す',
         longPos: 'さがします', longNeg: 'さがしません', modelPos: 'さがす', modelNeg: 'さがさない',
         kanjiLong: 'さがします／さがしません', hiraganaLong: 'さがします／さがしません',
         kanjiModel: 'さがす／さがさない', hiraganaModel: 'さがす／さがさない',
         variants: ['探す 探さない']
     },
     {
-        id: 'p85-d3-15', drill: 2, kind: 'dr', group: 'す',
+        id: 'p85-d3-14', drill: 2, kind: 'dr', group: 'す',
         longPos: '出します', longNeg: '出しません', modelPos: '出す', modelNeg: '出さない',
         kanjiLong: '出します／出しません', hiraganaLong: 'だします／だしません',
         kanjiModel: '出す／出さない', hiraganaModel: 'だす／ださない',
         variants: ['だす ださない']
     },
     {
-        id: 'p85-d3-16', drill: 2, kind: 'dr', group: 'す',
+        id: 'p85-d3-15', drill: 2, kind: 'dr', group: 'す',
         longPos: 'かします', longNeg: 'かしません', modelPos: 'かす', modelNeg: 'かさない',
         kanjiLong: 'かします／かしません', hiraganaLong: 'かします／かしません',
         kanjiModel: 'かす／かさない', hiraganaModel: 'かす／かさない',
@@ -338,35 +332,35 @@ const EXPECTED_ITEMS = [
         variants: ['打つ 打たない']
     },
     {
-        id: 'p85-d3-17', drill: 2, kind: 'dr', group: 'つ',
+        id: 'p85-d3-16', drill: 2, kind: 'dr', group: 'つ',
         longPos: 'まちます', longNeg: 'まちません', modelPos: 'まつ', modelNeg: 'またない',
         kanjiLong: 'まちます／まちません', hiraganaLong: 'まちます／まちません',
         kanjiModel: 'まつ／またない', hiraganaModel: 'まつ／またない',
         variants: ['待つ 待たない']
     },
     {
-        id: 'p85-d3-18', drill: 2, kind: 'dr', group: 'つ',
+        id: 'p85-d3-17', drill: 2, kind: 'dr', group: 'つ',
         longPos: 'たちます', longNeg: 'たちません', modelPos: 'たつ', modelNeg: 'たたない',
         kanjiLong: 'たちます／たちません', hiraganaLong: 'たちます／たちません',
         kanjiModel: 'たつ／たたない', hiraganaModel: 'たつ／たたない',
         variants: ['立つ 立たない']
     },
     {
-        id: 'p85-d3-19', drill: 2, kind: 'dr', group: 'つ',
+        id: 'p85-d3-18', drill: 2, kind: 'dr', group: 'つ',
         longPos: 'もちます', longNeg: 'もちません', modelPos: 'もつ', modelNeg: 'もたない',
         kanjiLong: 'もちます／もちません', hiraganaLong: 'もちます／もちません',
         kanjiModel: 'もつ／もたない', hiraganaModel: 'もつ／もたない',
         variants: ['持つ 持たない']
     },
     {
-        id: 'p85-d3-20', drill: 2, kind: 'dr', group: 'つ',
+        id: 'p85-d3-19', drill: 2, kind: 'dr', group: 'つ',
         longPos: 'かちます', longNeg: 'かちません', modelPos: 'かつ', modelNeg: 'かたない',
         kanjiLong: 'かちます／かちません', hiraganaLong: 'かちます／かちません',
         kanjiModel: 'かつ／かたない', hiraganaModel: 'かつ／かたない',
         variants: ['勝つ 勝たない']
     },
     {
-        id: 'p85-d3-21', drill: 2, kind: 'dr', group: 'つ',
+        id: 'p85-d3-20', drill: 2, kind: 'dr', group: 'つ',
         longPos: 'そだちます', longNeg: 'そだちません', modelPos: 'そだつ', modelNeg: 'そだたない',
         kanjiLong: 'そだちます／そだちません', hiraganaLong: 'そだちます／そだちません',
         kanjiModel: 'そだつ／そだたない', hiraganaModel: 'そだつ／そだたない',
@@ -381,35 +375,35 @@ const EXPECTED_ITEMS = [
         variants: ['住む 住まない']
     },
     {
-        id: 'p85-d3-22', drill: 2, kind: 'dr', group: 'ぬ／む',
+        id: 'p85-d3-21', drill: 2, kind: 'dr', group: 'ぬ／む',
         longPos: '読みます', longNeg: '読みません', modelPos: '読む', modelNeg: '読まない',
         kanjiLong: '読みます／読みません', hiraganaLong: 'よみます／よみません',
         kanjiModel: '読む／読まない', hiraganaModel: 'よむ／よまない',
         variants: ['よむ よまない']
     },
     {
-        id: 'p85-d3-23', drill: 2, kind: 'dr', group: 'ぬ／む',
+        id: 'p85-d3-22', drill: 2, kind: 'dr', group: 'ぬ／む',
         longPos: '飲みます', longNeg: '飲みません', modelPos: '飲む', modelNeg: '飲まない',
         kanjiLong: '飲みます／飲みません', hiraganaLong: 'のみます／のみません',
         kanjiModel: '飲む／飲まない', hiraganaModel: 'のむ／のまない',
         variants: ['のむ のまない']
     },
     {
-        id: 'p85-d3-24', drill: 2, kind: 'dr', group: 'ぬ／む',
+        id: 'p85-d3-23', drill: 2, kind: 'dr', group: 'ぬ／む',
         longPos: '休みます', longNeg: '休みません', modelPos: '休む', modelNeg: '休まない',
         kanjiLong: '休みます／休みません', hiraganaLong: 'やすみます／やすみません',
         kanjiModel: '休む／休まない', hiraganaModel: 'やすむ／やすまない',
         variants: ['やすむ やすまない']
     },
     {
-        id: 'p85-d3-25', drill: 2, kind: 'dr', group: 'ぬ／む',
+        id: 'p85-d3-24', drill: 2, kind: 'dr', group: 'ぬ／む',
         longPos: 'たのみます', longNeg: 'たのみません', modelPos: 'たのむ', modelNeg: 'たのまない',
         kanjiLong: 'たのみます／たのみません', hiraganaLong: 'たのみます／たのみません',
         kanjiModel: 'たのむ／たのまない', hiraganaModel: 'たのむ／たのまない',
         variants: ['頼む 頼まない']
     },
     {
-        id: 'p85-d3-26', drill: 2, kind: 'dr', group: 'ぬ／む',
+        id: 'p85-d3-25', drill: 2, kind: 'dr', group: 'ぬ／む',
         longPos: 'しにます', longNeg: 'しにません', modelPos: 'しぬ', modelNeg: 'しなない',
         kanjiLong: 'しにます／しにません', hiraganaLong: 'しにます／しにません',
         kanjiModel: 'しぬ／しなない', hiraganaModel: 'しぬ／しなない',
@@ -424,35 +418,35 @@ const EXPECTED_ITEMS = [
         variants: ['喜ぶ 喜ばない']
     },
     {
-        id: 'p85-d3-27', drill: 2, kind: 'dr', group: 'ぶ',
+        id: 'p85-d3-26', drill: 2, kind: 'dr', group: 'ぶ',
         longPos: 'あそびます', longNeg: 'あそびません', modelPos: 'あそぶ', modelNeg: 'あそばない',
         kanjiLong: 'あそびます／あそびません', hiraganaLong: 'あそびます／あそびません',
         kanjiModel: 'あそぶ／あそばない', hiraganaModel: 'あそぶ／あそばない',
         variants: ['遊ぶ 遊ばない']
     },
     {
-        id: 'p85-d3-28', drill: 2, kind: 'dr', group: 'ぶ',
+        id: 'p85-d3-27', drill: 2, kind: 'dr', group: 'ぶ',
         longPos: 'とびます', longNeg: 'とびません', modelPos: 'とぶ', modelNeg: 'とばない',
         kanjiLong: 'とびます／とびません', hiraganaLong: 'とびます／とびません',
         kanjiModel: 'とぶ／とばない', hiraganaModel: 'とぶ／とばない',
         variants: ['飛ぶ 飛ばない']
     },
     {
-        id: 'p85-d3-29', drill: 2, kind: 'dr', group: 'ぶ',
+        id: 'p85-d3-28', drill: 2, kind: 'dr', group: 'ぶ',
         longPos: 'えらびます', longNeg: 'えらびません', modelPos: 'えらぶ', modelNeg: 'えらばない',
         kanjiLong: 'えらびます／えらびません', hiraganaLong: 'えらびます／えらびません',
         kanjiModel: 'えらぶ／えらばない', hiraganaModel: 'えらぶ／えらばない',
         variants: ['選ぶ 選ばない']
     },
     {
-        id: 'p85-d3-30', drill: 2, kind: 'dr', group: 'ぶ',
+        id: 'p85-d3-29', drill: 2, kind: 'dr', group: 'ぶ',
         longPos: 'よびます', longNeg: 'よびません', modelPos: 'よぶ', modelNeg: 'よばない',
         kanjiLong: 'よびます／よびません', hiraganaLong: 'よびます／よびません',
         kanjiModel: 'よぶ／よばない', hiraganaModel: 'よぶ／よばない',
         variants: ['呼ぶ 呼ばない']
     },
     {
-        id: 'p85-d3-31', drill: 2, kind: 'dr', group: 'ぶ',
+        id: 'p85-d3-30', drill: 2, kind: 'dr', group: 'ぶ',
         longPos: 'はこびます', longNeg: 'はこびません', modelPos: 'はこぶ', modelNeg: 'はこばない',
         kanjiLong: 'はこびます／はこびません', hiraganaLong: 'はこびます／はこびません',
         kanjiModel: 'はこぶ／はこばない', hiraganaModel: 'はこぶ／はこばない',
@@ -467,42 +461,42 @@ const EXPECTED_ITEMS = [
         variants: ['かえる かえらない']
     },
     {
-        id: 'p85-d3-32', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-31', drill: 2, kind: 'dr', group: 'る',
         longPos: 'とります', longNeg: 'とりません', modelPos: 'とる', modelNeg: 'とらない',
         kanjiLong: 'とります／とりません', hiraganaLong: 'とります／とりません',
         kanjiModel: 'とる／とらない', hiraganaModel: 'とる／とらない',
         variants: ['撮る 撮らない', '取る 取らない']
     },
     {
-        id: 'p85-d3-33', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-32', drill: 2, kind: 'dr', group: 'る',
         longPos: 'わかります', longNeg: 'わかりません', modelPos: 'わかる', modelNeg: 'わからない',
         kanjiLong: 'わかります／わかりません', hiraganaLong: 'わかります／わかりません',
         kanjiModel: 'わかる／わからない', hiraganaModel: 'わかる／わからない',
         variants: ['分かる 分からない']
     },
     {
-        id: 'p85-d3-34', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-33', drill: 2, kind: 'dr', group: 'る',
         longPos: 'のります', longNeg: 'のりません', modelPos: 'のる', modelNeg: 'のらない',
         kanjiLong: 'のります／のりません', hiraganaLong: 'のります／のりません',
         kanjiModel: 'のる／のらない', hiraganaModel: 'のる／のらない',
         variants: ['乗る 乗らない']
     },
     {
-        id: 'p85-d3-35', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-34', drill: 2, kind: 'dr', group: 'る',
         longPos: 'しります', longNeg: 'しりません', modelPos: 'しる', modelNeg: 'しらない',
         kanjiLong: 'しります／しりません', hiraganaLong: 'しります／しりません',
         kanjiModel: 'しる／しらない', hiraganaModel: 'しる／しらない',
         variants: ['知る 知らない']
     },
     {
-        id: 'p85-d3-36', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-35', drill: 2, kind: 'dr', group: 'る',
         longPos: 'すわります', longNeg: 'すわりません', modelPos: 'すわる', modelNeg: 'すわらない',
         kanjiLong: 'すわります／すわりません', hiraganaLong: 'すわります／すわりません',
         kanjiModel: 'すわる／すわらない', hiraganaModel: 'すわる／すわらない',
         variants: ['座る 座らない']
     },
     {
-        id: 'p85-d3-37', drill: 2, kind: 'dr', group: 'る',
+        id: 'p85-d3-36', drill: 2, kind: 'dr', group: 'る',
         longPos: 'あります', longNeg: 'ありません', modelPos: 'ある', modelNeg: 'ない',
         kanjiLong: 'あります／ありません', hiraganaLong: 'あります／ありません',
         kanjiModel: 'ある／ない', hiraganaModel: 'ある／ない',
@@ -517,35 +511,35 @@ const EXPECTED_ITEMS = [
         variants: ['洗う 洗わない']
     },
     {
-        id: 'p85-d3-38', drill: 2, kind: 'dr', group: 'う',
+        id: 'p85-d3-37', drill: 2, kind: 'dr', group: 'う',
         longPos: 'かいます', longNeg: 'かいません', modelPos: 'かう', modelNeg: 'かわない',
         kanjiLong: 'かいます／かいません', hiraganaLong: 'かいます／かいません',
         kanjiModel: 'かう／かわない', hiraganaModel: 'かう／かわない',
         variants: ['買う 買わない']
     },
     {
-        id: 'p85-d3-39', drill: 2, kind: 'dr', group: 'う',
+        id: 'p85-d3-38', drill: 2, kind: 'dr', group: 'う',
         longPos: '会います', longNeg: '会いません', modelPos: '会う', modelNeg: '会わない',
         kanjiLong: '会います／会いません', hiraganaLong: 'あいます／あいません',
         kanjiModel: '会う／会わない', hiraganaModel: 'あう／あわない',
         variants: ['あう あわない']
     },
     {
-        id: 'p85-d3-40', drill: 2, kind: 'dr', group: 'う',
+        id: 'p85-d3-39', drill: 2, kind: 'dr', group: 'う',
         longPos: 'たばこをすいます', longNeg: 'たばこをすいません', modelPos: 'たばこをすう', modelNeg: 'たばこをすわない',
         kanjiLong: 'たばこをすいます／たばこをすいません', hiraganaLong: 'たばこをすいます／たばこをすいません',
         kanjiModel: 'たばこをすう／たばこをすわない', hiraganaModel: 'たばこをすう／たばこをすわない',
         variants: ['たばこを吸う たばこを吸わない']
     },
     {
-        id: 'p85-d3-41', drill: 2, kind: 'dr', group: 'う',
+        id: 'p85-d3-40', drill: 2, kind: 'dr', group: 'う',
         longPos: 'つかいます', longNeg: 'つかいません', modelPos: 'つかう', modelNeg: 'つかわない',
         kanjiLong: 'つかいます／つかいません', hiraganaLong: 'つかいます／つかいません',
         kanjiModel: 'つかう／つかわない', hiraganaModel: 'つかう／つかわない',
         variants: ['使う 使わない']
     },
     {
-        id: 'p85-d3-42', drill: 2, kind: 'dr', group: 'う',
+        id: 'p85-d3-41', drill: 2, kind: 'dr', group: 'う',
         longPos: 'てつだいます', longNeg: 'てつだいません', modelPos: 'てつだう', modelNeg: 'てつだわない',
         kanjiLong: 'てつだいます／てつだいません', hiraganaLong: 'てつだいます／てつだいません',
         kanjiModel: 'てつだう／てつだわない', hiraganaModel: 'てつだう／てつだわない',
@@ -553,7 +547,7 @@ const EXPECTED_ITEMS = [
     }
 ];
 
-assert.equal(EXPECTED_ITEMS.length, 62, 'Hardcoded expected table must contain all 62 items (10 Ex + 52 Dr)');
+assert.equal(EXPECTED_ITEMS.length, 61, 'Hardcoded expected table must contain all 61 items (10 Ex + 51 Dr)');
 assert.equal(p85.drillConfigs.length, 3, 'Expected 3 drills');
 assert.equal(p85.drillConfigs[0].examples.length, 1, 'Drill 1 should have 1 Example');
 assert.equal(p85.drillConfigs[0].cards.length, 5, 'Drill 1 should have 5 Drill items');
@@ -565,15 +559,16 @@ assert.deepEqual(
     'Drill 3 groups must follow く,ぐ,す,つ,ぬ／む,ぶ,る,う order'
 );
 assert.equal(p85.drillConfigs[2].groups.filter((g) => g.example).length, 8, 'Drill 3 must have 8 Examples');
-assert.equal(p85.drillCards(p85.drillConfigs[2]).length, 42, 'Drill 3 should have 42 Drill items');
+assert.equal(p85.drillCards(p85.drillConfigs[2]).length, 41, 'Drill 3 should have 41 Drill items');
 
 const actualRows = p85.drillConfigs.flatMap((d) =>
     d.groups ? d.groups.flatMap((g) => (g.example ? [g.example, ...g.cards] : [...g.cards])) : [...d.examples, ...d.cards]
 );
-assert.equal(actualRows.length, EXPECTED_ITEMS.length, 'Total items in drillConfigs must be 62');
+assert.equal(actualRows.length, EXPECTED_ITEMS.length, 'Total items in drillConfigs must be 61');
 
 const actualById = new Map(actualRows.map((r) => [r.id, r]));
 assert.equal(actualById.size, EXPECTED_ITEMS.length, 'All item IDs must be unique');
+assert.ok(!actualRows.some((r) => r.aff === 'もっていく'), 'もっていく must be removed from Drill 3');
 
 for (const exp of EXPECTED_ITEMS) {
     const row = actualById.get(exp.id);
@@ -611,6 +606,35 @@ for (const exp of EXPECTED_ITEMS) {
     assert.equal(p85.evaluateAnswerState(`うん ${exp.modelPos} ${exp.modelNeg}`, row), 'mismatch', `Leading response word should be mismatch for ${exp.id}`);
 }
 
+// Ex2 ending highlight unit check (only ます, ません, る, ない; stem 食べ/たべ is not highlighted)
+function collectHighlights(node) {
+    const hits = [];
+    if (!node) return hits;
+    if (typeof node.className === 'string' && node.className.split(/\s+/).includes('p85-ending-highlight')) {
+        hits.push(node.textContent);
+    }
+    if (Array.isArray(node.children)) {
+        for (const child of node.children) hits.push(...collectHighlights(child));
+    }
+    return hits;
+}
+function collectText(node) {
+    if (!node) return '';
+    if (Array.isArray(node.children) && node.children.length > 0) {
+        return node.children.map(collectText).join('');
+    }
+    return String(node.textContent || '');
+}
+for (const mode of ['with-kanji', 'hiragana']) {
+    p85.setScriptMode(mode);
+    const ex2Row = p85.buildExampleRow(actualById.get('p85-ex2'));
+    assert.deepEqual(collectHighlights(ex2Row), ['ます', 'ません', 'る', 'ない'], `Ex2 highlights mismatch in ${mode}`);
+    const expectedText = mode === 'with-kanji' ? '食べます／食べません🔊食べる／食べない' : 'たべます／たべません🔊たべる／たべない';
+    assert.equal(collectText(ex2Row), expectedText, `Ex2 combined text mismatch in ${mode}`);
+    const ex1Row = p85.buildExampleRow(actualById.get('p85-ex1'));
+    assert.deepEqual(collectHighlights(ex1Row), [], `Ex1 must have no ending highlights in ${mode}`);
+}
+
 // Cumulative Copy check (excludes all Examples, includes Drill 1, Drill 2 Ichidan-Verbs, Drill 3 Godan-Verbs)
 p85.saved.clear();
 p85.saved.set('p85-ex1', { raw: 'する しない', state: 'accepted' });
@@ -619,7 +643,7 @@ p85.saved.set('p85-d2-1', { raw: '見る', state: 'incomplete' });
 p85.saved.set('p85-d3-1', { raw: '聞く 聞かない', state: 'accepted' });
 p85.saved.set('p85-ex3-gu', { raw: 'つなぐ つながない', state: 'accepted' });
 p85.saved.set('p85-ex3-u', { raw: 'あらう あらわない', state: 'accepted' });
-p85.saved.set('p85-d3-42', { raw: 'てつだう てつだわない', state: 'accepted' });
+p85.saved.set('p85-d3-41', { raw: 'てつだう てつだわない', state: 'accepted' });
 
 const copyText = p85.buildCumulativeCopyText85(2);
 assert.ok(copyText.includes('Drill 1: Irregular Verbs — Polite to Informal'), 'Copy must include Drill 1 header');
@@ -628,9 +652,9 @@ assert.ok(copyText.includes('Drill 3: Godan-Verbs — Polite to Informal'), 'Cop
 assert.ok(copyText.includes('1. ✅ べんきょうする べんきょうしない'), 'Copy must include Drill 1-1');
 assert.ok(copyText.includes('1. 👣 見る'), 'Copy must include Drill 2-1 incomplete');
 assert.ok(copyText.includes('1. ✅ 聞く 聞かない'), 'Copy must include Drill 3-1');
-assert.ok(copyText.includes('42. ✅ てつだう てつだわない'), 'Copy must include Drill 3-42 numbered 42.');
+assert.ok(copyText.includes('41. ✅ てつだう てつだわない'), 'Copy must include Drill 3-41 numbered 41.');
 assert.ok(!copyText.includes('する しない'), 'Copy must exclude Drill 1 Example');
 assert.ok(!copyText.includes('つなぐ つながない'), 'Copy must exclude Drill 3 ぐ Example');
 assert.ok(!copyText.includes('あらう あらわない'), 'Copy must exclude Drill 3 う Example');
 
-console.log(`PASS: practice85-stage1-unit verified all ${EXPECTED_ITEMS.length} items (10 Ex + 52 Dr), Drill 3 order, L8 kanji/hiragana, evaluation states, and Copy output.`);
+console.log(`PASS: practice85-stage1-unit verified all ${EXPECTED_ITEMS.length} items (10 Ex + 51 Dr), Ex2 highlights, Drill 3 order, L8 kanji/hiragana, evaluation states, and Copy output.`);

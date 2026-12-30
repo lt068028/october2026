@@ -45,86 +45,85 @@
                         { id: 'p85-d3-2', longAff: 'かきます', longNeg: 'かきません', aff: 'かく', neg: 'かかない' },
                         { id: 'p85-d3-3', longAff: 'はたらきます', longNeg: 'はたらきません', aff: 'はたらく', neg: 'はたらかない' },
                         { id: 'p85-d3-4', longAff: 'はきます', longNeg: 'はきません', aff: 'はく', neg: 'はかない' },
-                        { id: 'p85-d3-5', longAff: 'ひきます', longNeg: 'ひきません', aff: 'ひく', neg: 'ひかない' },
-                        { id: 'p85-d3-6', longAff: 'もっていきます', longNeg: 'もっていきません', aff: 'もっていく', neg: 'もっていかない' }
+                        { id: 'p85-d3-5', longAff: 'ひきます', longNeg: 'ひきません', aff: 'ひく', neg: 'ひかない' }
                     ]
                 },
                 {
                     group: 'ぐ',
                     example: { id: 'p85-ex3-gu', longAff: 'つなぎます', longNeg: 'つなぎません', aff: 'つなぐ', neg: 'つながない' },
                     cards: [
-                        { id: 'p85-d3-7', longAff: 'およぎます', longNeg: 'およぎません', aff: 'およぐ', neg: 'およがない' },
-                        { id: 'p85-d3-8', longAff: 'いそぎます', longNeg: 'いそぎません', aff: 'いそぐ', neg: 'いそがない' },
-                        { id: 'p85-d3-9', longAff: 'ぬぎます', longNeg: 'ぬぎません', aff: 'ぬぐ', neg: 'ぬがない' },
-                        { id: 'p85-d3-10', longAff: 'かせぎます', longNeg: 'かせぎません', aff: 'かせぐ', neg: 'かせがない' },
-                        { id: 'p85-d3-11', longAff: 'さわぎます', longNeg: 'さわぎません', aff: 'さわぐ', neg: 'さわがない' }
+                        { id: 'p85-d3-6', longAff: 'およぎます', longNeg: 'およぎません', aff: 'およぐ', neg: 'およがない' },
+                        { id: 'p85-d3-7', longAff: 'いそぎます', longNeg: 'いそぎません', aff: 'いそぐ', neg: 'いそがない' },
+                        { id: 'p85-d3-8', longAff: 'ぬぎます', longNeg: 'ぬぎません', aff: 'ぬぐ', neg: 'ぬがない' },
+                        { id: 'p85-d3-9', longAff: 'かせぎます', longNeg: 'かせぎません', aff: 'かせぐ', neg: 'かせがない' },
+                        { id: 'p85-d3-10', longAff: 'さわぎます', longNeg: 'さわぎません', aff: 'さわぐ', neg: 'さわがない' }
                     ]
                 },
                 {
                     group: 'す',
                     example: { id: 'p85-ex3-su', longAff: 'はなします', longNeg: 'はなしません', aff: 'はなす', neg: 'はなさない' },
                     cards: [
-                        { id: 'p85-d3-12', longAff: 'かえします', longNeg: 'かえしません', aff: 'かえす', neg: 'かえさない' },
-                        { id: 'p85-d3-13', longAff: 'けします', longNeg: 'けしません', aff: 'けす', neg: 'けさない' },
-                        { id: 'p85-d3-14', longAff: 'さがします', longNeg: 'さがしません', aff: 'さがす', neg: 'さがさない' },
-                        { id: 'p85-d3-15', longAff: '出します', longNeg: '出しません', aff: '出す', neg: '出さない' },
-                        { id: 'p85-d3-16', longAff: 'かします', longNeg: 'かしません', aff: 'かす', neg: 'かさない' }
+                        { id: 'p85-d3-11', longAff: 'かえします', longNeg: 'かえしません', aff: 'かえす', neg: 'かえさない' },
+                        { id: 'p85-d3-12', longAff: 'けします', longNeg: 'けしません', aff: 'けす', neg: 'けさない' },
+                        { id: 'p85-d3-13', longAff: 'さがします', longNeg: 'さがしません', aff: 'さがす', neg: 'さがさない' },
+                        { id: 'p85-d3-14', longAff: '出します', longNeg: '出しません', aff: '出す', neg: '出さない' },
+                        { id: 'p85-d3-15', longAff: 'かします', longNeg: 'かしません', aff: 'かす', neg: 'かさない' }
                     ]
                 },
                 {
                     group: 'つ',
                     example: { id: 'p85-ex3-tsu', longAff: 'うちます', longNeg: 'うちません', aff: 'うつ', neg: 'うたない' },
                     cards: [
-                        { id: 'p85-d3-17', longAff: 'まちます', longNeg: 'まちません', aff: 'まつ', neg: 'またない' },
-                        { id: 'p85-d3-18', longAff: 'たちます', longNeg: 'たちません', aff: 'たつ', neg: 'たたない' },
-                        { id: 'p85-d3-19', longAff: 'もちます', longNeg: 'もちません', aff: 'もつ', neg: 'もたない' },
-                        { id: 'p85-d3-20', longAff: 'かちます', longNeg: 'かちません', aff: 'かつ', neg: 'かたない' },
-                        { id: 'p85-d3-21', longAff: 'そだちます', longNeg: 'そだちません', aff: 'そだつ', neg: 'そだたない' }
+                        { id: 'p85-d3-16', longAff: 'まちます', longNeg: 'まちません', aff: 'まつ', neg: 'またない' },
+                        { id: 'p85-d3-17', longAff: 'たちます', longNeg: 'たちません', aff: 'たつ', neg: 'たたない' },
+                        { id: 'p85-d3-18', longAff: 'もちます', longNeg: 'もちません', aff: 'もつ', neg: 'もたない' },
+                        { id: 'p85-d3-19', longAff: 'かちます', longNeg: 'かちません', aff: 'かつ', neg: 'かたない' },
+                        { id: 'p85-d3-20', longAff: 'そだちます', longNeg: 'そだちません', aff: 'そだつ', neg: 'そだたない' }
                     ]
                 },
                 {
                     group: 'ぬ／む',
                     example: { id: 'p85-ex3-numu', longAff: 'すみます', longNeg: 'すみません', aff: 'すむ', neg: 'すまない' },
                     cards: [
-                        { id: 'p85-d3-22', longAff: '読みます', longNeg: '読みません', aff: '読む', neg: '読まない' },
-                        { id: 'p85-d3-23', longAff: '飲みます', longNeg: '飲みません', aff: '飲む', neg: '飲まない' },
-                        { id: 'p85-d3-24', longAff: '休みます', longNeg: '休みません', aff: '休む', neg: '休まない' },
-                        { id: 'p85-d3-25', longAff: 'たのみます', longNeg: 'たのみません', aff: 'たのむ', neg: 'たのまない' },
-                        { id: 'p85-d3-26', longAff: 'しにます', longNeg: 'しにません', aff: 'しぬ', neg: 'しなない' }
+                        { id: 'p85-d3-21', longAff: '読みます', longNeg: '読みません', aff: '読む', neg: '読まない' },
+                        { id: 'p85-d3-22', longAff: '飲みます', longNeg: '飲みません', aff: '飲む', neg: '飲まない' },
+                        { id: 'p85-d3-23', longAff: '休みます', longNeg: '休みません', aff: '休む', neg: '休まない' },
+                        { id: 'p85-d3-24', longAff: 'たのみます', longNeg: 'たのみません', aff: 'たのむ', neg: 'たのまない' },
+                        { id: 'p85-d3-25', longAff: 'しにます', longNeg: 'しにません', aff: 'しぬ', neg: 'しなない' }
                     ]
                 },
                 {
                     group: 'ぶ',
                     example: { id: 'p85-ex3-bu', longAff: 'よろこびます', longNeg: 'よろこびません', aff: 'よろこぶ', neg: 'よろこばない' },
                     cards: [
-                        { id: 'p85-d3-27', longAff: 'あそびます', longNeg: 'あそびません', aff: 'あそぶ', neg: 'あそばない' },
-                        { id: 'p85-d3-28', longAff: 'とびます', longNeg: 'とびません', aff: 'とぶ', neg: 'とばない' },
-                        { id: 'p85-d3-29', longAff: 'えらびます', longNeg: 'えらびません', aff: 'えらぶ', neg: 'えらばない' },
-                        { id: 'p85-d3-30', longAff: 'よびます', longNeg: 'よびません', aff: 'よぶ', neg: 'よばない' },
-                        { id: 'p85-d3-31', longAff: 'はこびます', longNeg: 'はこびません', aff: 'はこぶ', neg: 'はこばない' }
+                        { id: 'p85-d3-26', longAff: 'あそびます', longNeg: 'あそびません', aff: 'あそぶ', neg: 'あそばない' },
+                        { id: 'p85-d3-27', longAff: 'とびます', longNeg: 'とびません', aff: 'とぶ', neg: 'とばない' },
+                        { id: 'p85-d3-28', longAff: 'えらびます', longNeg: 'えらびません', aff: 'えらぶ', neg: 'えらばない' },
+                        { id: 'p85-d3-29', longAff: 'よびます', longNeg: 'よびません', aff: 'よぶ', neg: 'よばない' },
+                        { id: 'p85-d3-30', longAff: 'はこびます', longNeg: 'はこびません', aff: 'はこぶ', neg: 'はこばない' }
                     ]
                 },
                 {
                     group: 'る',
                     example: { id: 'p85-ex3-ru', longAff: '帰ります', longNeg: '帰りません', aff: '帰る', neg: '帰らない' },
                     cards: [
-                        { id: 'p85-d3-32', longAff: 'とります', longNeg: 'とりません', aff: 'とる', neg: 'とらない' },
-                        { id: 'p85-d3-33', longAff: 'わかります', longNeg: 'わかりません', aff: 'わかる', neg: 'わからない' },
-                        { id: 'p85-d3-34', longAff: 'のります', longNeg: 'のりません', aff: 'のる', neg: 'のらない' },
-                        { id: 'p85-d3-35', longAff: 'しります', longNeg: 'しりません', aff: 'しる', neg: 'しらない' },
-                        { id: 'p85-d3-36', longAff: 'すわります', longNeg: 'すわりません', aff: 'すわる', neg: 'すわらない' },
-                        { id: 'p85-d3-37', longAff: 'あります', longNeg: 'ありません', aff: 'ある', neg: 'ない' }
+                        { id: 'p85-d3-31', longAff: 'とります', longNeg: 'とりません', aff: 'とる', neg: 'とらない' },
+                        { id: 'p85-d3-32', longAff: 'わかります', longNeg: 'わかりません', aff: 'わかる', neg: 'わからない' },
+                        { id: 'p85-d3-33', longAff: 'のります', longNeg: 'のりません', aff: 'のる', neg: 'のらない' },
+                        { id: 'p85-d3-34', longAff: 'しります', longNeg: 'しりません', aff: 'しる', neg: 'しらない' },
+                        { id: 'p85-d3-35', longAff: 'すわります', longNeg: 'すわりません', aff: 'すわる', neg: 'すわらない' },
+                        { id: 'p85-d3-36', longAff: 'あります', longNeg: 'ありません', aff: 'ある', neg: 'ない' }
                     ]
                 },
                 {
                     group: 'う',
                     example: { id: 'p85-ex3-u', longAff: 'あらいます', longNeg: 'あらいません', aff: 'あらう', neg: 'あらわない' },
                     cards: [
-                        { id: 'p85-d3-38', longAff: 'かいます', longNeg: 'かいません', aff: 'かう', neg: 'かわない' },
-                        { id: 'p85-d3-39', longAff: '会います', longNeg: '会いません', aff: '会う', neg: '会わない' },
-                        { id: 'p85-d3-40', longAff: 'たばこをすいます', longNeg: 'たばこをすいません', aff: 'たばこをすう', neg: 'たばこをすわない' },
-                        { id: 'p85-d3-41', longAff: 'つかいます', longNeg: 'つかいません', aff: 'つかう', neg: 'つかわない' },
-                        { id: 'p85-d3-42', longAff: 'てつだいます', longNeg: 'てつだいません', aff: 'てつだう', neg: 'てつだわない' }
+                        { id: 'p85-d3-37', longAff: 'かいます', longNeg: 'かいません', aff: 'かう', neg: 'かわない' },
+                        { id: 'p85-d3-38', longAff: '会います', longNeg: '会いません', aff: '会う', neg: '会わない' },
+                        { id: 'p85-d3-39', longAff: 'たばこをすいます', longNeg: 'たばこをすいません', aff: 'たばこをすう', neg: 'たばこをすわない' },
+                        { id: 'p85-d3-40', longAff: 'つかいます', longNeg: 'つかいません', aff: 'つかう', neg: 'つかわない' },
+                        { id: 'p85-d3-41', longAff: 'てつだいます', longNeg: 'てつだいません', aff: 'てつだう', neg: 'てつだわない' }
                     ]
                 }
             ]
@@ -171,7 +170,6 @@
         ['はたらく', '働く'], ['はたらかない', '働かない'],
         ['はく', '履く'], ['はかない', '履かない'], ['はく', '吐く'], ['はかない', '吐かない'],
         ['ひく', '弾く'], ['ひかない', '弾かない'], ['ひく', '引く'], ['ひかない', '引かない'],
-        ['もっていく', '持って行く'], ['もっていく', '持っていく'], ['もっていかない', '持って行かない'], ['もっていかない', '持っていかない'],
         ['つなぐ', '繋ぐ'], ['つながない', '繋がない'],
         ['およぐ', '泳ぐ'], ['およがない', '泳がない'],
         ['いそぐ', '急ぐ'], ['いそがない', '急がない'],
@@ -332,12 +330,32 @@
         return e;
     }
 
+    function appendHighlightedPair(container, text, endings) {
+        const parts = String(text || '').split('／');
+        parts.forEach((part, index) => {
+            if (index > 0) container.append(document.createTextNode('／'));
+            const ending = endings[index];
+            if (ending && part.endsWith(ending)) {
+                container.append(
+                    document.createTextNode(part.slice(0, -ending.length)),
+                    node('span', 'p85-ending-highlight', ending)
+                );
+            } else {
+                container.append(document.createTextNode(part));
+            }
+        });
+    }
+
     function buildExampleRow(row) {
         const line = document.createElement('div');
         line.className = 'p81-example-row';
         const cue = document.createElement('span');
         cue.className = 'p81-example-cue';
-        cue.textContent = displayText(longText(row));
+        if (row.id === 'p85-ex2') {
+            appendHighlightedPair(cue, displayText(longText(row)), ['ます', 'ません']);
+        } else {
+            cue.textContent = displayText(longText(row));
+        }
         const arrow = document.createElement('span');
         arrow.className = 'p81-arrow';
         arrow.append(createExampleArrowSvg());
@@ -348,7 +366,13 @@
         listen.dataset.isExAudio = 'true';
         const model = document.createElement('span');
         model.className = 'p81-model p85-model';
-        model.append(node('span', 'p00-model-text', displayText(modelText(row))));
+        const modelTextEl = node('span', 'p00-model-text');
+        if (row.id === 'p85-ex2') {
+            appendHighlightedPair(modelTextEl, displayText(modelText(row)), ['る', 'ない']);
+        } else {
+            modelTextEl.textContent = displayText(modelText(row));
+        }
+        model.append(modelTextEl);
         line.append(cue, arrow, listen, model);
         return line;
     }

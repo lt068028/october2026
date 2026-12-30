@@ -124,7 +124,7 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('.yn-segmented-control').count(), 0, 'No Y/N controls in P8.5');
       assert.equal(await page.locator('.translation-control').count(), 0, 'No translation controls in Stage 1');
 
-      // Full Stage 1 Ex and Dr rows (10 Ex + 52 Dr = 62 items)
+      // Full Stage 1 Ex and Dr rows (10 Ex + 51 Dr = 61 items)
       assert.match(await page.locator('#drill2 .info-panel-title').innerText(), /Ichidan-Verbs/);
       assert.match(await page.locator('#drill3 .info-panel-title').innerText(), /Godan-Verbs/);
       assert.equal(await page.locator('#p85Example .p81-example-row').count(), 1, 'Ex1 has 1 pair row');
@@ -133,19 +133,27 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#drill3Container .p81-example-row').count(), 7, 'Drill 3 container has 7 additional Godan group Examples');
       assert.equal(await page.locator('#drill1 .recording-table tbody > tr').count(), 5, 'Dr1 has 5 rows');
       assert.equal(await page.locator('#drill2 .recording-table tbody > tr').count(), 5, 'Dr2 has 5 rows');
-      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 42, 'Dr3 has 42 rows');
+      assert.equal(await page.locator('#drill3 .recording-table tbody > tr').count(), 41, 'Dr3 has 41 rows');
       assert.deepEqual(await page.locator('#drill1 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
       assert.deepEqual(await page.locator('#drill2 .drill-number-cell').allInnerTexts(), ['1.', '2.', '3.', '4.', '5.']);
       assert.equal(await page.locator('#drill3 .drill-number-cell').first().innerText(), '1.');
-      assert.equal(await page.locator('#drill3 .drill-number-cell').last().innerText(), '42.');
+      assert.equal(await page.locator('#drill3 .drill-number-cell').last().innerText(), '41.');
       assert.equal(await page.locator('.p82-copy-button').count(), 3, 'Each drill has a Copy button');
 
       assert.equal(await page.locator('#p85Example .p00-model-text').innerText(), 'する／しない');
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), '食べる／食べない');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), '行く／行かない');
 
+      // Ex2 ending highlight: only ます, ません, る, ない (stem 食べ/たべ is not highlighted)
+      assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
+      assert.equal(await page.locator('#p85Example .p85-ending-highlight').count(), 0);
+      assert.equal(await page.locator('#p85Example3 .p85-ending-highlight').count(), 0);
+      const ex2HighlightBg = await page.locator('#p85Example2 .p85-ending-highlight').first().evaluate(n => getComputedStyle(n).backgroundColor);
+      assert.notEqual(ex2HighlightBg, 'rgba(0, 0, 0, 0)', 'Ex2 ending highlight has non-transparent background color');
+
       await page.locator('#scriptModeControl [data-value="hiragana"]').click();
       assert.equal(await page.locator('#p85Example2 .p00-model-text').innerText(), 'たべる／たべない');
+      assert.deepEqual(await page.locator('#p85Example2 .p85-ending-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
       await page.locator('#scriptModeControl [data-value="kanji"]').click();
 
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px has no horizontal overflow`);
@@ -156,7 +164,7 @@ const server = http.createServer((request, response) => {
     await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 52 Dr), P0.0 arrows/speakers, script toggle, and 600/1000/1440px layout.\n');
+  process.stdout.write('PASS: P8.5 Stage 1 full Ex/Dr (10 Ex + 51 Dr), Ex2 highlights, P0.0 arrows/speakers, script toggle, and 600/1000/1440px layout.\n');
 })().catch(error => {
   console.error(error);
   process.exitCode = 1;
