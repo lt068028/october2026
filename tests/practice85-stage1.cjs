@@ -164,14 +164,30 @@ const server = http.createServer((request, response) => {
       assert.deepEqual(await page.locator('#p85Example2 .p51-na-highlight').allInnerTexts(), ['ます', 'ません', 'る', 'ない']);
       assert.equal(await page.locator('.p85-ending-highlight').count(), 0);
 
-      // Ex3 romaji highlight: only きki (first), くku, かka using P0.0's .p51-na-highlight
+      // Ex3-Ex10 romaji highlights using P0.0's .p51-na-highlight
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
       assert.equal(await page.locator('#p85Example .p51-na-highlight').count(), 0);
+      const expectedEx4To10 = [
+        { highlights: ['ぎgi', 'ぐgu', 'がga'], cue: 'つなぎgiます／つなぎません', model: 'つなぐgu／つながgaない', hiraCue: 'つなぎgiます／つなぎません', hiraModel: 'つなぐgu／つながgaない' },
+        { highlights: ['しshi', 'すsu', 'さsa'], cue: 'はなしshiます／はなしません', model: 'はなすsu／はなさsaない', hiraCue: 'はなしshiます／はなしません', hiraModel: 'はなすsu／はなさsaない' },
+        { highlights: ['ちchi', 'つtsu', 'たta'], cue: 'うちchiます／うちません', model: 'うつtsu／うたtaない', hiraCue: 'うちchiます／うちません', hiraModel: 'うつtsu／うたtaない' },
+        { highlights: ['みmi', 'むmu', 'まma'], cue: 'すみmiます／すみません', model: 'すむmu／すまmaない', hiraCue: 'すみmiます／すみません', hiraModel: 'すむmu／すまmaない' },
+        { highlights: ['びbi', 'ぶbu', 'ばba'], cue: 'よろこびbiます／よろこびません', model: 'よろこぶbu／よろこばbaない', hiraCue: 'よろこびbiます／よろこびません', hiraModel: 'よろこぶbu／よろこばbaない' },
+        { highlights: ['りri', 'るru', 'らra'], cue: '帰りriます／帰りません', model: '帰るru／帰らraない', hiraCue: 'かえりriます／かえりません', hiraModel: 'かえるru／かえらraない' },
+        { highlights: ['いi', 'うu', 'わwa'], cue: 'あらいiます／あらいません', model: 'あらうu／あらわwaない', hiraCue: 'あらいiます／あらいません', hiraModel: 'あらうu／あらわwaない' }
+      ];
+      for (let idx = 0; idx < expectedEx4To10.length; idx++) {
+        const row = page.locator('#drill3Container .p81-example-row').nth(idx);
+        assert.equal(await row.locator('.p81-example-cue').innerText(), expectedEx4To10[idx].cue);
+        assert.equal(await row.locator('.p00-model-text').innerText(), expectedEx4To10[idx].model);
+        assert.deepEqual(await row.locator('.p51-na-highlight').allInnerTexts(), expectedEx4To10[idx].highlights);
+      }
       for (const theme of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: theme });
         for (const [label, selector] of [
           ['Ex2', '#p85Example2 .p51-na-highlight'],
-          ['Ex3', '#p85Example3 .p51-na-highlight']
+          ['Ex3', '#p85Example3 .p51-na-highlight'],
+          ['Ex4-Ex10', '#drill3Container .p81-example-row .p51-na-highlight']
         ]) {
           const highlightStyle = await page.locator(selector).first().evaluate(n => {
             const cs = getComputedStyle(n);
@@ -194,6 +210,12 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('#p85Example3 .p81-example-cue').innerText(), 'いきkiます／いきません');
       assert.equal(await page.locator('#p85Example3 .p00-model-text').innerText(), 'いくku／いかkaない');
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);
+      for (let idx = 0; idx < expectedEx4To10.length; idx++) {
+        const row = page.locator('#drill3Container .p81-example-row').nth(idx);
+        assert.equal(await row.locator('.p81-example-cue').innerText(), expectedEx4To10[idx].hiraCue);
+        assert.equal(await row.locator('.p00-model-text').innerText(), expectedEx4To10[idx].hiraModel);
+        assert.deepEqual(await row.locator('.p51-na-highlight').allInnerTexts(), expectedEx4To10[idx].highlights);
+      }
       await page.locator('#scriptModeControl [data-value="kanji"]').click();
 
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, `${width}px has no horizontal overflow`);

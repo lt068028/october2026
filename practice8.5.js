@@ -363,15 +363,51 @@
         });
     }
 
+    const GODAN_EX_ROMAJI_TARGETS = Object.freeze({
+        'p85-ex3-ku': {
+            cue: [{ kana: 'き', romaji: 'ki' }],
+            model: [{ kana: 'く', romaji: 'ku' }, { kana: 'か', romaji: 'ka' }]
+        },
+        'p85-ex3-gu': {
+            cue: [{ kana: 'ぎ', romaji: 'gi' }],
+            model: [{ kana: 'ぐ', romaji: 'gu' }, { kana: 'が', romaji: 'ga' }]
+        },
+        'p85-ex3-su': {
+            cue: [{ kana: 'し', romaji: 'shi' }],
+            model: [{ kana: 'す', romaji: 'su' }, { kana: 'さ', romaji: 'sa' }]
+        },
+        'p85-ex3-tsu': {
+            cue: [{ kana: 'ち', romaji: 'chi' }],
+            model: [{ kana: 'つ', romaji: 'tsu' }, { kana: 'た', romaji: 'ta' }]
+        },
+        'p85-ex3-numu': {
+            cue: [{ kana: 'み', romaji: 'mi' }],
+            model: [{ kana: 'む', romaji: 'mu' }, { kana: 'ま', romaji: 'ma' }]
+        },
+        'p85-ex3-bu': {
+            cue: [{ kana: 'び', romaji: 'bi' }],
+            model: [{ kana: 'ぶ', romaji: 'bu' }, { kana: 'ば', romaji: 'ba' }]
+        },
+        'p85-ex3-ru': {
+            cue: [{ kana: 'り', romaji: 'ri' }],
+            model: [{ kana: 'る', romaji: 'ru' }, { kana: 'ら', romaji: 'ra' }]
+        },
+        'p85-ex3-u': {
+            cue: [{ kana: 'い', romaji: 'i' }],
+            model: [{ kana: 'う', romaji: 'u' }, { kana: 'わ', romaji: 'wa' }]
+        }
+    });
+
     function buildExampleRow(row) {
         const line = document.createElement('div');
         line.className = 'p81-example-row';
         const cue = document.createElement('span');
         cue.className = 'p81-example-cue';
+        const godanTargets = GODAN_EX_ROMAJI_TARGETS[row.id];
         if (row.id === 'p85-ex2') {
             appendHighlightedPair(cue, displayText(longText(row)), ['ます', 'ません']);
-        } else if (row.id === 'p85-ex3-ku') {
-            appendEx3RomajiPair(cue, displayText(longText(row)), [{ kana: 'き', romaji: 'ki' }]);
+        } else if (godanTargets) {
+            appendEx3RomajiPair(cue, displayText(longText(row)), godanTargets.cue);
         } else {
             cue.textContent = displayText(longText(row));
         }
@@ -388,8 +424,8 @@
         const modelTextEl = node('span', 'p00-model-text');
         if (row.id === 'p85-ex2') {
             appendHighlightedPair(modelTextEl, displayText(modelText(row)), ['る', 'ない']);
-        } else if (row.id === 'p85-ex3-ku') {
-            appendEx3RomajiPair(modelTextEl, displayText(modelText(row)), [{ kana: 'く', romaji: 'ku' }, { kana: 'か', romaji: 'ka' }]);
+        } else if (godanTargets) {
+            appendEx3RomajiPair(modelTextEl, displayText(modelText(row)), godanTargets.model);
         } else {
             modelTextEl.textContent = displayText(modelText(row));
         }
