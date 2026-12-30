@@ -104,7 +104,7 @@ assert.ok(p86, 'Expected window.__practice86Test export');
 const EXPECTED_DRILLS = [
     {
         id: 'drill1',
-        header: 'Practice 8.6 — Drill 1: Quotations — 〜と思います',
+        header: 'Practice 8.6 — Drill 1: Quotations of thoughts',
         examples: [
             {
                 id: 'p86-ex1',
@@ -128,7 +128,7 @@ const EXPECTED_DRILLS = [
     },
     {
         id: 'drill2',
-        header: 'Practice 8.6 — Drill 2: Quotations — 〜と言っていました',
+        header: 'Practice 8.6 — Drill 2: Quotations of what is being said',
         examples: [
             {
                 id: 'p86-ex2',
@@ -152,7 +152,7 @@ const EXPECTED_DRILLS = [
     },
     {
         id: 'drill3',
-        header: 'Practice 8.6 — Drill 3: Negative Requests — 〜ないでください',
+        header: 'Practice 8.6 — Drill 3: Negative Requests',
         examples: [
             {
                 id: 'p86-ex3',
@@ -275,12 +275,12 @@ p86.saved.set('p86-d3-1', {
     state: 'accepted'
 });
 const copyD1 = p86.buildCumulativeCopyText86(0);
-assert.match(copyD1, /^Practice 8\.6 — Drill 1: Quotations — 〜と思います — Formal — \d{4}-\d{2}-\d{2}/);
+assert.match(copyD1, /^Practice 8\.6 — Drill 1: Quotations of thoughts — Formal — \d{4}-\d{2}-\d{2}/);
 assert.ok(copyD1.includes('1. ✅ あさっては休みだと思います'), 'Copy D1 must include Drill 1 item');
 assert.ok(!copyD1.includes('あしたは、天気がいいです。'), 'Copy D1 must exclude Example');
 
 const copyD3 = p86.buildCumulativeCopyText86(2);
-assert.ok(copyD3.includes('Practice 8.6 — Drill 3: Negative Requests — 〜ないでください — Formal — '), 'Copy D3 must include Drill 3 header');
+assert.ok(copyD3.includes('Practice 8.6 — Drill 3: Negative Requests — Formal — '), 'Copy D3 must include Drill 3 header');
 assert.ok(copyD3.includes('1. ✅ 洗濯しないでください'), 'Copy D3 must include Drill 3 item');
 assert.ok(!copyD3.includes('まどをあけてもいいですか。'), 'Copy D3 must exclude Example');
 

@@ -6,7 +6,7 @@
             id: 'drill1',
             exampleRootId: 'p86Example',
             containerId: 'drill1Container',
-            copyHeader: 'Practice 8.6 — Drill 1: Quotations — 〜と思います',
+            copyHeader: 'Practice 8.6 — Drill 1: Quotations of thoughts',
             examples: [
                 {
                     id: 'p86-ex1',
@@ -66,7 +66,7 @@
             id: 'drill2',
             exampleRootId: 'p86Example2',
             containerId: 'drill2Container',
-            copyHeader: 'Practice 8.6 — Drill 2: Quotations — 〜と言っていました',
+            copyHeader: 'Practice 8.6 — Drill 2: Quotations of what is being said',
             examples: [
                 {
                     id: 'p86-ex2',
@@ -128,7 +128,7 @@
             id: 'drill3',
             exampleRootId: 'p86Example3',
             containerId: 'drill3Container',
-            copyHeader: 'Practice 8.6 — Drill 3: Negative Requests — 〜ないでください',
+            copyHeader: 'Practice 8.6 — Drill 3: Negative Requests',
             examples: [
                 {
                     id: 'p86-ex3',

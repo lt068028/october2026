@@ -68,7 +68,7 @@ const server = http.createServer((request, response) => {
       assert.deepEqual(counts.descs, [
         'Convert each sentence into a quotation with 〜と思います.',
         'Report what each person said using 〜と言っていました.',
-        'Refuse each request politely using いいえ、〜ないでください.'
+        'Refuse each request politely using 〜ないでください.'
       ], `Expected exact .info-panel-desc texts at ${width}px`);
       assert.equal(counts.lightbulbs, 3, `Expected 3 Lightbulb SVGs at ${width}px`);
       assert.equal(counts.copyButtons, 3, `Expected 3 Copy buttons at ${width}px`);
