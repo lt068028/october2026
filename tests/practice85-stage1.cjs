@@ -225,13 +225,15 @@ const server = http.createServer((request, response) => {
       assert.equal(await page.locator('.p85-ending-highlight').count(), 0);
 
       const vocabTooltips = [
-        ['#drill2 .drill-row', 0, '見ます', 'see／watch'],
-        ['#drill3 .drill-row', 0, '聞きます', 'listen／ask'],
-        ['#drill3 .drill-row', 4, 'ひきます', 'pull'],
-        ['#drill3 .drill-row', 9, 'さわぎます', 'make noise'],
-        ['#drill3 .drill-row', 10, 'かえします', 'return something'],
-        ['#drill3 .drill-row', 13, '出します', 'take out'],
-        ['#drill3 .drill-row', 35, 'あります', 'exist']
+        ['#drill2 .drill-row', 0, '見ます', 'mimasu, see／watch'],
+        ['#drill3 .drill-row', 0, '聞きます', 'kikimasu, listen／ask'],
+        ['#drill3 .drill-row', 4, 'ひきます', 'hikimasu, pull'],
+        ['#drill3 .drill-row', 9, 'さわぎます', 'sawagimasu, make noise'],
+        ['#drill3 .drill-row', 10, 'かえします', 'kaeshimasu, return something'],
+        ['#drill3 .drill-row', 13, '出します', 'dashimasu, take out'],
+        ['#drill3 .drill-row', 15, 'まちます', 'machimasu, wait'],
+        ['#drill3 .drill-row', 20, '読みます', 'yomimasu, read'],
+        ['#drill3 .drill-row', 35, 'あります', 'arimasu, exist']
       ];
       for (const [rowSelector, rowIndex, cueText, gloss] of vocabTooltips) {
         const row = page.locator(rowSelector).nth(rowIndex);
@@ -242,7 +244,23 @@ const server = http.createServer((request, response) => {
         assert.equal(await tooltip.getAttribute('aria-describedby') !== null, true, `${cueText} links its tooltip accessibly`);
         assert.equal(await row.locator('.tooltip-wrap .target-word').count(), 1, `${cueText} does not tooltip the negative form`);
       }
-      assert.equal(await page.locator('.p81-cue-words .tooltip-wrap').count(), 51, 'All P8.5 Drill cues have Vocab Tooltips');
+      assert.equal(await page.locator('.p81-example-cue .tooltip-wrap').count(), 10, 'All 10 P8.5 Example cues have Vocab Tooltips');
+      assert.equal(await page.locator('.p81-cue-words .tooltip-wrap').count(), 51, 'All 51 P8.5 Drill cues have Vocab Tooltips');
+      assert.equal(await page.locator('.p00-model-text .tooltip-wrap').count(), 0, 'Dictionary/negative models do not have Vocab Tooltips');
+
+      const firstTipHost = page.locator('#drill1 .p81-cue-words .tooltip-wrap').first();
+      await firstTipHost.hover();
+      const hoverTipBox = await firstTipHost.locator('.tooltip-tip').evaluate(el => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { visibility: cs.visibility, left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      assert.equal(hoverTipBox.visibility, 'visible', `${width}px hover shows tooltip`);
+      assert.ok(hoverTipBox.left >= 0 && hoverTipBox.right <= width, `${width}px hover tooltip stays inside viewport`);
+      await page.mouse.move(0, 0);
+      await firstTipHost.focus();
+      assert.equal(await firstTipHost.locator('.tooltip-tip').evaluate(el => getComputedStyle(el).visibility), 'visible', `${width}px keyboard focus shows tooltip`);
+      await page.evaluate(() => document.activeElement?.blur?.());
 
       // Ex3-Ex10 romaji highlights using P0.0's .p51-na-highlight
       assert.deepEqual(await page.locator('#p85Example3 .p51-na-highlight').allInnerTexts(), ['きki', 'くku', 'かka']);

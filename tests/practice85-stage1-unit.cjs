@@ -674,13 +674,16 @@ function findByClass(node, targetClass) {
     return null;
 }
 const expectedTooltips = [
-    ['p85-d2-1', '見ます', 'see／watch'],
-    ['p85-d3-1', '聞きます', 'listen／ask'],
-    ['p85-d3-5', 'ひきます', 'pull'],
-    ['p85-d3-10', 'さわぎます', 'make noise'],
-    ['p85-d3-11', 'かえします', 'return something'],
-    ['p85-d3-14', '出します', 'take out'],
-    ['p85-d3-36', 'あります', 'exist']
+    ['p85-d2-1', '見ます', 'mimasu, see／watch'],
+    ['p85-d3-1', '聞きます', 'kikimasu, listen／ask'],
+    ['p85-d3-5', 'ひきます', 'hikimasu, pull'],
+    ['p85-d3-10', 'さわぎます', 'sawagimasu, make noise'],
+    ['p85-d3-11', 'かえします', 'kaeshimasu, return something'],
+    ['p85-d3-14', '出します', 'dashimasu, take out'],
+    ['p85-d3-16', 'まちます', 'machimasu, wait'],
+    ['p85-d3-21', '読みます', 'yomimasu, read'],
+    ['p85-d3-36', 'あります', 'arimasu, exist'],
+    ['p85-d3-39', '(たばこを)すいます', '(tabako o) suimasu, smoke']
 ];
 for (const mode of ['with-kanji', 'hiragana']) {
     p85.setScriptMode(mode);
@@ -695,6 +698,28 @@ for (const mode of ['with-kanji', 'hiragana']) {
         assert.equal(tip.textContent, gloss, `${id} tooltip gloss mismatch in ${mode}`);
         assert.equal(host.attributes['aria-describedby'], tip.id, `${id} tooltip ARIA linkage mismatch in ${mode}`);
         assert.equal(cue.children.filter(child => child.className === 'tooltip-wrap').length, 1, `${id} must annotate only one cue part in ${mode}`);
+    }
+    for (const row of actualById.values()) {
+        const isEx = row.id.startsWith('p85-ex');
+        if (isEx) {
+            const exRow = p85.buildExampleRow(row);
+            const cueEl = findByClass(exRow, 'p81-example-cue');
+            const modelEl = findByClass(exRow, 'p00-model-text');
+            const host = findByClass(cueEl, 'tooltip-wrap');
+            assert.ok(host, `${row.id} example cue must have a Vocab Tooltip in ${mode}`);
+            const tip = findByClass(host, 'tooltip-tip');
+            assert.ok(tip && /^.+,\s+.+$/.test(tip.textContent), `${row.id} tooltip must include romaji and meaning in ${mode}`);
+            assert.equal(cueEl.children.filter(child => child.className === 'tooltip-wrap').length, 1, `${row.id} must annotate only longAff in ${mode}`);
+            assert.equal(findByClass(modelEl, 'tooltip-wrap'), null, `${row.id} model must not have tooltip in ${mode}`);
+        } else {
+            const cue = createElement('span');
+            p85.appendDrillCueWithVocabTooltip(cue, row);
+            const host = findByClass(cue, 'tooltip-wrap');
+            assert.ok(host, `${row.id} drill cue must have a Vocab Tooltip in ${mode}`);
+            const tip = findByClass(host, 'tooltip-tip');
+            assert.ok(tip && /^.+,\s+.+$/.test(tip.textContent), `${row.id} tooltip must include romaji and meaning in ${mode}`);
+            assert.equal(cue.children.filter(child => child.className === 'tooltip-wrap').length, 1, `${row.id} must annotate only longAff in ${mode}`);
+        }
     }
 }
 
