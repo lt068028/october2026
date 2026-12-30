@@ -75,8 +75,8 @@
                     modelDisplayParts: [
                         { text: 'メアリーさん' },
                         { text: 'が', highlight: 'grammar' },
-                        { text: '、来月、\nバーベキューをする' },
-                        { text: 'と、言っていました', highlight: 'grammar' },
+                        { text: '、来月、\nバーベキューをする、' },
+                        { text: 'と言っていました', highlight: 'grammar' },
                         { text: '。' }
                     ]
                 }

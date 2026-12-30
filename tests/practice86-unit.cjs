@@ -134,8 +134,8 @@ const EXPECTED_DRILLS = [
                 id: 'p86-ex2',
                 leftKanji: 'メアリーさん、\n「来月、バーベキューをします。」',
                 leftHiragana: 'メアリーさん、\n「らいげつ、バーベキューをします。」',
-                modelKanji: 'メアリーさんが、来月、\nバーベキューをすると、言っていました。',
-                modelHiragana: 'メアリーさんが、らいげつ、\nバーベキューをすると、いっていました。',
+                modelKanji: 'メアリーさんが、来月、\nバーベキューをする、と言っていました。',
+                modelHiragana: 'メアリーさんが、らいげつ、\nバーベキューをする、といっていました。',
                 tts: 'メアリーさんが、来月、バーベキューをすると、言っていました。'
             }
         ],
@@ -201,18 +201,14 @@ for (let dIdx = 0; dIdx < EXPECTED_DRILLS.length; dIdx++) {
         assert.equal(p86.leftDisplayText(a), e.leftKanji, `${e.id} kanji leftDisplayText`);
         assert.equal(p86.modelDisplayText(a), e.modelKanji, `${e.id} kanji modelDisplayText`);
         assert.equal(p86.ttsText(a), e.tts, `${e.id} ttsText`);
-        if (e.id !== 'p86-ex2') {
-            assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} modelDisplayText must not include と、`);
-        }
+        assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} modelDisplayText must not include と、`);
 
         p86.setScriptMode('hiragana');
         assert.equal(p86.leftDisplayText(a), e.leftHiragana, `${e.id} hiragana leftDisplayText`);
         if (e.modelHiragana) {
             assert.equal(p86.modelDisplayText(a), e.modelHiragana, `${e.id} hiragana modelDisplayText`);
         }
-        if (e.id !== 'p86-ex2') {
-            assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} hiragana modelDisplayText must not include と、`);
-        }
+        assert.ok(!p86.modelDisplayText(a).includes('と、'), `${e.id} hiragana modelDisplayText must not include と、`);
     }
 }
 

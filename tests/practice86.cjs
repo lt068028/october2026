@@ -85,7 +85,7 @@ const server = http.createServer((request, response) => {
       const ex1Hl = await page.locator('#p86Example .grammar-highlight').textContent();
       assert.equal(ex1Hl.trim(), 'と思います');
       const ex2Hls = await page.locator('#p86Example2 .grammar-highlight').allTextContents();
-      assert.deepEqual(ex2Hls.map(s => s.trim()), ['が', 'と、言っていました']);
+      assert.deepEqual(ex2Hls.map(s => s.trim()), ['が', 'と言っていました']);
       const ex3Neg = await page.locator('#p86Example3 .semantic-negative').textContent();
       assert.equal(ex3Neg.trim(), 'ないで');
       const ex3Hl = await page.locator('#p86Example3 .grammar-highlight').textContent();
