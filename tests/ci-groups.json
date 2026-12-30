@@ -158,6 +158,7 @@
     "tests/practice85-stage1-unit.cjs",
     "tests/practice85-stage1.cjs",
     "tests/practice86-unit.cjs",
-    "tests/practice86.cjs"
+    "tests/practice86.cjs",
+    "tests/recorded-play-icons.cjs"
   ]
 }

@@ -110,10 +110,10 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **マニフェスト登録状況（全 104 テスト、`tests/ci-groups.json`）**：
+- **マニフェスト登録状況（全 105 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 35 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 36 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `recorded-play-icons.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -200,6 +200,11 @@ node tests/relay-zero-gap.cjs
     - これらの数値をページ番号に応じた今後の標準仕様として扱わない。新規作成・更新する通常Drillの標準速度は「0.9」とするプロジェクト方針と混同しないこと（今回はテストコードおよびページ実装の変更は行わない）。
   - **実行場面**: 録音後の自動リレー再生や再生キュー処理の変更時。
   - **実行例**: `PRACTICE_PAGES=practice8.1 node tests/audio-relay.cjs`
+- **`node tests/recorded-play-icons.cjs`**（旧13ページの録音音声Play Circle表示横断検査、Playwright必須・手動実行・Push CI対象外）
+  - **対象**: 旧13ページ（`practice1.1`、`practice1.2`、`practice2.1`、`practice2.2`、`practice2.3`、`practice7.1`、`practice7.2`、`practice7.3`、`practice8.1`、`practice8.3`、`composition1`、`pronunciation1`、`pronunciation2`。`PRACTICE_PAGES` で絞り込み可能）
+  - **検証内容**: 有効STT録音モックで録音済み結果を生成し、`.recording-result` 内の録音再生ボタンに `svg.fluent-icon-playCircle`（24×24px、Regular variant、`▶️` fallbackなし）が表示されること、および再生完了後に通常のPlay Circle Regular表示へ復帰することを確認。
+  - **実行場面**: 旧ページの録音再生ボタンアイコンや `FluentIcons.create/markup('playCircle', 24, '', 'regular')` の変更時。
+  - **実行例**: `CHROMIUM_PATH=/usr/bin/chromium node tests/recorded-play-icons.cjs`（個別確認例：`PRACTICE_PAGES=practice8.3 node tests/recorded-play-icons.cjs`）
 - **`node tests/relay-zero-gap.cjs`**
   - **対象**: 全11練習ページ
   - **検証内容**: 通常Drillの実録音後経路において、疑似TTS終了コールバックと同一同期ブロック内でAudio.playが即座に呼び出されること（間隔0秒）を確認。
