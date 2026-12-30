@@ -2586,7 +2586,7 @@ body.site-scale {
 .site-scale :is(.custom-select, .custom-input, .correction-box) {
     font-size: calc(14px * var(--practice12-scale));
 }
-.site-scale .example-button:not(.segmented-option) {
+.site-scale .example-button:not(.segmented-option):not(.answer-choice) {
     font-size: calc(14.95px * var(--practice12-scale));
     min-width: calc(36px * var(--practice12-scale));
     min-height: calc(26px * var(--practice12-scale));

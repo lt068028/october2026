@@ -60,7 +60,11 @@ async function settle(p) {
   await p.evaluate(async () => {
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (document.getAnimations) {
-      await Promise.all(document.getAnimations().map(a => a.finished.catch(() => {})));
+      const finite = document.getAnimations().filter(a => {
+        const timing = a.effect?.getComputedTiming?.();
+        return !timing || Number.isFinite(timing.iterations);
+      });
+      await Promise.all(finite.map(a => a.finished.catch(() => {})));
     }
     await new Promise(r => requestAnimationFrame(r));
   });
