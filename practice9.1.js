@@ -532,6 +532,38 @@ function createLightbulbIcon(){
         document.querySelectorAll(`${selector} .translation-control`).forEach(el => translationControls.delete(el));
     }
 
+    const EXAMPLE_HIGHLIGHTS = {
+        'p91-ex1-q': { left: 'でしたか', casual: 'だった？', informal: 'だったか？' },
+        'p91-ex1-y': { left: 'でした', casual: 'だった', informal: 'だった' },
+        'p91-ex1-n': { left: 'じゃなかった', casual: 'じゃなかった', informal: 'じゃなかった' },
+        'p91-ex2-q': { left: 'でしたか', casual: 'だった？', informal: 'だったか？' },
+        'p91-ex2-y': { left: 'でした', casual: 'だった', informal: 'だった' },
+        'p91-ex2-n': { left: 'じゃなかった', casual: 'じゃなかった', informal: 'じゃなかった' },
+        'p91-ex3-q': { left: 'おいしかった', casual: 'おいしかった？', informal: 'おいしかった' },
+        'p91-ex3-y': { left: 'おいしかった', casual: 'おいしかった', informal: 'おいしかった' },
+        'p91-ex3-n': { left: 'おいしくなかった', casual: 'おいしくなかった', informal: 'おいしくなかった' }
+    };
+
+    function highlightExampleTerm(el, term) {
+        if (!el || !term) return;
+        const target = displayText(term);
+        for (const child of [...el.childNodes]) {
+            if (child.nodeType === 3) {
+                const val = child.nodeValue || '';
+                const idx = val.indexOf(target);
+                if (idx >= 0) {
+                    const frag = document.createDocumentFragment();
+                    if (idx > 0) frag.append(document.createTextNode(val.slice(0, idx)));
+                    frag.append(node('span', 'grammar-highlight', target));
+                    const rest = val.slice(idx + target.length);
+                    if (rest) frag.append(document.createTextNode(rest));
+                    child.replaceWith(frag);
+                    return;
+                }
+            }
+        }
+    }
+
     function renderExample() {
         clearSectionTranslationControls('.example-box');
         for (const drill of drillConfigs) {
@@ -539,6 +571,7 @@ function createLightbulbIcon(){
             if (!root) continue;
             root.replaceChildren();
             for (const row of drill.examples) {
+            const hl = EXAMPLE_HIGHLIGHTS[row.id];
             const line = document.createElement('div');
             line.className = 'p81-example-row p84-has-kind';
             const role = document.createElement('span');
@@ -547,6 +580,7 @@ function createLightbulbIcon(){
             const cue = document.createElement('span');
             cue.className = 'p81-example-cue';
             renderCueWithTips(cue, longFor(row), row.tips);
+            if (hl?.left) highlightExampleTerm(cue, hl.left);
             const arrow = document.createElement('span');
             arrow.className = 'p81-arrow';
             arrow.append(createExampleArrowSvg());
@@ -558,6 +592,7 @@ function createLightbulbIcon(){
             const model = document.createElement('span');
             model.className = 'p81-model p91-model';
             const modelText = node('span', 'p00-model-text', displayText(modelFor(row)));
+            if (hl) highlightExampleTerm(modelText, speechStyle === 'informal' ? hl.informal : hl.casual);
             const translation = createTranslationControl(row.id, language => P91_TRANSLATIONS[row.id]?.[language] || '', true);
             model.append(modelText, translation);
             line.append(role, cue, arrow, listen, model);

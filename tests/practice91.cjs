@@ -83,6 +83,19 @@ const server = http.createServer((request, response) => {
       assert.ok(!state.bodyText.includes('その 人'), 'Must not render space in その人');
       assert.ok(state.overflow <= 0, `Horizontal overflow at ${width}px: ${state.overflow}`);
 
+      assert.deepEqual(
+        await page.locator('#p91Example .grammar-highlight').allTextContents(),
+        ['でしたか', 'だった？', 'でした', 'だった', 'じゃなかった', 'じゃなかった']
+      );
+      assert.deepEqual(
+        await page.locator('#p91Example2 .grammar-highlight').allTextContents(),
+        ['でしたか', 'だった？', 'でした', 'だった', 'じゃなかった', 'じゃなかった']
+      );
+      assert.deepEqual(
+        await page.locator('#p91Example3 .grammar-highlight').allTextContents(),
+        ['おいしかった', 'おいしかった？', 'おいしかった', 'おいしかった', 'おいしくなかった', 'おいしくなかった']
+      );
+
       // Formal click must not change Casual state
       await page.click('#speechStyleControl [data-value="formal"]', { force: true });
       assert.equal((await page.locator('#p91Example .p00-model-text').first().textContent()).trim(), 'きのう、ゆきだった？');
