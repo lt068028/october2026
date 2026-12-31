@@ -102,17 +102,17 @@ assert.deepEqual(Array.from(d2.cards, c => c.dict), ['する', '来る', '行く
 
 assert.equal(d3.groups.length, 10);
 assert.equal(d3.groups.every(g => !g.heading), true);
-assert.deepEqual(Array.from(d3.groups, g => g.example.dict), [
-    '来る', 'おしえる', '言う', '聞く', 'およぐ', 'かえす', 'まつ', '飲む', 'あそぶ', 'とる'
+assert.deepEqual(Array.from(d3.groups, g => g.example ? g.example.dict : null), [
+    '来る', null, null, null, null, null, null, null, null, null
 ]);
 assert.deepEqual(Array.from(d3.groups[0].cards, c => c.dict), ['せんたくする', 'さんぽする', 'もって来る', 'つれて来る']); // Irregular: Ex + 4 = 5
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる']); // Ichidan: Ex + 3 = 4
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる']); // Ichidan: 3
 const godanGroups = d3.groups.slice(2);
 assert.equal(godanGroups.length, 8);
-const godanCount = godanGroups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
-assert.equal(godanCount, 40);
-const d3Total = d3.groups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
-assert.equal(d3Total, 49);
+const godanCount = godanGroups.reduce((acc, g) => acc + g.cards.length, 0);
+assert.equal(godanCount, 32);
+const d3Total = d3.groups.reduce((acc, g) => acc + (g.example ? 1 : 0) + g.cards.length, 0);
+assert.equal(d3Total, 40);
 
 // Check exact Drill 3 Godan numbering 1..32, Irregular 1..4, Ichidan 1..3
 assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4]);
@@ -132,7 +132,7 @@ assert.equal(godanCards[31].dict, 'ある');
 const forbiddenL10Plus = /[掃除洗濯歩持教借降閉始捨買使働履繋泳急脱稼騒返消探貸打待立勝育住頼死喜遊飛選呼運撮乗踊終有]/;
 for (const drill of p92.drillConfigs) {
     const allRows = drill.groups
-        ? drill.groups.flatMap(g => [g.example, ...g.cards])
+        ? drill.groups.flatMap(g => (g.example ? [g.example, ...g.cards] : [...g.cards]))
         : [...drill.examples, ...drill.cards];
     for (const row of allRows) {
         const text = row.dict + row.first + row.second;
@@ -150,7 +150,7 @@ assert.equal(p92.displayText('書いた／書かなかった'), 'かいた／か
 assert.equal(p92.displayText('話した／話さなかった'), 'はなした／はなさなかった');
 for (const drill of p92.drillConfigs) {
     const allRows = drill.groups
-        ? drill.groups.flatMap(g => [g.example, ...g.cards])
+        ? drill.groups.flatMap(g => (g.example ? [g.example, ...g.cards] : [...g.cards]))
         : [...drill.examples, ...drill.cards];
     for (const row of allRows) {
         const text = p92.displayText(row.dict + row.first + row.second);

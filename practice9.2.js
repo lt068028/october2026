@@ -54,7 +54,7 @@
                 },
                 {
                     id: 'ichidan',
-                    example: { id: 'p92-ex3-ichidan', dict: 'おしえる', first: 'おしえた', second: 'おしえなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-ich-1', num: 1, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
                         { id: 'p92-d3-ich-2', num: 2, dict: 'おりる', first: 'おりた', second: 'おりなかった' },
@@ -63,7 +63,7 @@
                 },
                 {
                     id: 'godan-u',
-                    example: { id: 'p92-ex3-u', dict: '言う', first: '言った', second: '言わなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-1', num: 1, dict: '思う', first: '思った', second: '思わなかった' },
                         { id: 'p92-d3-2', num: 2, dict: 'かう', first: 'かった', second: 'かわなかった' },
@@ -73,7 +73,7 @@
                 },
                 {
                     id: 'godan-ku',
-                    example: { id: 'p92-ex3-ku', dict: '聞く', first: '聞いた', second: '聞かなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-5', num: 5, dict: '書く', first: '書いた', second: '書かなかった' },
                         { id: 'p92-d3-6', num: 6, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
@@ -83,7 +83,7 @@
                 },
                 {
                     id: 'godan-gu',
-                    example: { id: 'p92-ex3-gu', dict: 'およぐ', first: 'およいだ', second: 'およがなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-9', num: 9, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
                         { id: 'p92-d3-10', num: 10, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
@@ -93,7 +93,7 @@
                 },
                 {
                     id: 'godan-su',
-                    example: { id: 'p92-ex3-su', dict: 'かえす', first: 'かえした', second: 'かえさなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-13', num: 13, dict: '話す', first: '話した', second: '話さなかった' },
                         { id: 'p92-d3-14', num: 14, dict: 'けす', first: 'けした', second: 'けさなかった' },
@@ -103,7 +103,7 @@
                 },
                 {
                     id: 'godan-tsu',
-                    example: { id: 'p92-ex3-tsu', dict: 'まつ', first: 'まった', second: 'またなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-17', num: 17, dict: 'たつ', first: 'たった', second: 'たたなかった' },
                         { id: 'p92-d3-18', num: 18, dict: 'もつ', first: 'もった', second: 'もたなかった' },
@@ -113,7 +113,7 @@
                 },
                 {
                     id: 'godan-munu',
-                    example: { id: 'p92-ex3-munu', dict: '飲む', first: '飲んだ', second: '飲まなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-21', num: 21, dict: '読む', first: '読んだ', second: '読まなかった' },
                         { id: 'p92-d3-22', num: 22, dict: '休む', first: '休んだ', second: '休まなかった' },
@@ -123,7 +123,7 @@
                 },
                 {
                     id: 'godan-bu',
-                    example: { id: 'p92-ex3-bu', dict: 'あそぶ', first: 'あそんだ', second: 'あそばなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-25', num: 25, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
                         { id: 'p92-d3-26', num: 26, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
@@ -133,7 +133,7 @@
                 },
                 {
                     id: 'godan-ru',
-                    example: { id: 'p92-ex3-ru', dict: 'とる', first: 'とった', second: 'とらなかった' },
+                    example: null,
                     cards: [
                         { id: 'p92-d3-29', num: 29, dict: '帰る', first: '帰った', second: '帰らなかった' },
                         { id: 'p92-d3-30', num: 30, dict: 'のる', first: 'のった', second: 'のらなかった' },
