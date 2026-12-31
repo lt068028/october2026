@@ -204,20 +204,31 @@ const copyInf = p91.buildCumulativeCopyText91(0);
 assert.match(copyInf, /^Practice 9\.1 — Drill 1: Nouns — Polite to Informal — \d{4}-\d{2}-\d{2}/);
 p91.setSpeechStyle('casual');
 
-// Drill 2 particle updates (うたが, かんじが, アイスクリームが) and preserved rows
+// Drill 2 order and particle verification (3 が items at Dr2-5..Dr2-7; Ex2 is 先月/ひま)
 const d2 = p91.drillConfigs[1];
-assert.equal(d2.examples[0].long, 'うたが、じょうずでしたか。');
-assert.equal(d2.examples[0].informal, 'うたが、じょうずだったか？');
-assert.equal(d2.examples[0].casual, 'うた、じょうずだった？');
-assert.equal(d2.examples[1].casual, 'うん、じょうずだった。');
-assert.equal(d2.examples[2].casual, 'ううん、じょうずじゃなかった。');
-assert.equal(d2.cards[0][0].long, 'かんじが、へたでしたか。');
-assert.equal(d2.cards[0][0].informal, 'かんじが、へただったか？');
-assert.equal(d2.cards[0][0].casual, 'かんじ、へただった？');
-assert.equal(d2.cards[4][0].long, 'アイスクリームが、だいすきでしたか。');
-assert.equal(d2.cards[4][0].informal, 'アイスクリームが、だいすきだったか？');
-assert.equal(d2.cards[4][0].casual, 'アイスクリーム、だいすきだった？');
-assert.equal(d2.cards[1][0].long, '先月は、ひまでしたか。');
-assert.equal(d2.cards[6][0].long, 'おにいちゃんは、いじわるでしたか。');
+assert.equal(d2.examples[0].id, 'p91-ex2-q');
+assert.equal(d2.examples[0].long, '先月は、ひまでしたか。');
+assert.equal(d2.examples[0].informal, '先月は、ひまだったか？');
+assert.equal(d2.examples[0].casual, '先月、ひまだった？');
+assert.equal(d2.examples[1].casual, 'うん、ひまだった。');
+assert.equal(d2.examples[2].casual, 'ううん、ひまじゃなかった。');
+assert.deepEqual(Array.from(d2.cards, c => c[0].id), [
+    'p91-d2-1-q', 'p91-d2-2-q', 'p91-d2-3-q', 'p91-d2-4-q', 'p91-d2-5-q', 'p91-d2-6-q', 'p91-d2-7-q'
+]);
+assert.equal(d2.cards[0][0].long, 'お父さんは、げんきでしたか。');
+assert.equal(d2.cards[1][0].long, 'へやは、きれいでしたか。');
+assert.equal(d2.cards[2][0].long, 'アルバイトは、たいへんでしたか。');
+assert.equal(d2.cards[3][0].long, 'おにいちゃんは、いじわるでしたか。');
+assert.equal(d2.cards[4][0].long, 'うたが、じょうずでしたか。');
+assert.equal(d2.cards[4][0].informal, 'うたが、じょうずだったか？');
+assert.equal(d2.cards[4][0].casual, 'うた、じょうずだった？');
+assert.equal(d2.cards[4][1].casual, 'うん、じょうずだった。');
+assert.equal(d2.cards[4][2].casual, 'ううん、じょうずじゃなかった。');
+assert.equal(d2.cards[5][0].long, 'かんじが、へたでしたか。');
+assert.equal(d2.cards[5][0].informal, 'かんじが、へただったか？');
+assert.equal(d2.cards[5][0].casual, 'かんじ、へただった？');
+assert.equal(d2.cards[6][0].long, 'アイスクリームが、だいすきでしたか。');
+assert.equal(d2.cards[6][0].informal, 'アイスクリームが、だいすきだったか？');
+assert.equal(d2.cards[6][0].casual, 'アイスクリーム、だいすきだった？');
 
 console.log('practice91-unit.cjs: ALL PASS (24 items / 72 rows, Casual+Informal, irregular past, L9 kanji, Copy)');

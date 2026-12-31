@@ -54,45 +54,45 @@
             exampleRootId: 'p91Example2',
             containerId: 'drill2Container',
             examples: [
-                { id: 'p91-ex2-q', role: 'Q', tips: [['うた', 'song'], ['じょうず', 'good at']], long: 'うたが、じょうずでしたか。', informal: 'うたが、じょうずだったか？', casual: 'うた、じょうずだった？' },
-                { id: 'p91-ex2-y', role: 'A', answer: 'yes', long: 'はい、じょうずでした。', informal: 'じょうずだった。', casual: 'うん、じょうずだった。' },
-                { id: 'p91-ex2-n', role: 'A', answer: 'no', long: 'いいえ、じょうずじゃなかったです。', informal: 'じょうずじゃなかった。', casual: 'ううん、じょうずじゃなかった。' }
+                { id: 'p91-ex2-q', role: 'Q', tips: [['先月', 'last month'], ['ひま', 'free']], long: '先月は、ひまでしたか。', informal: '先月は、ひまだったか？', casual: '先月、ひまだった？' },
+                { id: 'p91-ex2-y', role: 'A', answer: 'yes', long: 'はい、ひまでした。', informal: 'ひまだった。', casual: 'うん、ひまだった。' },
+                { id: 'p91-ex2-n', role: 'A', answer: 'no', long: 'いいえ、ひまじゃなかったです。', informal: 'ひまじゃなかった。', casual: 'ううん、ひまじゃなかった。' }
             ],
             cards: [
                 [
-                    { id: 'p91-d2-1-q', role: 'Q', tips: [['かんじ', 'kanji'], ['へた', 'poor at']], long: 'かんじが、へたでしたか。', informal: 'かんじが、へただったか？', casual: 'かんじ、へただった？' },
-                    { id: 'p91-d2-1-y', role: 'Y', long: 'はい、へたでした。', informal: 'へただった。', casual: 'うん、へただった。' },
-                    { id: 'p91-d2-1-n', role: 'N', long: 'いいえ、へたじゃなかったです。', informal: 'へたじゃなかった。', casual: 'ううん、へたじゃなかった。' }
+                    { id: 'p91-d2-1-q', role: 'Q', tips: [['お父さん', 'father'], ['げんき', 'healthy']], long: 'お父さんは、げんきでしたか。', informal: 'お父さんは、げんきだったか？', casual: 'お父さん、げんきだった？' },
+                    { id: 'p91-d2-1-y', role: 'Y', long: 'はい、げんきでした。', informal: 'げんきだった。', casual: 'うん、げんきだった。' },
+                    { id: 'p91-d2-1-n', role: 'N', long: 'いいえ、げんきじゃなかったです。', informal: 'げんきじゃなかった。', casual: 'ううん、げんきじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-2-q', role: 'Q', tips: [['先月', 'last month'], ['ひま', 'free']], long: '先月は、ひまでしたか。', informal: '先月は、ひまだったか？', casual: '先月、ひまだった？' },
-                    { id: 'p91-d2-2-y', role: 'Y', long: 'はい、ひまでした。', informal: 'ひまだった。', casual: 'うん、ひまだった。' },
-                    { id: 'p91-d2-2-n', role: 'N', long: 'いいえ、ひまじゃなかったです。', informal: 'ひまじゃなかった。', casual: 'ううん、ひまじゃなかった。' }
+                    { id: 'p91-d2-2-q', role: 'Q', tips: [['へや', 'room'], ['きれい', 'clean']], long: 'へやは、きれいでしたか。', informal: 'へやは、きれいだったか？', casual: 'へや、きれいだった？' },
+                    { id: 'p91-d2-2-y', role: 'Y', long: 'はい、きれいでした。', informal: 'きれいだった。', casual: 'うん、きれいだった。' },
+                    { id: 'p91-d2-2-n', role: 'N', long: 'いいえ、きれいじゃなかったです。', informal: 'きれいじゃなかった。', casual: 'ううん、きれいじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-3-q', role: 'Q', tips: [['お父さん', 'father'], ['げんき', 'healthy']], long: 'お父さんは、げんきでしたか。', informal: 'お父さんは、げんきだったか？', casual: 'お父さん、げんきだった？' },
-                    { id: 'p91-d2-3-y', role: 'Y', long: 'はい、げんきでした。', informal: 'げんきだった。', casual: 'うん、げんきだった。' },
-                    { id: 'p91-d2-3-n', role: 'N', long: 'いいえ、げんきじゃなかったです。', informal: 'げんきじゃなかった。', casual: 'ううん、げんきじゃなかった。' }
+                    { id: 'p91-d2-3-q', role: 'Q', tips: [['アルバイト', 'part-time job'], ['たいへん', 'tough']], long: 'アルバイトは、たいへんでしたか。', informal: 'アルバイトは、たいへんだったか？', casual: 'アルバイト、たいへんだった？' },
+                    { id: 'p91-d2-3-y', role: 'Y', long: 'はい、たいへんでした。', informal: 'たいへんだった。', casual: 'うん、たいへんだった。' },
+                    { id: 'p91-d2-3-n', role: 'N', long: 'いいえ、たいへんじゃなかったです。', informal: 'たいへんじゃなかった。', casual: 'ううん、たいへんじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-4-q', role: 'Q', tips: [['へや', 'room'], ['きれい', 'clean']], long: 'へやは、きれいでしたか。', informal: 'へやは、きれいだったか？', casual: 'へや、きれいだった？' },
-                    { id: 'p91-d2-4-y', role: 'Y', long: 'はい、きれいでした。', informal: 'きれいだった。', casual: 'うん、きれいだった。' },
-                    { id: 'p91-d2-4-n', role: 'N', long: 'いいえ、きれいじゃなかったです。', informal: 'きれいじゃなかった。', casual: 'ううん、きれいじゃなかった。' }
+                    { id: 'p91-d2-4-q', role: 'Q', tips: [['おにいちゃん', 'older brother'], ['いじわる', 'mean']], long: 'おにいちゃんは、いじわるでしたか。', informal: 'おにいちゃんは、いじわるだったか？', casual: 'おにいちゃん、いじわるだった？' },
+                    { id: 'p91-d2-4-y', role: 'Y', long: 'はい、いじわるでした。', informal: 'いじわるだった。', casual: 'うん、いじわるだった。' },
+                    { id: 'p91-d2-4-n', role: 'N', long: 'いいえ、いじわるじゃなかったです。', informal: 'いじわるじゃなかった。', casual: 'ううん、いじわるじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-5-q', role: 'Q', tips: [['アイスクリーム', 'ice cream'], ['だいすき', 'love']], long: 'アイスクリームが、だいすきでしたか。', informal: 'アイスクリームが、だいすきだったか？', casual: 'アイスクリーム、だいすきだった？' },
-                    { id: 'p91-d2-5-y', role: 'Y', long: 'はい、だいすきでした。', informal: 'だいすきだった。', casual: 'うん、だいすきだった。' },
-                    { id: 'p91-d2-5-n', role: 'N', long: 'いいえ、だいすきじゃなかったです。', informal: 'だいすきじゃなかった。', casual: 'ううん、だいすきじゃなかった。' }
+                    { id: 'p91-d2-5-q', role: 'Q', tips: [['うた', 'song'], ['じょうず', 'good at']], long: 'うたが、じょうずでしたか。', informal: 'うたが、じょうずだったか？', casual: 'うた、じょうずだった？' },
+                    { id: 'p91-d2-5-y', role: 'Y', long: 'はい、じょうずでした。', informal: 'じょうずだった。', casual: 'うん、じょうずだった。' },
+                    { id: 'p91-d2-5-n', role: 'N', long: 'いいえ、じょうずじゃなかったです。', informal: 'じょうずじゃなかった。', casual: 'ううん、じょうずじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-6-q', role: 'Q', tips: [['アルバイト', 'part-time job'], ['たいへん', 'tough']], long: 'アルバイトは、たいへんでしたか。', informal: 'アルバイトは、たいへんだったか？', casual: 'アルバイト、たいへんだった？' },
-                    { id: 'p91-d2-6-y', role: 'Y', long: 'はい、たいへんでした。', informal: 'たいへんだった。', casual: 'うん、たいへんだった。' },
-                    { id: 'p91-d2-6-n', role: 'N', long: 'いいえ、たいへんじゃなかったです。', informal: 'たいへんじゃなかった。', casual: 'ううん、たいへんじゃなかった。' }
+                    { id: 'p91-d2-6-q', role: 'Q', tips: [['かんじ', 'kanji'], ['へた', 'poor at']], long: 'かんじが、へたでしたか。', informal: 'かんじが、へただったか？', casual: 'かんじ、へただった？' },
+                    { id: 'p91-d2-6-y', role: 'Y', long: 'はい、へたでした。', informal: 'へただった。', casual: 'うん、へただった。' },
+                    { id: 'p91-d2-6-n', role: 'N', long: 'いいえ、へたじゃなかったです。', informal: 'へたじゃなかった。', casual: 'ううん、へたじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-7-q', role: 'Q', tips: [['おにいちゃん', 'older brother'], ['いじわる', 'mean']], long: 'おにいちゃんは、いじわるでしたか。', informal: 'おにいちゃんは、いじわるだったか？', casual: 'おにいちゃん、いじわるだった？' },
-                    { id: 'p91-d2-7-y', role: 'Y', long: 'はい、いじわるでした。', informal: 'いじわるだった。', casual: 'うん、いじわるだった。' },
-                    { id: 'p91-d2-7-n', role: 'N', long: 'いいえ、いじわるじゃなかったです。', informal: 'いじわるじゃなかった。', casual: 'ううん、いじわるじゃなかった。' }
+                    { id: 'p91-d2-7-q', role: 'Q', tips: [['アイスクリーム', 'ice cream'], ['だいすき', 'love']], long: 'アイスクリームが、だいすきでしたか。', informal: 'アイスクリームが、だいすきだったか？', casual: 'アイスクリーム、だいすきだった？' },
+                    { id: 'p91-d2-7-y', role: 'Y', long: 'はい、だいすきでした。', informal: 'だいすきだった。', casual: 'うん、だいすきだった。' },
+                    { id: 'p91-d2-7-n', role: 'N', long: 'いいえ、だいすきじゃなかったです。', informal: 'だいすきじゃなかった。', casual: 'ううん、だいすきじゃなかった。' }
                 ]
             ]
         },
@@ -217,30 +217,30 @@
         'p91-d1-7-q': { en: 'Was your cousin a student?', de: 'War dein Cousin Student?', it: 'Tuo cugino era studente?', fr: 'Ton cousin était étudiant ?', es: '¿Tu primo era estudiante?' },
         'p91-d1-7-y': { en: 'Yeah, they were a student.', de: 'Ja, er/sie war Student.', it: 'Sì, era studente.', fr: 'Oui, il/elle était étudiant.', es: 'Sí, era estudiante.' },
         'p91-d1-7-n': { en: 'No, they were not a student.', de: 'Nein, er/sie war kein Student.', it: 'No, non era studente.', fr: 'Non, il/elle n’était pas étudiant.', es: 'No, no era estudiante.' },
-        'p91-ex2-q': { en: 'Were you good at singing?', de: 'Warst du gut im Singen?', it: 'Eri bravo a cantare?', fr: 'Tu chantais bien ?', es: '¿Eras bueno cantando?' },
-        'p91-ex2-y': { en: 'Yeah, I was good at it.', de: 'Ja, ich war gut darin.', it: 'Sì, ero bravo.', fr: 'Oui, j’étais bon.', es: 'Sí, era bueno.' },
-        'p91-ex2-n': { en: 'No, I was not good at it.', de: 'Nein, ich war nicht gut darin.', it: 'No, non ero bravo.', fr: 'Non, je n’étais pas bon.', es: 'No, no era bueno.' },
-        'p91-d2-1-q': { en: 'Were you poor at kanji?', de: 'Warst du schlecht in Kanji?', it: 'Eri scarso con i kanji?', fr: 'Tu étais mauvais en kanji ?', es: '¿Eras malo con los kanji?' },
-        'p91-d2-1-y': { en: 'Yeah, I was poor at it.', de: 'Ja, ich war schlecht darin.', it: 'Sì, ero scarso.', fr: 'Oui, j’étais mauvais.', es: 'Sí, era malo.' },
-        'p91-d2-1-n': { en: 'No, I was not poor at it.', de: 'Nein, ich war nicht schlecht darin.', it: 'No, non ero scarso.', fr: 'Non, je n’étais pas mauvais.', es: 'No, no era malo.' },
-        'p91-d2-2-q': { en: 'Were you free last month?', de: 'Hattest du letzten Monat frei?', it: 'Eri libero il mese scorso?', fr: 'Tu étais libre le mois dernier ?', es: '¿Estuviste libre el mes pasado?' },
-        'p91-d2-2-y': { en: 'Yeah, I was free.', de: 'Ja, ich hatte frei.', it: 'Sì, ero libero.', fr: 'Oui, j’étais libre.', es: 'Sí, estuve libre.' },
-        'p91-d2-2-n': { en: 'No, I was not free.', de: 'Nein, ich hatte nicht frei.', it: 'No, non ero libero.', fr: 'Non, je n’étais pas libre.', es: 'No, no estuve libre.' },
-        'p91-d2-3-q': { en: 'Was your father well?', de: 'Ging es deinem Vater gut?', it: 'Tuo padre stava bene?', fr: 'Ton père allait bien ?', es: '¿Tu padre estaba bien?' },
-        'p91-d2-3-y': { en: 'Yeah, he was well.', de: 'Ja, es ging ihm gut.', it: 'Sì, stava bene.', fr: 'Oui, il allait bien.', es: 'Sí, estaba bien.' },
-        'p91-d2-3-n': { en: 'No, he was not well.', de: 'Nein, es ging ihm nicht gut.', it: 'No, non stava bene.', fr: 'Non, il n’allait pas bien.', es: 'No, no estaba bien.' },
-        'p91-d2-4-q': { en: 'Was the room clean?', de: 'War das Zimmer sauber?', it: 'La stanza era pulita?', fr: 'La chambre était propre ?', es: '¿La habitación estaba limpia?' },
-        'p91-d2-4-y': { en: 'Yeah, it was clean.', de: 'Ja, es war sauber.', it: 'Sì, era pulita.', fr: 'Oui, elle était propre.', es: 'Sí, estaba limpia.' },
-        'p91-d2-4-n': { en: 'No, it was not clean.', de: 'Nein, es war nicht sauber.', it: 'No, non era pulita.', fr: 'Non, elle n’était pas propre.', es: 'No, no estaba limpia.' },
-        'p91-d2-5-q': { en: 'Did you love ice cream?', de: 'Mochtest du Eis sehr?', it: 'Ti piaceva molto il gelato?', fr: 'Tu adorais la glace ?', es: '¿Te encantaba el helado?' },
-        'p91-d2-5-y': { en: 'Yeah, I loved it.', de: 'Ja, ich mochte es sehr.', it: 'Sì, mi piaceva molto.', fr: 'Oui, j’adorais ça.', es: 'Sí, me encantaba.' },
-        'p91-d2-5-n': { en: 'No, I did not love it.', de: 'Nein, ich mochte es nicht sehr.', it: 'No, non mi piaceva molto.', fr: 'Non, je n’adorais pas ça.', es: 'No, no me encantaba.' },
-        'p91-d2-6-q': { en: 'Was your part-time job tough?', de: 'War dein Nebenjob anstrengend?', it: 'Il lavoro part-time era duro?', fr: 'Ton petit boulot était dur ?', es: '¿Tu trabajo de medio tiempo era duro?' },
-        'p91-d2-6-y': { en: 'Yeah, it was tough.', de: 'Ja, er war anstrengend.', it: 'Sì, era duro.', fr: 'Oui, c’était dur.', es: 'Sí, era duro.' },
-        'p91-d2-6-n': { en: 'No, it was not tough.', de: 'Nein, er war nicht anstrengend.', it: 'No, non era duro.', fr: 'Non, ce n’était pas dur.', es: 'No, no era duro.' },
-        'p91-d2-7-q': { en: 'Was your older brother mean?', de: 'War dein älterer Bruder gemein?', it: 'Tuo fratello maggiore era cattivo?', fr: 'Ton grand frère était méchant ?', es: '¿Tu hermano mayor era malo?' },
-        'p91-d2-7-y': { en: 'Yeah, he was mean.', de: 'Ja, er war gemein.', it: 'Sì, era cattivo.', fr: 'Oui, il était méchant.', es: 'Sí, era malo.' },
-        'p91-d2-7-n': { en: 'No, he was not mean.', de: 'Nein, er war nicht gemein.', it: 'No, non era cattivo.', fr: 'Non, il n’était pas méchant.', es: 'No, no era malo.' },
+        'p91-ex2-q': { en: 'Were you free last month?', de: 'Hattest du letzten Monat frei?', it: 'Eri libero il mese scorso?', fr: 'Tu étais libre le mois dernier ?', es: '¿Estuviste libre el mes pasado?' },
+        'p91-ex2-y': { en: 'Yeah, I was free.', de: 'Ja, ich hatte frei.', it: 'Sì, ero libero.', fr: 'Oui, j’étais libre.', es: 'Sí, estuve libre.' },
+        'p91-ex2-n': { en: 'No, I was not free.', de: 'Nein, ich hatte nicht frei.', it: 'No, non ero libero.', fr: 'Non, je n’étais pas libre.', es: 'No, no estuve libre.' },
+        'p91-d2-1-q': { en: 'Was your father well?', de: 'Ging es deinem Vater gut?', it: 'Tuo padre stava bene?', fr: 'Ton père allait bien ?', es: '¿Tu padre estaba bien?' },
+        'p91-d2-1-y': { en: 'Yeah, he was well.', de: 'Ja, es ging ihm gut.', it: 'Sì, stava bene.', fr: 'Oui, il allait bien.', es: 'Sí, estaba bien.' },
+        'p91-d2-1-n': { en: 'No, he was not well.', de: 'Nein, es ging ihm nicht gut.', it: 'No, non stava bene.', fr: 'Non, il n’allait pas bien.', es: 'No, no estaba bien.' },
+        'p91-d2-2-q': { en: 'Was the room clean?', de: 'War das Zimmer sauber?', it: 'La stanza era pulita?', fr: 'La chambre était propre ?', es: '¿La habitación estaba limpia?' },
+        'p91-d2-2-y': { en: 'Yeah, it was clean.', de: 'Ja, es war sauber.', it: 'Sì, era pulita.', fr: 'Oui, elle était propre.', es: 'Sí, estaba limpia.' },
+        'p91-d2-2-n': { en: 'No, it was not clean.', de: 'Nein, es war nicht sauber.', it: 'No, non era pulita.', fr: 'Non, elle n’était pas propre.', es: 'No, no estaba limpia.' },
+        'p91-d2-3-q': { en: 'Was your part-time job tough?', de: 'War dein Nebenjob anstrengend?', it: 'Il lavoro part-time era duro?', fr: 'Ton petit boulot était dur ?', es: '¿Tu trabajo de medio tiempo era duro?' },
+        'p91-d2-3-y': { en: 'Yeah, it was tough.', de: 'Ja, er war anstrengend.', it: 'Sì, era duro.', fr: 'Oui, c’était dur.', es: 'Sí, era duro.' },
+        'p91-d2-3-n': { en: 'No, it was not tough.', de: 'Nein, er war nicht anstrengend.', it: 'No, non era duro.', fr: 'Non, ce n’était pas dur.', es: 'No, no era duro.' },
+        'p91-d2-4-q': { en: 'Was your older brother mean?', de: 'War dein älterer Bruder gemein?', it: 'Tuo fratello maggiore era cattivo?', fr: 'Ton grand frère était méchant ?', es: '¿Tu hermano mayor era malo?' },
+        'p91-d2-4-y': { en: 'Yeah, he was mean.', de: 'Ja, er war gemein.', it: 'Sì, era cattivo.', fr: 'Oui, il était méchant.', es: 'Sí, era malo.' },
+        'p91-d2-4-n': { en: 'No, he was not mean.', de: 'Nein, er war nicht gemein.', it: 'No, non era cattivo.', fr: 'Non, il n’était pas méchant.', es: 'No, no era malo.' },
+        'p91-d2-5-q': { en: 'Were you good at singing?', de: 'Warst du gut im Singen?', it: 'Eri bravo a cantare?', fr: 'Tu chantais bien ?', es: '¿Eras bueno cantando?' },
+        'p91-d2-5-y': { en: 'Yeah, I was good at it.', de: 'Ja, ich war gut darin.', it: 'Sì, ero bravo.', fr: 'Oui, j’étais bon.', es: 'Sí, era bueno.' },
+        'p91-d2-5-n': { en: 'No, I was not good at it.', de: 'Nein, ich war nicht gut darin.', it: 'No, non ero bravo.', fr: 'Non, je n’étais pas bon.', es: 'No, no era bueno.' },
+        'p91-d2-6-q': { en: 'Were you poor at kanji?', de: 'Warst du schlecht in Kanji?', it: 'Eri scarso con i kanji?', fr: 'Tu étais mauvais en kanji ?', es: '¿Eras malo con los kanji?' },
+        'p91-d2-6-y': { en: 'Yeah, I was poor at it.', de: 'Ja, ich war schlecht darin.', it: 'Sì, ero scarso.', fr: 'Oui, j’étais mauvais.', es: 'Sí, era malo.' },
+        'p91-d2-6-n': { en: 'No, I was not poor at it.', de: 'Nein, ich war nicht schlecht darin.', it: 'No, non ero scarso.', fr: 'Non, je n’étais pas mauvais.', es: 'No, no era malo.' },
+        'p91-d2-7-q': { en: 'Did you love ice cream?', de: 'Mochtest du Eis sehr?', it: 'Ti piaceva molto il gelato?', fr: 'Tu adorais la glace ?', es: '¿Te encantaba el helado?' },
+        'p91-d2-7-y': { en: 'Yeah, I loved it.', de: 'Ja, ich mochte es sehr.', it: 'Sì, mi piaceva molto.', fr: 'Oui, j’adorais ça.', es: 'Sí, me encantaba.' },
+        'p91-d2-7-n': { en: 'No, I did not love it.', de: 'Nein, ich mochte es nicht sehr.', it: 'No, non mi piaceva molto.', fr: 'Non, je n’adorais pas ça.', es: 'No, no me encantaba.' },
         'p91-ex3-q': { en: 'Was the bread delicious?', de: 'War das Brot lecker?', it: 'Il pane era buono?', fr: 'Le pain était bon ?', es: '¿El pan estaba rico?' },
         'p91-ex3-y': { en: 'Yeah, it was delicious.', de: 'Ja, es war lecker.', it: 'Sì, era buono.', fr: 'Oui, il était bon.', es: 'Sí, estaba rico.' },
         'p91-ex3-n': { en: 'No, it was not delicious.', de: 'Nein, es war nicht lecker.', it: 'No, non era buono.', fr: 'Non, il n’était pas bon.', es: 'No, no estaba rico.' },
