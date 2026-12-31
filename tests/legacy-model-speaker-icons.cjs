@@ -100,6 +100,9 @@ async function openLegacyPage(browser, name) {
     return page;
 }
 
+const WIDTHS = [600, 800, 1200, 1440];
+const THEMES = ['light', 'dark'];
+
 (async () => {
     const requested = process.env.PRACTICE_PAGES
         ? process.env.PRACTICE_PAGES.split(',').map(s => s.trim()).filter(Boolean)
@@ -117,144 +120,164 @@ async function openLegacyPage(browser, name) {
         for (const name of pagesToRun) {
             const page = await openLegacyPage(browser, name);
             try {
-                const init = await page.evaluate(() => {
-                    const btns = [...document.querySelectorAll('button[data-audio-role="listen"]')];
-                    return btns.map(btn => {
-                        const svg = btn.querySelector('svg.fluent-icon-speaker2');
-                        const rect = btn.getBoundingClientRect();
-                        const svgRect = svg?.getBoundingClientRect();
-                        const visible = Boolean(btn.offsetParent !== null && rect.width > 0 && rect.height > 0);
-                        const clone = btn.cloneNode(true);
-                        clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
-                        return {
-                            text: clone.textContent.trim(),
-                            ariaLabel: btn.getAttribute('aria-label'),
-                            disabled: btn.disabled,
-                            visible,
-                            width: rect.width,
-                            height: rect.height,
-                            hasSvg: Boolean(svg),
-                            isFilled: svg ? svg.classList.contains('fluent-icon-filled') : null,
-                            ariaHidden: svg?.getAttribute('aria-hidden') || null,
-                            svgWidthAttr: svg?.getAttribute('width') || null,
-                            svgHeightAttr: svg?.getAttribute('height') || null,
-                            svgRectWidth: svgRect ? Math.round(svgRect.width) : 0,
-                            svgRectHeight: svgRect ? Math.round(svgRect.height) : 0,
-                            pathD: svg?.querySelector('path')?.getAttribute('d') || '',
-                            isYnExample: Boolean(btn.dataset.answer)
-                        };
-                    });
-                });
+                for (const width of WIDTHS) {
+                    for (const theme of THEMES) {
+                        const ctx = `${name} [${width}px/${theme}]`;
+                        await page.setViewportSize({ width, height: 900 });
+                        await page.emulateMedia({ colorScheme: theme });
+                        await page.waitForTimeout(20);
 
-                assert.ok(init.length > 0, `${name}: expected listen buttons with data-audio-role="listen"`);
-                for (const item of init) {
-                    assert.ok(!item.text.includes('🔊'), `${name}: speaker emoji must not appear (${item.text})`);
-                    if (!item.isYnExample) {
-                        assert.ok(item.text.includes('きく'), `${name}: visible text きく must remain (${item.text})`);
-                    }
-                    assert.equal(item.hasSvg, true, `${name}: svg.fluent-icon-speaker2 missing`);
-                    assert.equal(item.isFilled, false, `${name}: must be Regular variant, not Filled`);
-                    assert.equal(item.ariaHidden, 'true', `${name}: SVG must have aria-hidden="true"`);
-                    assert.equal(item.svgWidthAttr, '20', `${name}: svg width attr must be 20`);
-                    assert.equal(item.svgHeightAttr, '20', `${name}: svg height attr must be 20`);
-                    assert.equal(item.pathD, SPEAKER2_REGULAR_PATH, `${name}: SVG path must match Speaker 2 24 Regular`);
-                    if (item.visible) {
-                        assert.equal(item.svgRectWidth, 20, `${name}: rendered svg width must be 20px`);
-                        assert.equal(item.svgRectHeight, 20, `${name}: rendered svg height must be 20px`);
-                        assert.ok(item.width > 0 && item.height > 0, `${name}: button dimensions must be positive`);
+                        const init = await page.evaluate(() => {
+                            const btns = [...document.querySelectorAll('button[data-audio-role="listen"]')];
+                            return btns.map(btn => {
+                                const svg = btn.querySelector('svg.fluent-icon-speaker2');
+                                const rect = btn.getBoundingClientRect();
+                                const svgRect = svg?.getBoundingClientRect();
+                                const visible = Boolean(btn.offsetParent !== null && rect.width > 0 && rect.height > 0);
+                                const clone = btn.cloneNode(true);
+                                clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
+                                return {
+                                    text: clone.textContent.trim(),
+                                    ariaLabel: btn.getAttribute('aria-label'),
+                                    disabled: btn.disabled,
+                                    visible,
+                                    width: rect.width,
+                                    height: rect.height,
+                                    hasSvg: Boolean(svg),
+                                    isFilled: svg ? svg.classList.contains('fluent-icon-filled') : null,
+                                    ariaHidden: svg?.getAttribute('aria-hidden') || null,
+                                    svgWidthAttr: svg?.getAttribute('width') || null,
+                                    svgHeightAttr: svg?.getAttribute('height') || null,
+                                    svgRectWidth: svgRect ? Math.round(svgRect.width) : 0,
+                                    svgRectHeight: svgRect ? Math.round(svgRect.height) : 0,
+                                    pathD: svg?.querySelector('path')?.getAttribute('d') || '',
+                                    isYnExample: Boolean(btn.dataset.answer)
+                                };
+                            });
+                        });
+
+                        assert.ok(init.length > 0, `${ctx}: expected listen buttons with data-audio-role="listen"`);
+                        for (const item of init) {
+                            assert.ok(!item.text.includes('🔊'), `${ctx}: speaker emoji must not appear (${item.text})`);
+                            if (!item.isYnExample) {
+                                assert.ok(item.text.includes('きく'), `${ctx}: visible text きく must remain (${item.text})`);
+                            }
+                            assert.equal(item.hasSvg, true, `${ctx}: svg.fluent-icon-speaker2 missing`);
+                            assert.equal(item.isFilled, false, `${ctx}: must be Regular variant, not Filled`);
+                            assert.equal(item.ariaHidden, 'true', `${ctx}: SVG must have aria-hidden="true"`);
+                            assert.equal(item.svgWidthAttr, '20', `${ctx}: svg width attr must be 20`);
+                            assert.equal(item.svgHeightAttr, '20', `${ctx}: svg height attr must be 20`);
+                            assert.equal(item.pathD, SPEAKER2_REGULAR_PATH, `${ctx}: SVG path must match Speaker 2 24 Regular`);
+                            if (item.visible) {
+                                assert.equal(item.svgRectWidth, 20, `${ctx}: rendered svg width must be 20px`);
+                                assert.equal(item.svgRectHeight, 20, `${ctx}: rendered svg height must be 20px`);
+                                assert.ok(item.width > 0 && item.height > 0, `${ctx}: button dimensions must be positive`);
+                            }
+                        }
+
+                        // Trigger playback -> verify Stop 24 Regular -> end playback -> verify Speaker 2 restoration
+                        const beforeBtn = await page.evaluate(() => {
+                            document.querySelectorAll('button[data-under-test="true"]').forEach(b => delete b.dataset.underTest);
+                            const btn = document.querySelector('button[data-audio-role="listen"]:not(:disabled):not([data-answer])')
+                                || document.querySelector('button[data-audio-role="listen"]:not(:disabled)');
+                            if (!btn) throw new Error('Enabled listen button not found');
+                            btn.dataset.underTest = 'true';
+                            const clone = btn.cloneNode(true);
+                            clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
+                            const rect = btn.getBoundingClientRect();
+                            return {
+                                text: clone.textContent.trim(),
+                                ariaLabel: btn.getAttribute('aria-label'),
+                                width: rect.width,
+                                height: rect.height
+                            };
+                        });
+
+                        await page.locator('button[data-under-test="true"]').click();
+                        await page.waitForTimeout(30);
+
+                        const duringPlay = await page.evaluate(() => {
+                            const btn = document.querySelector('button[data-under-test="true"]');
+                            const stopSvg = btn?.querySelector('svg.fluent-icon-stop');
+                            return {
+                                spokenCount: window.t.spoken.length,
+                                isPlaying: Boolean(btn?.classList.contains('is-playing')),
+                                ariaLabel: btn?.getAttribute('aria-label') || null,
+                                hasStopSvg: Boolean(stopSvg),
+                                stopFilled: stopSvg ? stopSvg.classList.contains('fluent-icon-filled') : null,
+                                stopWidth: stopSvg?.getAttribute('width') || null,
+                                stopHeight: stopSvg?.getAttribute('height') || null,
+                                stopPathD: stopSvg?.querySelector('path')?.getAttribute('d') || ''
+                            };
+                        });
+
+                        assert.ok(duringPlay.spokenCount > 0, `${ctx}: expected TTS utterance to start`);
+                        if (!['composition1', 'pronunciation1', 'pronunciation2'].includes(name)) {
+                            assert.equal(duringPlay.isPlaying, true, `${ctx}: listen button must get is-playing class`);
+                        }
+                        const expectedStopAriaLabel = name === 'practice8.1' ? '再生を停止' : 'Stop playback';
+                        assert.equal(duringPlay.ariaLabel, expectedStopAriaLabel, `${ctx}: aria-label must become ${expectedStopAriaLabel}`);
+                        assert.equal(duringPlay.hasStopSvg, true, `${ctx}: Stop SVG must render during playback`);
+                        assert.equal(duringPlay.stopFilled, false, `${ctx}: Stop SVG must be Regular variant`);
+                        assert.equal(duringPlay.stopWidth, '24', `${ctx}: Stop SVG width must be 24`);
+                        assert.equal(duringPlay.stopHeight, '24', `${ctx}: Stop SVG height must be 24`);
+                        assert.equal(duringPlay.stopPathD, STOP_REGULAR_PATH, `${ctx}: Stop SVG path must match Stop 24 Regular`);
+
+                        // Natural completion restores Speaker 2 SVG and original label
+                        for (let step = 0; step < 12; step++) {
+                            const prevCount = await page.evaluate(() => {
+                                const btn = document.querySelector('button[data-under-test="true"]');
+                                if (!btn?.querySelector('svg.fluent-icon-stop')) return -1;
+                                const before = window.t.spoken.length;
+                                window.t.spoken.at(-1)?.onend?.();
+                                return before;
+                            });
+                            if (prevCount === -1) break;
+                            await page.waitForTimeout(30);
+                        }
+
+                        const afterEnd = await page.evaluate(() => {
+                            const btn = document.querySelector('button[data-under-test="true"]');
+                            const clone = btn.cloneNode(true);
+                            clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
+                            const rect = btn.getBoundingClientRect();
+                            return {
+                                isPlaying: Boolean(btn?.classList.contains('is-playing')),
+                                hasSpeakerSvg: Boolean(btn?.querySelector('svg.fluent-icon-speaker2')),
+                                text: clone.textContent.trim(),
+                                ariaLabel: btn?.getAttribute('aria-label') || null,
+                                width: rect.width,
+                                height: rect.height
+                            };
+                        });
+                        assert.equal(afterEnd.isPlaying, false, `${ctx}: is-playing must clear after playback ends`);
+                        assert.equal(afterEnd.hasSpeakerSvg, true, `${ctx}: Speaker 2 SVG must restore after playback ends`);
+                        assert.equal(afterEnd.text, beforeBtn.text, `${ctx}: label must restore after playback ends`);
+                        assert.equal(afterEnd.ariaLabel, beforeBtn.ariaLabel, `${ctx}: aria-label must restore after playback ends`);
+                        assert.ok(Math.abs(afterEnd.width - beforeBtn.width) <= 0.5, `${ctx}: button width must restore`);
+                        assert.ok(Math.abs(afterEnd.height - beforeBtn.height) <= 0.5, `${ctx}: button height must restore`);
+
+                        // Manual stop restores Speaker 2 SVG
+                        await page.locator('button[data-under-test="true"]').click();
+                        await page.waitForTimeout(20);
+                        await page.locator('button[data-under-test="true"]').click();
+                        await page.waitForTimeout(30);
+                        const afterManualStop = await page.evaluate(() => {
+                            const btn = document.querySelector('button[data-under-test="true"]');
+                            return Boolean(btn && !btn.classList.contains('is-playing') && btn.querySelector('svg.fluent-icon-speaker2'));
+                        });
+                        assert.equal(afterManualStop, true, `${ctx}: manual stop must restore Speaker 2 SVG`);
+
+                        console.log(`PASS ${ctx} (${init.length} listen buttons)`);
                     }
                 }
-
-                // Trigger playback -> verify Stop 24 Regular -> end playback -> verify Speaker 2 restoration
-                const beforeBtn = await page.evaluate(() => {
-                    const btn = document.querySelector('button[data-audio-role="listen"]:not(:disabled):not([data-answer])')
-                        || document.querySelector('button[data-audio-role="listen"]:not(:disabled)');
-                    if (!btn) throw new Error('Enabled listen button not found');
-                    btn.dataset.underTest = 'true';
-                    const clone = btn.cloneNode(true);
-                    clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
-                    const rect = btn.getBoundingClientRect();
-                    return {
-                        text: clone.textContent.trim(),
-                        ariaLabel: btn.getAttribute('aria-label'),
-                        width: rect.width,
-                        height: rect.height
-                    };
-                });
-
-                await page.locator('button[data-under-test="true"]').click();
-                await page.waitForTimeout(30);
-
-                const duringPlay = await page.evaluate(() => {
-                    const btn = document.querySelector('button[data-under-test="true"]');
-                    const stopSvg = btn?.querySelector('svg.fluent-icon-stop');
-                    return {
-                        spokenCount: window.t.spoken.length,
-                        isPlaying: Boolean(btn?.classList.contains('is-playing')),
-                        ariaLabel: btn?.getAttribute('aria-label') || null,
-                        hasStopSvg: Boolean(stopSvg),
-                        stopFilled: stopSvg ? stopSvg.classList.contains('fluent-icon-filled') : null,
-                        stopWidth: stopSvg?.getAttribute('width') || null,
-                        stopHeight: stopSvg?.getAttribute('height') || null,
-                        stopPathD: stopSvg?.querySelector('path')?.getAttribute('d') || ''
-                    };
-                });
-
-                assert.ok(duringPlay.spokenCount > 0, `${name}: expected TTS utterance to start`);
-                if (!['composition1', 'pronunciation1', 'pronunciation2'].includes(name)) {
-                    assert.equal(duringPlay.isPlaying, true, `${name}: listen button must get is-playing class`);
-                }
-                const expectedStopAriaLabel = name === 'practice8.1' ? '再生を停止' : 'Stop playback';
-                assert.equal(duringPlay.ariaLabel, expectedStopAriaLabel, `${name}: aria-label must become ${expectedStopAriaLabel}`);
-                assert.equal(duringPlay.hasStopSvg, true, `${name}: Stop SVG must render during playback`);
-                assert.equal(duringPlay.stopFilled, false, `${name}: Stop SVG must be Regular variant`);
-                assert.equal(duringPlay.stopWidth, '24', `${name}: Stop SVG width must be 24`);
-                assert.equal(duringPlay.stopHeight, '24', `${name}: Stop SVG height must be 24`);
-                assert.equal(duringPlay.stopPathD, STOP_REGULAR_PATH, `${name}: Stop SVG path must match Stop 24 Regular`);
-
-                // Natural completion restores Speaker 2 SVG and original label
-                await page.evaluate(() => window.t.spoken.at(-1)?.onend?.());
-                await page.waitForTimeout(30);
-
-                const afterEnd = await page.evaluate(() => {
-                    const btn = document.querySelector('button[data-under-test="true"]');
-                    const clone = btn.cloneNode(true);
-                    clone.querySelectorAll('.custom-tip-box,.tooltip-tip').forEach(el => el.remove());
-                    const rect = btn.getBoundingClientRect();
-                    return {
-                        isPlaying: Boolean(btn?.classList.contains('is-playing')),
-                        hasSpeakerSvg: Boolean(btn?.querySelector('svg.fluent-icon-speaker2')),
-                        text: clone.textContent.trim(),
-                        ariaLabel: btn?.getAttribute('aria-label') || null,
-                        width: rect.width,
-                        height: rect.height
-                    };
-                });
-                assert.equal(afterEnd.isPlaying, false, `${name}: is-playing must clear after playback ends`);
-                assert.equal(afterEnd.hasSpeakerSvg, true, `${name}: Speaker 2 SVG must restore after playback ends`);
-                assert.equal(afterEnd.text, beforeBtn.text, `${name}: label must restore after playback ends`);
-                assert.equal(afterEnd.ariaLabel, beforeBtn.ariaLabel, `${name}: aria-label must restore after playback ends`);
-                assert.ok(Math.abs(afterEnd.width - beforeBtn.width) <= 0.5, `${name}: button width must restore`);
-                assert.ok(Math.abs(afterEnd.height - beforeBtn.height) <= 0.5, `${name}: button height must restore`);
-
-                // Manual stop restores Speaker 2 SVG
-                await page.locator('button[data-under-test="true"]').click();
-                await page.waitForTimeout(20);
-                await page.locator('button[data-under-test="true"]').click();
-                await page.waitForTimeout(30);
-                const afterManualStop = await page.evaluate(() => {
-                    const btn = document.querySelector('button[data-under-test="true"]');
-                    return Boolean(btn && !btn.classList.contains('is-playing') && btn.querySelector('svg.fluent-icon-speaker2'));
-                });
-                assert.equal(afterManualStop, true, `${name}: manual stop must restore Speaker 2 SVG`);
 
                 assert.deepEqual(page.errors, [], `${name}: unexpected page errors: ${page.errors.join('; ')}`);
-                console.log(`PASS ${name} (${init.length} listen buttons)`);
             } finally {
                 await page.close();
             }
         }
-        console.log(`legacy-model-speaker-icons.cjs: ALL PASS (${pagesToRun.length}/13 pages)`);
+        console.log(`legacy-model-speaker-icons.cjs: ALL PASS (${pagesToRun.length}/13 pages x ${WIDTHS.length} widths x ${THEMES.length} themes = ${pagesToRun.length * WIDTHS.length * THEMES.length} checks)`);
     } finally {
         await browser.close();
     }
