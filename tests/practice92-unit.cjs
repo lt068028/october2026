@@ -105,29 +105,28 @@ assert.equal(d3.groups.every(g => !g.heading), true);
 assert.deepEqual(Array.from(d3.groups, g => g.example.dict), [
     '来る', 'おしえる', '言う', '聞く', 'およぐ', 'かえす', 'まつ', '飲む', 'あそぶ', 'とる'
 ]);
-assert.deepEqual(Array.from(d3.groups[0].cards, c => c.dict), ['する', 'そうじする', 'せんたくする', 'さんぽする', 'もって来る']); // Irregular: Ex + 5 = 6
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる', 'はじめる', 'すてる']); // Ichidan: Ex + 5 = 6
+assert.deepEqual(Array.from(d3.groups[0].cards, c => c.dict), ['せんたくする', 'さんぽする', 'もって来る', 'つれて来る']); // Irregular: Ex + 4 = 5
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる']); // Ichidan: Ex + 3 = 4
 const godanGroups = d3.groups.slice(2);
 assert.equal(godanGroups.length, 8);
 const godanCount = godanGroups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
-assert.equal(godanCount, 49);
+assert.equal(godanCount, 40);
 const d3Total = d3.groups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
-assert.equal(d3Total, 61);
+assert.equal(d3Total, 49);
 
-// Check exact Drill 3 Godan numbering 1..41 and Irregular/Ichidan 1..5
-assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4, 5]);
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3, 4, 5]);
+// Check exact Drill 3 Godan numbering 1..32, Irregular 1..4, Ichidan 1..3
+assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4]);
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3]);
 const godanCards = godanGroups.flatMap(g => Array.from(g.cards));
-assert.deepEqual(Array.from(godanCards, c => c.num), Array.from({ length: 41 }, (_, i) => i + 1));
+assert.deepEqual(Array.from(godanCards, c => c.num), Array.from({ length: 32 }, (_, i) => i + 1));
 assert.equal(godanCards[0].dict, '思う');
-assert.equal(godanCards[8].dict, '行く');
-assert.equal(godanCards[12].dict, 'つなぐ');
-assert.equal(godanCards[15].dict, '話す');
-assert.equal(godanCards[22].dict, 'うつ');
-assert.equal(godanCards[27].dict, 'すむ');
-assert.equal(godanCards[34].dict, 'よろこぶ');
-assert.equal(godanCards[35].dict, '帰る');
-assert.equal(godanCards[40].dict, 'ある');
+assert.equal(godanCards[7].dict, '行く');
+assert.equal(godanCards[10].dict, 'つなぐ');
+assert.equal(godanCards[12].dict, '話す');
+assert.equal(godanCards[18].dict, 'うつ');
+assert.equal(godanCards[27].dict, 'はこぶ');
+assert.equal(godanCards[28].dict, '帰る');
+assert.equal(godanCards[31].dict, 'ある');
 
 // Check L10+ kanji are NOT in displayed items in With漢字 mode
 const forbiddenL10Plus = /[掃除洗濯歩持教借降閉始捨買使働履繋泳急脱稼騒返消探貸打待立勝育住頼死喜遊飛選呼運撮乗踊終有]/;
@@ -145,7 +144,8 @@ for (const drill of p92.drillConfigs) {
 p92.setScriptMode('hiragana');
 assert.equal(p92.displayText('来る'), 'くる');
 assert.equal(p92.displayText('もって来る'), 'もってくる');
-assert.equal(p92.displayText('もって行く'), 'もっていく');
+assert.equal(p92.displayText('つれて来る'), 'つれてくる');
+assert.equal(p92.displayText('つれて来た／つれて来なかった'), 'つれてきた／つれてこなかった');
 assert.equal(p92.displayText('書いた／書かなかった'), 'かいた／かかなかった');
 assert.equal(p92.displayText('話した／話さなかった'), 'はなした／はなさなかった');
 for (const drill of p92.drillConfigs) {
@@ -176,27 +176,33 @@ assert.equal(p92.evaluateAnswerState('こないこなかった', d2Come, d2), 'a
 assert.equal(p92.evaluateAnswerState('来ない', d2Come, d2), 'incomplete');
 assert.equal(p92.evaluateAnswerState('来なかった／来ない', d2Come, d2), 'mismatch');
 
-// Drill 3 pair-only evaluation & exceptions: 行く -> 行った／行かなかった, ある -> あった／なかった
-const d3Go = d3.groups[3].cards[3]; // #9 行く
-const d3Aru = d3.groups[9].cards[5]; // #41 ある
-assert.equal(d3Go.num, 9);
+// Drill 3 pair-only evaluation & exceptions: 行く -> 行った／行かなかった, ある -> あった／なかった, つれて来る
+const d3Tsurete = d3.groups[0].cards[3]; // #4 つれて来る
+const d3Go = d3.groups[3].cards[3]; // #8 行く
+const d3Aru = d3.groups[9].cards[3]; // #32 ある
+assert.equal(d3Tsurete.num, 4);
+assert.equal(d3Tsurete.dict, 'つれて来る');
+assert.equal(d3Go.num, 8);
 assert.equal(d3Go.dict, '行く');
-assert.equal(d3Aru.num, 41);
+assert.equal(d3Aru.num, 32);
 assert.equal(d3Aru.dict, 'ある');
 
 assert.equal(p92.getDrill3Mode, undefined);
 assert.equal(p92.setDrill3Mode, undefined);
+assert.equal(p92.modelText(d3Tsurete, d3), 'つれて来た／つれて来なかった');
 assert.equal(p92.modelText(d3Go, d3), '行った／行かなかった');
 assert.equal(p92.modelText(d3Aru, d3), 'あった／なかった');
+assert.equal(p92.evaluateAnswerState('つれてきた／つれてこなかった', d3Tsurete, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('連れて来た／連れて来なかった', d3Tsurete, d3), 'accepted');
 assert.equal(p92.evaluateAnswerState('行った／行かなかった', d3Go, d3), 'accepted');
 assert.equal(p92.evaluateAnswerState('あった／なかった', d3Aru, d3), 'accepted');
 assert.equal(p92.evaluateAnswerState('行った', d3Go, d3), 'incomplete');
 assert.equal(p92.evaluateAnswerState('行かなかった／行った', d3Go, d3), 'mismatch');
 
 // Copy output
-p92.saved.set('p92-d3-41', { raw: 'あった／なかった', state: 'accepted' });
+p92.saved.set('p92-d3-32', { raw: 'あった／なかった', state: 'accepted' });
 const copyText = p92.buildCumulativeCopyText92(2, '2026-12-31');
 assert.match(copyText, /Practice 9\.2 — Drill 3: Dictionary Form to Past Short Forms — 2026-12-31/);
-assert.ok(copyText.includes('51. ✅ あった／なかった'));
+assert.ok(copyText.includes('39. ✅ あった／なかった'));
 
-console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:61, pair-only, v3 order, L9 kanji, set evaluation)');
+console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:49, pair-only, L9 kanji, set evaluation)');
