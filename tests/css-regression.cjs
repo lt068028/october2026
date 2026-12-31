@@ -62,7 +62,7 @@ const pages=['index','practice1.1','practice1.2','practice7.1','practice7.2','pr
    await settle(before);
    await p.locator('#voiceDropdownBtn').click();await compare('voice-menu');
    await p.keyboard.press('Escape');
-   const listen=p.locator('button').filter({hasText:/^🔊きく/}).first();
+   const listen=p.locator('button').filter({hasText:/^きく/}).first();
    await settle(before);await listen.click();await compare('playing');
    await p.evaluate(()=>cssUtterance?.onend?.());
    await settle(before);

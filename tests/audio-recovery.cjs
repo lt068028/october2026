@@ -46,7 +46,7 @@ function mock(){
  // Every page's normal TTS path must terminate without waiting for a browser event.
  for(const name of ['practice1.1','practice1.2','practice7.1','practice7.2','practice7.3','composition1','pronunciation1','pronunciation2']){
   const p=await open(name);await p.clock.install();await p.clock.pauseAt(Date.now()+1000);
-  await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく')).click());
+  await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('きく')).click());
   ok(await p.evaluate(()=>t.spoken.length>0),name+' actual TTS entry point started');
   await p.clock.fastForward(20001);
   ok(await p.evaluate(()=>![...document.querySelectorAll('button')].some(b=>b.getAttribute('aria-label')==='Stop playback'||b.textContent==='Playing...')),name+' TTS watchdog restores labels');
@@ -105,9 +105,9 @@ function mock(){
   await p.evaluate(()=>compositionState.views[0].listenBtn.click());
   ok((await stopLabels())[0]&&!(await stopLabels())[1]&&(await playNormalComp()),'composition manual model marks only listen with Stop icon');
   await p.evaluate(()=>t.spoken.at(-1).onend());
-  ok((await labels())[0].startsWith('🔊きく'),'composition model restores label');
+  ok((await labels())[0].startsWith('きく'),'composition model restores label');
   await p.evaluate(()=>compositionState.views[0].resultSpan.querySelector('.play-recording-btn').click());
-  ok((await labels())[0].startsWith('🔊きく')&&(await stopLabels())[1],'composition manual own marks only own with Stop icon');
+  ok((await labels())[0].startsWith('きく')&&(await stopLabels())[1],'composition manual own marks only own with Stop icon');
   await p.evaluate(()=>t.audios.at(-1).onended());
   await p.evaluate(()=>compositionPlay(0,'天気がいいです',false,true));
   ok((await stopLabels()).every(Boolean),'composition relay marks both with Stop icon during model');
@@ -115,7 +115,7 @@ function mock(){
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok((await stopLabels()).every(Boolean),'composition relay marks both with Stop icon during own');
   await p.evaluate(()=>t.audios.at(-1).onended());
-  ok((await stopLabels()).every(v=>!v)&&(await labels())[0].startsWith('🔊きく')&&(await playNormalComp()),'composition completion restores both');
+  ok((await stopLabels()).every(v=>!v)&&(await labels())[0].startsWith('きく')&&(await playNormalComp()),'composition completion restores both');
   ok(!await p.locator('#togglePlaybackMode').isDisabled(),'composition relay unlocks Autoplay');
   assert.deepEqual(p.errors,[]);await p.close();
  }

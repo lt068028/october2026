@@ -1049,7 +1049,7 @@ function addExample(root,si) {
     const ex=node('div','example-box example-text-layout p81-example');if(si===3)ex.classList.add('p81-degree-example');if(si===4)ex.classList.add('p81-meaning-example');
     const samples=[
         [makeRow('ex1-noun',{...action('travel','do'),noun:true,adjective:'like'},{kind:'Noun'}),makeRow('ex1-action',{...action('travel','do'),adjective:'like'},{kind:'Verb＋の',compoundCue:true})],
-        [makeRow('ex2-q',{...action('walk','do'),adjective:'like',qa:'question'},{kind:'Q',compoundCue:true}),makeRow('ex2-a',{...action('walk','do'),adjective:'like',qa:'response',short:true,answer:'yes'},{kind:'A',listenLabel:window.AnswerIcons.createExampleLabel('yes')}),makeRow('ex2-no',{...action('walk','do'),adjective:'like',qa:'response',short:true,answer:'no'},{listenLabel:window.AnswerIcons.createExampleLabel('no')})],
+        [makeRow('ex2-q',{...action('walk','do'),adjective:'like',qa:'question'},{kind:'Q',compoundCue:true}),makeRow('ex2-a',{...action('walk','do'),adjective:'like',qa:'response',short:true,answer:'yes'},{kind:'A',listenLabel:window.AnswerIcons.create('yes',true)}),makeRow('ex2-no',{...action('walk','do'),adjective:'like',qa:'response',short:true,answer:'no'},{listenLabel:window.AnswerIcons.create('no',true)})],
         [makeRow('ex3-good',{subject:'youngerSister',...action('photo','take'),adjective:'good',highlightTopic:true}),makeRow('ex3-difficult',{subject:'youngerSister',...action('photo','take'),adjective:'difficult',highlightTopic:true})],
         exampleDegreeLevels.map((level,i)=>makeRow('ex4-'+i,{...action('anime','watch'),...level,degreeLevel:level})),
         [makeRow('ex5-skill',{subject:'olderSister',...action('guitar','play'),adjective:'good',highlightTopic:true},{kind:'Skillful'}),makeRow('ex5-perception',{subject:'olderSister',...action('guitar','play'),adjective:'strong',highlightTopic:true},{kind:'Observed'})]
@@ -1084,8 +1084,9 @@ function addExample(root,si) {
             if(si===2||si===4){cue.dataset.repeatAnchor=String(si);cue.dataset.repeatStart=r.subject||r.object;cue.dataset.repeatEnd=r.verb;cue.dataset.repeatVerb=r.verb;}
         }
         const arrow=node('span','p81-arrow',r.qa==='response'?'':'👉️');
-        const listen=button(r.listenLabel||'🔊きく',()=>{if(!session&&!preparing)speak(r.text,listen);});
-        listen.classList.add('ex-audio-btn');listen.dataset.keepPlayback='true';
+        const listen=button(r.listenLabel||'きく',()=>{if(!session&&!preparing)speak(r.text,listen);});
+        listen.prepend(window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊'));
+        listen.classList.add('ex-audio-btn');listen.dataset.keepPlayback='true';listen.dataset.audioRole='listen';
         if(r.answer){listen.dataset.answer=r.answer;listen.setAttribute('aria-label',r.answer==='yes'?'Listen to affirmative model.':'Listen to negative model.');}
         const text=node('span','p81-model');text.innerHTML=modelHTML(r,repeatPrefix,{withWordTooltips:false});SemanticDisplay.exampleNegatives(text);
         if(si===2||si===3||si===4){
@@ -1154,7 +1155,8 @@ function buildCard(rows,index,si) {
         const cue=node('td','prompt-label drill-cue-cell');
         if(r.kind)cue.append(node('span','example-label-title p81-kind'+(r.comparison?' p81-concept-badge':''),r.kind));
         const cueBody=r.comparison?node('span','p81-cue-body'):cue;if(r.comparison)cue.append(cueBody);
-        const listen=button('🔊きく',()=>{if(!session&&!preparing&&!r.pending&&!(r.selectKind==='activity'&&!choices.get(r.id)))speak(r.text,listen);});
+        const listen=button('きく',()=>{if(!session&&!preparing&&!r.pending&&!(r.selectKind==='activity'&&!choices.get(r.id)))speak(r.text,listen);});
+        listen.prepend(window.FluentIcons?window.FluentIcons.create('speaker2',20):document.createTextNode('🔊'));
         listen.classList.add('drill-listen-btn');listen.dataset.keepPlayback='true';listen.dataset.audioRole='listen';
         const rec=button('とる',()=>record(key,r));
         rec.dataset.audioRole='record';

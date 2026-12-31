@@ -781,7 +781,7 @@ async function setupPage(browser, pageName, width = 1440) {
                     });
                     await page.waitForTimeout(50);
 
-                    const listenBtn = page.locator('#drill1List button').filter({ hasText: /^🔊きく/ }).first();
+                    const listenBtn = page.locator('#drill1List button').filter({ hasText: /^きく/ }).first();
                     if (await listenBtn.count() > 0) {
                         await listenBtn.click();
                         check(await page.evaluate(() => window.t.spoken.length > 0), 'Practice 7.2 Model TTS started');
@@ -862,7 +862,7 @@ async function setupPage(browser, pageName, width = 1440) {
 
             // 7. Audio Lifecycle & Model TTS Verification
             if (config.hasAudio) {
-                const listenBtn = page.locator(config.listenSelector || 'button').filter(config.listenSelector ? {} : { hasText: /^🔊きく/ }).first();
+                const listenBtn = page.locator(config.listenSelector || 'button').filter(config.listenSelector ? {} : { hasText: /^きく/ }).first();
                 if (await listenBtn.count() > 0) {
                     const beforeSpoken = await page.evaluate(() => window.t.spoken.length);
                     await listenBtn.click();

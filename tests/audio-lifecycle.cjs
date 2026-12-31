@@ -49,7 +49,7 @@ for(const name of pages){
    __speak(()=>testAudio.chained++);
    testAudio.late();
   }else{
-   const listen=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく'));if(!listen)throw Error('no listen');listen.click();testAudio.late();
+   const listen=[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('きく'));if(!listen)throw Error('no listen');listen.click();testAudio.late();
   }
  },name);
  assert.equal(await p.evaluate(()=>testAudio.chained),0,name+' stale autoplay callback');checks++;

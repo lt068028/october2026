@@ -953,7 +953,7 @@ function practice2ShowNotice(resultSpan, message) {
 
     function listen(getText, label = "🔊きく", onPlay) {
         const element = button(
-            label,
+            "",
             "Listen to the model sentence.",
             () => {
                 if (activePlayButtons.includes(element)) { stopAllPlayback(); return; }
@@ -972,6 +972,19 @@ function practice2ShowNotice(resultSpan, message) {
                 );
             }
         );
+        const textLabel = String(label || "きく");
+        const tipNode = element.querySelector(".custom-tip-box");
+        const parts = textLabel.split("🔊");
+        const nodes = [];
+        if (parts.length > 1) {
+            parts.forEach((part, idx) => {
+                if (idx > 0) nodes.push(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
+                if (part) nodes.push(document.createTextNode(part));
+            });
+        } else {
+            nodes.push(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"), document.createTextNode(textLabel));
+        }
+        nodes.forEach(n => element.insertBefore(n, tipNode));
 
         element.dataset.keepPlayback = 'true';
         element.dataset.audioRole = 'listen';

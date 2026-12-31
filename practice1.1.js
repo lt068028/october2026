@@ -756,7 +756,8 @@ function renderExampleSection() {
                     type="button"
                     id="ex1Listen"
                     class="example-button"
-                >🔊きく</button>
+                    data-audio-role="listen"
+                >${window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊"}きく</button>
                 <span>${subject}${SemanticDisplay.highlightHTML('は、')}${noun1}${SemanticDisplay.highlightHTML('です。')}</span>
             </div>
 
@@ -773,7 +774,8 @@ function renderExampleSection() {
                     type="button"
                     id="ex2Listen"
                     class="example-button"
-                >🔊きく</button>
+                    data-audio-role="listen"
+                >${window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊"}きく</button>
                 <span>${subject}${SemanticDisplay.highlightHTML('は、')}${noun2}${SemanticDisplay.exampleNegativeHTML(SemanticDisplay.highlightHTML('じゃないです。'))}</span>
             </div>
         </div>
@@ -831,8 +833,10 @@ function makeRow(
     const top = makeElement("div", "top-row");
 
     const listen = makeElement(
-        "button", "example-button", "🔊きく"
+        "button", "example-button", "きく"
     );
+    listen.dataset.audioRole = "listen";
+    listen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
     const index = makeElement(
         "span", "", `${number}.`
@@ -873,8 +877,10 @@ function makeRow(
     );
 
     const correctionListen = makeElement(
-        "button", "example-button", "🔊きく"
+        "button", "example-button", "きく"
     );
+    correctionListen.dataset.audioRole = "listen";
+    correctionListen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
     correctionListen.style.marginRight = "8px";
 

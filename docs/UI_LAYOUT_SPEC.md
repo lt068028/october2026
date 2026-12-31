@@ -310,7 +310,7 @@ Cue内で学習者に語彙・表現を選ばせるSelect（Global Settingsや�
 - **意図的な複数行Exampleモデル**：モデル文を複数の意味上の行に分ける場合は、原則として各行に独立した翻訳ボタンを置き、その行の訳と1対1に対応させる。1行表示の連続文には、従来どおり1つの翻訳ボタンを置く。本文が幅不足で折り返す場合も、翻訳ボタンを単独の別行へ送らない。
 - **Drill録音結果側との配置整合**：Drillの録音結果に再生ボタンと翻訳ボタンを置く場合は§13.3に従い、同じ先頭行の右端へ再生 → 翻訳の順で配置する。録音結果テキストの右寄せと複数行の折り返しは§4.1および§13.3の規則を維持する。
 
-- **2026-12-08 改訂の適用対象・方針**：本節の共通SVG仕様・`Hiragana` ラベル・翻訳ボタン `Dictionary` は、**SVG化済みの全ページ（Practice 0.0・Deutsche Übung 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 1.1）および今後の新規SVG化ページ**を共通適用対象とし、対象5ページすべてへ適合済みとする。旧絵文字（Emoji）のまま維持している既存ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）は現行どおり据え置き、本仕様への一括移行対象としない。
+- **2026-12-08 改訂の適用対象・方針**：本節の共通SVG仕様・`Hiragana` ラベル・翻訳ボタン `Dictionary` は、**SVG化済みの全ページ（Practice 0.0・Deutsche Übung 0.0・Practice 8.2・Practice 9.6・Deutsche Übung 1.1）および今後の新規SVG化ページ**を共通適用対象とし、対象5ページすべてへ適合済みとする。旧絵文字（Emoji）を残す既存ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）は一括移行の対象とはせず、個別の改修指示・機会に応じて§13.1・§13.3の契約へ順次移行する。
 - Vocabulary Display の `OFF` はアイコンを置かずテキストのみとする。
 - **枠内最大サイズ（2026-11-18）**：グローバル設定の全アイコン（Script Mode / Speech Style / Vocabulary Display / Autostop / Auto-Compare）は、セグメントボタンの高さ（`min-height`）および上下paddingを変えず、内容領域に収まる最大の `24×24px` に統一する。ラベル文字・隣接要素と重ねない。
 - **アンバーゴールド（`#fbbf24`）の適用範囲**：セグメントボタン（Script Mode / Speech Style / Vocabulary Display）は選択中（`aria-pressed="true"`／`.is-selected`）のアイコンのみ `#fbbf24`（青背景・白文字は維持）。非選択時の色・背景は変更しない。説明文の電球アイコン（`Lightbulb 24 Regular`、`currentColor` 連動）および Autostop・Auto-Compare には適用しない。
@@ -347,7 +347,7 @@ Cue内で学習者に語彙・表現を選ばせるSelect（Global Settingsや�
 
 ### 13.3 音声再生ボタンの再生中表示・ホバー・排他状態
 
-- `Auto-Compare`設定アイコンと録音再生ボタンは、Microsoft Fluent `Play Circle 24 Regular`（`playCircle`、`regular`）を使用する。モデル音声の通常再生ボタンは既存のスピーカーアイコンを維持する。既存ボタンの寸法・クリック領域・配置は維持し、アイコン変更だけを理由に拡大縮小しない。
+- `Auto-Compare`設定アイコンと録音再生ボタンは、Microsoft Fluent `Play Circle 24 Regular`（`playCircle`、`regular`）を使用する。モデル音声の通常再生ボタン（`[data-audio-role="listen"]`）は、Microsoft Fluent `Speaker 2 24 Regular`（`speaker2`、`regular`、`viewBox="0 0 24 24"`、`20×20px`、`aria-hidden="true"`）を使用し、既存のボタン寸法・クリック領域・配置・表示文言（「きく」やA/B等）を維持する（アイコン変更だけを理由に拡大縮小しない。Canvas上の非操作凡例 `Model (🔊)` 等は対象外）。旧ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）への適用は一括ではなく順次移行として扱う。
 - **録音開始ボタンのマイクアイコン契約（2026-12-30追記）**：録音開始ボタン（`.drill-record-btn`／`[data-audio-role="record"]`）は、Microsoft Fluent `Mic 24 Regular`（`mic`、`regular`、`viewBox="0 0 24 24"`、`20×20px`、`aria-hidden="true"`）を使用する。Global Settingsの `Autostop` 設定アイコン（§13.1 `Mic 24 Filled`、`24×24px`）とは別項目・別用途とし、流用しない。既存のボタン寸法・クリック領域・配置・表示文言（「とる」を維持するページではそのまま維持）および停止ボタンとの構造は変更しない。旧ページ群（Practice 1.1〜8.3（8.2除く）・Composition 1・Pronunciation 1／2）への適用は順次移行として扱う。
 - 録音結果テキストの隣に録音再生ボタンを配置する場合、ボタンの上端を結果テキストの先頭行の上端に合わせる。結果テキストが複数行に折り返されても、テキスト全体の高さに対する垂直中央揃えは行わない。この規則は録音再生ボタンの縦位置に適用し、結果テキストの右寄せや折り返し幅、ボタンの寸法・クリック領域は別途定める既存規則を維持する。
 - 録音結果テキストに録音再生ボタンと翻訳ボタンを併設する場合、STT本文と両ボタンは同じ結果表示領域内の同じ先頭行に配置する。ボタンは一組として右端に寄せ、録音再生ボタンを翻訳ボタンの直前、翻訳ボタンを最右端に置く。1 行に収まる STT 本文（および `… Not yet`・通知）は右寄せを維持し、複数行に折り返す場合は 2 行目以降の左端を 1 行目の開始位置（先頭ステータスアイコンを含む）に揃えつつ、先頭行のみボタン一組の幅を避け、2行目以降はボタン幅を予約せず結果表示領域の全幅を使えるようにする（P0.0・D0.0・P9.6 および `.stt-result-actions` 採用ページ）。ボタン専用の別行や、複数行全体にわたる固定の右側空き列を設けない。ボタンの寸法・クリック領域は維持し、録音再生ボタンは先頭STT行の上端に揃える。

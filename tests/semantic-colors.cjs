@@ -28,7 +28,7 @@ async function inspect(p){return p.evaluate(()=>{
  const background=getComputedStyle(box).backgroundColor,fixture=[...box.querySelectorAll('strong,.semantic-positive,.semantic-negative')].map(e=>{let s=getComputedStyle(e);return [e.className,s.color,s.fontWeight];});box.remove();
  return {entries,punctuation,plain,normal:getComputedStyle(document.body).color,background,fixture,overflow:document.documentElement.scrollWidth>innerWidth+1,aliases:[getComputedStyle(document.documentElement).getPropertyValue('--degree-positive-color').trim(),getComputedStyle(document.documentElement).getPropertyValue('--degree-negative-color').trim()]};
  });}
-async function tts(p){return p.evaluate(()=>{const b=[...document.querySelectorAll('.example-box button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく'));if(!b)return null;const start=t.spoken.length;b.click();const value=t.spoken.slice(start).map(u=>[u.text,u.rate,u.lang]);t.spoken.at(-1)?.onend?.();return value;});}
+async function tts(p){return p.evaluate(()=>{const b=[...document.querySelectorAll('.example-box button')].find(b=>!b.disabled&&b.textContent.startsWith('きく'));if(!b)return null;const start=t.spoken.length;b.click();const value=t.spoken.slice(start).map(u=>[u.text,u.rate,u.lang]);t.spoken.at(-1)?.onend?.();return value;});}
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  for(const name of names){const p=await open(browser,name,root),before=baseline?await open(browser,name,baseline):null;counts[name]={semanticTexts:0,punctuation:0,cases:0};
   for(const style of ['formal','informal','casual'])for(const mode of ['kanji','hiragana'])for(const width of [375,1440])for(const theme of ['light','dark']){

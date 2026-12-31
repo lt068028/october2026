@@ -813,7 +813,7 @@ function renderAll() {
 
             // 通常のモデル再生にも、読み上げ専用の読点を適用。
             buttons.forEach(button => {
-                if (!button.textContent.startsWith("🔊きく")) return;
+                if (button.dataset.audioRole !== "listen" && !button.textContent.includes("きく")) return;
 
                 const original = button.onclick;
                 if (!original) return;
@@ -1399,7 +1399,7 @@ let processResult, practice2ShowResult, preparePractice2Answer;
     practice2ShowResult = showResult;
     preparePractice2Answer = answerContext;
 
-    function listen(getText, label = "🔊きく") {
+    function listen(getText, label = "きく") {
         const element = button(
             label,
             "Listen to the model sentence.",
@@ -1429,6 +1429,7 @@ let processResult, practice2ShowResult, preparePractice2Answer;
             );
         }
 
+        element.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
         element.dataset.audioRole = 'listen';
         element.dataset.keepPlayback = 'true';
         return element;
@@ -1751,7 +1752,7 @@ let processResult, practice2ShowResult, preparePractice2Answer;
                     word("かんごし", "看護師"),
                     true
                 ),
-                window.AnswerIcons.createExampleLabel("yes")
+                window.AnswerIcons.create("yes", true)
             ],
             [
                 "A:",
@@ -1760,7 +1761,7 @@ let processResult, practice2ShowResult, preparePractice2Answer;
                     word("かんごし", "看護師"),
                     false
                 ),
-                window.AnswerIcons.createExampleLabel("no")
+                window.AnswerIcons.create("no", true)
             ]
         ]);
 

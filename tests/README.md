@@ -113,7 +113,7 @@ node tests/relay-zero-gap.cjs
 - **マニフェスト登録状況（全 108 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
   - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
-- **CI 対象外（個別補助・ページ実機前チェック 39 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `recorded-play-icons.cjs`, `legacy-mic-icons.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`, `practice91-unit.cjs`, `practice91.cjs`
+- **CI 対象外（個別補助・ページ実機前チェック 40 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `recorded-play-icons.cjs`, `legacy-mic-icons.cjs`, `legacy-model-speaker-icons.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`, `practice91-unit.cjs`, `practice91.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 
 ### 3.0 CIテストと実機受入前テスト
@@ -210,6 +210,11 @@ node tests/relay-zero-gap.cjs
   - **検証内容**: 各ページの録音開始ボタン（`[data-audio-role="record"]`）に `svg.fluent-icon-mic`（20×20px、Regular variant、`aria-hidden="true"`）と「とる」が表示され、`🎙️`／`⏺️` 絵文字が残っていないこと、および録音中の無効化と停止後の再有効化・SVG保持を確認。
   - **実行場面**: 旧ページの録音開始ボタンアイコンや `FluentIcons.create/markup('mic', 20)` の変更時。
   - **実行例**: `CHROMIUM_PATH=/usr/bin/chromium node tests/legacy-mic-icons.cjs`
+- **`node tests/legacy-model-speaker-icons.cjs`**（旧13ページのモデル音声Speaker SVG横断検査、Playwright必須・手動実行・Push CI対象外）
+  - **対象**: 旧13ページ（`practice1.1`、`practice1.2`、`practice2.1`、`practice2.2`、`practice2.3`、`practice7.1`、`practice7.2`、`practice7.3`、`practice8.1`、`practice8.3`、`composition1`、`pronunciation1`、`pronunciation2`。`PRACTICE_PAGES` で絞り込み可能）
+  - **検証内容**: 各ページのモデル音声ボタン（`[data-audio-role="listen"]`）に `svg.fluent-icon-speaker2`（20×20px、Regular variant、`aria-hidden="true"`）が表示され、`🔊` 絵文字が残っていないこと、再生中の `Stop 24 Regular` 表示、および自然終了・手動停止後の Speaker 2 SVG・ラベル・寸法復帰を確認。
+  - **実行場面**: 旧ページのモデル音声ボタンアイコンや `FluentIcons.create/markup('speaker2', 20)` の変更時。
+  - **実行例**: `CHROMIUM_PATH=/usr/bin/chromium node tests/legacy-model-speaker-icons.cjs`
 - **`node tests/relay-zero-gap.cjs`**
   - **対象**: 全11練習ページ
   - **検証内容**: 通常Drillの実録音後経路において、疑似TTS終了コールバックと同一同期ブロック内でAudio.playが即座に呼び出されること（間隔0秒）を確認。

@@ -22,7 +22,7 @@ const mock=source.slice(source.indexOf('function mock()'),source.indexOf('(async
    const result=await page.evaluate(()=>{
     const c=document.body.cloneNode(true);c.querySelectorAll('script,style,.tooltip-tip,.custom-tip-box').forEach(e=>e.remove());
     const labels=[...document.querySelectorAll('.p21-person-caption,.p21-distance-person,.p2x-person,.p23-city-person')].map(e=>e.textContent.trim());
-    return {old:/[ABC]さん|[ABC]\s*·\s*[QA]:|[ABC] is (?:speaking|calling)|[ABC]🔊きく/.test(c.textContent),roles:/Question:|Response:/.test(c.textContent),labels};
+    return {old:/[ABC]さん|[ABC]\s*·\s*[QA]:|[ABC] is (?:speaking|calling)|[ABC](?:🔊)?きく/.test(c.textContent),roles:/Question:|Response:/.test(c.textContent),labels};
    });
    check(result.old,false,name+' no obsolete person names in cues/models/controls');check(result.roles,false,name+' compact role names');
    check(result.labels.length>0&&result.labels.every(s=>['X','Y','Z'].includes(s)),true,name+' all image labels use new names: '+JSON.stringify(result.labels));

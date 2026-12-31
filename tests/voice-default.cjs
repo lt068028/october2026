@@ -24,7 +24,7 @@ const names=['practice1.1','practice1.2','practice7.1','practice7.2','practice7.
   let p=await open(name);
   check(await selected(p),'Chrome OS 日本語 3',name+' default is named voice3');
   check(await p.locator('#voiceSelect option').first().textContent(),'Chrome OS 日本語 3',name+' priority in dropdown');
-  await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('🔊きく')).click());
+  await p.evaluate(()=>[...document.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent.startsWith('きく')).click());
   check(await p.evaluate(()=>spoken.voice.name),'Chrome OS 日本語 3',name+' utterance uses voice3');
   check(await p.evaluate(()=>DrillAudio.isChromeJapanese3({name:'Chrome OS 日本語 13'})),false,name+' does not confuse 13 with 3');
   // Saved manual choice has precedence, including page reload.

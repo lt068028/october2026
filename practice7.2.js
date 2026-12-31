@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }), english ? ' / ' : '/');
     };
 
-    const listen = (getText, label = '🔊きく') => {
+    const listen = (getText, label = 'きく') => {
         let b;
 
         b = button(label, 'Listen to the model.', () => {
@@ -304,6 +304,8 @@ document.addEventListener('DOMContentLoaded', () => {
             speakText(getText(), 0.8, stopAllPlayback);
         });
 
+        b.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
+        b.dataset.audioRole = 'listen';
         return b;
     };
 
@@ -384,7 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const sound = node('td', 'example-audio-cell');
             const listenBtn = listen(
                 () => model(example, kind),
-                window.AnswerIcons.createExampleLabel(kind)
+                window.AnswerIcons.create(kind, true)
             );
             listenBtn.dataset.answer = kind;
             listenBtn.setAttribute(
@@ -1398,7 +1400,8 @@ function renderDrill1Section() {
                 id="exPastListen"
                 type="button"
                 class="example-button"
-            >🔊きく</button>
+                data-audio-role="listen"
+            >${window.FluentIcons ? window.FluentIcons.markup('speaker2', 20) : '🔊'}きく</button>
             <span class="tense-badge tense-badge--past"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/></svg>Past</span>
             <span>${modelTime}に${stem}<strong class="grammar-highlight">ました</strong>。</span>
         </div>
@@ -1411,7 +1414,8 @@ function renderDrill1Section() {
                 id="exPerfListen"
                 type="button"
                 class="example-button"
-            >🔊きく</button>
+                data-audio-role="listen"
+            >${window.FluentIcons ? window.FluentIcons.markup('speaker2', 20) : '🔊'}きく</button>
             <span class="tense-badge tense-badge--present-state"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2h12M6 22h12M8 2v4l4 6-4 6v4M16 2v4l-4 6 4 6v4"/></svg>ているPresent</span>
             <span>${modelTime}<strong class="grammar-highlight">から</strong>${stem}<strong class="grammar-highlight">ています</strong>。</span>
         </div>
@@ -1574,9 +1578,11 @@ function createPractice7TableCard(
         actions.className = 'recording-actions';
 
         const listen = makeButton(
-            '🔊きく',
+            'きく',
             `Listen to ${description}.`
         );
+        listen.dataset.audioRole = 'listen';
+        listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
 
         const badge = createPersistentTenseBadge(badgeClass.replace('tense-badge--', ''), label);
 
@@ -1612,7 +1618,11 @@ function createPractice7TableCard(
         const correctionListen = document.createElement('button');
         correctionListen.type = 'button';
         correctionListen.className = 'example-button';
-        correctionListen.textContent = '🔊きく';
+        correctionListen.dataset.audioRole = 'listen';
+        correctionListen.replaceChildren(
+            window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'),
+            document.createTextNode('きく')
+        );
         correctionListen.hidden = true;
 
         const correctionText = document.createElement('span');

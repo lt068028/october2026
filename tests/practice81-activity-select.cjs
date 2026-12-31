@@ -37,7 +37,7 @@ await select(p,1).selectOption('');await select(p,0).focus();await p.keyboard.pr
 // Every row: unchanged model sentence -> recorder -> correct saved result.
 await p.evaluate(()=>{for(const id of ['toggleRecordMode','togglePlaybackMode']){const e=document.getElementById(id);if(e.checked)e.click();}t.speaking=true;});
 for(let i=0;i<6;i++){
-await card(p,i).getByRole('button',{name:'🔊きく',exact:true}).click();const model=await p.evaluate(()=>t.spoken.at(-1).text);eq(typeof model,'string','model playback '+i);
+await card(p,i).getByRole('button',{name:'きく',exact:true}).click();const model=await p.evaluate(()=>t.spoken.at(-1).text);eq(typeof model,'string','model playback '+i);
 await select(p,i).selectOption('');eq(await card(p,i).getByRole('button',{name:'とる',exact:true}).isDisabled(),true,'clearing interrupts playback and locks recording '+i);await select(p,i).selectOption(ids[i]);
 await p.evaluate(()=>{t.defer=true;});await card(p,i).getByRole('button',{name:'とる',exact:true}).click();eq(await p.locator('#drill4 select').evaluateAll(es=>es.every(e=>e.disabled)),true,'all six locked pending microphone '+i);await p.evaluate(()=>t.requests.at(-1)());await p.waitForTimeout(120);eq(await p.locator('#drill4 select').evaluateAll(es=>es.every(e=>e.disabled)),true,'all six locked recording '+i);await p.evaluate(raw=>{const r=t.recognitions.at(-1),result=[{transcript:raw}];result.isFinal=true;r.onresult?.({resultIndex:0,results:[result]});r.onspeechstart?.();},model);await card(p,i).locator('.stop-btn-active:not(:disabled)').click();await p.waitForTimeout(100);eq(await select(p,i).isEnabled(),true,'unlocked after stop '+i);eq(await card(p,i).locator('.recording-result [data-feedback-status="accepted"]').count(),1,'recorded model grades correctly '+i);
 }

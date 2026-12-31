@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formatWord(...item.slice(4, 8))
     ], '/');
 
-    const listen = (getText, label = '🔊きく') => {
+    const listen = (getText, label = 'きく') => {
         let b;
 
         b = button(label, 'Listen to the model.', () => {
@@ -179,6 +179,9 @@ document.addEventListener('DOMContentLoaded', () => {
             speakText(getText(), 0.8, stopAllPlayback);
         });
 
+        if (typeof label === 'string') {
+            b.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
+        }
         b.dataset.keepPlayback = 'true';
         b.dataset.audioRole = 'listen';
         return b;
@@ -261,7 +264,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const sound = node('td', 'example-audio-cell');
             const labelFrag = document.createDocumentFragment();
             labelFrag.append(
-                document.createTextNode('🔊'),
+                window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'),
                 createAnswerIcon(kind, true)
             );
             const listenBtn = listen(() => model(example, kind), labelFrag);
@@ -1164,7 +1167,7 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
 
     const listenBtn1 = document.createElement("button");
     listenBtn1.className = "example-button custom-tip-wrap";
-    listenBtn1.innerHTML = '🔊きく<span class="custom-tip-box">Listen to past tense.</span>';
+    listenBtn1.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊") + 'きく<span class="custom-tip-box">Listen to past tense.</span>';
 
     const pastLabel = document.createElement("span");
     pastLabel.style.fontWeight = "bold";
@@ -1224,7 +1227,8 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
     correctionBox1.className = "correction-box";
     const corrListenBtn1 = document.createElement("button");
     corrListenBtn1.className = "example-button";
-    corrListenBtn1.innerHTML = "🔊 きく";
+    corrListenBtn1.dataset.audioRole = "listen";
+    corrListenBtn1.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊") + "きく";
     corrListenBtn1.style.marginRight = "8px";
     const corrTextSpan1 = document.createElement("span");
     correctionBox1.appendChild(corrListenBtn1);
@@ -1251,7 +1255,7 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
 
     const listenBtn2 = document.createElement("button");
     listenBtn2.className = "example-button custom-tip-wrap";
-    listenBtn2.innerHTML = '🔊きく<span class="custom-tip-box">Listen to Habit perfect.</span>';
+    listenBtn2.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊") + 'きく<span class="custom-tip-box">Listen to Habit perfect.</span>';
 
     const perfLabel = document.createElement("span");
     perfLabel.style.fontWeight = "bold";
@@ -1309,7 +1313,8 @@ function createPractice71TableCard(container, indexLabel, item, rowIndex, playRa
     correctionBox2.className = "correction-box";
     const corrListenBtn2 = document.createElement("button");
     corrListenBtn2.className = "example-button";
-    corrListenBtn2.innerHTML = "🔊 きく";
+    corrListenBtn2.dataset.audioRole = "listen";
+    corrListenBtn2.innerHTML = (window.FluentIcons ? window.FluentIcons.markup("speaker2", 20) : "🔊") + "きく";
     corrListenBtn2.style.marginRight = "8px";
     const corrTextSpan2 = document.createElement("span");
     correctionBox2.appendChild(corrListenBtn2);
@@ -2215,7 +2220,7 @@ function appendPersistedPlayButton(resultSpan, rowKey, playRate) {
                         type="button"
                         class="example-button"
                         data-model="${ongoing ? 'ongoing' : 'Habit'}"
-                    >🔊きく</button>
+                    >${window.FluentIcons ? window.FluentIcons.markup('speaker2', 20) : '🔊'}きく</button>
                 </td>
                 <td class="p71-example-model">${exampleSentence(item, ongoing)}</td>
             `;

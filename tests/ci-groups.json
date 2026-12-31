@@ -161,6 +161,7 @@
     "tests/practice86.cjs",
     "tests/recorded-play-icons.cjs",
     "tests/legacy-mic-icons.cjs",
+    "tests/legacy-model-speaker-icons.cjs",
     "tests/practice91-unit.cjs",
     "tests/practice91.cjs"
   ]

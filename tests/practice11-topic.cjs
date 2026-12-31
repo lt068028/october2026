@@ -25,7 +25,7 @@ const fs=require('fs'),path=require('path'),assert=require('assert/strict');
    }
    check(await row.locator('.prompt-content').textContent().then(t=>t.includes('は')),true,id+' displays topic particle '+style);
    const before=await page.evaluate(()=>spoken.length);
-   await row.locator('button').filter({hasText:'🔊きく'}).first().click();
+   await row.locator('button').filter({hasText:'きく'}).first().click();
    await page.waitForFunction(n=>spoken.length>n,before);
    check(await page.evaluate(()=>spoken.at(-1).includes('は、')),true,id+' actual TTS text retains topic '+style);
   }

@@ -1170,9 +1170,11 @@ function createDrill1Row(
     const actions = make("div", "recording-actions");
 
     const listen = button(
-        "🔊きく",
+        "きく",
         "Listen to the model sentence."
     );
+    listen.dataset.audioRole = "listen";
+    listen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
     const record = button(
         "とる",
@@ -1791,7 +1793,7 @@ function initPitchLab() {
                 state,
                 state.isRecording
                     ? "Recording..."
-                    : "Click 🔊きく or 🎙️とる to draw pitch."
+                    : "Click きく or とる to draw pitch."
             );
         }
     }
@@ -1837,11 +1839,14 @@ function initPitchLab() {
         const modelText = model ? model.kanji : "";
 
         const listenBtn = button(
-            "🔊きく",
+            "きく",
             "pitch-listen",
             "Listen to the model",
             "Listen to the model."
         );
+        listenBtn.dataset.audioRole = "listen";
+        listenBtn.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
+        listenBtn.dataset.originalHtml = listenBtn.innerHTML;
 
         const recordBtn = button(
             "とる",
@@ -2222,7 +2227,7 @@ async function startPitchRecording(state) {
                 } else {
                     drawPitchPlaceholder(
                         state,
-                        "Click 🔊きく or 🎙️とる to draw pitch."
+                        "Click きく or とる to draw pitch."
                     );
                 }
             }

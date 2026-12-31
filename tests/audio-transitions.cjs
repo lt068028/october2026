@@ -45,7 +45,7 @@ function mock(){
  for(const name of names){const p=await open(name);await start(p);await finish(p);const trace=await p.evaluate(()=>({records:[...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる')).slice(0,3).map(b=>b.disabled),toggles:[...document.querySelectorAll('.compact-settings input')].map(b=>b.disabled),voice:document.querySelector('#voiceDropdownBtn').disabled,spoken:t.spoken.length}));console.log('TRACE',name,JSON.stringify(trace));if(!process.env.BASELINE){assert.equal(trace.records[1],false,name+' next row available during autoplay');assert.deepEqual(trace.toggles,[false,false],name+' both toggles available during playback');checks+=2;
  assert.notEqual(await p.evaluate(()=>getComputedStyle([...document.querySelectorAll('#drill1List button,#drill1Container button')].filter(b=>b.textContent.trim().startsWith('とる'))[1]).cursor),'not-allowed',name+' enabled record cursor');checks++;
  await start(p,1);await finish(p);await start(p,0);await finish(p);assert.deepEqual(p.errors,[],name);checks++}await p.close()}
- for(const name of ['pronunciation1','pronunciation2']){const p=await open(name);await p.evaluate(()=>states[0].listenBtn.click());await p.waitForTimeout(30);console.log('MODEL',name,await p.evaluate(()=>({record:states[0].recordBtn.disabled,otherListen:states[1]?.listenBtn.disabled,toggle:document.querySelector('#toggleRecordMode').disabled})));if(!process.env.BASELINE){assert(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.startsWith('🔊きく')).every(b=>b.disabled)),name+' other listens blocked during mic capture');checks++;
+ for(const name of ['pronunciation1','pronunciation2']){const p=await open(name);await p.evaluate(()=>states[0].listenBtn.click());await p.waitForTimeout(30);console.log('MODEL',name,await p.evaluate(()=>({record:states[0].recordBtn.disabled,otherListen:states[1]?.listenBtn.disabled,toggle:document.querySelector('#toggleRecordMode').disabled})));if(!process.env.BASELINE){assert(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.textContent.startsWith('きく')).every(b=>b.disabled)),name+' other listens blocked during mic capture');checks++;
  assert.equal(await p.locator('#voiceDropdownBtn').isDisabled(),true,name+' Voice disabled during model capture');checks++;
  assert.equal(await p.locator('#voiceDropdownBtn').evaluate(b=>getComputedStyle(b).cursor),'default',name+' Voice cursor');checks++;
  assert.equal(await p.locator('#toggleRecordMode').evaluate(b=>getComputedStyle(b.parentElement.querySelector('.slider')).cursor),'default',name+' toggle cursor');checks++;
@@ -89,7 +89,7 @@ function mock(){
   assert.deepEqual(await stopPair(),[true,true],'both buttons show Stop icon during own stage');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'Autoplay available during own audio');checks++;
   await p.evaluate(()=>t.audios.at(-1).onended());await p.waitForTimeout(20);
-  assert(await p.evaluate(()=>p2.views[0].listen.textContent.startsWith('🔊きく'))&&await playNormal(),'relay labels restored');checks++;
+  assert(await p.evaluate(()=>p2.views[0].listen.textContent.startsWith('きく'))&&await playNormal(),'relay labels restored');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'relay unlocks toggle');checks++;
   await p.evaluate(()=>p2.views[0].listen.click());await p.waitForTimeout(10);
   assert.deepEqual(await stopPair(),[true,false],'manual model marks only listen with Stop icon');checks++;
@@ -98,18 +98,18 @@ function mock(){
   await p.evaluate(()=>t.spoken.at(-1).onend());await p.waitForTimeout(10);
   await p.evaluate(()=>p2.views[0].result.querySelector('.play-recording-btn').click());await p.waitForTimeout(10);
   assert.deepEqual(await stopPair(),[false,true],'manual own marks only own button with Stop icon');checks++;
-  assert((await pair())[0].startsWith('🔊きく'),'manual own keeps listen label');checks++;
+  assert((await pair())[0].startsWith('きく'),'manual own keeps listen label');checks++;
   await p.evaluate(()=>t.audios.at(-1).onended());
   // TTS error cancels the relay instead of proceeding to recorded audio.
   const audioCount=await p.evaluate(()=>t.audios.length);
   await p.evaluate(()=>p2Play(0,true,true));await p.evaluate(()=>t.spoken.at(-1).onerror({error:'synthesis-failed'}));await p.waitForTimeout(10);
   assert.equal(await p.evaluate(()=>t.audios.length),audioCount,'TTS error does not start own audio');checks++;
-  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'error restores both labels');checks++;
+  assert((await pair())[0].startsWith('きく')&&await playNormal(),'error restores both labels');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'error unlocks toggle');checks++;
   // New row recording cancels a relay and releases its labels.
   await p.evaluate(()=>{const toggle=document.querySelector('#togglePlaybackMode');if(!toggle.checked)toggle.click()});
   await p.evaluate(()=>p2Play(0,true,true));await start(p,1);
-  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'next row restores old labels');checks++;
+  assert((await pair())[0].startsWith('きく')&&await playNormal(),'next row restores old labels');checks++;
   await finish(p);await p.evaluate(()=>t.spoken.at(-1).onend());await p.waitForTimeout(10);await p.evaluate(()=>t.audios.at(-1).onended());
   const casual=p.locator('#speechStyleControl [data-value="casual"]');
   assert.equal(await casual.isDisabled(),true,'Casual remains permanently disabled');checks++;
@@ -125,7 +125,7 @@ function mock(){
   assert((await p.locator('.voice-recommend-note').textContent()).trim().startsWith('ℹ️'),'information icon adopted');checks++;
   await p.evaluate(()=>{const toggle=document.querySelector('#togglePlaybackMode');if(!toggle.checked)toggle.click()});
   await start(p,0,true);await finish(p);
-  assert(await p.evaluate(()=>states[0].listenBtn.textContent.startsWith('🔊きく')&&Boolean(!states[0].playBtn.disabled&&states[0].playBtn.getAttribute('aria-label')==='Stop playback'&&(states[0].playBtn.querySelector('svg')||states[0].playBtn.textContent.trim()==='Stop'))),'Lab own-only autoplay marks only own button with Stop icon');checks++;
+  assert(await p.evaluate(()=>states[0].listenBtn.textContent.startsWith('きく')&&Boolean(!states[0].playBtn.disabled&&states[0].playBtn.getAttribute('aria-label')==='Stop playback'&&(states[0].playBtn.querySelector('svg')||states[0].playBtn.textContent.trim()==='Stop'))),'Lab own-only autoplay marks only own button with Stop icon');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'Lab autoplay permits toggle');checks++;
   await p.evaluate(()=>t.audios.at(-1).onended());await p.waitForTimeout(10);
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'Lab own completion unlocks toggle');checks++;
@@ -133,7 +133,7 @@ function mock(){
   const beforeOff=await p.evaluate(()=>[t.spoken.length,t.audios.length]);
   await start(p);await finish(p);
   assert.deepEqual(await p.evaluate(()=>[t.spoken.length,t.audios.length]),beforeOff,'Autoplay OFF does not start either audio');checks++;
-  assert((await pair())[0].startsWith('🔊きく')&&await playNormal(),'OFF keeps labels normal');checks++;
+  assert((await pair())[0].startsWith('きく')&&await playNormal(),'OFF keeps labels normal');checks++;
   assert.equal(await p.locator('#togglePlaybackMode').isDisabled(),false,'OFF permits setting after recording');checks++;
   assert.deepEqual(p.errors,[],'relay UI runtime errors');await p.close();
  }

@@ -196,7 +196,7 @@ function mock() {
         const rec1 = recButtons.nth(0);
         const rec2 = recButtons.nth(1);
 
-        const listenButtons = page.locator('#drill1List button').filter({ hasText: /^🔊きく/ });
+        const listenButtons = page.locator('#drill1List button').filter({ hasText: /^きく/ });
         const listen1 = listenButtons.nth(0);
 
         // Helper: Record on given row and wait for Autoplay model speech to start

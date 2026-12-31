@@ -1149,9 +1149,11 @@ function compositionCreateRow(
     let listenBtn = null;
     if (item) {
         const listen = button(
-            "🔊きく",
+            "きく",
             "Listen to the model sentence."
         );
+        listen.dataset.audioRole = "listen";
+        listen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
         listen.onclick = () => {
             if (activePlayButtons.includes(listen)) {

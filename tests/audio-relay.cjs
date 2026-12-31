@@ -93,7 +93,7 @@ function mock(){
   if(name==='practice8.1')ok(await p.evaluate(n=>t.audios.length===n+1,audioCount),name+' individual recording playback creates a new Audio');
   ok(await stopButtons(p)===1,name+' manual own marks one usable Stop button');
   await p.evaluate(()=>t.audios.at(-1).onended());
-  const listen=p.locator('button:not(.p23-dialogue-play-button)').filter({hasText:/^🔊きく/}).first();
+  const listen=p.locator('button:not(.p23-dialogue-play-button)').filter({hasText:/^きく/}).first();
   await listen.click();ok(await stopButtons(p)===1,name+' manual model marks one usable Stop button');
   await p.evaluate(()=>t.spoken.at(-1).onend());
   ok(await stopButtons(p)===0,name+' manual model restores button');
@@ -104,7 +104,7 @@ function mock(){
   await record(p);
   await p.evaluate(()=>{t.late=t.spoken.at(-1).onend});
   const hasOther=await p.evaluate(()=>{
-   const other=[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('🔊きく')&&!b.disabled);
+   const other=[...document.querySelectorAll('button')].find(b=>b.textContent.startsWith('きく')&&!b.disabled);
    if(!other)return false;
    other.click();t.late();return true;
   });

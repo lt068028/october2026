@@ -1125,7 +1125,7 @@ function practice2ShowNotice(resultSpan, message) {
 
     function listen(getText, label = "🔊きく", onPlay) {
         const element = button(
-            label,
+            "",
             "Listen to the model sentence.",
             () => {
                 const text = getText();
@@ -1143,6 +1143,19 @@ function practice2ShowNotice(resultSpan, message) {
                 );
             }
         );
+        const textLabel = String(label || "きく");
+        const tipNode = element.querySelector(".custom-tip-box");
+        const parts = textLabel.split("🔊");
+        const nodes = [];
+        if (parts.length > 1) {
+            parts.forEach((part, idx) => {
+                if (idx > 0) nodes.push(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
+                if (part) nodes.push(document.createTextNode(part));
+            });
+        } else {
+            nodes.push(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"), document.createTextNode(textLabel));
+        }
+        nodes.forEach(n => element.insertBefore(n, tipNode));
 
         element.dataset.audioRole = 'listen';
         element.dataset.keepPlayback = 'true';
@@ -1750,7 +1763,7 @@ function practice2ShowNotice(resultSpan, message) {
             list.append(line);
         });
         const dialogueAudio=node('span','p23-dialogue-audio');
-        const dialogueButton=button('🔊きく','Play the full X and Y dialogue in sequence.',()=>{
+        const dialogueButton=button('きく','Play the full X and Y dialogue in sequence.',()=>{
             const playback=[
                 {who:'A',object:countries[0],lineIndex:0,getText:sentences[0].intro},
                 {who:'A',object:countries[0],lineIndex:0,getText:sentences[0].text},
@@ -1788,6 +1801,7 @@ function practice2ShowNotice(resultSpan, message) {
             playNext();
         });
         dialogueButton.classList.add('p23-dialogue-play-button');
+        dialogueButton.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
         dialogueButton.dataset.audioRole = 'listen';
         dialogueButton.dataset.keepPlayback = 'true';
         dialogueAudio.append(dialogueButton);

@@ -887,9 +887,11 @@ function createDrill1Row(
     const actions = make("div", "recording-actions");
 
     const listenBtn = button(
-        "🔊きく",
+        "きく",
         "Listen to the model."
     );
+    listenBtn.dataset.audioRole = "listen";
+    listenBtn.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
     const recordBtn = button(
         "とる",
@@ -1465,11 +1467,14 @@ function initPitchLab() {
         const modelText = pair.models?.[side] || "";
 
         const listenBtn = button(
-            "🔊きく",
+            "きく",
             "pitch-listen",
             "Listen to the model",
             "Listen to the model."
         );
+        listenBtn.dataset.audioRole = "listen";
+        listenBtn.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
+        listenBtn.dataset.originalHtml = listenBtn.innerHTML;
 
         const recordBtn = button(
             "とる",

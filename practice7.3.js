@@ -1200,11 +1200,13 @@ function render() {
             arrow.textContent = '👉';
 
             const lc = document.createElement('td');
-            const listen = button('🔊きく', () => {
+            const listen = button('きく', () => {
                 if (!session && !preparing) {
                     speak(r.text, listen);
                 }
             });
+            listen.dataset.audioRole = 'listen';
+            listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
             lc.append(listen);
 
             const text = document.createElement('td');
@@ -1286,11 +1288,13 @@ function render() {
                 const actions = document.createElement('div');
                 actions.className = 'recording-actions';
 
-                const listen = button('🔊きく', () => {
+                const listen = button('きく', () => {
                     if (!session && !preparing) {
                         speak(r.text, listen);
                     }
                 });
+                listen.dataset.audioRole = 'listen';
+                listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
 
                 const type = si === 0
                     ? document.createElement('span')
@@ -2088,9 +2092,11 @@ render = function () {
                 td.innerHTML = cueWords(q.cues);
             } else if (index === 3) {
                 const listen = button(
-                    '🔊きく',
+                    'きく',
                     () => speak(q.text, listen)
                 );
+                listen.dataset.audioRole = 'listen';
+                listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
                 td.append(listen);
             } else if (index === 4) {
                 td.className = 'p73-example-model';
@@ -2113,7 +2119,9 @@ render = function () {
         cells[3].className = 'example-audio-cell';
         cells[4].className = 'p73-example-model';
         const r = qa73Model(qa73.example, kind);
-        const listen = button(window.AnswerIcons.createExampleLabel(kind), () => speak(r.text, listen));
+        const listen = button(window.AnswerIcons.create(kind, true), () => speak(r.text, listen));
+        listen.dataset.audioRole = 'listen';
+        listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
         listen.dataset.answer = kind;
         listen.setAttribute(
             'aria-label',
@@ -2250,11 +2258,13 @@ render = function () {
             const actions = document.createElement('div');
             actions.className = 'recording-actions';
 
-            const listen = button('🔊きく', () => {
+            const listen = button('きく', () => {
                 if (enabled && !session && !preparing) {
                     speak(r.text, listen);
                 }
             });
+            listen.dataset.audioRole = 'listen';
+            listen.prepend(window.FluentIcons ? window.FluentIcons.create('speaker2', 20) : document.createTextNode('🔊'));
 
             if (!enabled) listen.dataset.selectionHelp = 'Choose Yes/No first.';
 
