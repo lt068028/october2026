@@ -6,29 +6,247 @@
             id: 'drill1',
             exampleRootId: 'p92Example',
             containerId: 'drill1Container',
+            kind: 'te-ta',
             examples: [
-                { id: 'p92-ex1', dict: 'する', te: 'して', ta: 'した' }
+                { id: 'p92-ex1', dict: 'する', first: 'して', second: 'した' }
             ],
             cards: [
-                { id: 'p92-d1-1', dict: 'くる', te: 'きて', ta: 'きた' }
+                { id: 'p92-d1-1', num: 1, dict: 'する', first: 'して', second: 'した' },
+                { id: 'p92-d1-2', num: 2, dict: '来る', first: '来て', second: '来た' },
+                { id: 'p92-d1-3', num: 3, dict: '行く', first: '行って', second: '行った' },
+                { id: 'p92-d1-4', num: 4, dict: '食べる', first: '食べて', second: '食べた' },
+                { id: 'p92-d1-5', num: 5, dict: '書く', first: '書いて', second: '書いた' },
+                { id: 'p92-d1-6', num: 6, dict: '読む', first: '読んで', second: '読んだ' }
+            ]
+        },
+        {
+            id: 'drill2',
+            exampleRootId: 'p92Example2',
+            containerId: 'drill2Container',
+            kind: 'nai-nakatta',
+            examples: [
+                { id: 'p92-ex2', dict: 'する', first: 'しない', second: 'しなかった' }
+            ],
+            cards: [
+                { id: 'p92-d2-1', num: 1, dict: 'する', first: 'しない', second: 'しなかった' },
+                { id: 'p92-d2-2', num: 2, dict: '来る', first: '来ない', second: '来なかった' },
+                { id: 'p92-d2-3', num: 3, dict: '行く', first: '行かない', second: '行かなかった' },
+                { id: 'p92-d2-4', num: 4, dict: '食べる', first: '食べない', second: '食べなかった' },
+                { id: 'p92-d2-5', num: 5, dict: '書く', first: '書かない', second: '書かなかった' },
+                { id: 'p92-d2-6', num: 6, dict: '読む', first: '読まない', second: '読まなかった' }
+            ]
+        },
+        {
+            id: 'drill3',
+            exampleRootId: 'p92Example3',
+            containerId: 'drill3Container',
+            kind: 'past-pair',
+            groups: [
+                {
+                    id: 'irregular',
+                    heading: 'A. Irregular Verbs',
+                    example: { id: 'p92-ex3-irr', dict: 'する', first: 'した', second: 'しなかった' },
+                    cards: [
+                        { id: 'p92-d3-irr-1', num: 1, dict: 'そうじする', first: 'そうじした', second: 'そうじしなかった' },
+                        { id: 'p92-d3-irr-2', num: 2, dict: 'せんたくする', first: 'せんたくした', second: 'せんたくしなかった' },
+                        { id: 'p92-d3-irr-3', num: 3, dict: 'さんぽする', first: 'さんぽした', second: 'さんぽしなかった' },
+                        { id: 'p92-d3-irr-4', num: 4, dict: '来る', first: '来た', second: '来なかった' },
+                        { id: 'p92-d3-irr-5', num: 5, dict: 'もって来る', first: 'もって来た', second: 'もって来なかった' }
+                    ]
+                },
+                {
+                    id: 'ichidan',
+                    heading: 'B. Ichidan-Verbs',
+                    example: { id: 'p92-ex3-ichidan', dict: 'おしえる', first: 'おしえた', second: 'おしえなかった' },
+                    cards: [
+                        { id: 'p92-d3-ich-1', num: 1, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
+                        { id: 'p92-d3-ich-2', num: 2, dict: 'おりる', first: 'おりた', second: 'おりなかった' },
+                        { id: 'p92-d3-ich-3', num: 3, dict: 'しめる', first: 'しめた', second: 'しめなかった' },
+                        { id: 'p92-d3-ich-4', num: 4, dict: 'はじめる', first: 'はじめた', second: 'はじめなかった' },
+                        { id: 'p92-d3-ich-5', num: 5, dict: 'すてる', first: 'すてた', second: 'すてなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-u',
+                    heading: 'C. Godan-Verbs — 1. う Ending',
+                    example: { id: 'p92-ex3-u', dict: '言う', first: '言った', second: '言わなかった' },
+                    cards: [
+                        { id: 'p92-d3-1', num: 1, dict: '思う', first: '思った', second: '思わなかった' },
+                        { id: 'p92-d3-2', num: 2, dict: 'かう', first: 'かった', second: 'かわなかった' },
+                        { id: 'p92-d3-3', num: 3, dict: '会う', first: '会った', second: '会わなかった' },
+                        { id: 'p92-d3-4', num: 4, dict: 'つかう', first: 'つかった', second: 'つかわなかった' },
+                        { id: 'p92-d3-5', num: 5, dict: 'あらう', first: 'あらった', second: 'あらわなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-ku',
+                    heading: 'C. Godan-Verbs — 2. く Ending',
+                    example: { id: 'p92-ex3-ku', dict: '行く', first: '行った', second: '行かなかった' },
+                    cards: [
+                        { id: 'p92-d3-6', num: 6, dict: '聞く', first: '聞いた', second: '聞かなかった' },
+                        { id: 'p92-d3-7', num: 7, dict: '書く', first: '書いた', second: '書かなかった' },
+                        { id: 'p92-d3-8', num: 8, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
+                        { id: 'p92-d3-9', num: 9, dict: 'はく', first: 'はいた', second: 'はかなかった' },
+                        { id: 'p92-d3-10', num: 10, dict: 'もって行く', first: 'もって行った', second: 'もって行かなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-gu',
+                    heading: 'C. Godan-Verbs — 3. ぐ Ending',
+                    example: { id: 'p92-ex3-gu', dict: 'つなぐ', first: 'つないだ', second: 'つながなかった' },
+                    cards: [
+                        { id: 'p92-d3-11', num: 11, dict: 'およぐ', first: 'およいだ', second: 'およがなかった' },
+                        { id: 'p92-d3-12', num: 12, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
+                        { id: 'p92-d3-13', num: 13, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
+                        { id: 'p92-d3-14', num: 14, dict: 'かせぐ', first: 'かせいだ', second: 'かせがなかった' },
+                        { id: 'p92-d3-15', num: 15, dict: 'さわぐ', first: 'さわいだ', second: 'さわがなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-su',
+                    heading: 'C. Godan-Verbs — 4. す Ending',
+                    example: { id: 'p92-ex3-su', dict: '話す', first: '話した', second: '話さなかった' },
+                    cards: [
+                        { id: 'p92-d3-16', num: 16, dict: 'かえす', first: 'かえした', second: 'かえさなかった' },
+                        { id: 'p92-d3-17', num: 17, dict: 'けす', first: 'けした', second: 'けさなかった' },
+                        { id: 'p92-d3-18', num: 18, dict: 'さがす', first: 'さがした', second: 'さがさなかった' },
+                        { id: 'p92-d3-19', num: 19, dict: '出す', first: '出した', second: '出さなかった' },
+                        { id: 'p92-d3-20', num: 20, dict: 'かす', first: 'かした', second: 'かさなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-tsu',
+                    heading: 'C. Godan-Verbs — 5. つ Ending',
+                    example: { id: 'p92-ex3-tsu', dict: 'うつ', first: 'うった', second: 'うたなかった' },
+                    cards: [
+                        { id: 'p92-d3-21', num: 21, dict: 'まつ', first: 'まった', second: 'またなかった' },
+                        { id: 'p92-d3-22', num: 22, dict: 'たつ', first: 'たった', second: 'たたなかった' },
+                        { id: 'p92-d3-23', num: 23, dict: 'もつ', first: 'もった', second: 'もたなかった' },
+                        { id: 'p92-d3-24', num: 24, dict: 'かつ', first: 'かった', second: 'かたなかった' },
+                        { id: 'p92-d3-25', num: 25, dict: 'そだつ', first: 'そだった', second: 'そだたなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-munu',
+                    heading: 'C. Godan-Verbs — 6. む / ぬ Ending',
+                    example: { id: 'p92-ex3-munu', dict: 'すむ', first: 'すんだ', second: 'すまなかった' },
+                    cards: [
+                        { id: 'p92-d3-26', num: 26, dict: '読む', first: '読んだ', second: '読まなかった' },
+                        { id: 'p92-d3-27', num: 27, dict: '飲む', first: '飲んだ', second: '飲まなかった' },
+                        { id: 'p92-d3-28', num: 28, dict: '休む', first: '休んだ', second: '休まなかった' },
+                        { id: 'p92-d3-29', num: 29, dict: 'たのむ', first: 'たのんだ', second: 'たのまなかった' },
+                        { id: 'p92-d3-30', num: 30, dict: 'しぬ', first: 'しんだ', second: 'しななかった' }
+                    ]
+                },
+                {
+                    id: 'godan-bu',
+                    heading: 'C. Godan-Verbs — 7. ぶ Ending',
+                    example: { id: 'p92-ex3-bu', dict: 'よろこぶ', first: 'よろこんだ', second: 'よろこばなかった' },
+                    cards: [
+                        { id: 'p92-d3-31', num: 31, dict: 'あそぶ', first: 'あそんだ', second: 'あそばなかった' },
+                        { id: 'p92-d3-32', num: 32, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
+                        { id: 'p92-d3-33', num: 33, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
+                        { id: 'p92-d3-34', num: 34, dict: 'よぶ', first: 'よんだ', second: 'よばなかった' },
+                        { id: 'p92-d3-35', num: 35, dict: 'はこぶ', first: 'はこんだ', second: 'はこばなかった' }
+                    ]
+                },
+                {
+                    id: 'godan-ru',
+                    heading: 'C. Godan-Verbs — 8. る Ending',
+                    example: { id: 'p92-ex3-ru', dict: '帰る', first: '帰った', second: '帰らなかった' },
+                    cards: [
+                        { id: 'p92-d3-36', num: 36, dict: 'とる', first: 'とった', second: 'とらなかった' },
+                        { id: 'p92-d3-37', num: 37, dict: 'のる', first: 'のった', second: 'のらなかった' },
+                        { id: 'p92-d3-38', num: 38, dict: '作る', first: '作った', second: '作らなかった' },
+                        { id: 'p92-d3-39', num: 39, dict: 'おどる', first: 'おどった', second: 'おどらなかった' },
+                        { id: 'p92-d3-40', num: 40, dict: 'おわる', first: 'おわった', second: 'おわらなかった' },
+                        { id: 'p92-d3-41', num: 41, dict: 'ある', first: 'あった', second: 'なかった' }
+                    ]
+                }
             ]
         }
     ];
 
     function drillCards(drill) {
-        return drill.cards || [];
+        return drill.groups ? drill.groups.flatMap(g => g.cards) : (drill.cards || []);
     }
 
+    // L3–L9 Kanji Control: Hiragana mode mapping for all kanji used in Practice 9.2
+    const kanjiMap = [
+        ['もってくる', 'もって来る'], ['もってきた', 'もって来た'], ['もってこない', 'もって来ない'], ['もってこなかった', 'もって来なかった'],
+        ['もっていく', 'もって行く'], ['もっていった', 'もって行った'], ['もっていかない', 'もって行かない'], ['もっていかなかった', 'もって行かなかった'],
+        ['くる', '来る'], ['きて', '来て'], ['きた', '来た'], ['こない', '来ない'], ['こなかった', '来なかった'],
+        ['いく', '行く'], ['いって', '行って'], ['いった', '行った'], ['いかない', '行かない'], ['いかなかった', '行かなかった'],
+        ['たべる', '食べる'], ['たべて', '食べて'], ['たべた', '食べた'], ['たべない', '食べない'], ['たべなかった', '食べなかった'],
+        ['かく', '書く'], ['かいて', '書いて'], ['かいた', '書いた'], ['かかない', '書かない'], ['かかなかった', '書かなかった'],
+        ['よむ', '読む'], ['よんで', '読んで'], ['よんだ', '読んだ'], ['よまない', '読まない'], ['よまなかった', '読まなかった'],
+        ['いう', '言う'], ['いった', '言った'], ['いわなかった', '言わなかった'],
+        ['おもう', '思う'], ['おもった', '思った'], ['おもわなかった', '思わなかった'],
+        ['あう', '会う'], ['あった', '会った'], ['あわなかった', '会わなかった'],
+        ['きく', '聞く'], ['きいた', '聞いた'], ['きかなかった', '聞かなかった'],
+        ['はなす', '話す'], ['はなした', '話した'], ['はなさなかった', '話さなかった'],
+        ['だす', '出す'], ['だした', '出した'], ['ださなかった', '出さなかった'],
+        ['のむ', '飲む'], ['のんだ', '飲んだ'], ['のまなかった', '飲まなかった'],
+        ['やすむ', '休む'], ['やすんだ', '休んだ'], ['やすまなかった', '休まなかった'],
+        ['かえる', '帰る'], ['かえった', '帰った'], ['かえらなかった', '帰らなかった'],
+        ['つくる', '作る'], ['つくった', '作った'], ['つくらなかった', '作らなかった']
+    ].sort((a, b) => b[1].length - a[1].length);
+
+    // STT reading normalization (includes L10+ kanji so STT recognition still grades accurately)
     const answerReadingMap = [
-        ['きて', '来て'],
-        ['きた', '来た'],
-        ['くる', '来る'],
-        ['して', '為て'],
-        ['した', '為た'],
-        ['する', '為る']
-    ];
+        ...kanjiMap,
+        ['もってくる', '持って来る'], ['もってきた', '持って来た'], ['もってこなかった', '持って来なかった'],
+        ['もっていく', '持って行く'], ['もっていった', '持って行った'], ['もっていかなかった', '持って行かなかった'],
+        ['そうじした', '掃除した'], ['そうじしなかった', '掃除しなかった'],
+        ['せんたくした', '洗濯した'], ['せんたくしなかった', '洗濯しなかった'],
+        ['さんぽした', '散歩した'], ['さんぽしなかった', '散歩しなかった'],
+        ['おしえた', '教えた'], ['おしえなかった', '教えなかった'],
+        ['かりた', '借りた'], ['かりなかった', '借りなかった'],
+        ['おりた', '降りた'], ['おりなかった', '降りなかった'],
+        ['しめた', '閉めた'], ['しめなかった', '閉めなかった'],
+        ['はじめた', '始めた'], ['はじめなかった', '始めなかった'],
+        ['すてた', '捨てた'], ['すてなかった', '捨てなかった'],
+        ['かった', '買った'], ['かわなかった', '買わなかった'],
+        ['つかった', '使った'], ['つかわなかった', '使わなかった'],
+        ['あらった', '洗った'], ['あらわなかった', '洗わなかった'],
+        ['はたらいた', '働いた'], ['はたらかなかった', '働かなかった'],
+        ['はいた', '履いた'], ['はかなかった', '履かなかった'],
+        ['つないだ', '繋いだ'], ['つながなかった', '繋かなかった'],
+        ['およいだ', '泳いだ'], ['およがなかった', '泳がなかった'],
+        ['いそいだ', '急いだ'], ['いそがなかった', '急がなかった'],
+        ['ぬいだ', '脱いだ'], ['ぬがなかった', '脱がなかった'],
+        ['かせいだ', '稼いだ'], ['かせがなかった', '稼がなかった'],
+        ['さわいだ', '騒いだ'], ['さわがなかった', '騒がなかった'],
+        ['かえした', '返した'], ['かえさなかった', '返さなかった'],
+        ['けした', '消した'], ['けさなかった', '消さなかった'],
+        ['さがした', '探した'], ['さがさなかった', '探さなかった'],
+        ['かした', '貸した'], ['かさなかった', '貸さなかった'],
+        ['うった', '打った'], ['うたなかった', '打たなかった'],
+        ['まった', '待った'], ['またなかった', '待たなかった'],
+        ['たった', '立った'], ['たたなかった', '立たなかった'],
+        ['もった', '持った'], ['もたなかった', '持たなかった'],
+        ['かった', '勝った'], ['かたなかった', '勝たなかった'],
+        ['そだった', '育った'], ['そだたなかった', '育たなかった'],
+        ['すんだ', '住んだ'], ['すまなかった', '住まなかった'],
+        ['たのんだ', '頼んだ'], ['たのまなかった', '頼まなかった'],
+        ['しんだ', '死んだ'], ['しななかった', '死ななかった'],
+        ['よろこんだ', '喜んだ'], ['よろこばなかった', '喜ばなかった'],
+        ['あそんだ', '遊んだ'], ['あそばなかった', '遊ばなかった'],
+        ['とんだ', '飛んだ'], ['とばなかった', '飛ばなかった'],
+        ['えらんだ', '選んだ'], ['えらばなかった', '選ばなかった'],
+        ['よんだ', '呼んだ'], ['よばなかった', '呼ばなかった'],
+        ['はこんだ', '運んだ'], ['はこばなかった', '運ばなかった'],
+        ['とった', '取った'], ['とらなかった', '取らなかった'],
+        ['とった', '撮った'], ['とらなかった', '撮らなかった'],
+        ['のった', '乗った'], ['のらなかった', '乗らなかった'],
+        ['おどった', '踊った'], ['おどらなかった', '踊らなかった'],
+        ['おわった', '終わった'], ['おわらなかった', '終わらなかった'],
+        ['あった', '有った'], ['なかった', '無かった']
+    ].sort((a, b) => b[1].length - a[1].length);
 
     const $ = (selector, root = document) => root.querySelector(selector);
+    let scriptMode = 'kanji';
+    let drill3Mode = 'both'; // 'both' | 'affirmative' | 'negative'
     let manual = false;
     let autoplay = true;
     let activeUtterance = null;
@@ -43,13 +261,19 @@
         return row.dict;
     }
 
-    function modelText(row) {
-        return `${row.te}／${row.ta}`;
+    function modelText(row, drill) {
+        if (drill?.kind === 'past-pair') {
+            if (drill3Mode === 'affirmative') return row.first;
+            if (drill3Mode === 'negative') return row.second;
+        }
+        return `${row.first}／${row.second}`;
     }
 
-    function displayHiragana(text) {
+    function displayText(text) {
         let value = String(text || '');
-        for (const [kana, kanji] of answerReadingMap) value = value.replaceAll(kanji, kana);
+        if (scriptMode === 'hiragana') {
+            for (const [kana, kanji] of kanjiMap) value = value.replaceAll(kanji, kana);
+        }
         return value;
     }
 
@@ -150,23 +374,23 @@
         return e;
     }
 
-    function buildExampleRow(row) {
+    function buildExampleRow(row, drill) {
         const line = document.createElement('div');
         line.className = 'p81-example-row';
         const cue = document.createElement('span');
         cue.className = 'p81-example-cue';
-        cue.textContent = cueText(row);
+        cue.textContent = displayText(cueText(row));
         const arrow = document.createElement('span');
         arrow.className = 'p81-arrow';
         arrow.append(createExampleArrowSvg());
         const exIcon = node('span', 'ex-audio-icon');
         exIcon.append(icon('speaker2'));
-        const listen = button('ex-audio-btn', `Play Example ${row.id}`, 'speaker2', () => speak(modelText(row), listen));
+        const listen = button('ex-audio-btn', `Play Example ${row.id}`, 'speaker2', () => speak(modelText(row, drill), listen));
         listen.replaceChildren(exIcon);
         listen.dataset.isExAudio = 'true';
         const model = document.createElement('span');
         model.className = 'p81-model p92-model';
-        const modelTextEl = node('span', 'p00-model-text', modelText(row));
+        const modelTextEl = node('span', 'p00-model-text', displayText(modelText(row, drill)));
         model.append(modelTextEl);
         line.append(cue, arrow, listen, model);
         return line;
@@ -177,8 +401,9 @@
             const root = document.getElementById(drill.exampleRootId);
             if (!root) continue;
             root.replaceChildren();
-            for (const row of drill.examples) {
-                root.append(buildExampleRow(row));
+            const examples = drill.groups ? [drill.groups[0].example] : drill.examples;
+            for (const row of examples) {
+                root.append(buildExampleRow(row, drill));
             }
         }
     }
@@ -192,20 +417,35 @@
         return value.replace(/[\s\p{P}\p{Z}／]/gu, '');
     }
 
-    function candidatesForRow(row) {
-        return [modelText(row), normalizeAnswer(modelText(row))];
+    function candidatesForRow(row, drill) {
+        const text = modelText(row, drill);
+        return [text, normalizeAnswer(text)];
     }
 
-    function evaluateAnswerState(raw, row) {
+    function evaluateAnswerState(raw, row, drill) {
         const actual = normalizeAnswer(raw);
         if (!actual) return 'mismatch';
-        const teNorm = normalizeAnswer(row.te);
-        const taNorm = normalizeAnswer(row.ta);
-        const pairNorm = teNorm + taNorm;
+        const firstNorm = normalizeAnswer(row.first);
+        const secondNorm = normalizeAnswer(row.second);
+
+        if (drill?.kind === 'past-pair') {
+            if (drill3Mode === 'affirmative') {
+                if (actual === firstNorm) return 'accepted';
+                if (actual.length < firstNorm.length && firstNorm.startsWith(actual)) return 'incomplete';
+                return 'mismatch';
+            }
+            if (drill3Mode === 'negative') {
+                if (actual === secondNorm) return 'accepted';
+                if (actual.length < secondNorm.length && secondNorm.startsWith(actual)) return 'incomplete';
+                return 'mismatch';
+            }
+        }
+
+        const pairNorm = firstNorm + secondNorm;
         if (actual === pairNorm) return 'accepted';
         if (
-            actual === teNorm ||
-            actual === taNorm ||
+            actual === firstNorm ||
+            actual === secondNorm ||
             (actual.length > 0 && actual.length < pairNorm.length && pairNorm.startsWith(actual))
         ) {
             return 'incomplete';
@@ -292,11 +532,10 @@
             view.result.textContent = text;
             return;
         }
-        const displayed = displayHiragana(
-            window.STTDisplay?.format
-                ? window.STTDisplay.format(text, { mode: 'hiragana', anchor: view.result, context: modelText(view.row), page: '9.2' })
-                : text
-        );
+        const context = modelText(view.row, view.drill);
+        const displayed = window.STTDisplay?.format
+            ? window.STTDisplay.format(text, { mode: scriptMode, anchor: view.result, context, page: '9.2' })
+            : displayText(text);
         if (state === 'accepted' && window.FeedbackStatus?.appendAccepted) {
             window.FeedbackStatus.appendAccepted(view.result, displayed);
         } else if (state === 'incomplete') {
@@ -322,7 +561,7 @@
             const startText = node('span', 'p00-mismatch-start-text');
             start.append(retry, startText);
             const rest = node('span', 'p00-mismatch-rest');
-            let best = findDiff(displayed, candidatesForRow(view.row));
+            let best = findDiff(displayed, candidatesForRow(view.row, view.drill));
             if (best && window.STTDisplay?.projectDiff) best = window.STTDisplay.projectDiff(best, displayed);
             const chars = best?.chars || Array.from(displayed);
             let leadingCount = 0;
@@ -369,14 +608,16 @@
         const playbackLock = Boolean(recordingSession || preparing || activeUtterance || playingAudio);
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
+        document.querySelectorAll('#scriptModeControl button, #p92Drill3ModeControl button').forEach(control => {
+            control.disabled = playbackLock;
+        });
         ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
         for (const view of drillViews.values()) {
             view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
             const isCurrent = recordingSession?.key === view.row.id;
             view.record.replaceChildren(icon(isCurrent ? 'stop' : 'mic'));
             view.record.classList.toggle('stop-btn-active', isCurrent);
-            const rowLabel = view.row.id.replace(/^p92-d(\d+)-(\d+)$/, 'Drill $1-$2');
-            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record ${rowLabel}`);
+            view.record.setAttribute('aria-label', isCurrent ? 'Stop recording' : `Record ${view.row.id}`);
         }
         updateCopyButtons92();
     }
@@ -433,14 +674,14 @@
                     const raw = String(result.raw).trim();
                     if (view.audioUrl && view.audioUrl !== result.url) URL.revokeObjectURL(view.audioUrl);
                     view.audioUrl = result.url || null;
-                    const state = evaluateAnswerState(raw, row);
+                    const state = evaluateAnswerState(raw, row, view.drill);
                     saved.set(row.id, { raw, url: view.audioUrl, state });
                     view.replay.disabled = !view.audioUrl;
                     view.replay.hidden = !view.audioUrl;
                     showResult(view, raw, state, result.notice || '');
                     syncControls();
                     if (autoplay && view.audioUrl) {
-                        speak(modelText(row), view.listen, () => {
+                        speak(modelText(row, view.drill), view.listen, () => {
                             if (!recordingSession && !preparing) playRecorded(view);
                         });
                     }
@@ -457,88 +698,102 @@
             const root = document.getElementById(drill.containerId);
             if (!root) continue;
             root.replaceChildren();
-            const groupRoot = document.createElement('div');
-            groupRoot.className = 'p85-drill-cue-group';
-            groupRoot.dataset.contentLayoutGroup = `${drill.id}-0`;
-
-            drillCards(drill).forEach((row, displayIndex) => {
-                const card = document.createElement('div');
-                card.className = 'drill-row p81-card';
-                const table = document.createElement('table');
-                table.className = 'recording-table p81-table';
-                const body = document.createElement('tbody');
-                table.append(body);
-
-                const tr = document.createElement('tr');
-                tr.dataset.row = row.id;
-                const number = document.createElement('td');
-                number.className = 'drill-number-cell';
-                number.textContent = `${displayIndex + 1}.`;
-
-                const cue = document.createElement('td');
-                cue.className = 'prompt-label drill-cue-cell';
-                const cueSpan = document.createElement('span');
-                cueSpan.className = 'p81-cue-words';
-                cueSpan.textContent = cueText(row);
-                cue.append(cueSpan);
-
-                const controlsCell = document.createElement('td');
-                controlsCell.className = 'p81-controls';
-                const controls = document.createElement('div');
-                controls.className = 'recording-controls';
-                const actions = document.createElement('div');
-                actions.className = 'recording-actions';
-                const recordLabel = row.id.replace(/^p92-d(\d+)-(\d+)$/, 'Drill $1-$2');
-                const listen = button('drill-listen-btn', `Play model answer for ${recordLabel}`, 'speaker2', () => speak(modelText(row), listen));
-                listen.dataset.audioRole = 'listen';
-                const record = button('drill-record-btn', `Record ${recordLabel}`, 'mic', () => recordAnswer(view));
-                record.dataset.audioRole = 'record';
-                record.dataset.key = row.id;
-                actions.append(listen, record);
-
-                const resultWrap = document.createElement('span');
-                resultWrap.className = 'recording-result';
-                const mainRow = document.createElement('div');
-                mainRow.className = 'result-main-row';
-                const result = document.createElement('span');
-                result.className = 'result-text not-recorded-yet';
-                result.setAttribute('aria-live', 'polite');
-                result.textContent = '… Not yet';
-                const replay = button('play-recording-btn', `Play recorded answer for ${recordLabel}`, 'playCircle', () => playRecorded(view));
-                replay.disabled = true;
-                replay.hidden = true;
-                const sttActions = document.createElement('span');
-                sttActions.className = 'stt-result-actions';
-                sttActions.append(replay);
-                const subRow = document.createElement('div');
-                subRow.className = 'result-sub-row';
-                subRow.hidden = true;
-                mainRow.append(sttActions, result);
-                resultWrap.append(mainRow, subRow);
-                controls.append(actions, resultWrap);
-                controlsCell.append(controls);
-                tr.append(number, cue, controlsCell);
-                body.append(tr);
-
-                const view = { row, listen, record, result, subRow, replay, audioUrl: null };
-                const previous = saved.get(row.id);
-                if (previous) {
-                    view.audioUrl = previous.url;
-                    replay.hidden = !previous.url;
-                    replay.disabled = !previous.url;
-                    showResult(view, previous.raw, previous.state);
+            const groups = drill.groups || [{ id: 'default', heading: null, example: null, cards: drill.cards }];
+            groups.forEach((group, gi) => {
+                if (group.heading) {
+                    root.append(node('h3', 'p92-group-heading', group.heading));
                 }
-                drillViews.set(row.id, view);
-                card.append(table);
-                groupRoot.append(card);
+                const groupRoot = document.createElement('div');
+                groupRoot.className = 'p85-drill-cue-group';
+                groupRoot.dataset.contentLayoutGroup = `${drill.id}-${gi}`;
+                if (gi > 0 && group.example) {
+                    const exBox = document.createElement('div');
+                    exBox.className = 'example-box example-text-layout p81-example';
+                    exBox.append(buildExampleRow(group.example, drill));
+                    groupRoot.append(exBox);
+                }
+                group.cards.forEach((row) => {
+                    const card = document.createElement('div');
+                    card.className = 'drill-row p81-card';
+                    const table = document.createElement('table');
+                    table.className = 'recording-table p81-table';
+                    const body = document.createElement('tbody');
+                    table.append(body);
+
+                    const tr = document.createElement('tr');
+                    tr.dataset.row = row.id;
+                    const number = document.createElement('td');
+                    number.className = 'drill-number-cell';
+                    number.textContent = `${row.num}.`;
+
+                    const cue = document.createElement('td');
+                    cue.className = 'prompt-label drill-cue-cell';
+                    const cueSpan = document.createElement('span');
+                    cueSpan.className = 'p81-cue-words';
+                    cueSpan.textContent = displayText(cueText(row));
+                    cue.append(cueSpan);
+
+                    const controlsCell = document.createElement('td');
+                    controlsCell.className = 'p81-controls';
+                    const controls = document.createElement('div');
+                    controls.className = 'recording-controls';
+                    const actions = document.createElement('div');
+                    actions.className = 'recording-actions';
+                    const listen = button('drill-listen-btn', `Play model answer for ${row.id}`, 'speaker2', () => speak(modelText(row, drill), listen));
+                    listen.dataset.audioRole = 'listen';
+                    const record = button('drill-record-btn', `Record ${row.id}`, 'mic', () => recordAnswer(view));
+                    record.dataset.audioRole = 'record';
+                    record.dataset.key = row.id;
+                    actions.append(listen, record);
+
+                    const resultWrap = document.createElement('span');
+                    resultWrap.className = 'recording-result';
+                    const mainRow = document.createElement('div');
+                    mainRow.className = 'result-main-row';
+                    const result = document.createElement('span');
+                    result.className = 'result-text not-recorded-yet';
+                    result.setAttribute('aria-live', 'polite');
+                    result.textContent = '… Not yet';
+                    const replay = button('play-recording-btn', `Play recorded answer for ${row.id}`, 'playCircle', () => playRecorded(view));
+                    replay.disabled = true;
+                    replay.hidden = true;
+                    const sttActions = document.createElement('span');
+                    sttActions.className = 'stt-result-actions';
+                    sttActions.append(replay);
+                    const subRow = document.createElement('div');
+                    subRow.className = 'result-sub-row';
+                    subRow.hidden = true;
+                    mainRow.append(sttActions, result);
+                    resultWrap.append(mainRow, subRow);
+                    controls.append(actions, resultWrap);
+                    controlsCell.append(controls);
+                    tr.append(number, cue, controlsCell);
+                    body.append(tr);
+
+                    const view = { drill, row, listen, record, result, subRow, replay, audioUrl: null };
+                    const previous = saved.get(row.id);
+                    if (previous) {
+                        view.audioUrl = previous.url;
+                        replay.hidden = !previous.url;
+                        replay.disabled = !previous.url;
+                        const state = evaluateAnswerState(previous.raw, row, drill);
+                        previous.state = state;
+                        showResult(view, previous.raw, state);
+                    }
+                    drillViews.set(row.id, view);
+                    card.append(table);
+                    groupRoot.append(card);
+                });
+                root.append(groupRoot);
             });
-            root.append(groupRoot);
         }
         mountCopyAreas92();
     }
 
     const COPY92_HEADERS = [
-        'Practice 9.2 — Drill 1: Irregular Verbs — Dictionary to て-form / た-form'
+        'Practice 9.2 — Drill 1: てForm ⇨ たForm Practice',
+        'Practice 9.2 — Drill 2: たForm Negative Practice',
+        'Practice 9.2 — Drill 3: Dictionary Form to Past Short Forms'
     ];
 
     function getCopy92Date() {
@@ -576,10 +831,10 @@
             const entry = saved.get(row.id);
             const raw = entry?.raw;
             if (typeof raw !== 'string' || !raw.trim()) return;
-            const status = entry.state;
+            const status = evaluateAnswerState(raw, row, drill);
             const mark = status === 'accepted' ? '✅ ' : status === 'incomplete' ? '👣 ' : status === 'mismatch' ? '🔥 ' : '';
             const copyRaw = status === 'mismatch'
-                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidatesForRow(row)))
+                ? copyRawWithMissingMarkers(raw, findDiff(raw, candidatesForRow(row, drill)))
                 : raw;
             entries.push((index + 1) + '. ' + mark + copyRaw);
         });
@@ -662,7 +917,53 @@
         updateCopyButtons92();
     }
 
+    function setScriptMode(mode) {
+        if (mode !== 'kanji' && mode !== 'hiragana') return;
+        scriptMode = mode;
+        const scriptCtrl = $('#scriptModeControl');
+        scriptCtrl?.querySelectorAll('button[data-value]').forEach(btn => {
+            const selected = btn.dataset.value === mode;
+            btn.classList.toggle('is-selected', selected);
+            btn.setAttribute('aria-pressed', String(selected));
+        });
+        renderExample();
+        renderDrill();
+    }
+
+    function setDrill3Mode(mode) {
+        if (mode !== 'both' && mode !== 'affirmative' && mode !== 'negative') return;
+        drill3Mode = mode;
+        const modeCtrl = $('#p92Drill3ModeControl');
+        modeCtrl?.querySelectorAll('button[data-value]').forEach(btn => {
+            const selected = btn.dataset.value === mode;
+            btn.classList.toggle('is-selected', selected);
+            btn.setAttribute('aria-pressed', String(selected));
+        });
+        renderExample();
+        renderDrill();
+    }
+
     function initSettings() {
+        const scriptCtrl = $('#scriptModeControl');
+        if (scriptCtrl) {
+            scriptCtrl.addEventListener('click', event => {
+                const buttonElement = event.target.closest('button[data-value]');
+                if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === scriptMode) return;
+                stopPlayback();
+                setScriptMode(buttonElement.dataset.value);
+            });
+        }
+
+        const drill3Ctrl = $('#p92Drill3ModeControl');
+        if (drill3Ctrl) {
+            drill3Ctrl.addEventListener('click', event => {
+                const buttonElement = event.target.closest('button[data-value]');
+                if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === drill3Mode) return;
+                stopPlayback();
+                setDrill3Mode(buttonElement.dataset.value);
+            });
+        }
+
         [
             ['#toggleRecordMode', '#labelAutoRecord', on => { manual = !on; }],
             ['#togglePlaybackMode', '#labelAutoPlay', on => { autoplay = on; }]
@@ -706,11 +1007,16 @@
 
     window.__practice92Test = Object.freeze({
         drillConfigs,
+        drillCards,
         cueText,
         modelText,
-        displayHiragana,
+        displayText,
         normalizeAnswer,
         evaluateAnswerState,
+        getScriptMode: () => scriptMode,
+        setScriptMode,
+        getDrill3Mode: () => drill3Mode,
+        setDrill3Mode,
         saved,
         buildCumulativeCopyText92
     });

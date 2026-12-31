@@ -50,12 +50,8 @@ function loadP92() {
     const windowObj = {
         matchMedia: () => ({ matches: false, addEventListener() {} }),
         addEventListener() {},
-        DrillAudio: {
-            startRecordingSession: () => {}
-        },
-        FluentIcons: {
-            create: () => createElement('svg')
-        },
+        DrillAudio: { startRecordingSession: () => {} },
+        FluentIcons: { create: () => createElement('svg') },
         speechSynthesis: { cancel() {}, getVoices: () => [] }
     };
     windowObj.window = windowObj;
@@ -90,60 +86,115 @@ function loadP92() {
 
 const p92 = loadP92();
 assert.ok(p92, 'Expected window.__practice92Test export');
+assert.ok(htmlSource.includes('<title>Practice 9.2: Short Forms: Past Tense — Verbs</title>'));
+assert.ok(htmlSource.includes('id="scriptModeControl"'));
+assert.ok(htmlSource.includes('id="p92Drill3ModeControl"'));
 
-// Structure: Drill 1 only, Ex1 + Dr1 = 2 items
-assert.equal(p92.drillConfigs.length, 1);
-const d1 = p92.drillConfigs[0];
-assert.equal(d1.id, 'drill1');
-assert.equal(d1.examples.length, 1);
-assert.equal(d1.cards.length, 1);
+// Structure: Drill 1 (6), Drill 2 (6), Drill 3 (61 = 10 Ex + 51 Dr)
+assert.equal(p92.drillConfigs.length, 3);
+const [d1, d2, d3] = p92.drillConfigs;
 
-const ex1 = d1.examples[0];
-const dr1 = d1.cards[0];
-assert.equal(p92.cueText(ex1), 'する');
-assert.equal(p92.modelText(ex1), 'して／した');
-assert.equal(p92.cueText(dr1), 'くる');
-assert.equal(p92.modelText(dr1), 'きて／きた');
+assert.equal(d1.cards.length, 6);
+assert.deepEqual(Array.from(d1.cards, c => c.dict), ['する', '来る', '行く', '食べる', '書く', '読む']);
+assert.equal(d2.cards.length, 6);
+assert.deepEqual(Array.from(d2.cards, c => c.dict), ['する', '来る', '行く', '食べる', '書く', '読む']);
 
-// No kanji in HTML visible text or JS display text
-const visibleHtml = htmlSource
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<[^>]+>/g, ' ');
-assert.equal(/\p{Script=Han}/u.test(visibleHtml), false, 'HTML must not contain kanji');
-assert.equal(/\p{Script=Han}/u.test(p92.cueText(ex1) + p92.modelText(ex1)), false, 'Ex1 must not contain kanji');
-assert.equal(/\p{Script=Han}/u.test(p92.cueText(dr1) + p92.modelText(dr1)), false, 'Dr1 must not contain kanji');
-assert.equal(p92.displayHiragana('来て／来た'), 'きて／きた');
-assert.equal(htmlSource.includes('scriptModeControl'), false, 'Script Mode switcher must not be present');
-assert.equal(htmlSource.includes('speechStyleControl'), false, 'Speech Style switcher must not be present');
+assert.equal(d3.groups.length, 10);
+assert.equal(d3.groups[0].cards.length, 5); // Irregular: Ex + 5 = 6
+assert.equal(d3.groups[1].cards.length, 5); // Ichidan: Ex + 5 = 6
+const godanGroups = d3.groups.slice(2);
+assert.equal(godanGroups.length, 8);
+const godanCount = godanGroups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
+assert.equal(godanCount, 49);
+const d3Total = d3.groups.reduce((acc, g) => acc + 1 + g.cards.length, 0);
+assert.equal(d3Total, 61);
 
-// Ex1 evaluation: する -> して／した
-assert.equal(p92.evaluateAnswerState('して／した', ex1), 'accepted');
-assert.equal(p92.evaluateAnswerState('してした', ex1), 'accepted');
-assert.equal(p92.evaluateAnswerState('して', ex1), 'incomplete');
-assert.equal(p92.evaluateAnswerState('した', ex1), 'incomplete');
-assert.equal(p92.evaluateAnswerState('した／して', ex1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('する', ex1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('しない', ex1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('', ex1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('   ', ex1), 'mismatch');
+// Check exact Drill 3 Godan numbering 1..41 and Irregular/Ichidan 1..5
+assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4, 5]);
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3, 4, 5]);
+const godanNums = Array.from(godanGroups.flatMap(g => Array.from(g.cards, c => c.num)));
+assert.deepEqual(godanNums, Array.from({ length: 41 }, (_, i) => i + 1));
 
-// Dr1 evaluation: くる -> きて／きた
-assert.equal(p92.evaluateAnswerState('きて／きた', dr1), 'accepted');
-assert.equal(p92.evaluateAnswerState('きてきた', dr1), 'accepted');
-assert.equal(p92.evaluateAnswerState('来て／来た', dr1), 'accepted');
-assert.equal(p92.evaluateAnswerState('きて', dr1), 'incomplete');
-assert.equal(p92.evaluateAnswerState('きた', dr1), 'incomplete');
-assert.equal(p92.evaluateAnswerState('きた／きて', dr1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('くる', dr1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('こない', dr1), 'mismatch');
-assert.equal(p92.evaluateAnswerState('して／した', dr1), 'mismatch');
+// Check L10+ kanji are NOT in displayed items in With漢字 mode
+const forbiddenL10Plus = /[掃除洗濯歩持教借降閉始捨買使働履繋泳急脱稼騒返消探貸打待立勝育住頼死喜遊飛選呼運撮乗踊終有]/;
+for (const drill of p92.drillConfigs) {
+    const allRows = drill.groups
+        ? drill.groups.flatMap(g => [g.example, ...g.cards])
+        : [...drill.examples, ...drill.cards];
+    for (const row of allRows) {
+        const text = row.dict + row.first + row.second;
+        assert.equal(forbiddenL10Plus.test(text), false, `Forbidden L10+ kanji in ${row.id}: ${text}`);
+    }
+}
+
+// Script mode: Hiragana removes all kanji
+p92.setScriptMode('hiragana');
+assert.equal(p92.displayText('来る'), 'くる');
+assert.equal(p92.displayText('もって来る'), 'もってくる');
+assert.equal(p92.displayText('もって行く'), 'もっていく');
+assert.equal(p92.displayText('書いた／書かなかった'), 'かいた／かかなかった');
+assert.equal(p92.displayText('話した／話さなかった'), 'はなした／はなさなかった');
+for (const drill of p92.drillConfigs) {
+    const allRows = drill.groups
+        ? drill.groups.flatMap(g => [g.example, ...g.cards])
+        : [...drill.examples, ...drill.cards];
+    for (const row of allRows) {
+        const text = p92.displayText(row.dict + row.first + row.second);
+        assert.equal(/\p{Script=Han}/u.test(text), false, `Kanji leaked in hiragana mode for ${row.id}: ${text}`);
+    }
+}
+p92.setScriptMode('kanji');
+
+// Drill 1 evaluation: て形／た形
+const d1Go = d1.cards[2]; // 行く
+assert.equal(p92.modelText(d1Go, d1), '行って／行った');
+assert.equal(p92.evaluateAnswerState('行って／行った', d1Go, d1), 'accepted');
+assert.equal(p92.evaluateAnswerState('いっていった', d1Go, d1), 'accepted');
+assert.equal(p92.evaluateAnswerState('行って', d1Go, d1), 'incomplete');
+assert.equal(p92.evaluateAnswerState('行った', d1Go, d1), 'incomplete');
+assert.equal(p92.evaluateAnswerState('行った／行って', d1Go, d1), 'mismatch');
+
+// Drill 2 evaluation: ない形／なかった形
+const d2Come = d2.cards[1]; // 来る
+assert.equal(p92.modelText(d2Come, d2), '来ない／来なかった');
+assert.equal(p92.evaluateAnswerState('来ない／来なかった', d2Come, d2), 'accepted');
+assert.equal(p92.evaluateAnswerState('こないこなかった', d2Come, d2), 'accepted');
+assert.equal(p92.evaluateAnswerState('来ない', d2Come, d2), 'incomplete');
+assert.equal(p92.evaluateAnswerState('来なかった／来ない', d2Come, d2), 'mismatch');
+
+// Drill 3 modes & exceptions: 行く -> 行った／行かなかった, ある -> あった／なかった
+const d3Go = d3.groups[3].example; // 行く
+const d3Aru = d3.groups[9].cards[5]; // #41 ある
+assert.equal(d3Aru.num, 41);
+assert.equal(d3Aru.dict, 'ある');
+
+assert.equal(p92.getDrill3Mode(), 'both');
+assert.equal(p92.modelText(d3Go, d3), '行った／行かなかった');
+assert.equal(p92.modelText(d3Aru, d3), 'あった／なかった');
+assert.equal(p92.evaluateAnswerState('行った／行かなかった', d3Go, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('あった／なかった', d3Aru, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('行った', d3Go, d3), 'incomplete');
+assert.equal(p92.evaluateAnswerState('行かなかった／行った', d3Go, d3), 'mismatch');
+
+p92.setDrill3Mode('affirmative');
+assert.equal(p92.modelText(d3Go, d3), '行った');
+assert.equal(p92.modelText(d3Aru, d3), 'あった');
+assert.equal(p92.evaluateAnswerState('行った', d3Go, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('行かなかった', d3Go, d3), 'mismatch');
+
+p92.setDrill3Mode('negative');
+assert.equal(p92.modelText(d3Go, d3), '行かなかった');
+assert.equal(p92.modelText(d3Aru, d3), 'なかった');
+assert.equal(p92.evaluateAnswerState('行かなかった', d3Go, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('なかった', d3Aru, d3), 'accepted');
+assert.equal(p92.evaluateAnswerState('行った', d3Go, d3), 'mismatch');
+
+p92.setDrill3Mode('both');
 
 // Copy output
-p92.saved.set('p92-d1-1', { raw: 'きて／きた', state: 'accepted' });
-const copyText = p92.buildCumulativeCopyText92(0, '2026-12-31');
-assert.match(copyText, /^Practice 9\.2 — Drill 1: Irregular Verbs — Dictionary to て-form \/ た-form — 2026-12-31/);
-assert.ok(copyText.includes('1. ✅ きて／きた'));
-assert.ok(!copyText.includes('して／した'));
+p92.saved.set('p92-d3-41', { raw: 'あった／なかった', state: 'accepted' });
+const copyText = p92.buildCumulativeCopyText92(2, '2026-12-31');
+assert.match(copyText, /Practice 9\.2 — Drill 3: Dictionary Form to Past Short Forms — 2026-12-31/);
+assert.ok(copyText.includes('51. ✅ あった／なかった'));
 
-console.log('practice92-unit.cjs: ALL PASS (Ex1 する→して／した, Dr1 くる→きて／きた, set evaluation, hiragana-only)');
+console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:61, 3 modes, L9 kanji, set evaluation)');
