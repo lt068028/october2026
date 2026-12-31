@@ -1004,6 +1004,7 @@ function p2Show(view, notice = "") {
         play.type = "button";
         play.className =
             "example-button play-recording-btn custom-tip-wrap";
+        play.dataset.keepPlayback = "true";
 
         play.innerHTML =
             (typeof FluentIcons !== "undefined" && FluentIcons.markup
@@ -1174,6 +1175,7 @@ function createDrill1Row(
         "Listen to the model sentence."
     );
     listen.dataset.audioRole = "listen";
+    listen.dataset.keepPlayback = "true";
     listen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
     const record = button(
@@ -1845,6 +1847,7 @@ function initPitchLab() {
             "Listen to the model."
         );
         listenBtn.dataset.audioRole = "listen";
+        listenBtn.dataset.keepPlayback = "true";
         listenBtn.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
         listenBtn.dataset.originalHtml = listenBtn.innerHTML;
 
@@ -1872,6 +1875,7 @@ function initPitchLab() {
             "Play your recording",
             "Play your recorded voice"
         );
+        playBtn.dataset.keepPlayback = "true";
 
         listenBtn.disabled = !modelText;
         stopBtn.disabled = true;

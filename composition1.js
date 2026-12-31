@@ -983,6 +983,7 @@ function compositionShow(view, message = "") {
         play.type = "button";
         play.className =
             "example-button play-recording-btn custom-tip-wrap";
+        play.dataset.keepPlayback = "true";
         play.append(
             typeof FluentIcons !== "undefined" && FluentIcons.create
                 ? FluentIcons.create("playCircle", 24, "", "regular")
@@ -1153,6 +1154,7 @@ function compositionCreateRow(
             "Listen to the model sentence."
         );
         listen.dataset.audioRole = "listen";
+        listen.dataset.keepPlayback = "true";
         listen.prepend(window.FluentIcons ? window.FluentIcons.create("speaker2", 20) : document.createTextNode("🔊"));
 
         listen.onclick = () => {
