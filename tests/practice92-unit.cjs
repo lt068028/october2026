@@ -96,9 +96,9 @@ assert.equal(p92.drillConfigs.length, 3);
 const [d1, d2, d3] = p92.drillConfigs;
 
 assert.equal(d1.cards.length, 6);
-assert.deepEqual(Array.from(d1.cards, c => c.dict), ['する', '来る', '行く', '食べる', '書く', '読む']);
+assert.deepEqual(Array.from(d1.cards, c => c.dict), ['けっこんする', '来る', '行く', '食べる', '書く', '読む']);
 assert.equal(d2.cards.length, 6);
-assert.deepEqual(Array.from(d2.cards, c => c.dict), ['する', '来る', '行く', '食べる', '書く', '読む']);
+assert.deepEqual(Array.from(d2.cards, c => c.dict), ['けっこんする', '来る', '行く', '食べる', '書く', '読む']);
 
 assert.equal(d3.groups.length, 10);
 assert.deepEqual(Array.from(d3.groups, g => g.heading), [
