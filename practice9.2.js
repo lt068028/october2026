@@ -44,6 +44,7 @@
             groups: [
                 {
                     id: 'irregular',
+                    heading: 'Irregular Verbs',
                     example: { id: 'p92-ex3-irr', dict: '来る', first: '来た', second: '来なかった' },
                     cards: [
                         { id: 'p92-d3-irr-1', num: 1, dict: 'せんたくする', first: 'せんたくした', second: 'せんたくしなかった' },
@@ -54,15 +55,18 @@
                 },
                 {
                     id: 'ichidan',
+                    heading: 'Ichidan Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-ich-1', num: 1, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
                         { id: 'p92-d3-ich-2', num: 2, dict: 'おりる', first: 'おりた', second: 'おりなかった' },
-                        { id: 'p92-d3-ich-3', num: 3, dict: 'しめる', first: 'しめた', second: 'しめなかった' }
+                        { id: 'p92-d3-ich-3', num: 3, dict: 'しめる', first: 'しめた', second: 'しめなかった' },
+                        { id: 'p92-d3-ich-4', num: 4, dict: 'すてる', first: 'すてた', second: 'すてなかった' }
                     ]
                 },
                 {
                     id: 'godan-u',
+                    heading: 'う-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-1', num: 1, dict: '思う', first: '思った', second: '思わなかった' },
@@ -73,6 +77,7 @@
                 },
                 {
                     id: 'godan-ku',
+                    heading: 'く-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-5', num: 5, dict: '書く', first: '書いた', second: '書かなかった' },
@@ -83,6 +88,7 @@
                 },
                 {
                     id: 'godan-gu',
+                    heading: 'ぐ-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-9', num: 9, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
@@ -93,6 +99,7 @@
                 },
                 {
                     id: 'godan-su',
+                    heading: 'す-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-13', num: 13, dict: '話す', first: '話した', second: '話さなかった' },
@@ -103,6 +110,7 @@
                 },
                 {
                     id: 'godan-tsu',
+                    heading: 'つ-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-17', num: 17, dict: 'たつ', first: 'たった', second: 'たたなかった' },
@@ -113,6 +121,7 @@
                 },
                 {
                     id: 'godan-munu',
+                    heading: 'む / ぬ-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-21', num: 21, dict: '読む', first: '読んだ', second: '読まなかった' },
@@ -123,6 +132,7 @@
                 },
                 {
                     id: 'godan-bu',
+                    heading: 'ぶ-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-25', num: 25, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
@@ -133,6 +143,7 @@
                 },
                 {
                     id: 'godan-ru',
+                    heading: 'る-Ending Verbs',
                     example: null,
                     cards: [
                         { id: 'p92-d3-29', num: 29, dict: '帰る', first: '帰った', second: '帰らなかった' },
@@ -659,11 +670,17 @@
             const root = document.getElementById(drill.containerId);
             if (!root) continue;
             root.replaceChildren();
-            const groups = drill.groups || [{ id: 'default', example: null, cards: drill.cards }];
+            const groups = drill.groups || [{ id: 'default', heading: null, example: null, cards: drill.cards }];
             groups.forEach((group, gi) => {
                 const groupRoot = document.createElement('div');
                 groupRoot.className = 'p85-drill-cue-group';
                 groupRoot.dataset.contentLayoutGroup = `${drill.id}-${gi}`;
+                if (group.heading) {
+                    const heading = document.createElement('h3');
+                    heading.className = 'p92-group-heading';
+                    heading.textContent = group.heading;
+                    groupRoot.append(heading);
+                }
                 if (gi > 0 && group.example) {
                     const exBox = document.createElement('div');
                     exBox.className = 'example-box example-text-layout p81-example';

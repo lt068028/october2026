@@ -89,9 +89,9 @@ assert.ok(p92, 'Expected window.__practice92Test export');
 assert.ok(htmlSource.includes('<title>Practice 9.2: Short Forms: Past Tense — Verbs</title>'));
 assert.ok(htmlSource.includes('id="scriptModeControl"'));
 assert.equal(htmlSource.includes('p92Drill3ModeControl'), false);
-assert.equal(htmlSource.includes('p92-group-heading'), false);
+assert.equal(htmlSource.includes('p92-group-heading'), true);
 
-// Structure: Drill 1 (6), Drill 2 (6), Drill 3 (61 = 10 Ex + 51 Dr)
+// Structure: Drill 1 (6), Drill 2 (6), Drill 3 (41 = 1 Ex + 40 Dr)
 assert.equal(p92.drillConfigs.length, 3);
 const [d1, d2, d3] = p92.drillConfigs;
 
@@ -101,22 +101,33 @@ assert.equal(d2.cards.length, 6);
 assert.deepEqual(Array.from(d2.cards, c => c.dict), ['する', '来る', '行く', '食べる', '書く', '読む']);
 
 assert.equal(d3.groups.length, 10);
-assert.equal(d3.groups.every(g => !g.heading), true);
+assert.deepEqual(Array.from(d3.groups, g => g.heading), [
+    'Irregular Verbs',
+    'Ichidan Verbs',
+    'う-Ending Verbs',
+    'く-Ending Verbs',
+    'ぐ-Ending Verbs',
+    'す-Ending Verbs',
+    'つ-Ending Verbs',
+    'む / ぬ-Ending Verbs',
+    'ぶ-Ending Verbs',
+    'る-Ending Verbs'
+]);
 assert.deepEqual(Array.from(d3.groups, g => g.example ? g.example.dict : null), [
     '来る', null, null, null, null, null, null, null, null, null
 ]);
 assert.deepEqual(Array.from(d3.groups[0].cards, c => c.dict), ['せんたくする', 'さんぽする', 'もって来る', 'つれて来る']); // Irregular: Ex + 4 = 5
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる']); // Ichidan: 3
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.dict), ['かりる', 'おりる', 'しめる', 'すてる']); // Ichidan: 4
 const godanGroups = d3.groups.slice(2);
 assert.equal(godanGroups.length, 8);
 const godanCount = godanGroups.reduce((acc, g) => acc + g.cards.length, 0);
 assert.equal(godanCount, 32);
 const d3Total = d3.groups.reduce((acc, g) => acc + (g.example ? 1 : 0) + g.cards.length, 0);
-assert.equal(d3Total, 40);
+assert.equal(d3Total, 41);
 
-// Check exact Drill 3 Godan numbering 1..32, Irregular 1..4, Ichidan 1..3
+// Check exact Drill 3 Godan numbering 1..32, Irregular 1..4, Ichidan 1..4
 assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4]);
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3]);
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3, 4]);
 const godanCards = godanGroups.flatMap(g => Array.from(g.cards));
 assert.deepEqual(Array.from(godanCards, c => c.num), Array.from({ length: 32 }, (_, i) => i + 1));
 assert.equal(godanCards[0].dict, '思う');
@@ -203,6 +214,6 @@ assert.equal(p92.evaluateAnswerState('行かなかった／行った', d3Go, d3)
 p92.saved.set('p92-d3-32', { raw: 'あった／なかった', state: 'accepted' });
 const copyText = p92.buildCumulativeCopyText92(2, '2026-12-31');
 assert.match(copyText, /Practice 9\.2 — Drill 3: Dictionary Form to Past Short Forms — 2026-12-31/);
-assert.ok(copyText.includes('39. ✅ あった／なかった'));
+assert.ok(copyText.includes('40. ✅ あった／なかった'));
 
-console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:49, pair-only, L9 kanji, set evaluation)');
+console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:41, headings, pair-only, L9 kanji, set evaluation)');
