@@ -44,19 +44,17 @@
             groups: [
                 {
                     id: 'irregular',
-                    heading: 'A. Irregular Verbs',
-                    example: { id: 'p92-ex3-irr', dict: 'する', first: 'した', second: 'しなかった' },
+                    example: { id: 'p92-ex3-irr', dict: '来る', first: '来た', second: '来なかった' },
                     cards: [
-                        { id: 'p92-d3-irr-1', num: 1, dict: 'そうじする', first: 'そうじした', second: 'そうじしなかった' },
-                        { id: 'p92-d3-irr-2', num: 2, dict: 'せんたくする', first: 'せんたくした', second: 'せんたくしなかった' },
-                        { id: 'p92-d3-irr-3', num: 3, dict: 'さんぽする', first: 'さんぽした', second: 'さんぽしなかった' },
-                        { id: 'p92-d3-irr-4', num: 4, dict: '来る', first: '来た', second: '来なかった' },
+                        { id: 'p92-d3-irr-1', num: 1, dict: 'する', first: 'した', second: 'しなかった' },
+                        { id: 'p92-d3-irr-2', num: 2, dict: 'そうじする', first: 'そうじした', second: 'そうじしなかった' },
+                        { id: 'p92-d3-irr-3', num: 3, dict: 'せんたくする', first: 'せんたくした', second: 'せんたくしなかった' },
+                        { id: 'p92-d3-irr-4', num: 4, dict: 'さんぽする', first: 'さんぽした', second: 'さんぽしなかった' },
                         { id: 'p92-d3-irr-5', num: 5, dict: 'もって来る', first: 'もって来た', second: 'もって来なかった' }
                     ]
                 },
                 {
                     id: 'ichidan',
-                    heading: 'B. Ichidan-Verbs',
                     example: { id: 'p92-ex3-ichidan', dict: 'おしえる', first: 'おしえた', second: 'おしえなかった' },
                     cards: [
                         { id: 'p92-d3-ich-1', num: 1, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
@@ -68,7 +66,6 @@
                 },
                 {
                     id: 'godan-u',
-                    heading: 'C. Godan-Verbs — 1. う Ending',
                     example: { id: 'p92-ex3-u', dict: '言う', first: '言った', second: '言わなかった' },
                     cards: [
                         { id: 'p92-d3-1', num: 1, dict: '思う', first: '思った', second: '思わなかった' },
@@ -80,34 +77,31 @@
                 },
                 {
                     id: 'godan-ku',
-                    heading: 'C. Godan-Verbs — 2. く Ending',
-                    example: { id: 'p92-ex3-ku', dict: '行く', first: '行った', second: '行かなかった' },
+                    example: { id: 'p92-ex3-ku', dict: '聞く', first: '聞いた', second: '聞かなかった' },
                     cards: [
-                        { id: 'p92-d3-6', num: 6, dict: '聞く', first: '聞いた', second: '聞かなかった' },
-                        { id: 'p92-d3-7', num: 7, dict: '書く', first: '書いた', second: '書かなかった' },
-                        { id: 'p92-d3-8', num: 8, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
-                        { id: 'p92-d3-9', num: 9, dict: 'はく', first: 'はいた', second: 'はかなかった' },
+                        { id: 'p92-d3-6', num: 6, dict: '書く', first: '書いた', second: '書かなかった' },
+                        { id: 'p92-d3-7', num: 7, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
+                        { id: 'p92-d3-8', num: 8, dict: 'はく', first: 'はいた', second: 'はかなかった' },
+                        { id: 'p92-d3-9', num: 9, dict: '行く', first: '行った', second: '行かなかった' },
                         { id: 'p92-d3-10', num: 10, dict: 'もって行く', first: 'もって行った', second: 'もって行かなかった' }
                     ]
                 },
                 {
                     id: 'godan-gu',
-                    heading: 'C. Godan-Verbs — 3. ぐ Ending',
-                    example: { id: 'p92-ex3-gu', dict: 'つなぐ', first: 'つないだ', second: 'つながなかった' },
+                    example: { id: 'p92-ex3-gu', dict: 'およぐ', first: 'およいだ', second: 'およがなかった' },
                     cards: [
-                        { id: 'p92-d3-11', num: 11, dict: 'およぐ', first: 'およいだ', second: 'およがなかった' },
-                        { id: 'p92-d3-12', num: 12, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
-                        { id: 'p92-d3-13', num: 13, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
+                        { id: 'p92-d3-11', num: 11, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
+                        { id: 'p92-d3-12', num: 12, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
+                        { id: 'p92-d3-13', num: 13, dict: 'つなぐ', first: 'つないだ', second: 'つながなかった' },
                         { id: 'p92-d3-14', num: 14, dict: 'かせぐ', first: 'かせいだ', second: 'かせがなかった' },
                         { id: 'p92-d3-15', num: 15, dict: 'さわぐ', first: 'さわいだ', second: 'さわがなかった' }
                     ]
                 },
                 {
                     id: 'godan-su',
-                    heading: 'C. Godan-Verbs — 4. す Ending',
-                    example: { id: 'p92-ex3-su', dict: '話す', first: '話した', second: '話さなかった' },
+                    example: { id: 'p92-ex3-su', dict: 'かえす', first: 'かえした', second: 'かえさなかった' },
                     cards: [
-                        { id: 'p92-d3-16', num: 16, dict: 'かえす', first: 'かえした', second: 'かえさなかった' },
+                        { id: 'p92-d3-16', num: 16, dict: '話す', first: '話した', second: '話さなかった' },
                         { id: 'p92-d3-17', num: 17, dict: 'けす', first: 'けした', second: 'けさなかった' },
                         { id: 'p92-d3-18', num: 18, dict: 'さがす', first: 'さがした', second: 'さがさなかった' },
                         { id: 'p92-d3-19', num: 19, dict: '出す', first: '出した', second: '出さなかった' },
@@ -116,46 +110,42 @@
                 },
                 {
                     id: 'godan-tsu',
-                    heading: 'C. Godan-Verbs — 5. つ Ending',
-                    example: { id: 'p92-ex3-tsu', dict: 'うつ', first: 'うった', second: 'うたなかった' },
+                    example: { id: 'p92-ex3-tsu', dict: 'まつ', first: 'まった', second: 'またなかった' },
                     cards: [
-                        { id: 'p92-d3-21', num: 21, dict: 'まつ', first: 'まった', second: 'またなかった' },
-                        { id: 'p92-d3-22', num: 22, dict: 'たつ', first: 'たった', second: 'たたなかった' },
-                        { id: 'p92-d3-23', num: 23, dict: 'もつ', first: 'もった', second: 'もたなかった' },
+                        { id: 'p92-d3-21', num: 21, dict: 'たつ', first: 'たった', second: 'たたなかった' },
+                        { id: 'p92-d3-22', num: 22, dict: 'もつ', first: 'もった', second: 'もたなかった' },
+                        { id: 'p92-d3-23', num: 23, dict: 'うつ', first: 'うった', second: 'うたなかった' },
                         { id: 'p92-d3-24', num: 24, dict: 'かつ', first: 'かった', second: 'かたなかった' },
                         { id: 'p92-d3-25', num: 25, dict: 'そだつ', first: 'そだった', second: 'そだたなかった' }
                     ]
                 },
                 {
                     id: 'godan-munu',
-                    heading: 'C. Godan-Verbs — 6. む / ぬ Ending',
-                    example: { id: 'p92-ex3-munu', dict: 'すむ', first: 'すんだ', second: 'すまなかった' },
+                    example: { id: 'p92-ex3-munu', dict: '飲む', first: '飲んだ', second: '飲まなかった' },
                     cards: [
                         { id: 'p92-d3-26', num: 26, dict: '読む', first: '読んだ', second: '読まなかった' },
-                        { id: 'p92-d3-27', num: 27, dict: '飲む', first: '飲んだ', second: '飲まなかった' },
-                        { id: 'p92-d3-28', num: 28, dict: '休む', first: '休んだ', second: '休まなかった' },
+                        { id: 'p92-d3-27', num: 27, dict: '休む', first: '休んだ', second: '休まなかった' },
+                        { id: 'p92-d3-28', num: 28, dict: 'すむ', first: 'すんだ', second: 'すまなかった' },
                         { id: 'p92-d3-29', num: 29, dict: 'たのむ', first: 'たのんだ', second: 'たのまなかった' },
                         { id: 'p92-d3-30', num: 30, dict: 'しぬ', first: 'しんだ', second: 'しななかった' }
                     ]
                 },
                 {
                     id: 'godan-bu',
-                    heading: 'C. Godan-Verbs — 7. ぶ Ending',
-                    example: { id: 'p92-ex3-bu', dict: 'よろこぶ', first: 'よろこんだ', second: 'よろこばなかった' },
+                    example: { id: 'p92-ex3-bu', dict: 'あそぶ', first: 'あそんだ', second: 'あそばなかった' },
                     cards: [
-                        { id: 'p92-d3-31', num: 31, dict: 'あそぶ', first: 'あそんだ', second: 'あそばなかった' },
-                        { id: 'p92-d3-32', num: 32, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
-                        { id: 'p92-d3-33', num: 33, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
-                        { id: 'p92-d3-34', num: 34, dict: 'よぶ', first: 'よんだ', second: 'よばなかった' },
-                        { id: 'p92-d3-35', num: 35, dict: 'はこぶ', first: 'はこんだ', second: 'はこばなかった' }
+                        { id: 'p92-d3-31', num: 31, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
+                        { id: 'p92-d3-32', num: 32, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
+                        { id: 'p92-d3-33', num: 33, dict: 'よぶ', first: 'よんだ', second: 'よばなかった' },
+                        { id: 'p92-d3-34', num: 34, dict: 'はこぶ', first: 'はこんだ', second: 'はこばなかった' },
+                        { id: 'p92-d3-35', num: 35, dict: 'よろこぶ', first: 'よろこんだ', second: 'よろこばなかった' }
                     ]
                 },
                 {
                     id: 'godan-ru',
-                    heading: 'C. Godan-Verbs — 8. る Ending',
-                    example: { id: 'p92-ex3-ru', dict: '帰る', first: '帰った', second: '帰らなかった' },
+                    example: { id: 'p92-ex3-ru', dict: 'とる', first: 'とった', second: 'とらなかった' },
                     cards: [
-                        { id: 'p92-d3-36', num: 36, dict: 'とる', first: 'とった', second: 'とらなかった' },
+                        { id: 'p92-d3-36', num: 36, dict: '帰る', first: '帰った', second: '帰らなかった' },
                         { id: 'p92-d3-37', num: 37, dict: 'のる', first: 'のった', second: 'のらなかった' },
                         { id: 'p92-d3-38', num: 38, dict: '作る', first: '作った', second: '作らなかった' },
                         { id: 'p92-d3-39', num: 39, dict: 'おどる', first: 'おどった', second: 'おどらなかった' },
@@ -246,7 +236,6 @@
 
     const $ = (selector, root = document) => root.querySelector(selector);
     let scriptMode = 'kanji';
-    let drill3Mode = 'both'; // 'both' | 'affirmative' | 'negative'
     let manual = false;
     let autoplay = true;
     let activeUtterance = null;
@@ -261,11 +250,7 @@
         return row.dict;
     }
 
-    function modelText(row, drill) {
-        if (drill?.kind === 'past-pair') {
-            if (drill3Mode === 'affirmative') return row.first;
-            if (drill3Mode === 'negative') return row.second;
-        }
+    function modelText(row) {
         return `${row.first}／${row.second}`;
     }
 
@@ -422,25 +407,11 @@
         return [text, normalizeAnswer(text)];
     }
 
-    function evaluateAnswerState(raw, row, drill) {
+    function evaluateAnswerState(raw, row) {
         const actual = normalizeAnswer(raw);
         if (!actual) return 'mismatch';
         const firstNorm = normalizeAnswer(row.first);
         const secondNorm = normalizeAnswer(row.second);
-
-        if (drill?.kind === 'past-pair') {
-            if (drill3Mode === 'affirmative') {
-                if (actual === firstNorm) return 'accepted';
-                if (actual.length < firstNorm.length && firstNorm.startsWith(actual)) return 'incomplete';
-                return 'mismatch';
-            }
-            if (drill3Mode === 'negative') {
-                if (actual === secondNorm) return 'accepted';
-                if (actual.length < secondNorm.length && secondNorm.startsWith(actual)) return 'incomplete';
-                return 'mismatch';
-            }
-        }
-
         const pairNorm = firstNorm + secondNorm;
         if (actual === pairNorm) return 'accepted';
         if (
@@ -698,11 +669,8 @@
             const root = document.getElementById(drill.containerId);
             if (!root) continue;
             root.replaceChildren();
-            const groups = drill.groups || [{ id: 'default', heading: null, example: null, cards: drill.cards }];
+            const groups = drill.groups || [{ id: 'default', example: null, cards: drill.cards }];
             groups.forEach((group, gi) => {
-                if (group.heading) {
-                    root.append(node('h3', 'p92-group-heading', group.heading));
-                }
                 const groupRoot = document.createElement('div');
                 groupRoot.className = 'p85-drill-cue-group';
                 groupRoot.dataset.contentLayoutGroup = `${drill.id}-${gi}`;
@@ -930,19 +898,6 @@
         renderDrill();
     }
 
-    function setDrill3Mode(mode) {
-        if (mode !== 'both' && mode !== 'affirmative' && mode !== 'negative') return;
-        drill3Mode = mode;
-        const modeCtrl = $('#p92Drill3ModeControl');
-        modeCtrl?.querySelectorAll('button[data-value]').forEach(btn => {
-            const selected = btn.dataset.value === mode;
-            btn.classList.toggle('is-selected', selected);
-            btn.setAttribute('aria-pressed', String(selected));
-        });
-        renderExample();
-        renderDrill();
-    }
-
     function initSettings() {
         const scriptCtrl = $('#scriptModeControl');
         if (scriptCtrl) {
@@ -951,16 +906,6 @@
                 if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === scriptMode) return;
                 stopPlayback();
                 setScriptMode(buttonElement.dataset.value);
-            });
-        }
-
-        const drill3Ctrl = $('#p92Drill3ModeControl');
-        if (drill3Ctrl) {
-            drill3Ctrl.addEventListener('click', event => {
-                const buttonElement = event.target.closest('button[data-value]');
-                if (!buttonElement || recordingSession || preparing || buttonElement.dataset.value === drill3Mode) return;
-                stopPlayback();
-                setDrill3Mode(buttonElement.dataset.value);
             });
         }
 
@@ -1015,8 +960,6 @@
         evaluateAnswerState,
         getScriptMode: () => scriptMode,
         setScriptMode,
-        getDrill3Mode: () => drill3Mode,
-        setDrill3Mode,
         saved,
         buildCumulativeCopyText92
     });
