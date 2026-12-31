@@ -54,13 +54,13 @@
             exampleRootId: 'p91Example2',
             containerId: 'drill2Container',
             examples: [
-                { id: 'p91-ex2-q', role: 'Q', tips: [['うた', 'song'], ['じょうず', 'good at']], long: 'うたは、じょうずでしたか。', informal: 'うたは、じょうずだったか？', casual: 'うた、じょうずだった？' },
+                { id: 'p91-ex2-q', role: 'Q', tips: [['うた', 'song'], ['じょうず', 'good at']], long: 'うたが、じょうずでしたか。', informal: 'うたが、じょうずだったか？', casual: 'うた、じょうずだった？' },
                 { id: 'p91-ex2-y', role: 'A', answer: 'yes', long: 'はい、じょうずでした。', informal: 'じょうずだった。', casual: 'うん、じょうずだった。' },
                 { id: 'p91-ex2-n', role: 'A', answer: 'no', long: 'いいえ、じょうずじゃなかったです。', informal: 'じょうずじゃなかった。', casual: 'ううん、じょうずじゃなかった。' }
             ],
             cards: [
                 [
-                    { id: 'p91-d2-1-q', role: 'Q', tips: [['かんじ', 'kanji'], ['へた', 'poor at']], long: 'かんじは、へたでしたか。', informal: 'かんじは、へただったか？', casual: 'かんじ、へただった？' },
+                    { id: 'p91-d2-1-q', role: 'Q', tips: [['かんじ', 'kanji'], ['へた', 'poor at']], long: 'かんじが、へたでしたか。', informal: 'かんじが、へただったか？', casual: 'かんじ、へただった？' },
                     { id: 'p91-d2-1-y', role: 'Y', long: 'はい、へたでした。', informal: 'へただった。', casual: 'うん、へただった。' },
                     { id: 'p91-d2-1-n', role: 'N', long: 'いいえ、へたじゃなかったです。', informal: 'へたじゃなかった。', casual: 'ううん、へたじゃなかった。' }
                 ],
@@ -80,7 +80,7 @@
                     { id: 'p91-d2-4-n', role: 'N', long: 'いいえ、きれいじゃなかったです。', informal: 'きれいじゃなかった。', casual: 'ううん、きれいじゃなかった。' }
                 ],
                 [
-                    { id: 'p91-d2-5-q', role: 'Q', tips: [['アイスクリーム', 'ice cream'], ['だいすき', 'love']], long: 'アイスクリームは、だいすきでしたか。', informal: 'アイスクリームは、だいすきだったか？', casual: 'アイスクリーム、だいすきだった？' },
+                    { id: 'p91-d2-5-q', role: 'Q', tips: [['アイスクリーム', 'ice cream'], ['だいすき', 'love']], long: 'アイスクリームが、だいすきでしたか。', informal: 'アイスクリームが、だいすきだったか？', casual: 'アイスクリーム、だいすきだった？' },
                     { id: 'p91-d2-5-y', role: 'Y', long: 'はい、だいすきでした。', informal: 'だいすきだった。', casual: 'うん、だいすきだった。' },
                     { id: 'p91-d2-5-n', role: 'N', long: 'いいえ、だいすきじゃなかったです。', informal: 'だいすきじゃなかった。', casual: 'ううん、だいすきじゃなかった。' }
                 ],
