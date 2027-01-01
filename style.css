@@ -1052,6 +1052,15 @@ a:visited {
 }
 .info-panel.browser-pitch-notice .info-panel-title {
     color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.info-panel.browser-pitch-notice .info-panel-title .fluent-icon-warningFilled {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    color: var(--warning-color, #d97706);
 }
 .info-panel.browser-pitch-notice .info-panel-desc {
     color: #78350f;
