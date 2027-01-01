@@ -83,11 +83,11 @@ const server = http.createServer((request, response) => {
       assert.deepEqual(counts.speechStyleButtons, [
         { value: 'formal', disabled: false, ariaDisabled: null, ariaPressed: 'true', selected: true },
         { value: 'informal', disabled: false, ariaDisabled: null, ariaPressed: 'false', selected: false },
-        { value: 'casual', disabled: true, ariaDisabled: 'true', ariaPressed: 'false', selected: false }
-      ], 'Speech Style initial state must be Formal selected, Informal enabled, Casual disabled');
+        { value: 'casual', disabled: false, ariaDisabled: null, ariaPressed: 'false', selected: false }
+      ], 'Speech Style initial state must be Formal selected, Informal and Casual enabled');
       assert.equal(counts.hintMode, 0, 'Vocab/Hint mode control must be absent');
-      assert.equal(counts.beyond, 0, 'Beyond accordion must be absent');
-      assert.equal(counts.tooltips, 0, 'Tooltip wraps must be absent');
+      assert.equal(counts.beyond, 1, 'Beyond accordion must be present');
+      assert.ok(counts.tooltips > 0, 'Tooltip wraps must be present');
       assert.equal(counts.translations, 0, 'Translation controls must be absent');
       assert.ok(counts.overflow <= 0, `Horizontal overflow at ${width}px: ${counts.overflow}`);
 
@@ -107,24 +107,39 @@ const server = http.createServer((request, response) => {
       const ex1Hiragana = await page.locator('#p86Example .p00-model-text').textContent();
       assert.equal(ex1Hiragana.trim(), 'あしたは、てんきがいい、とおもいます。');
 
-      const ex2HiraganaLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
+      const ex2HiraganaLeft = await page.locator('#p86Example2 .p81-example-cue').evaluate(el => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.tooltip-tip, .custom-tip-box').forEach(tip => tip.remove());
+        return clone.textContent;
+      });
       assert.ok(ex2HiraganaLeft.includes('メアリーさん、') && ex2HiraganaLeft.includes('「らいげつ、バーベキューをします。」'));
 
       await page.click('#scriptModeControl [data-value="kanji"]');
-      const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').textContent();
+      const ex2KanjiLeft = await page.locator('#p86Example2 .p81-example-cue').evaluate(el => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.tooltip-tip, .custom-tip-box').forEach(tip => tip.remove());
+        return clone.textContent;
+      });
       assert.ok(ex2KanjiLeft.includes('メアリーさん、') && ex2KanjiLeft.includes('「来月、バーベキューをします。」'));
 
-      // Casual click must not change Formal state
-      await page.click('#speechStyleControl [data-value="casual"]', { force: true });
-      assert.equal(await page.locator('#p86Example .p00-model-text').textContent(), 'あしたは、天気がいい、と思います。');
+      // Switch to Casual and verify pre-quote particles (は/が) are preserved
+      await page.click('#speechStyleControl [data-value="casual"]');
+      assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいいと思うよ。');
+      assert.equal((await page.locator('#p86Example2 .p00-model-text').textContent()).trim(), 'メアリーさんが、来月、バーベキューをするって言ってたよ。');
+      assert.equal((await page.locator('#p86Example3 .p00-model-text').textContent()).trim(), 'ううん、あけないでね。');
 
       // Switch to Informal
       await page.click('#speechStyleControl [data-value="informal"]');
       assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいい、と思う。');
       assert.ok((await page.locator('#p86Example2 .p00-model-text').textContent()).includes('と言っていた。'));
-      assert.equal((await page.locator('#p86Example3 .p81-example-cue').textContent()).trim(), 'まどをあけてもいいか。');
+      const stripTipText = locator => locator.evaluate(el => {
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('.tooltip-tip, .custom-tip-box').forEach(tip => tip.remove());
+        return clone.textContent.trim();
+      });
+      assert.equal(await stripTipText(page.locator('#p86Example3 .p81-example-cue')), 'まどをあけてもいいか。');
       assert.equal((await page.locator('#p86Example3 .p00-model-text').textContent()).trim(), 'いや、あけないで。');
-      assert.equal((await page.locator('#drill3Container tr').first().locator('.p81-cue-words').textContent()).trim(), 'よる、せんたくしてもいいか。');
+      assert.equal(await stripTipText(page.locator('#drill3Container tr').first().locator('.p81-cue-words')), 'よる、せんたくしてもいいか。');
       assert.deepEqual(
         (await page.locator('.info-panel-desc').allTextContents()).map(s => s.trim()),
         [

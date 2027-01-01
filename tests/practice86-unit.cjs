@@ -334,22 +334,44 @@ assert.match(p86.buildCumulativeCopyText86(0), /^Practice 8\.6 — Drill 1: Quot
 
 // Casual mode: Drill 1 (と思うよ), Drill 2 (って言ってたよ), Drill 3 (ううん、〜ないでね。)
 p86.setSpeechStyle('casual');
-assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あした、天気いいと思うよ。');
-assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさん、来月\nバーベキューするって言ってたよ。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいいと思うよ。');
+assert.equal(p86.ttsText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいいと思うよ。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、\nバーベキューをするって言ってたよ。');
+assert.equal(p86.ttsText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、バーベキューをするって言ってたよ。');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'ううん、あけないでね。');
 for (const row of [p86.drillConfigs[0].examples[0], ...p86.drillConfigs[0].cards]) {
     assert.ok(p86.modelText(row).endsWith('と思うよ。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
+    const casualPre = p86.modelDisplayText(row).replace(/と思うよ。$/, '');
+    const casualTtsPre = p86.ttsText(row).replace(/と思うよ。$/, '');
+    p86.setSpeechStyle('formal');
+    const formalPre = p86.modelDisplayText(row).replace(/、?と思います。$/, '');
+    p86.setSpeechStyle('informal');
+    const informalPre = p86.modelDisplayText(row).replace(/、?と思う。$/, '');
+    p86.setSpeechStyle('casual');
+    assert.equal(casualPre, formalPre, `${row.id} Casual pre-quote must match Formal`);
+    assert.equal(casualPre, informalPre, `${row.id} Casual pre-quote must match Informal`);
+    assert.equal(casualTtsPre.replace(/\n/g, ''), casualPre.replace(/\n/g, ''), `${row.id} Casual TTS pre-quote must match display`);
 }
 for (const row of [p86.drillConfigs[1].examples[0], ...p86.drillConfigs[1].cards]) {
     assert.ok(p86.modelText(row).endsWith('って言ってたよ。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
+    const casualPre = p86.modelDisplayText(row).replace(/って言ってたよ。$/, '');
+    const casualTtsPre = p86.ttsText(row).replace(/って言ってたよ。$/, '');
+    p86.setSpeechStyle('formal');
+    const formalPre = p86.modelDisplayText(row).replace(/、?と言っていました。$/, '');
+    p86.setSpeechStyle('informal');
+    const informalPre = p86.modelDisplayText(row).replace(/、?と言っていた。$/, '');
+    p86.setSpeechStyle('casual');
+    assert.equal(casualPre, formalPre, `${row.id} Casual pre-quote must match Formal`);
+    assert.equal(casualPre, informalPre, `${row.id} Casual pre-quote must match Informal`);
+    assert.equal(casualTtsPre.replace(/\n/g, ''), casualPre.replace(/\n/g, ''), `${row.id} Casual TTS pre-quote must match display`);
 }
 for (const row of [p86.drillConfigs[2].examples[0], ...p86.drillConfigs[2].cards]) {
     assert.ok(p86.leftDisplayText(row).endsWith('いい？'), `${row.id} casual left ends with いい？`);
     assert.ok(p86.modelText(row).startsWith('ううん、') && p86.modelText(row).endsWith('ないでね。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
 }
-assert.equal(p86.evaluateAnswerState('あさって休みだと思うよ', d1_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('あさっては休みだと思うよ', d1_1), 'accepted');
 assert.equal(p86.evaluateAnswerState('あさっては休みだと思います', d1_1), 'mismatch');
-assert.equal(p86.evaluateAnswerState('ゆいさん毎朝朝ご飯を作るって言ってたよ', d2_7), 'accepted');
+assert.equal(p86.evaluateAnswerState('ゆいさんが毎朝朝ご飯を作るって言ってたよ', d2_7), 'accepted');
 assert.equal(p86.evaluateAnswerState('ううん、洗濯しないでね', d3_1), 'accepted');
 assert.equal(p86.evaluateAnswerState('洗濯しないでね', d3_1), 'accepted');
 assert.equal(p86.evaluateAnswerState('ううん', d3_1), 'incomplete');

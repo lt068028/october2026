@@ -24,7 +24,7 @@
                         { text: '。' }
                     ],
                     casualModelDisplayParts: [
-                        { text: 'あした、天気いい' },
+                        { text: 'あしたは、天気がいい' },
                         { text: 'と思うよ', highlight: true },
                         { text: '。' }
                     ]
@@ -107,7 +107,9 @@
                         { text: '。' }
                     ],
                     casualModelDisplayParts: [
-                        { text: 'メアリーさん、来月\nバーベキューする' },
+                        { text: 'メアリーさん' },
+                        { text: 'が', highlight: 'grammar' },
+                        { text: '、来月、\nバーベキューをする' },
                         { text: 'って言ってたよ', highlight: 'grammar' },
                         { text: '。' }
                     ]
@@ -407,14 +409,10 @@
             }
         } else if (speechStyle === 'casual') {
             if (row.id === 'p86-ex1' || row.id.startsWith('p86-d1-')) {
-                return base.replace(/と、思います。$/, 'と思うよ。').replace(/は、/g, '、').replace(/が/g, '');
+                return base.replace(/と、思います。$/, 'と思うよ。');
             }
             if (row.id === 'p86-ex2' || row.id.startsWith('p86-d2-')) {
-                return base
-                    .replace(/と、言っていました。$/, 'って言ってたよ。')
-                    .replace(/が、/g, '、')
-                    .replace(/が(?=い)/g, '')
-                    .replace(/は/g, '、');
+                return base.replace(/と、言っていました。$/, 'って言ってたよ。');
             }
             if (isDrill3Row(row)) {
                 return base.replace(/^いいえ、/, 'ううん、').replace(/ないでください。$/, 'ないでね。');
