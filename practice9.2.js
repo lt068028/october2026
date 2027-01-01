@@ -58,10 +58,10 @@
                     heading: 'Ichidan Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-ich-1', num: 1, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
-                        { id: 'p92-d3-ich-2', num: 2, dict: 'おりる', first: 'おりた', second: 'おりなかった' },
-                        { id: 'p92-d3-ich-3', num: 3, dict: 'しめる', first: 'しめた', second: 'しめなかった' },
-                        { id: 'p92-d3-ich-4', num: 4, dict: 'すてる', first: 'すてた', second: 'すてなかった' }
+                        { id: 'p92-d3-ich-1', num: 5, dict: 'かりる', first: 'かりた', second: 'かりなかった' },
+                        { id: 'p92-d3-ich-2', num: 6, dict: 'おりる', first: 'おりた', second: 'おりなかった' },
+                        { id: 'p92-d3-ich-3', num: 7, dict: 'しめる', first: 'しめた', second: 'しめなかった' },
+                        { id: 'p92-d3-ich-4', num: 8, dict: 'すてる', first: 'すてた', second: 'すてなかった' }
                     ]
                 },
                 {
@@ -69,10 +69,10 @@
                     heading: 'う-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-1', num: 1, dict: '思う', first: '思った', second: '思わなかった' },
-                        { id: 'p92-d3-2', num: 2, dict: 'かう', first: 'かった', second: 'かわなかった' },
-                        { id: 'p92-d3-3', num: 3, dict: '会う', first: '会った', second: '会わなかった' },
-                        { id: 'p92-d3-4', num: 4, dict: 'つかう', first: 'つかった', second: 'つかわなかった' }
+                        { id: 'p92-d3-1', num: 9, dict: '思う', first: '思った', second: '思わなかった' },
+                        { id: 'p92-d3-2', num: 10, dict: 'かう', first: 'かった', second: 'かわなかった' },
+                        { id: 'p92-d3-3', num: 11, dict: '会う', first: '会った', second: '会わなかった' },
+                        { id: 'p92-d3-4', num: 12, dict: 'つかう', first: 'つかった', second: 'つかわなかった' }
                     ]
                 },
                 {
@@ -80,10 +80,10 @@
                     heading: 'く-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-5', num: 5, dict: '書く', first: '書いた', second: '書かなかった' },
-                        { id: 'p92-d3-6', num: 6, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
-                        { id: 'p92-d3-7', num: 7, dict: 'はく', first: 'はいた', second: 'はかなかった' },
-                        { id: 'p92-d3-8', num: 8, dict: '行く', first: '行った', second: '行かなかった' }
+                        { id: 'p92-d3-5', num: 13, dict: '書く', first: '書いた', second: '書かなかった' },
+                        { id: 'p92-d3-6', num: 14, dict: 'はたらく', first: 'はたらいた', second: 'はたらかなかった' },
+                        { id: 'p92-d3-7', num: 15, dict: 'はく', first: 'はいた', second: 'はかなかった' },
+                        { id: 'p92-d3-8', num: 16, dict: '行く', first: '行った', second: '行かなかった' }
                     ]
                 },
                 {
@@ -91,10 +91,10 @@
                     heading: 'ぐ-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-9', num: 9, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
-                        { id: 'p92-d3-10', num: 10, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
-                        { id: 'p92-d3-11', num: 11, dict: 'つなぐ', first: 'つないだ', second: 'つながなかった' },
-                        { id: 'p92-d3-12', num: 12, dict: 'かせぐ', first: 'かせいだ', second: 'かせがなかった' }
+                        { id: 'p92-d3-9', num: 17, dict: 'いそぐ', first: 'いそいだ', second: 'いそがなかった' },
+                        { id: 'p92-d3-10', num: 18, dict: 'ぬぐ', first: 'ぬいだ', second: 'ぬがなかった' },
+                        { id: 'p92-d3-11', num: 19, dict: 'つなぐ', first: 'つないだ', second: 'つながなかった' },
+                        { id: 'p92-d3-12', num: 20, dict: 'かせぐ', first: 'かせいだ', second: 'かせがなかった' }
                     ]
                 },
                 {
@@ -102,10 +102,10 @@
                     heading: 'す-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-13', num: 13, dict: '話す', first: '話した', second: '話さなかった' },
-                        { id: 'p92-d3-14', num: 14, dict: 'けす', first: 'けした', second: 'けさなかった' },
-                        { id: 'p92-d3-15', num: 15, dict: 'さがす', first: 'さがした', second: 'さがさなかった' },
-                        { id: 'p92-d3-16', num: 16, dict: '出す', first: '出した', second: '出さなかった' }
+                        { id: 'p92-d3-13', num: 21, dict: '話す', first: '話した', second: '話さなかった' },
+                        { id: 'p92-d3-14', num: 22, dict: 'けす', first: 'けした', second: 'けさなかった' },
+                        { id: 'p92-d3-15', num: 23, dict: 'さがす', first: 'さがした', second: 'さがさなかった' },
+                        { id: 'p92-d3-16', num: 24, dict: '出す', first: '出した', second: '出さなかった' }
                     ]
                 },
                 {
@@ -113,10 +113,10 @@
                     heading: 'つ-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-17', num: 17, dict: 'たつ', first: 'たった', second: 'たたなかった' },
-                        { id: 'p92-d3-18', num: 18, dict: 'もつ', first: 'もった', second: 'もたなかった' },
-                        { id: 'p92-d3-19', num: 19, dict: 'うつ', first: 'うった', second: 'うたなかった' },
-                        { id: 'p92-d3-20', num: 20, dict: 'かつ', first: 'かった', second: 'かたなかった' }
+                        { id: 'p92-d3-17', num: 25, dict: 'たつ', first: 'たった', second: 'たたなかった' },
+                        { id: 'p92-d3-18', num: 26, dict: 'もつ', first: 'もった', second: 'もたなかった' },
+                        { id: 'p92-d3-19', num: 27, dict: 'うつ', first: 'うった', second: 'うたなかった' },
+                        { id: 'p92-d3-20', num: 28, dict: 'かつ', first: 'かった', second: 'かたなかった' }
                     ]
                 },
                 {
@@ -124,10 +124,10 @@
                     heading: 'む / ぬ-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-21', num: 21, dict: '読む', first: '読んだ', second: '読まなかった' },
-                        { id: 'p92-d3-22', num: 22, dict: '休む', first: '休んだ', second: '休まなかった' },
-                        { id: 'p92-d3-23', num: 23, dict: 'たのむ', first: 'たのんだ', second: 'たのまなかった' },
-                        { id: 'p92-d3-24', num: 24, dict: 'しぬ', first: 'しんだ', second: 'しななかった' }
+                        { id: 'p92-d3-21', num: 29, dict: '読む', first: '読んだ', second: '読まなかった' },
+                        { id: 'p92-d3-22', num: 30, dict: '休む', first: '休んだ', second: '休まなかった' },
+                        { id: 'p92-d3-23', num: 31, dict: 'たのむ', first: 'たのんだ', second: 'たのまなかった' },
+                        { id: 'p92-d3-24', num: 32, dict: 'しぬ', first: 'しんだ', second: 'しななかった' }
                     ]
                 },
                 {
@@ -135,10 +135,10 @@
                     heading: 'ぶ-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-25', num: 25, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
-                        { id: 'p92-d3-26', num: 26, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
-                        { id: 'p92-d3-27', num: 27, dict: 'よぶ', first: 'よんだ', second: 'よばなかった' },
-                        { id: 'p92-d3-28', num: 28, dict: 'はこぶ', first: 'はこんだ', second: 'はこばなかった' }
+                        { id: 'p92-d3-25', num: 33, dict: 'とぶ', first: 'とんだ', second: 'とばなかった' },
+                        { id: 'p92-d3-26', num: 34, dict: 'えらぶ', first: 'えらんだ', second: 'えらばなかった' },
+                        { id: 'p92-d3-27', num: 35, dict: 'よぶ', first: 'よんだ', second: 'よばなかった' },
+                        { id: 'p92-d3-28', num: 36, dict: 'はこぶ', first: 'はこんだ', second: 'はこばなかった' }
                     ]
                 },
                 {
@@ -146,10 +146,10 @@
                     heading: 'る-Ending Verbs',
                     example: null,
                     cards: [
-                        { id: 'p92-d3-29', num: 29, dict: '帰る', first: '帰った', second: '帰らなかった' },
-                        { id: 'p92-d3-30', num: 30, dict: 'のる', first: 'のった', second: 'のらなかった' },
-                        { id: 'p92-d3-31', num: 31, dict: '作る', first: '作った', second: '作らなかった' },
-                        { id: 'p92-d3-32', num: 32, dict: 'ある', first: 'あった', second: 'なかった' }
+                        { id: 'p92-d3-29', num: 37, dict: '帰る', first: '帰った', second: '帰らなかった' },
+                        { id: 'p92-d3-30', num: 38, dict: 'のる', first: 'のった', second: 'のらなかった' },
+                        { id: 'p92-d3-31', num: 39, dict: '作る', first: '作った', second: '作らなかった' },
+                        { id: 'p92-d3-32', num: 40, dict: 'ある', first: 'あった', second: 'なかった' }
                     ]
                 }
             ]

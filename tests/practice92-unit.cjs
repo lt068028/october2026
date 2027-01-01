@@ -125,11 +125,11 @@ assert.equal(godanCount, 32);
 const d3Total = d3.groups.reduce((acc, g) => acc + (g.example ? 1 : 0) + g.cards.length, 0);
 assert.equal(d3Total, 41);
 
-// Check exact Drill 3 Godan numbering 1..32, Irregular 1..4, Ichidan 1..4
+// Check exact Drill 3 continuous numbering 1..40 (Irregular 1..4, Ichidan 5..8, Godan 9..40)
 assert.deepEqual(Array.from(d3.groups[0].cards, c => c.num), [1, 2, 3, 4]);
-assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [1, 2, 3, 4]);
+assert.deepEqual(Array.from(d3.groups[1].cards, c => c.num), [5, 6, 7, 8]);
 const godanCards = godanGroups.flatMap(g => Array.from(g.cards));
-assert.deepEqual(Array.from(godanCards, c => c.num), Array.from({ length: 32 }, (_, i) => i + 1));
+assert.deepEqual(Array.from(godanCards, c => c.num), Array.from({ length: 32 }, (_, i) => i + 9));
 assert.equal(godanCards[0].dict, '思う');
 assert.equal(godanCards[7].dict, '行く');
 assert.equal(godanCards[10].dict, 'つなぐ');
@@ -189,13 +189,13 @@ assert.equal(p92.evaluateAnswerState('来なかった／来ない', d2Come, d2),
 
 // Drill 3 pair-only evaluation & exceptions: 行く -> 行った／行かなかった, ある -> あった／なかった, つれて来る
 const d3Tsurete = d3.groups[0].cards[3]; // #4 つれて来る
-const d3Go = d3.groups[3].cards[3]; // #8 行く
-const d3Aru = d3.groups[9].cards[3]; // #32 ある
+const d3Go = d3.groups[3].cards[3]; // #16 行く
+const d3Aru = d3.groups[9].cards[3]; // #40 ある
 assert.equal(d3Tsurete.num, 4);
 assert.equal(d3Tsurete.dict, 'つれて来る');
-assert.equal(d3Go.num, 8);
+assert.equal(d3Go.num, 16);
 assert.equal(d3Go.dict, '行く');
-assert.equal(d3Aru.num, 32);
+assert.equal(d3Aru.num, 40);
 assert.equal(d3Aru.dict, 'ある');
 
 assert.equal(p92.getDrill3Mode, undefined);
