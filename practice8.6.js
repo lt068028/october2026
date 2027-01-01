@@ -11,6 +11,7 @@
                 {
                     id: 'p86-ex1',
                     left: 'あしたは、天気がいいです。',
+                    tips: [['あした', 'ashita, tomorrow'], ['天気', 'tenki, weather'], ['いい', 'ii, good']],
                     ttsText: 'あしたは、天気がいいと、思います。',
                     modelDisplayParts: [
                         { text: 'あしたは、天気がいい、' },
@@ -28,41 +29,49 @@
                 {
                     id: 'p86-d1-1',
                     left: 'あさっては、休みです。',
+                    tips: [['あさって', 'asatte, day after tomorrow'], ['休み', 'yasumi, holiday']],
                     ttsText: 'あさっては、休みだと、思います。'
                 },
                 {
                     id: 'p86-d1-2',
                     left: 'あの人は、会社員じゃないです。',
+                    tips: [['あの人', 'ano hito, that person'], ['会社員', 'kaishain, office worker']],
                     ttsText: 'あの人は、会社員じゃないと、思います。'
                 },
                 {
                     id: 'p86-d1-3',
                     left: 'たけしさんは、りょうりがじょうずです。',
+                    tips: [['りょうり', 'ryōri, cooking'], ['じょうず', 'jōzu, good at']],
                     ttsText: 'たけしさんは、料理が上手だと、思います。'
                 },
                 {
                     id: 'p86-d1-4',
                     left: 'けんさんは、うたがへたじゃないです。',
+                    tips: [['うた', 'uta, song'], ['へた', 'heta, poor at']],
                     ttsText: 'けんさんは、歌が下手じゃないと、思います。'
                 },
                 {
                     id: 'p86-d1-5',
                     left: 'このパンは、おいしいです。',
+                    tips: [['パン', 'pan, bread'], ['おいしい', 'oishii, delicious']],
                     ttsText: 'このパンは、おいしいと、思います。'
                 },
                 {
                     id: 'p86-d1-6',
                     left: '仕事は、むずかしくないです。',
+                    tips: [['仕事', 'shigoto, work'], ['むずかしく', 'muzukashii, difficult']],
                     ttsText: '仕事は、難しくないと、思います。'
                 },
                 {
                     id: 'p86-d1-7',
                     left: '今日、あめがふります。',
+                    tips: [['今日', 'kyō, today'], ['あめ', 'ame, rain'], ['ふります', 'furimasu, fall']],
                     ttsText: '今日、雨が降ると、思います。'
                 },
                 {
                     id: 'p86-d1-8',
                     left: '新聞がありません。',
+                    tips: [['新聞', 'shinbun, newspaper'], ['ありません', 'arimasen, not exist']],
                     ttsText: '新聞がないと、思います。'
                 }
             ]
@@ -76,6 +85,7 @@
                 {
                     id: 'p86-ex2',
                     left: 'メアリーさん、\n「来月、バーベキューをします。」',
+                    tips: [['来月', 'raigetsu, next month'], ['バーベキュー', 'bābekyū, barbecue'], ['します', 'shimasu, do']],
                     ttsText: 'メアリーさんが、来月、バーベキューをすると、言っていました。',
                     modelDisplayParts: [
                         { text: 'メアリーさん' },
@@ -97,41 +107,49 @@
                 {
                     id: 'p86-d2-1',
                     left: 'トムさん「アルバイトは、月曜日です。」',
+                    tips: [['アルバイト', 'arubaito, part-time job'], ['月曜日', 'getsuyōbi, Monday']],
                     ttsText: 'トムさんが、アルバイトは月曜日だと、言っていました。'
                 },
                 {
                     id: 'p86-d2-2',
                     left: 'ジョンさん「お父さんは、いしゃじゃないです。」',
+                    tips: [['お父さん', 'otōsan, father'], ['いしゃ', 'isha, doctor']],
                     ttsText: 'ジョンさんが、お父さんは医者じゃないと、言っていました。'
                 },
                 {
                     id: 'p86-d2-3',
                     left: 'スーさん「今月は、ひまです。」',
+                    tips: [['今月', 'kongetsu, this month'], ['ひま', 'hima, free time']],
                     ttsText: 'スーさんが、今月は暇だと、言っていました。'
                 },
                 {
                     id: 'p86-d2-4',
                     left: 'なおみさん「おてらは、きれいじゃないです。」',
+                    tips: [['おてら', 'otera, temple'], ['きれい', 'kirei, beautiful']],
                     ttsText: 'なおみさんが、お寺はきれいじゃないと、言っていました。'
                 },
                 {
                     id: 'p86-d2-5',
                     left: 'ロバートさん「なつは、あついです。」',
+                    tips: [['なつ', 'natsu, summer'], ['あつい', 'atsui, hot']],
                     ttsText: 'ロバートさんが、夏は暑いと、言っていました。'
                 },
                 {
                     id: 'p86-d2-6',
                     left: 'ともこさん「クラスは、おもしろくないです。」',
+                    tips: [['クラス', 'kurasu, class'], ['おもしろく', 'omoshiroi, interesting']],
                     ttsText: 'ともこさんが、クラスは面白くないと、言っていました。'
                 },
                 {
                     id: 'p86-d2-7',
                     left: 'ゆいさん「毎あさ、あさごはんを作ります。」',
+                    tips: [['毎あさ', 'maiasa, every morning'], ['あさごはん', 'asagohan, breakfast'], ['作ります', 'tsukurimasu, make']],
                     ttsText: 'ゆいさんが、毎朝、朝ご飯を作ると、言っていました。'
                 },
                 {
                     id: 'p86-d2-8',
                     left: 'みかさん「今、お母さんがいません。」',
+                    tips: [['今', 'ima, now'], ['お母さん', 'okāsan, mother'], ['いません', 'imasen, not be present']],
                     ttsText: 'みかさんが、今、お母さんがいないと、言っていました。'
                 }
             ]
@@ -145,6 +163,7 @@
                 {
                     id: 'p86-ex3',
                     left: 'まどをあけてもいいですか。',
+                    tips: [['まど', 'mado, window'], ['あけて', 'akeru, open']],
                     ttsText: 'いいえ、あけないでください。',
                     modelDisplayParts: [
                         { text: 'いいえ、あけ' },
@@ -163,41 +182,49 @@
                 {
                     id: 'p86-d3-1',
                     left: 'よる、せんたくしてもいいですか。',
+                    tips: [['よる', 'yoru, night'], ['せんたくして', 'sentakusuru, do laundry']],
                     ttsText: 'いいえ、洗濯しないでください。'
                 },
                 {
                     id: 'p86-d3-2',
                     left: '日曜日にきてもいいですか。',
+                    tips: [['日曜日', 'nichiyōbi, Sunday'], ['きて', 'kuru, come']],
                     ttsText: 'いいえ、来ないでください。'
                 },
                 {
                     id: 'p86-d3-3',
                     left: 'へやでたばこをすってもいいですか。',
+                    tips: [['へや', 'heya, room'], ['たばこをすって', 'tabako o suu, smoke']],
                     ttsText: 'いいえ、吸わないでください。'
                 },
                 {
                     id: 'p86-d3-4',
                     left: 'ここでまってもいいですか。',
+                    tips: [['ここ', 'koko, here'], ['まって', 'matsu, wait']],
                     ttsText: 'いいえ、待たないでください。'
                 },
                 {
                     id: 'p86-d3-5',
                     left: 'こうえんであそんでもいいですか。',
+                    tips: [['こうえん', 'kōen, park'], ['あそんで', 'asobu, play']],
                     ttsText: 'いいえ、遊ばないでください。'
                 },
                 {
                     id: 'p86-d3-6',
                     left: 'ノートにかいてもいいですか。',
+                    tips: [['ノート', 'nōto, notebook'], ['かいて', 'kaku, write']],
                     ttsText: 'いいえ、書かないでください。'
                 },
                 {
                     id: 'p86-d3-7',
                     left: '電気をけしてもいいですか。',
+                    tips: [['電気', 'denki, light'], ['けして', 'kesu, Turn off']],
                     ttsText: 'いいえ、消さないでください。'
                 },
                 {
                     id: 'p86-d3-8',
                     left: 'しゃしんをとってもいいですか。',
+                    tips: [['しゃしん', 'shashin, photo'], ['とって', 'toru, take']],
                     ttsText: 'いいえ、撮らないでください。'
                 }
             ]
@@ -308,6 +335,44 @@
         }
         if (scriptMode === 'hiragana') return toHiraganaDisplay(base);
         return base;
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function renderCueWithTips(el, text, tips) {
+        if (!tips || !tips.length) {
+            appendTextWithBreaks(el, text);
+            return;
+        }
+        const matches = [];
+        let cursor = 0;
+        for (const [word, gloss] of tips) {
+            const target = scriptMode === 'hiragana' ? toHiraganaDisplay(word) : word;
+            const at = text.indexOf(target, cursor);
+            if (at >= 0) {
+                matches.push({ start: at, end: at + target.length, target, gloss });
+                cursor = at + target.length;
+            }
+        }
+        if (!matches.length) {
+            appendTextWithBreaks(el, text);
+            return;
+        }
+        let html = '';
+        let pos = 0;
+        for (const m of matches) {
+            if (m.start > pos) {
+                html += escapeHtml(text.slice(pos, m.start)).replace(/\n/g, '<br>');
+            }
+            html += '<span class="tooltip-wrap" tabindex="0"><span class="target-word">' + escapeHtml(m.target) + '</span><span class="tooltip-tip" role="tooltip">' + escapeHtml(m.gloss) + '</span></span>';
+            pos = m.end;
+        }
+        if (pos < text.length) {
+            html += escapeHtml(text.slice(pos)).replace(/\n/g, '<br>');
+        }
+        el.innerHTML = html;
     }
 
     function ttsText(row) {
@@ -462,7 +527,7 @@
                 line.className = 'p81-example-row';
                 const cue = document.createElement('span');
                 cue.className = 'p81-example-cue';
-                appendTextWithBreaks(cue, leftDisplayText(row));
+                renderCueWithTips(cue, leftDisplayText(row), row.tips);
                 const arrow = document.createElement('span');
                 arrow.className = 'p81-arrow';
                 arrow.append(createExampleArrowSvg());
@@ -807,7 +872,7 @@
                 cue.className = 'prompt-label drill-cue-cell';
                 const longCue = document.createElement('span');
                 longCue.className = 'p81-cue-words';
-                longCue.textContent = leftDisplayText(row);
+                renderCueWithTips(longCue, leftDisplayText(row), row.tips);
                 cue.append(longCue);
 
                 const controlsCell = document.createElement('td');
@@ -1047,6 +1112,20 @@
             anchor.after(item);
         }
 
+        const acc = $('#unlearnedAccordion');
+        if (acc) {
+            try { if (sessionStorage.getItem('p86-unlearned-open') === 'true') acc.open = true; } catch (_) {}
+            acc.addEventListener('toggle', () => {
+                try { sessionStorage.setItem('p86-unlearned-open', String(acc.open)); } catch (_) {}
+            });
+        }
+        function syncBeyondScript() {
+            const isKanji = scriptMode === 'kanji';
+            document.querySelectorAll('.unlearned-vocab-group code[data-beyond-kanji]').forEach(el => {
+                el.textContent = isKanji ? el.dataset.beyondKanji : el.dataset.beyondHiragana;
+            });
+        }
+
         [
             ['#scriptModeControl', () => scriptMode, v => { scriptMode = v; }],
             ['#speechStyleControl', () => speechStyle, v => { speechStyle = v; }]
@@ -1064,10 +1143,12 @@
                     btn.setAttribute('aria-pressed', String(selected));
                 });
                 if (selector === '#speechStyleControl') updateSpeechStyleDescriptions86();
+                if (selector === '#scriptModeControl') syncBeyondScript();
                 renderExample();
                 renderDrill();
             });
         });
+        syncBeyondScript();
         updateSpeechStyleDescriptions86();
 
         [

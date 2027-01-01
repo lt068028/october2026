@@ -337,4 +337,29 @@ p86.setSpeechStyle('formal');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいい、と思います。');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'いいえ、あけないでください。');
 
-console.log('practice86-unit.cjs: ALL PASS (27 items Formal+Informal, L8 kanji/TTS separation, Dr1-3 eval, Copy)');
+// Stage 1 Tooltips: all 27 rows have tips, reading + single English, no slashes
+const allRows86 = p86.drillConfigs.flatMap(d => [...d.examples, ...d.cards]);
+assert.equal(allRows86.length, 27);
+let tipCount = 0;
+for (const row of allRows86) {
+    assert.ok(Array.isArray(row.tips) && row.tips.length > 0, `${row.id}: missing tips`);
+    for (const [word, gloss] of row.tips) {
+        assert.ok(row.left.includes(word), `${row.id}: tip target ${word} not in left`);
+        assert.equal(gloss.includes('/'), false, `${row.id}: slash not allowed in ${gloss}`);
+        assert.ok(/^[^,]+,\s+[A-Za-z -]+$/.test(gloss), `${row.id}: invalid gloss ${gloss}`);
+        tipCount += 1;
+    }
+}
+assert.equal(tipCount, 59);
+
+// Stage 2 Beyond L8 Words: exact 12 unlearned items
+const html86 = fs.readFileSync(path.join(ROOT, 'practice8.6.html'), 'utf8');
+assert.ok(html86.includes('Beyond L8 Words'));
+assert.ok(html86.includes('ことば(12語)'));
+const beyond86 = [...html86.matchAll(/<li><code data-beyond-kanji="([^"]+)" data-beyond-hiragana="([^"]+)">[^<]+<\/code>\s*([^<]+)<\/li>/g)];
+assert.deepEqual(
+    beyond86.map(m => m[1]),
+    ['ぬぐ', 'さがす', '出す', 'かつ', 'たのむ', 'とぶ', 'えらぶ', 'よぶ', 'はこぶ', 'つなぐ', 'かせぐ', 'うつ']
+);
+
+console.log('practice86-unit.cjs: ALL PASS (27 items Formal+Informal, 59 tooltips, Beyond 12, L8 kanji/TTS separation, Dr1-3 eval, Copy)');
