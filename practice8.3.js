@@ -927,7 +927,7 @@ function showResult(key,notice='') {
         const displayed=STTDisplay.format(value.raw,{mode:scriptMode,anchor:v.result,context:value.modelText||v.r.text,page:'8.3'});
         const status=value.status||value.judgment||(value.correct===true?'accepted':'mismatch');
         if(status==='accepted')FeedbackStatus.appendAccepted(v.result,displayed);
-        else if(status==='incomplete')FeedbackStatus.appendUndetermined(v.result,displayed);
+        else if(status==='incomplete')FeedbackStatus.appendIncomplete(v.result,displayed);
         else {
             const refs=value.refs||v.r.refs||[];
             const style=value.style??v.r.style;

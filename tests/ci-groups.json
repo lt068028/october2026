@@ -164,6 +164,7 @@
     "tests/legacy-model-speaker-icons.cjs",
     "tests/practice91-unit.cjs",
     "tests/practice91.cjs",
-    "tests/practice92-unit.cjs"
+    "tests/practice92-unit.cjs",
+    "tests/p81-p83-incomplete.cjs"
   ]
 }
