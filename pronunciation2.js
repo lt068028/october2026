@@ -927,6 +927,25 @@ function p2BestDiff(raw, references) {
     return best;
 }
 
+function p2Normalize(text) {
+    const withoutFillers = typeof DrillAnswer?.stripSpeechFillers === "function"
+        ? DrillAnswer.stripSpeechFillers(String(text ?? "").trimStart(), "ja")
+        : String(text ?? "").trimStart();
+    const { tokens } = p2Tokens(withoutFillers);
+    return tokens.map(token => p2Norm(token.char)).join("");
+}
+
+function p2Classify(raw, references) {
+    if (p2BestDiff(raw, references).correct) return "accepted";
+    if (!DrillAnswer.formAllowed(raw, p2SpeechStyle)) return "mismatch";
+    const normalizedInput = p2Normalize(raw);
+    if (!normalizedInput) return "mismatch";
+    const candidates = references.map(p2Normalize).filter(Boolean);
+    return candidates.some(candidate => candidate.startsWith(normalizedInput))
+        ? "incomplete"
+        : "mismatch";
+}
+
 function p2Show(view, notice = "") {
     drill1Data.forEach(o=>STTDisplay.register(o.kanji,o.hira));
     const saved = savedResults[view.key];
@@ -953,41 +972,45 @@ function p2Show(view, notice = "") {
             saved.modelKanji = view.item.kanji;
         }
 
-        if (typeof saved.isCorrect !== "boolean") {
-            saved.isCorrect = p2BestDiff(
-                saved.rawTranscript,
-                saved.references
-            ).correct;
+        if (saved.status !== "accepted" && saved.status !== "incomplete" && saved.status !== "mismatch") {
+            saved.status = typeof saved.isCorrect === "boolean"
+                ? (saved.isCorrect ? "accepted" : p2Classify(saved.rawTranscript, saved.references))
+                : p2Classify(saved.rawTranscript, saved.references);
         }
+        saved.isCorrect = saved.status === "accepted";
 
         const displayed = STTDisplay.format(saved.rawTranscript, {mode:useHiraganaOnly?'hiragana':'kanji', anchor:view.result, context:saved.modelKanji||''});
 
-        let diff = p2BestDiff(
-            displayed,
-            saved.references
-        );
+        if (saved.status === "incomplete") {
+            FeedbackStatus.appendIncomplete(view.result, displayed);
+        } else {
+            let diff = p2BestDiff(
+                displayed,
+                saved.references
+            );
 
-        diff = STTDisplay.projectDiff(diff, displayed);
-        for (let i = 0; i <= diff.chars.length; i++) {
-            if (!saved.isCorrect && diff.gaps.has(i)) {
-                append("＿", true);
+            diff = STTDisplay.projectDiff(diff, displayed);
+            for (let i = 0; i <= diff.chars.length; i++) {
+                if (!saved.isCorrect && diff.gaps.has(i)) {
+                    append("＿", true);
+                }
+
+                if (i === diff.chars.length) break;
+
+                append(
+                    diff.chars[i],
+                    !saved.isCorrect && diff.red.has(i)
+                );
             }
 
-            if (i === diff.chars.length) break;
+            if (saved.isCorrect) FeedbackStatus.prependAccepted(view.result);
+            else append(" ");
 
-            append(
-                diff.chars[i],
-                !saved.isCorrect && diff.red.has(i)
-            );
-        }
+            if (!saved.isCorrect) {
+                FeedbackStatus.setMismatch(view.correctionText);
 
-        if (saved.isCorrect) FeedbackStatus.prependAccepted(view.result);
-        else append(" ");
-
-        if (!saved.isCorrect) {
-            FeedbackStatus.setMismatch(view.correctionText);
-
-            view.correction.style.display = "block";
+                view.correction.style.display = "block";
+            }
         }
     } else {
         view.result.classList.toggle("not-recorded-yet", !savedAudioUrls[view.key]);

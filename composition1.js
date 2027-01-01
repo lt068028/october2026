@@ -873,6 +873,33 @@ function compositionBestDiff(text, references) {
     return best;
 }
 
+function compositionNormalize(text) {
+    const withoutFillers = typeof DrillAnswer?.stripSpeechFillers === "function"
+        ? DrillAnswer.stripSpeechFillers(String(text ?? "").trimStart(), "ja")
+        : String(text ?? "").trimStart();
+    const { tokens } = compositionTokens(withoutFillers);
+    const joined = tokens.map(token => token.char).join("");
+    if (!joined) return "";
+    return convertToHiragana(joined + "\uE000")
+        .replace(/\uE000$/, "")
+        .toLowerCase()
+        .replace(/[ァ-ヶ]/g, char => String.fromCharCode(char.charCodeAt(0) - 96));
+}
+
+function compositionClassify(raw, references) {
+    if (compositionBestDiff(raw, references).cost === 0) return "accepted";
+    if (!DrillAnswer.formAllowed(raw, compositionSpeechStyle)) return "mismatch";
+    const normalizedInput = compositionNormalize(raw);
+    if (!normalizedInput) return "mismatch";
+    const candidates = references
+        .flatMap(ref => [ref, convertToHiragana(ref)])
+        .map(compositionNormalize)
+        .filter(Boolean);
+    return candidates.some(candidate => candidate.startsWith(normalizedInput))
+        ? "incomplete"
+        : "mismatch";
+}
+
 function compositionShow(view, message = "") {
     const {
         rowIndex,
@@ -906,55 +933,59 @@ function compositionShow(view, message = "") {
             saved.modelKanji = item.jaKanji;
         }
 
-        if (typeof saved.isCorrect !== "boolean") {
-            saved.isCorrect = compositionBestDiff(
-                saved.rawTranscript,
-                saved.references
-            ).cost === 0;
+        if (saved.status !== "accepted" && saved.status !== "incomplete" && saved.status !== "mismatch") {
+            saved.status = typeof saved.isCorrect === "boolean"
+                ? (saved.isCorrect ? "accepted" : compositionClassify(saved.rawTranscript, saved.references))
+                : compositionClassify(saved.rawTranscript, saved.references);
         }
+        saved.isCorrect = saved.status === "accepted";
 
         const displayed = STTDisplay.format(saved.rawTranscript, {mode:useHiraganaOnly?'hiragana':'kanji', anchor:view.resultSpan, context:saved.modelKanji||''});
 
-        let diff = compositionBestDiff(
-            displayed,
-            saved.references
-        );
+        if (saved.status === "incomplete") {
+            FeedbackStatus.appendIncomplete(resultSpan, displayed);
+        } else {
+            let diff = compositionBestDiff(
+                displayed,
+                saved.references
+            );
 
-        diff = STTDisplay.projectDiff(diff, displayed);
-        for (let i = 0; i <= diff.chars.length; i++) {
-            if (!saved.isCorrect && diff.gaps.has(i)) {
-                append("＿", "var(--error-text)");
+            diff = STTDisplay.projectDiff(diff, displayed);
+            for (let i = 0; i <= diff.chars.length; i++) {
+                if (!saved.isCorrect && diff.gaps.has(i)) {
+                    append("＿", "var(--error-text)");
+                }
+
+                if (i === diff.chars.length) break;
+
+                append(
+                    diff.chars[i],
+                    !saved.isCorrect && diff.red.has(i)
+                        ? "var(--error-text)"
+                        : diff.blue.has(i)
+                            ? "var(--accent-color)"
+                            : null
+                );
             }
 
-            if (i === diff.chars.length) break;
+            if (saved.isCorrect) FeedbackStatus.prependAccepted(resultSpan);
+            else append(" ");
 
-            append(
-                diff.chars[i],
-                !saved.isCorrect && diff.red.has(i)
-                    ? "var(--error-text)"
-                    : diff.blue.has(i)
-                        ? "var(--accent-color)"
-                        : null
-            );
-        }
+            if (saved.isCorrect && diff.blue.size) {
+                resultSpan.append(
+                    document.createElement("br")
+                );
 
-        if (saved.isCorrect) FeedbackStatus.prependAccepted(resultSpan);
-        else append(" ");
+                append(
+                    "Both 'ga' and 'wa' are correct in this context. ",
+                    "var(--accent-color)"
+                );
+            }
 
-        if (saved.isCorrect && diff.blue.size) {
-            resultSpan.append(
-                document.createElement("br")
-            );
-
-            append(
-                "Both 'ga' and 'wa' are correct in this context. ",
-                "var(--accent-color)"
-            );
-        }
-
-        if (!saved.isCorrect) {
-            correctionBox.style.display = "block";
-            FeedbackStatus.setMismatch(corrText);
+            if (!saved.isCorrect) {
+                correctionBox.style.display = "block";
+                FeedbackStatus.setMismatch(corrText);
+            }
         }
     } else if (!item && saved?.rawTranscript) {
         // 音声専用モードへ切り替えても、以前の抽出文は残す。

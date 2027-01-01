@@ -1340,7 +1340,7 @@ let processResult, practice2ShowResult, preparePractice2Answer;
             if (status === 'accepted') FeedbackStatus.appendAccepted(view.resultSpan, displayed);
             else view.resultSpan.append(document.createTextNode(displayed), FeedbackStatus.create(status));
         } else if (status === 'incomplete') {
-            appendPractice2Incomplete(view.resultSpan, displayed);
+            FeedbackStatus.appendIncomplete(view.resultSpan, displayed);
         } else if (status === 'mismatch') {
             const best = STTDisplay.projectDiff(practice2SavedDiff(displayed, saved), displayed);
             if (!best) {

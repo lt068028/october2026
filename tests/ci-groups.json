@@ -165,6 +165,7 @@
     "tests/practice91-unit.cjs",
     "tests/practice91.cjs",
     "tests/practice92-unit.cjs",
-    "tests/p81-p83-incomplete.cjs"
+    "tests/p81-p83-incomplete.cjs",
+    "tests/p12-comp1-p2-three-state.cjs"
   ]
 }
