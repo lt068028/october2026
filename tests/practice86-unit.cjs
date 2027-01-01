@@ -332,6 +332,30 @@ assert.equal(p86.evaluateAnswerState('こないで', d3_2), 'accepted');
 // Copy header in Informal
 assert.match(p86.buildCumulativeCopyText86(0), /^Practice 8\.6 — Drill 1: Quotations of thoughts — Informal — \d{4}-\d{2}-\d{2}/);
 
+// Casual mode: Drill 1 (と思うよ), Drill 2 (って言ってたよ), Drill 3 (ううん、〜ないでね。)
+p86.setSpeechStyle('casual');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あした、天気いいと思うよ。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさん、来月\nバーベキューするって言ってたよ。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'ううん、あけないでね。');
+for (const row of [p86.drillConfigs[0].examples[0], ...p86.drillConfigs[0].cards]) {
+    assert.ok(p86.modelText(row).endsWith('と思うよ。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
+}
+for (const row of [p86.drillConfigs[1].examples[0], ...p86.drillConfigs[1].cards]) {
+    assert.ok(p86.modelText(row).endsWith('って言ってたよ。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
+}
+for (const row of [p86.drillConfigs[2].examples[0], ...p86.drillConfigs[2].cards]) {
+    assert.ok(p86.leftDisplayText(row).endsWith('いい？'), `${row.id} casual left ends with いい？`);
+    assert.ok(p86.modelText(row).startsWith('ううん、') && p86.modelText(row).endsWith('ないでね。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
+}
+assert.equal(p86.evaluateAnswerState('あさって休みだと思うよ', d1_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('あさっては休みだと思います', d1_1), 'mismatch');
+assert.equal(p86.evaluateAnswerState('ゆいさん毎朝朝ご飯を作るって言ってたよ', d2_7), 'accepted');
+assert.equal(p86.evaluateAnswerState('ううん、洗濯しないでね', d3_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('洗濯しないでね', d3_1), 'accepted');
+assert.equal(p86.evaluateAnswerState('ううん', d3_1), 'incomplete');
+assert.equal(p86.evaluateAnswerState('いや、洗濯しないで', d3_1), 'mismatch');
+assert.match(p86.buildCumulativeCopyText86(0), /^Practice 8\.6 — Drill 1: Quotations of thoughts — Casual — \d{4}-\d{2}-\d{2}/);
+
 // Restore Formal
 p86.setSpeechStyle('formal');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいい、と思います。');
@@ -362,4 +386,4 @@ assert.deepEqual(
     ['ぬぐ', 'さがす', '出す', 'かつ', 'たのむ', 'とぶ', 'えらぶ', 'よぶ', 'はこぶ', 'つなぐ', 'かせぐ', 'うつ']
 );
 
-console.log('practice86-unit.cjs: ALL PASS (27 items Formal+Informal, 59 tooltips, Beyond 12, L8 kanji/TTS separation, Dr1-3 eval, Copy)');
+console.log('practice86-unit.cjs: ALL PASS (27 items Formal+Informal+Casual, 59 tooltips, Beyond 12, L8 kanji/TTS separation, Dr1-3 eval, Copy)');

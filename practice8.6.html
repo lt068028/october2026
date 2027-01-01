@@ -21,36 +21,6 @@
         body.practice86-page .p81-example-row > .ex-audio-btn {
             align-self: center;
         }
-        /* P8.6 does not support Casual: keep the common segment appearance and fade it. */
-        body.practice86-page #speechStyleControl .practice86-speech-style-unavailable:disabled {
-            position: relative;
-            opacity: 0.55;
-            background: transparent;
-            border-color: transparent;
-            box-shadow: none;
-            cursor: default;
-        }
-        @media (hover: hover) and (pointer: fine) {
-            body.practice86-page #speechStyleControl .practice86-speech-style-unavailable:disabled::after {
-                content: "🚫";
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                z-index: 1;
-                font-size: 22px;
-                line-height: 1;
-                opacity: 0;
-                pointer-events: none;
-                transform: translate(-50%, -50%);
-                transition: opacity 0.15s ease;
-            }
-            body.practice86-page #speechStyleControl .practice86-speech-style-unavailable:disabled:hover::after {
-                opacity: 1;
-            }
-            body.practice86-page #speechStyleControl .practice86-speech-style-unavailable:disabled:hover {
-                opacity: 1;
-            }
-        }
         /* P0.0 inline three-stage Mismatch feedback (scoped to P8.6) */
         body.practice86-page .p00-mismatch-content { display: inline; }
         body.practice86-page .p00-mismatch-start { display: inline-block; white-space: nowrap; }

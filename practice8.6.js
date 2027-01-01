@@ -22,6 +22,11 @@
                         { text: 'あしたは、天気がいい、' },
                         { text: 'と思う', highlight: true },
                         { text: '。' }
+                    ],
+                    casualModelDisplayParts: [
+                        { text: 'あした、天気いい' },
+                        { text: 'と思うよ', highlight: true },
+                        { text: '。' }
                     ]
                 }
             ],
@@ -100,6 +105,11 @@
                         { text: '、来月、\nバーベキューをする、' },
                         { text: 'と言っていた', highlight: 'grammar' },
                         { text: '。' }
+                    ],
+                    casualModelDisplayParts: [
+                        { text: 'メアリーさん、来月\nバーベキューする' },
+                        { text: 'って言ってたよ', highlight: 'grammar' },
+                        { text: '。' }
                     ]
                 }
             ],
@@ -174,6 +184,12 @@
                     informalModelDisplayParts: [
                         { text: 'いや、あけ' },
                         { text: 'ないで', highlight: 'negative' },
+                        { text: '。' }
+                    ],
+                    casualModelDisplayParts: [
+                        { text: 'ううん、あけ' },
+                        { text: 'ないで', highlight: 'negative' },
+                        { text: 'ね', highlight: 'grammar' },
                         { text: '。' }
                     ]
                 }
@@ -332,6 +348,8 @@
         let base = row.left;
         if (speechStyle === 'informal' && isDrill3Row(row)) {
             base = base.replace(/いいですか。$/, 'いいか。');
+        } else if (speechStyle === 'casual' && isDrill3Row(row)) {
+            base = base.replace(/いいですか。$/, 'いい？');
         }
         if (scriptMode === 'hiragana') return toHiraganaDisplay(base);
         return base;
@@ -377,15 +395,30 @@
 
     function ttsText(row) {
         const base = row.ttsText;
-        if (speechStyle !== 'informal') return base;
-        if (row.id === 'p86-ex1' || row.id.startsWith('p86-d1-')) {
-            return base.replace(/と、思います。$/, 'と、思う。');
-        }
-        if (row.id === 'p86-ex2' || row.id.startsWith('p86-d2-')) {
-            return base.replace(/と、言っていました。$/, 'と、言っていた。');
-        }
-        if (isDrill3Row(row)) {
-            return base.replace(/^いいえ、/, 'いや、').replace(/ないでください。$/, 'ないで。');
+        if (speechStyle === 'informal') {
+            if (row.id === 'p86-ex1' || row.id.startsWith('p86-d1-')) {
+                return base.replace(/と、思います。$/, 'と、思う。');
+            }
+            if (row.id === 'p86-ex2' || row.id.startsWith('p86-d2-')) {
+                return base.replace(/と、言っていました。$/, 'と、言っていた。');
+            }
+            if (isDrill3Row(row)) {
+                return base.replace(/^いいえ、/, 'いや、').replace(/ないでください。$/, 'ないで。');
+            }
+        } else if (speechStyle === 'casual') {
+            if (row.id === 'p86-ex1' || row.id.startsWith('p86-d1-')) {
+                return base.replace(/と、思います。$/, 'と思うよ。').replace(/は、/g, '、').replace(/が/g, '');
+            }
+            if (row.id === 'p86-ex2' || row.id.startsWith('p86-d2-')) {
+                return base
+                    .replace(/と、言っていました。$/, 'って言ってたよ。')
+                    .replace(/が、/g, '、')
+                    .replace(/が(?=い)/g, '')
+                    .replace(/は/g, '、');
+            }
+            if (isDrill3Row(row)) {
+                return base.replace(/^いいえ、/, 'ううん、').replace(/ないでください。$/, 'ないでね。');
+            }
         }
         return base;
     }
@@ -395,6 +428,9 @@
     }
 
     function modelDisplayPartsForRow(row) {
+        if (speechStyle === 'casual' && Array.isArray(row.casualModelDisplayParts)) {
+            return row.casualModelDisplayParts;
+        }
         if (speechStyle === 'informal' && Array.isArray(row.informalModelDisplayParts)) {
             return row.informalModelDisplayParts;
         }
@@ -579,7 +615,9 @@
         const expected = normalizeAnswer(model);
         const set = new Set([model, expected]);
         if (isDrill3Row(row)) {
-            if (speechStyle === 'informal' && expected.startsWith('いや')) {
+            if (speechStyle === 'casual' && expected.startsWith('ううん')) {
+                set.add(expected.slice(3));
+            } else if (speechStyle === 'informal' && expected.startsWith('いや')) {
                 set.add(expected.slice(2));
             } else if (expected.startsWith('いいえ')) {
                 set.add(expected.slice(3));
@@ -600,7 +638,9 @@
         const candidates = candidatesForRow(row).map(normalizeAnswer).filter(Boolean);
         if (candidates.includes(actual)) return 'accepted';
         if (isDrill3Row(row) &&
-            ((speechStyle === 'informal' && actual === 'いや') || (speechStyle !== 'informal' && actual === 'いいえ'))) {
+            ((speechStyle === 'casual' && actual === 'ううん') ||
+             (speechStyle === 'informal' && actual === 'いや') ||
+             (speechStyle === 'formal' && actual === 'いいえ'))) {
             return 'incomplete';
         }
         if (candidates.some(c => c.startsWith(actual) && actual.length > 0 && actual.length < c.length)) {
@@ -764,8 +804,6 @@
         const voiceSelect = $('#voiceSelect');
         if (voiceSelect) voiceSelect.disabled = playbackLock;
         document.querySelectorAll('#scriptModeControl button, #speechStyleControl button').forEach(control => { control.disabled = playbackLock; });
-        const unavailableSpeechStyle = document.querySelector('#speechStyleControl .practice86-speech-style-unavailable');
-        if (unavailableSpeechStyle) unavailableSpeechStyle.disabled = true;
         ['#toggleRecordMode', '#togglePlaybackMode'].forEach(sel => { const el = $(sel); if (el) el.disabled = playbackLock; });
         for (const view of drillViews.values()) {
             view.replay.disabled = !view.audioUrl || (locked && activeExButton !== view.replay);
@@ -980,7 +1018,7 @@
     function buildCumulativeCopyText86(targetSi) {
         const dateStr = getCopy86Date();
         const blocks = [];
-        const styleLabel = speechStyle === 'informal' ? 'Informal' : 'Formal';
+        const styleLabel = speechStyle === 'casual' ? 'Casual' : speechStyle === 'informal' ? 'Informal' : 'Formal';
         for (let i = 0; i <= targetSi; i += 1) {
             const entries = entriesFor86(i);
             if (!entries.length) continue;
@@ -1055,17 +1093,23 @@
     }
 
     function updateSpeechStyleDescriptions86() {
-        const descriptions = speechStyle === 'informal'
+        const descriptions = speechStyle === 'casual'
             ? {
-                drill1: 'Convert each sentence into a quotation with 〜と思う.',
-                drill2: 'Report what each person said using 〜と言っていた.',
-                drill3: 'Refuse each request using 〜ないで.'
+                drill1: 'Convert each sentence into a quotation with 〜と思うよ.',
+                drill2: 'Report what each person said using 〜って言ってたよ.',
+                drill3: 'Refuse each request casually using ううん、〜ないでね.'
             }
-            : {
-                drill1: 'Convert each sentence into a quotation with 〜と思います.',
-                drill2: 'Report what each person said using 〜と言っていました.',
-                drill3: 'Refuse each request politely using 〜ないでください.'
-            };
+            : speechStyle === 'informal'
+                ? {
+                    drill1: 'Convert each sentence into a quotation with 〜と思う.',
+                    drill2: 'Report what each person said using 〜と言っていた.',
+                    drill3: 'Refuse each request using 〜ないで.'
+                }
+                : {
+                    drill1: 'Convert each sentence into a quotation with 〜と思います.',
+                    drill2: 'Report what each person said using 〜と言っていました.',
+                    drill3: 'Refuse each request politely using 〜ないでください.'
+                };
         Object.entries(descriptions).forEach(([sectionId, text]) => {
             const desc = document.querySelector(`#${sectionId} .info-panel-desc`);
             if (!desc) return;
@@ -1087,7 +1131,7 @@
             [
                 ['formal', 'buildingFilled', 'Formal', 'Polite speech for work or unfamiliar people.', false],
                 ['informal', 'editLineHorizontal3Filled', 'Informal', 'Plain forms used in writing.', false],
-                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.', true]
+                ['casual', 'homeFilled', 'Casual', 'Relaxed speech with family and friends.', false]
             ].forEach(([value, iconKind, label, tipText, unavailable]) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -1207,7 +1251,7 @@
             saved,
             setScriptMode: mode => { scriptMode = mode; },
             getScriptMode: () => scriptMode,
-            setSpeechStyle: style => { speechStyle = style === 'informal' ? 'informal' : 'formal'; },
+            setSpeechStyle: style => { speechStyle = style === 'casual' ? 'casual' : style === 'informal' ? 'informal' : 'formal'; },
             getSpeechStyle: () => speechStyle
         };
     }
