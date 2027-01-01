@@ -1383,8 +1383,6 @@ function render(){
  translationControls.clear();
  createTranslationControl.sequence=0;
  updateUnlearnedLexicon();
- const title=$('practiceTitle');
- title.replaceChildren(P76_TRANSLATIONS.title.en, ' ', createTranslationControl('title', language=>P76_TRANSLATIONS.title[language]));
  const root=$('drill1Container');views.clear();
  const frag=document.createDocumentFragment();
  sections.forEach((section,si)=>{
