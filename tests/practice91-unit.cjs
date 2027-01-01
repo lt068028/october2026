@@ -146,17 +146,32 @@ assert.equal(p91.displayText(d3_7[0].casual), 'そのひと、かっこよかっ
 p91.setScriptMode('kanji');
 
 // Irregular past adjectives (いい -> よかった/よくなかった, かっこいい -> かっこよかった/かっこよくなかった)
-assert.equal(d3_1[1].casual, 'うん、よかった。');
-assert.equal(d3_1[2].casual, 'ううん、よくなかった。');
+assert.equal(d3_1[1].casual, 'うん、よかったよ。');
+assert.equal(d3_1[2].casual, 'ううん、よくなかったよ。');
 assert.equal(d3_1[1].informal, 'よかった。');
 assert.equal(d3_1[2].informal, 'よくなかった。');
 
-assert.equal(d3_7[1].casual, 'うん、かっこよかった。');
-assert.equal(d3_7[2].casual, 'ううん、かっこよくなかった。');
+assert.equal(d3_7[1].casual, 'うん、かっこよかったよ。');
+assert.equal(d3_7[2].casual, 'ううん、かっこよくなかったよ。');
 assert.equal(d3_7[1].informal, 'かっこよかった。');
 assert.equal(d3_7[2].informal, 'かっこよくなかった。');
 
-// Casual evaluation: no か in Q, keep だった in Y/N
+// All 24 items (Examples + Drill cards): Casual Q has no か/よ and ends with ？; Casual Y/N end with よ。 without duplicate よ; modelFor matches
+for (const drill of p91.drillConfigs) {
+    for (const row of [...drill.examples, ...drill.cards.flat()]) {
+        if (row.role === 'Q') {
+            assert.ok(row.casual.endsWith('？'), `${row.id} Casual Q must end with ？`);
+            assert.ok(!/(?:か|よ)？$/u.test(row.casual), `${row.id} Casual Q must not end with か？ or よ？`);
+        } else {
+            assert.ok(row.casual.endsWith('よ。'), `${row.id} Casual reply must end with よ。`);
+            assert.ok(!row.casual.endsWith('よよ。'), `${row.id} Casual reply must not duplicate よ`);
+            assert.ok(!row.informal.endsWith('よ。'), `${row.id} Informal reply must not add よ`);
+        }
+        assert.equal(p91.modelFor(row, 'casual'), row.casual);
+    }
+}
+
+// Casual evaluation: no か in Q, keep だった in Y/N, accept none / よ / ね / よね
 const ex1Q = p91.drillConfigs[0].examples[0];
 const ex1Y = p91.drillConfigs[0].examples[1];
 const ex1N = p91.drillConfigs[0].examples[2];
@@ -166,19 +181,27 @@ assert.equal(p91.evaluateAnswerState('きのうはゆきだった', ex1Q, 'casua
 assert.equal(p91.evaluateAnswerState('きのう、ゆきだったか', ex1Q, 'casual'), 'mismatch');
 
 assert.equal(p91.evaluateAnswerState('うん、ゆきだった', ex1Y, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('うん、ゆきだったよ', ex1Y, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('うん、ゆきだったね', ex1Y, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('うん、ゆきだったよね', ex1Y, 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('ゆきだったよ', ex1Y, 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('うん、ゆき', ex1Y, 'casual'), 'incomplete');
 assert.equal(p91.evaluateAnswerState('うん、ゆきよ', ex1Y, 'casual'), 'mismatch'); // だった must NOT be omitted
 assert.equal(p91.evaluateAnswerState('うん', ex1Y, 'casual'), 'incomplete');
 
 assert.equal(p91.evaluateAnswerState('ううん、ゆきじゃなかった', ex1N, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('ううん、ゆきじゃなかったよ', ex1N, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('ううん、ゆきじゃなかったね', ex1N, 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('ううん、ゆきじゃなかったよね', ex1N, 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('ううん', ex1N, 'casual'), 'incomplete');
 assert.equal(p91.evaluateAnswerState('', ex1N, 'casual'), 'mismatch');
 assert.equal(p91.evaluateAnswerState('   ', ex1N, 'casual'), 'mismatch');
 
 // Casual irregular evaluation
 assert.equal(p91.evaluateAnswerState('うん、よかった', d3_1[1], 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('うん、よかったよ', d3_1[1], 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('ううん、よくなかった', d3_1[2], 'casual'), 'accepted');
+assert.equal(p91.evaluateAnswerState('ううん、よくなかったよ', d3_1[2], 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('うん、かっこよかった', d3_7[1], 'casual'), 'accepted');
 assert.equal(p91.evaluateAnswerState('ううん、かっこよくなかった', d3_7[2], 'casual'), 'accepted');
 
@@ -210,8 +233,8 @@ assert.equal(d2.examples[0].id, 'p91-ex2-q');
 assert.equal(d2.examples[0].long, '先月は、ひまでしたか。');
 assert.equal(d2.examples[0].informal, '先月は、ひまだったか？');
 assert.equal(d2.examples[0].casual, '先月、ひまだった？');
-assert.equal(d2.examples[1].casual, 'うん、ひまだった。');
-assert.equal(d2.examples[2].casual, 'ううん、ひまじゃなかった。');
+assert.equal(d2.examples[1].casual, 'うん、ひまだったよ。');
+assert.equal(d2.examples[2].casual, 'ううん、ひまじゃなかったよ。');
 assert.deepEqual(Array.from(d2.cards, c => c[0].id), [
     'p91-d2-1-q', 'p91-d2-2-q', 'p91-d2-3-q', 'p91-d2-4-q', 'p91-d2-5-q', 'p91-d2-6-q', 'p91-d2-7-q'
 ]);
@@ -222,8 +245,8 @@ assert.equal(d2.cards[3][0].long, 'おにいちゃんは、いじわるでした
 assert.equal(d2.cards[4][0].long, 'うたが、じょうずでしたか。');
 assert.equal(d2.cards[4][0].informal, 'うたが、じょうずだったか？');
 assert.equal(d2.cards[4][0].casual, 'うた、じょうずだった？');
-assert.equal(d2.cards[4][1].casual, 'うん、じょうずだった。');
-assert.equal(d2.cards[4][2].casual, 'ううん、じょうずじゃなかった。');
+assert.equal(d2.cards[4][1].casual, 'うん、じょうずだったよ。');
+assert.equal(d2.cards[4][2].casual, 'ううん、じょうずじゃなかったよ。');
 assert.equal(d2.cards[5][0].long, 'かんじが、へたでしたか。');
 assert.equal(d2.cards[5][0].informal, 'かんじが、へただったか？');
 assert.equal(d2.cards[5][0].casual, 'かんじ、へただった？');

@@ -99,6 +99,12 @@ const server = http.createServer((request, response) => {
       // Formal click must not change Casual state
       await page.click('#speechStyleControl [data-value="formal"]', { force: true });
       assert.equal((await page.locator('#p91Example .p00-model-text').first().textContent()).trim(), 'きのう、ゆきだった？');
+      assert.equal((await page.locator('#p91Example .p00-model-text').nth(1).textContent()).trim(), 'うん、ゆきだったよ。');
+      assert.equal((await page.locator('#p91Example .p00-model-text').nth(2).textContent()).trim(), 'ううん、ゆきじゃなかったよ。');
+      assert.equal((await page.locator('#p91Example2 .p00-model-text').nth(1).textContent()).trim(), 'うん、ひまだったよ。');
+      assert.equal((await page.locator('#p91Example2 .p00-model-text').nth(2).textContent()).trim(), 'ううん、ひまじゃなかったよ。');
+      assert.equal((await page.locator('#p91Example3 .p00-model-text').nth(1).textContent()).trim(), 'うん、おいしかったよ。');
+      assert.equal((await page.locator('#p91Example3 .p00-model-text').nth(2).textContent()).trim(), 'ううん、おいしくなかったよ。');
 
       // Switch to Informal and verify model/description update
       await page.click('#speechStyleControl [data-value="informal"]');
@@ -110,6 +116,8 @@ const server = http.createServer((request, response) => {
       // Switch back to Casual
       await page.click('#speechStyleControl [data-value="casual"]');
       assert.equal((await page.locator('#p91Example .p00-model-text').nth(0).textContent()).trim(), 'きのう、ゆきだった？');
+      assert.equal((await page.locator('#p91Example .p00-model-text').nth(1).textContent()).trim(), 'うん、ゆきだったよ。');
+      assert.equal((await page.locator('#p91Example .p00-model-text').nth(2).textContent()).trim(), 'ううん、ゆきじゃなかったよ。');
 
       assert.deepEqual(errors, [], `Unexpected page errors at ${width}px: ${errors.join('; ')}`);
       await page.close();
