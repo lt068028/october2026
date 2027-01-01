@@ -4,7 +4,11 @@
     const drillConfigs = [
         {
             id: 'drill1',
+            titleId: 'p74-drill1-title',
+            title: 'Drill 1: Structural Shift',
+            instructionParts: ['Convert each sentence from N₁のN₂はAdjです to N₁はN₂がAdjです.'],
             exampleRootId: 'p74Example',
+            exampleAriaLabel: 'Example 1',
             containerId: 'drill1Container',
             copyHeader: 'Practice 7.4 — Drill 1: Structural Shift',
             examples: [
@@ -27,7 +31,14 @@
         },
         {
             id: 'drill2',
+            titleId: 'p74-drill2-title',
+            title: 'Drill 2: Common Collocations',
+            instructionParts: [
+                'Make a sentence using N₁はN₂がAdjです from each cue.',
+                'Notice how N₂＋が specifies the exact meaning of the adjective.'
+            ],
             exampleRootId: 'p74Example2',
+            exampleAriaLabel: 'Example 2',
             containerId: 'drill2Container',
             copyHeader: 'Practice 7.4 — Drill 2: Common Collocations',
             examples: [
@@ -50,7 +61,13 @@
         },
         {
             id: 'drill3',
+            titleId: 'p74-drill3-title',
+            title: 'Drill 3: Target-Taking Adjectives',
+            instructionParts: [
+                'Make a sentence using N₁はN₂がAdjです from each cue. Adjectives like すき take が to mark the target that is an object in English.'
+            ],
             exampleRootId: 'p74Example3',
+            exampleAriaLabel: 'Example 3',
             containerId: 'drill3Container',
             copyHeader: 'Practice 7.4 — Drill 3: Target-Taking Adjectives',
             examples: [
@@ -267,7 +284,7 @@
     }
 
     function buildExampleRow(row) {
-        const line = node('div', 'p81-example-row');
+        const line = node('div', 'p81-example-row p81-no-kind');
         const cue = node('span', 'p81-example-cue', leftText(row));
         const arrow = node('span', 'p81-arrow');
         arrow.append(createExampleArrowSvg());
@@ -281,15 +298,17 @@
         return line;
     }
 
-    function renderExample() {
-        for (const drill of drillConfigs) {
-            const root = document.getElementById(drill.exampleRootId);
-            if (!root) continue;
-            root.replaceChildren();
-            for (const row of drill.examples) {
-                root.append(buildExampleRow(row));
-            }
-        }
+    function appendExample1Notes(exBox) {
+        const leftNote = node('span', 'p74-ex1-left-note');
+        leftNote.setAttribute('lang', 'en');
+        leftNote.innerHTML = 'Left (<code>N₁のN₂はAdj</code>) treats “N₁’s N₂” as one unit; right (<code>N₁はN₂がAdj</code>) keeps N₁ as the topic with は and spotlights N₂ with が.';
+
+        const rightNote = node('div', 'p00-p53-note');
+        rightNote.id = 'p74Ex1Note';
+        rightNote.setAttribute('lang', 'en');
+        rightNote.innerHTML = '<span class="p00-p53-note-label">NOTE</span><span>Like “The elephant’s trunk is long” vs. “As for the elephant, its trunk is long,” you can keep the same topic and continue describing other features without repeating “N₁’s…”.</span>';
+
+        exBox.append(leftNote, rightNote);
     }
 
     function diffTokens(text) {
@@ -504,16 +523,43 @@
         }
     }
 
-    function renderDrill() {
+    function render() {
+        const container = document.getElementById('drill1Container');
+        if (!container) return;
+        container.replaceChildren();
         drillViews.clear();
         copyButtons.length = 0;
+
         drillConfigs.forEach((drill, drillIndex) => {
-            const root = document.getElementById(drill.containerId);
-            if (!root) return;
-            root.replaceChildren();
+            const section = node('section', 'practice-section p81-section');
+            section.id = drill.id;
+            section.setAttribute('aria-labelledby', drill.titleId);
+
+            const exBox = node('div', 'example-box example-text-layout p81-example');
+            exBox.id = drill.exampleRootId;
+            exBox.setAttribute('aria-label', drill.exampleAriaLabel);
+            for (const row of drill.examples) {
+                exBox.append(buildExampleRow(row));
+            }
+            if (drillIndex === 0) appendExample1Notes(exBox);
+            section.append(exBox);
+
+            const panel = node('div', 'info-panel info-panel-task1');
+            const title = node('span', 'info-panel-title', drill.title);
+            title.id = drill.titleId;
+            const desc = node('span', 'info-panel-desc');
+            desc.append(createLightbulbIcon());
+            drill.instructionParts.forEach((part, idx) => {
+                if (idx > 0) desc.append(document.createElement('br'));
+                desc.append(document.createTextNode(part));
+            });
+            panel.append(title, desc);
+            section.append(panel);
+
+            const drillWrap = node('div', 'p74-drill-list');
             drill.cards.forEach(row => {
                 const card = node('div', 'drill-row p81-card');
-                const table = node('table', 'recording-table p81-table');
+                const table = node('table', 'recording-table content-record-grid p81-table');
                 const body = document.createElement('tbody');
                 table.append(body);
 
@@ -559,7 +605,7 @@
                 tr.append(number, cue, controlsCell);
                 body.append(tr);
                 card.append(table);
-                root.append(card);
+                drillWrap.append(card);
             });
 
             const copyWrap = node('div', 'p82-copy-wrap');
@@ -584,8 +630,11 @@
             });
             const copyNote = node('div', 'p82-copy-note', 'Copy your drill results to review or share.');
             copyWrap.append(copyBtn, copyStatus, copyNote);
-            root.append(copyWrap);
+            drillWrap.append(copyWrap);
             copyButtons.push({ index: drillIndex, button: copyBtn });
+
+            section.append(drillWrap);
+            container.append(section);
         });
         updateCopyButtons74();
     }
@@ -599,8 +648,7 @@
             btn.classList.toggle('is-selected', selected);
             btn.setAttribute('aria-pressed', String(selected));
         });
-        renderExample();
-        renderDrill();
+        render();
     }
 
     function initSettings() {
@@ -669,11 +717,7 @@
         buildCumulativeCopyText74
     });
 
-    renderExample();
-    document.querySelectorAll('.info-panel-desc').forEach(desc => {
-        if (!desc.querySelector('.p82-lightbulb-icon')) desc.prepend(createLightbulbIcon());
-    });
-    renderDrill();
+    render();
     initSettings();
     initVoices();
 })();

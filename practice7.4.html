@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Practice 7.4: Topic &amp; Specifics — N1は N2が Adj</title>
+    <title>Practice 7.4: Topic &amp; Specifics — N₁はN₂がAdj</title>
     <link rel="icon" type="image/svg+xml" href="favicon-jp.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,8 +21,20 @@
         body.practice74-page .p81-example-row > .ex-audio-btn {
             align-self: center;
         }
-        /* P5.3-style Note presentation */
-        body[data-practice="7.4"] .p00-p53-note {
+        /* Example 1 in-box structural explanation (left) and P5.3-style NOTE (right under model) */
+        body[data-practice="7.4"] #p74Example .p74-ex1-left-note {
+            grid-column: 1;
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            font-weight: 400;
+            line-height: 1.45;
+            text-align: left;
+            white-space: normal;
+            align-self: start;
+        }
+        body[data-practice="7.4"] #p74Example .p00-p53-note {
+            grid-column: 4;
             display: block;
             background: transparent !important;
             border: none;
@@ -33,11 +45,12 @@
             font-weight: 400;
             line-height: 1.45;
             padding: 2px 0 2px 10px;
-            margin: 8px 0 12px;
+            margin: 0;
             text-align: left;
             white-space: normal;
+            align-self: start;
         }
-        body[data-practice="7.4"] .p00-p53-note-label {
+        body[data-practice="7.4"] #p74Example .p00-p53-note-label {
             display: block;
             margin: 0 0 2px;
             color: var(--text-secondary) !important;
@@ -46,16 +59,11 @@
             letter-spacing: 0.08em;
             line-height: 1.2;
         }
-        body[data-practice="7.4"] .p74-note-heading {
-            margin: 0 0 4px;
-            color: var(--text-primary);
-        }
-        body[data-practice="7.4"] .p74-note-list {
-            margin: 0;
-            padding-left: 18px;
-        }
-        body[data-practice="7.4"] .p74-note-list li + li {
-            margin-top: 3px;
+        @media (max-width: 760px) {
+            body[data-practice="7.4"] #p74Example .p74-ex1-left-note,
+            body[data-practice="7.4"] #p74Example .p00-p53-note {
+                grid-column: 1 / -1;
+            }
         }
         /* P0.0 inline three-stage Mismatch feedback (scoped to P7.4) */
         body.practice74-page .p00-mismatch-content { display: inline; }
@@ -85,10 +93,10 @@
         }
     </style>
 </head>
-<body class="site-scale practice81-page practice82-page practice74-page" data-practice="7.4">
+<body class="site-scale practice81-page practice82-page practice00-page practice74-page" data-practice="7.4">
     <div class="main-header page-header">
         <div class="page-heading">
-            <h1>Practice 7.4: Topic &amp; Specifics — N1は N2が Adj</h1>
+            <h1>Practice 7.4: Topic &amp; Specifics — N₁はN₂がAdj</h1>
             <a
                 href="index.html"
                 class="back-link custom-tip-wrap"
@@ -242,40 +250,7 @@
         </div>
     </div>
 
-    <section id="drill1" class="practice-section p81-section" aria-labelledby="p74-drill1-title">
-        <div id="p74Example" class="example-box example-text-layout p81-example" aria-label="Example 1"></div>
-        <div id="p74Ex1Note" class="p00-p53-note" lang="en">
-            <span class="p00-p53-note-label">NOTE</span>
-            <p class="p74-note-heading"><strong>Why <code>N1は N2が Adj</code>? — Topic (<code>は</code>) vs. Spotlight (<code>が</code>)</strong></p>
-            <ul class="p74-note-list">
-                <li><strong>Left (<code>N1の N2は Adj</code>):</strong> Treats “N1’s N2” as one fixed unit, similar to “The elephant’s trunk is long.”</li>
-                <li><strong>Right (<code>N1は N2が Adj</code>):</strong> Sets N1 as the topic with は, then uses が to spotlight one specific part or feature. This is a natural Japanese way to describe attributes and continue talking about N1’s other features without repeating “N1’s...”.</li>
-            </ul>
-        </div>
-        <div class="info-panel info-panel-task1">
-            <span id="p74-drill1-title" class="info-panel-title">Drill 1: Structural Shift</span>
-            <span class="info-panel-desc">Convert each sentence from N1の N2は Adjです to N1は N2が Adjです.</span>
-        </div>
-        <div id="drill1Container"></div>
-    </section>
-
-    <section id="drill2" class="practice-section p81-section" aria-labelledby="p74-drill2-title">
-        <div id="p74Example2" class="example-box example-text-layout p81-example" aria-label="Example 2"></div>
-        <div class="info-panel info-panel-task1">
-            <span id="p74-drill2-title" class="info-panel-title">Drill 2: Common Collocations</span>
-            <span class="info-panel-desc">Make a sentence using N1は N2が Adjです from each cue.<br>Notice how N2＋が specifies the exact meaning of the adjective.</span>
-        </div>
-        <div id="drill2Container"></div>
-    </section>
-
-    <section id="drill3" class="practice-section p81-section" aria-labelledby="p74-drill3-title">
-        <div id="p74Example3" class="example-box example-text-layout p81-example" aria-label="Example 3"></div>
-        <div class="info-panel info-panel-task1">
-            <span id="p74-drill3-title" class="info-panel-title">Drill 3: Target-Taking Adjectives</span>
-            <span class="info-panel-desc">Make a sentence using N1は N2が Adjです from each cue. Adjectives like すき take が to mark the target that is an object in English.</span>
-        </div>
-        <div id="drill3Container"></div>
-    </section>
+    <div id="drill1Container"></div>
 
     <div class="voice-guide-footer">
         <label for="voiceSelect" class="voice-select-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 4.25a1.25 1.25 0 0 0-2.08-.93L8.42 7.3a.8.8 0 0 1-.49.19H4.25C3.01 7.5 2 8.5 2 9.75v4.5c0 1.24 1 2.25 2.25 2.25h3.68q.28 0 .5.19l4.49 3.99c.8.72 2.08-.14 2.08-.93zM9.42 8.43l4.08-3.62v14.38l-4.08-3.63A2.3 2.3 0 0 0 7.93 15H4.25a.75.75 0 0 1-.75-.75v-4.5c0-.42.34-.75.75-.75h3.68c.55 0 1.08-.2 1.5-.57m9.58-2.53a.75.75 0 0 1 1.05.15 10 10 0 0 1 0 11.9.75.75 0 1 1-1.2-.9 8.5 8.5 0 0 0 0-10.1.75.75 0 0 1 .15-1.05" fill="currentColor"/></svg>Voice:</label>

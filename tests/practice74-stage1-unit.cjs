@@ -96,6 +96,10 @@ for (const drill of p74.drillConfigs) {
     allRows.push(...drill.examples, ...drill.cards);
 }
 assert.equal(allRows.length, 6, 'Stage 1 must have exactly 6 items');
+assert.equal(p74.drillConfigs[0].instructionParts[0], 'Convert each sentence from N₁のN₂はAdjです to N₁はN₂がAdjです.');
+assert.equal(p74.drillConfigs[1].instructionParts[0], 'Make a sentence using N₁はN₂がAdjです from each cue.');
+assert.equal(p74.drillConfigs[1].instructionParts[1], 'Notice how N₂＋が specifies the exact meaning of the adjective.');
+assert.ok(p74.drillConfigs[2].instructionParts[0].startsWith('Make a sentence using N₁はN₂がAdjです from each cue.'));
 
 // Verify exact 6 items (left, model, tts, no internal spaces)
 const expected = [

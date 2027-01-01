@@ -96,7 +96,7 @@ function mockApis() {
                 page.on('pageerror', err => errors.push(err.message));
                 await page.addInitScript(mockApis);
                 await page.goto(`http://127.0.0.1:${port}/practice7.4.html`, { waitUntil: 'networkidle' });
-                await page.waitForSelector('#drill3Container .drill-row');
+                await page.waitForSelector('#drill3 .drill-row');
                 await page.evaluate(t => {
                     document.documentElement.setAttribute('data-theme', t);
                     if (t === 'dark') document.body.classList.add('dark-mode');
@@ -107,35 +107,78 @@ function mockApis() {
                     if (playToggle?.checked) playToggle.click();
                 }, theme);
 
-                const state = await page.evaluate(() => ({
-                    title: document.title,
-                    h1: document.querySelector('h1')?.textContent?.trim(),
-                    speechStyleCount: document.querySelectorAll('#speechStyleControl').length,
-                    beyondCount: document.querySelectorAll('#unlearnedAccordion').length,
-                    exCount: document.querySelectorAll('.p81-example-row').length,
-                    drCount: document.querySelectorAll('.drill-row').length,
-                    noteLabel: document.querySelector('#p74Ex1Note .p00-p53-note-label')?.textContent?.trim(),
-                    noteText: document.querySelector('#p74Ex1Note')?.textContent || '',
-                    ex1Left: document.querySelector('#p74Example .p81-example-cue')?.textContent?.trim(),
-                    ex1Model: document.querySelector('#p74Example .p00-model-text')?.textContent?.trim(),
-                    ex2Left: document.querySelector('#p74Example2 .p81-example-cue')?.textContent?.trim(),
-                    ex2Model: document.querySelector('#p74Example2 .p00-model-text')?.textContent?.trim(),
-                    ex3Left: document.querySelector('#p74Example3 .p81-example-cue')?.textContent?.trim(),
-                    ex3Model: document.querySelector('#p74Example3 .p00-model-text')?.textContent?.trim(),
-                    dr1Left: document.querySelector('#drill1Container .p81-cue-words')?.textContent?.trim(),
-                    dr2Left: document.querySelector('#drill2Container .p81-cue-words')?.textContent?.trim(),
-                    dr3Left: document.querySelector('#drill3Container .p81-cue-words')?.textContent?.trim(),
-                    overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
-                }));
+                const state = await page.evaluate(() => {
+                    const ex1 = document.querySelector('#p74Example');
+                    const leftNote = ex1?.querySelector('.p74-ex1-left-note');
+                    const rightNote = ex1?.querySelector('#p74Ex1Note');
+                    const cueEl = ex1?.querySelector('.p81-example-cue');
+                    const arrowEl = ex1?.querySelector('.p81-arrow');
+                    const audioBtn = ex1?.querySelector('.ex-audio-btn');
+                    const modelEl = ex1?.querySelector('.p00-model-text');
+                    const boxOf = el => el ? el.getBoundingClientRect().toJSON() : null;
+                    return {
+                        title: document.title,
+                        h1: document.querySelector('h1')?.textContent?.trim(),
+                        hasP00Class: document.body.classList.contains('practice00-page'),
+                        speechStyleCount: document.querySelectorAll('#speechStyleControl').length,
+                        beyondCount: document.querySelectorAll('#unlearnedAccordion').length,
+                        exCount: document.querySelectorAll('.p81-example-row').length,
+                        drCount: document.querySelectorAll('.drill-row').length,
+                        duplicateIds: document.querySelectorAll('#drill1Container').length,
+                        leftNoteInsideEx1: Boolean(leftNote),
+                        rightNoteInsideEx1: Boolean(rightNote),
+                        leftNoteText: leftNote?.textContent || '',
+                        noteLabel: rightNote?.querySelector('.p00-p53-note-label')?.textContent?.trim(),
+                        rightNoteText: rightNote?.textContent || '',
+                        ex1Box: boxOf(ex1),
+                        cueBox: boxOf(cueEl),
+                        arrowBox: boxOf(arrowEl),
+                        audioBox: boxOf(audioBtn),
+                        modelBox: boxOf(modelEl),
+                        leftNoteBox: boxOf(leftNote),
+                        rightNoteBox: boxOf(rightNote),
+                        dr1Desc: document.querySelector('#drill1 .info-panel-desc')?.textContent?.trim(),
+                        dr2Desc: document.querySelector('#drill2 .info-panel-desc')?.textContent?.trim(),
+                        dr3Desc: document.querySelector('#drill3 .info-panel-desc')?.textContent?.trim(),
+                        ex1Left: cueEl?.textContent?.trim(),
+                        ex1Model: modelEl?.textContent?.trim(),
+                        ex2Left: document.querySelector('#p74Example2 .p81-example-cue')?.textContent?.trim(),
+                        ex2Model: document.querySelector('#p74Example2 .p00-model-text')?.textContent?.trim(),
+                        ex3Left: document.querySelector('#p74Example3 .p81-example-cue')?.textContent?.trim(),
+                        ex3Model: document.querySelector('#p74Example3 .p00-model-text')?.textContent?.trim(),
+                        dr1Left: document.querySelector('#drill1 .p81-cue-words')?.textContent?.trim(),
+                        dr2Left: document.querySelector('#drill2 .p81-cue-words')?.textContent?.trim(),
+                        dr3Left: document.querySelector('#drill3 .p81-cue-words')?.textContent?.trim(),
+                        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+                    };
+                });
 
-                assert.equal(state.title, 'Practice 7.4: Topic & Specifics — N1は N2が Adj');
-                assert.equal(state.h1, 'Practice 7.4: Topic & Specifics — N1は N2が Adj');
+                const overlaps = (a, b) => a && b && !(a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1);
+
+                assert.equal(state.title, 'Practice 7.4: Topic & Specifics — N₁はN₂がAdj');
+                assert.equal(state.h1, 'Practice 7.4: Topic & Specifics — N₁はN₂がAdj');
+                assert.equal(state.hasP00Class, true, 'P7.4 must include practice00-page class');
+                assert.equal(state.duplicateIds, 1, 'Must not duplicate #drill1Container');
                 assert.equal(state.speechStyleCount, 0, 'Formal-only Stage 1 must not render Speech Style control');
                 assert.equal(state.beyondCount, 0, 'Stage 1 must not render Beyond accordion');
                 assert.equal(state.exCount, 3);
                 assert.equal(state.drCount, 3);
+                assert.equal(state.leftNoteInsideEx1, true, 'Left explanation must be inside #p74Example');
+                assert.equal(state.rightNoteInsideEx1, true, 'Right NOTE must be inside #p74Example');
+                assert.ok(state.leftNoteText.includes('N₁のN₂はAdj') && state.leftNoteText.includes('N₁はN₂がAdj'));
                 assert.equal(state.noteLabel, 'NOTE');
-                assert.ok(state.noteText.includes('Topic (は) vs. Spotlight (が)'));
+                assert.ok(state.rightNoteText.includes('elephant') && state.rightNoteText.includes('trunk'));
+                for (const noteBox of [state.leftNoteBox, state.rightNoteBox]) {
+                    assert.ok(noteBox.left >= state.ex1Box.left - 1 && noteBox.right <= state.ex1Box.right + 1, `${width}/${theme}: note inside ex1 horizontally`);
+                    assert.ok(noteBox.top >= state.ex1Box.top - 1 && noteBox.bottom <= state.ex1Box.bottom + 1, `${width}/${theme}: note inside ex1 vertically`);
+                    for (const elBox of [state.cueBox, state.arrowBox, state.audioBox, state.modelBox]) {
+                        assert.equal(overlaps(noteBox, elBox), false, `${width}/${theme}: note must not overlap example row`);
+                    }
+                }
+                assert.equal(overlaps(state.leftNoteBox, state.rightNoteBox), false, `${width}/${theme}: left and right notes must not overlap`);
+                assert.ok(state.dr1Desc.includes('N₁のN₂はAdjです') && state.dr1Desc.includes('N₁はN₂がAdjです'));
+                assert.ok(state.dr2Desc.includes('N₁はN₂がAdjです') && state.dr2Desc.includes('N₂＋が'));
+                assert.ok(state.dr3Desc.includes('N₁はN₂がAdjです'));
                 assert.equal(state.ex1Left, 'ぞうのはなは、ながいです。');
                 assert.equal(state.ex1Model, 'ぞうは、はながながいです。');
                 assert.equal(state.ex2Left, 'たけしさん／せ／高い');
@@ -161,7 +204,7 @@ function mockApis() {
 
                 // Verify Script Mode toggle
                 await page.click('#scriptModeControl [data-value="hiragana"]');
-                assert.equal((await page.locator('#drill1Container .p81-cue-words').textContent()).trim(), 'ぞうのみみは、おおきいです。');
+                assert.equal((await page.locator('#drill1 .p81-cue-words').textContent()).trim(), 'ぞうのみみは、おおきいです。');
                 assert.equal((await page.locator('#p74Example3 .p00-model-text').textContent()).trim(), 'メアリーさんは、にほんごがすきです。');
                 await page.click('#scriptModeControl [data-value="kanji"]');
 
