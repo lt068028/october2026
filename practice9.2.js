@@ -160,6 +160,65 @@
         return drill.groups ? drill.groups.flatMap(g => g.cards) : (drill.cards || []);
     }
 
+    const P92_VOCAB_TOOLTIPS = Object.freeze({
+        'p92-ex1': 'suru, do',
+        'p92-d1-1': 'kekkonsuru, get married',
+        'p92-d1-2': 'kuru, come',
+        'p92-d1-3': 'iku, go',
+        'p92-d1-4': 'taberu, eat',
+        'p92-d1-5': 'kaku, write',
+        'p92-d1-6': 'yomu, read',
+        'p92-ex2': 'suru, do',
+        'p92-d2-1': 'kekkonsuru, get married',
+        'p92-d2-2': 'kuru, come',
+        'p92-d2-3': 'iku, go',
+        'p92-d2-4': 'taberu, eat',
+        'p92-d2-5': 'kaku, write',
+        'p92-d2-6': 'yomu, read',
+        'p92-ex3-irr': 'kuru, come',
+        'p92-d3-irr-1': 'sentakusuru, do laundry',
+        'p92-d3-irr-2': 'sanposuru, take a walk',
+        'p92-d3-irr-3': 'mottekuru, bring',
+        'p92-d3-irr-4': 'tsuretekuru, bring someone',
+        'p92-d3-ich-1': 'kariru, borrow',
+        'p92-d3-ich-2': 'oriru, get off',
+        'p92-d3-ich-3': 'shimeru, close',
+        'p92-d3-ich-4': 'suteru, throw away',
+        'p92-d3-1': 'omou, think',
+        'p92-d3-2': 'kau, buy',
+        'p92-d3-3': 'au, meet',
+        'p92-d3-4': 'tsukau, use',
+        'p92-d3-5': 'kaku, write',
+        'p92-d3-6': 'hataraku, work',
+        'p92-d3-7': 'haku, wear footwear',
+        'p92-d3-8': 'iku, go',
+        'p92-d3-9': 'isogu, hurry',
+        'p92-d3-10': 'nugu, take off',
+        'p92-d3-11': 'tsunagu, connect',
+        'p92-d3-12': 'kasegu, earn',
+        'p92-d3-13': 'hanasu, Speak',
+        'p92-d3-14': 'kesu, Turn off',
+        'p92-d3-15': 'sagasu, look for',
+        'p92-d3-16': 'dasu, take out',
+        'p92-d3-17': 'tatsu, stand',
+        'p92-d3-18': 'motsu, hold',
+        'p92-d3-19': 'utsu, hit',
+        'p92-d3-20': 'katsu, win',
+        'p92-d3-21': 'yomu, read',
+        'p92-d3-22': 'yasumu, rest',
+        'p92-d3-23': 'tanomu, Request',
+        'p92-d3-24': 'shinu, die',
+        'p92-d3-25': 'tobu, fly',
+        'p92-d3-26': 'erabu, choose',
+        'p92-d3-27': 'yobu, call',
+        'p92-d3-28': 'hakobu, carry',
+        'p92-d3-29': 'kaeru, Go home',
+        'p92-d3-30': 'noru, ride',
+        'p92-d3-31': 'tsukuru, make',
+        'p92-d3-32': 'aru, exist'
+    });
+    let p92VocabTooltipSequence = 0;
+
     // L3–L9 Kanji Control: Hiragana mode mapping for all kanji used in Practice 9.2
     const kanjiMap = [
         ['つれてくる', 'つれて来る'], ['つれてきた', 'つれて来た'], ['つれてこない', 'つれて来ない'], ['つれてこなかった', 'つれて来なかった'],
@@ -361,12 +420,30 @@
         return e;
     }
 
+    function appendCueWithVocabTooltip(container, row) {
+        const label = displayText(cueText(row));
+        const gloss = P92_VOCAB_TOOLTIPS[row.id];
+        if (!gloss) {
+            container.textContent = label;
+            return;
+        }
+        const host = node('span', 'tooltip-wrap');
+        host.tabIndex = 0;
+        const target = node('span', 'target-word', label);
+        const tip = node('span', 'tooltip-tip', gloss);
+        tip.id = `p92-vocab-tooltip-${++p92VocabTooltipSequence}`;
+        tip.setAttribute('role', 'tooltip');
+        host.setAttribute('aria-describedby', tip.id);
+        host.append(target, tip);
+        container.append(host);
+    }
+
     function buildExampleRow(row, drill) {
         const line = document.createElement('div');
         line.className = 'p81-example-row';
         const cue = document.createElement('span');
         cue.className = 'p81-example-cue';
-        cue.textContent = displayText(cueText(row));
+        appendCueWithVocabTooltip(cue, row);
         const arrow = document.createElement('span');
         arrow.className = 'p81-arrow';
         arrow.append(createExampleArrowSvg());
@@ -706,7 +783,7 @@
                     cue.className = 'prompt-label drill-cue-cell';
                     const cueSpan = document.createElement('span');
                     cueSpan.className = 'p81-cue-words';
-                    cueSpan.textContent = displayText(cueText(row));
+                    appendCueWithVocabTooltip(cueSpan, row);
                     cue.append(cueSpan);
 
                     const controlsCell = document.createElement('td');
@@ -893,6 +970,13 @@
         updateCopyButtons92();
     }
 
+    function syncBeyondScript() {
+        const isKanji = scriptMode === 'kanji';
+        document.querySelectorAll('.unlearned-vocab-group code[data-beyond-kanji]').forEach(el => {
+            el.textContent = isKanji ? el.dataset.beyondKanji : el.dataset.beyondHiragana;
+        });
+    }
+
     function setScriptMode(mode) {
         if (mode !== 'kanji' && mode !== 'hiragana') return;
         scriptMode = mode;
@@ -902,11 +986,21 @@
             btn.classList.toggle('is-selected', selected);
             btn.setAttribute('aria-pressed', String(selected));
         });
+        syncBeyondScript();
         renderExample();
         renderDrill();
     }
 
     function initSettings() {
+        const acc = $('#unlearnedAccordion');
+        if (acc) {
+            try { if (sessionStorage.getItem('p92-unlearned-open') === 'true') acc.open = true; } catch (_) {}
+            acc.addEventListener('toggle', () => {
+                try { sessionStorage.setItem('p92-unlearned-open', String(acc.open)); } catch (_) {}
+            });
+        }
+        syncBeyondScript();
+
         const scriptCtrl = $('#scriptModeControl');
         if (scriptCtrl) {
             scriptCtrl.addEventListener('click', event => {
@@ -961,6 +1055,7 @@
     window.__practice92Test = Object.freeze({
         drillConfigs,
         drillCards,
+        P92_VOCAB_TOOLTIPS,
         cueText,
         modelText,
         displayText,

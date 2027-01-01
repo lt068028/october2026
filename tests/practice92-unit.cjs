@@ -216,4 +216,38 @@ const copyText = p92.buildCumulativeCopyText92(2, '2026-12-31');
 assert.match(copyText, /Practice 9\.2 — Drill 3: Dictionary Form to Past Short Forms — 2026-12-31/);
 assert.ok(copyText.includes('40. ✅ あった／なかった'));
 
-console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:41, headings, pair-only, L9 kanji, set evaluation)');
+// Tooltips: all 55 rows (Drill 1: Ex+6, Drill 2: Ex+6, Drill 3: Ex+40) have romaji + English
+const allRows = p92.drillConfigs.flatMap(d => (d.groups ? d.groups.flatMap(g => (g.example ? [g.example, ...g.cards] : [...g.cards])) : [...d.examples, ...d.cards]));
+assert.equal(allRows.length, 55);
+for (const row of allRows) {
+    const tip = p92.P92_VOCAB_TOOLTIPS[row.id];
+    assert.ok(tip && /^[a-z]+,\s+[A-Za-z ]+$/.test(tip), `Invalid/missing tooltip for ${row.id}: ${tip}`);
+}
+assert.equal(p92.P92_VOCAB_TOOLTIPS['p92-d3-13'], 'hanasu, Speak');
+assert.equal(p92.P92_VOCAB_TOOLTIPS['p92-d3-14'], 'kesu, Turn off');
+assert.equal(p92.P92_VOCAB_TOOLTIPS['p92-d3-23'], 'tanomu, Request');
+assert.equal(p92.P92_VOCAB_TOOLTIPS['p92-d3-29'], 'kaeru, Go home');
+
+// Beyond L9 Words: exact 12 unlearned items
+assert.ok(htmlSource.includes('Beyond L9 Words'));
+assert.ok(htmlSource.includes('ことば(12語)'));
+const beyondMatches = [...htmlSource.matchAll(/<li><code data-beyond-kanji="([^"]+)" data-beyond-hiragana="([^"]+)">[^<]+<\/code>\s*([^<]+)<\/li>/g)];
+assert.deepEqual(
+    beyondMatches.map(m => [m[1], m[3].trim()]),
+    [
+        ['ぬぐ', 'take off'],
+        ['さがす', 'look for'],
+        ['出す', 'take out'],
+        ['かつ', 'win'],
+        ['たのむ', 'Request'],
+        ['とぶ', 'fly'],
+        ['えらぶ', 'choose'],
+        ['よぶ', 'call'],
+        ['はこぶ', 'carry'],
+        ['つなぐ', 'connect'],
+        ['かせぐ', 'earn'],
+        ['うつ', 'hit']
+    ]
+);
+
+console.log('practice92-unit.cjs: ALL PASS (Drill1:6, Drill2:6, Drill3:41, tooltips:55, beyond:12, headings, pair-only, L9 kanji, set evaluation)');
