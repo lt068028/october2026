@@ -124,7 +124,7 @@ const server = http.createServer((request, response) => {
 
       // Switch to Casual and verify pre-quote particles (は/が) are preserved
       await page.click('#speechStyleControl [data-value="casual"]');
-      assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいいと思うよ。');
+      assert.equal((await page.locator('#p86Example .p00-model-text').textContent()).trim(), 'あしたは、天気がいい、と思うよ。');
       assert.equal((await page.locator('#p86Example2 .p00-model-text').textContent()).trim(), 'メアリーさんが、来月、バーベキューをするって言ってたよ。');
       assert.equal((await page.locator('#p86Example3 .p00-model-text').textContent()).trim(), 'ううん、あけないでね。');
 

@@ -334,14 +334,14 @@ assert.match(p86.buildCumulativeCopyText86(0), /^Practice 8\.6 — Drill 1: Quot
 
 // Casual mode: Drill 1 (と思うよ), Drill 2 (って言ってたよ), Drill 3 (ううん、〜ないでね。)
 p86.setSpeechStyle('casual');
-assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいいと思うよ。');
+assert.equal(p86.modelDisplayText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいい、と思うよ。');
 assert.equal(p86.ttsText(p86.drillConfigs[0].examples[0]), 'あしたは、天気がいいと思うよ。');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、\nバーベキューをするって言ってたよ。');
 assert.equal(p86.ttsText(p86.drillConfigs[1].examples[0]), 'メアリーさんが、来月、バーベキューをするって言ってたよ。');
 assert.equal(p86.modelDisplayText(p86.drillConfigs[2].examples[0]), 'ううん、あけないでね。');
 for (const row of [p86.drillConfigs[0].examples[0], ...p86.drillConfigs[0].cards]) {
     assert.ok(p86.modelText(row).endsWith('と思うよ。'), `${row.id} casual modelText: ${p86.modelText(row)}`);
-    const casualPre = p86.modelDisplayText(row).replace(/と思うよ。$/, '');
+    const casualPre = p86.modelDisplayText(row).replace(/、?と思うよ。$/, '');
     const casualTtsPre = p86.ttsText(row).replace(/と思うよ。$/, '');
     p86.setSpeechStyle('formal');
     const formalPre = p86.modelDisplayText(row).replace(/、?と思います。$/, '');

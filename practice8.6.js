@@ -24,7 +24,7 @@
                         { text: '。' }
                     ],
                     casualModelDisplayParts: [
-                        { text: 'あしたは、天気がいい' },
+                        { text: 'あしたは、天気がいい、' },
                         { text: 'と思うよ', highlight: true },
                         { text: '。' }
                     ]
