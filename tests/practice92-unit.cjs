@@ -86,7 +86,7 @@ function loadP92() {
 
 const p92 = loadP92();
 assert.ok(p92, 'Expected window.__practice92Test export');
-assert.ok(htmlSource.includes('<title>Practice 9.2: Short Forms: Past Tense — Verbs</title>'));
+assert.ok(htmlSource.includes('<title>Practice 9.2: Short Forms Past— Verbs</title>'));
 assert.ok(htmlSource.includes('id="scriptModeControl"'));
 assert.equal(htmlSource.includes('p92Drill3ModeControl'), false);
 assert.equal(htmlSource.includes('p92-group-heading'), true);
