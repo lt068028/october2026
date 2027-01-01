@@ -2631,6 +2631,7 @@ function practice21UpdateRetryWrap(view) {
     result.classList.remove('p21-transcript-own-line');
 
     if (!showingMismatch) {
+        delete label.dataset.tipEscape;
         controls?.classList.remove('p21-flowing-feedback', 'p23-feedback-next-line', 'p21-feedback-next-line', 'p21-feedback-inline-wrap', 'p21-feedback-fallback', 'p21-feedback-after-wrapped-stop');
         controls?.style.removeProperty('--p23-feedback-start');
         controls?.style.removeProperty('--p21-feedback-start');
@@ -2641,9 +2642,10 @@ function practice21UpdateRetryWrap(view) {
         return;
     }
 
+    label.dataset.tipEscape = 'true';
+
     const existingGroup = resultSpan.querySelector('.p21-feedback-transcript-group');
     if (!existingGroup) {
-        const fire = label.querySelector('.p21-retry-fire');
         const transcript = document.createElement('span');
         transcript.className = 'p21-recognized-text';
         const group = document.createElement('span');
@@ -2659,15 +2661,17 @@ function practice21UpdateRetryWrap(view) {
         }
         nodes.forEach(child => transcript.appendChild(child));
 
-        fire.remove();
-        group.append(fire, transcript);
+        group.append(label, transcript);
 
         const recordedPlayback = resultSpan.querySelector('.play-recording-btn');
-        resultSpan.replaceChildren(...notices, group, label);
+        resultSpan.replaceChildren(...notices, group);
         if (recordedPlayback) resultSpan.appendChild(recordedPlayback);
     } else {
+        if (existingGroup.firstElementChild !== label) {
+            existingGroup.prepend(label);
+        }
         const recordedPlayback = resultSpan.querySelector('.play-recording-btn');
-        const ordered = [...notices, existingGroup, label, recordedPlayback].filter(Boolean);
+        const ordered = [...notices, existingGroup, recordedPlayback].filter(Boolean);
         const current = Array.from(resultSpan.children);
         if (current.length !== ordered.length || current.some((el, i) => el !== ordered[i])) {
             resultSpan.replaceChildren(...ordered);
@@ -2725,19 +2729,6 @@ function practice21UpdateRetryWrap(view) {
     }
     controls.classList.toggle('p21-feedback-after-wrapped-stop', canShareStopRow);
     controls.classList.toggle('p21-feedback-fallback', normalWidth + 0.5 < minimumWidth && !canShareStopRow);
-
-    // The atomic retry phrase may need more room than the fragment beside
-    // Stop. Keep Fire+transcript on that first line, but align the phrase
-    // with the far right edge below the action row if it cannot fit there.
-    const resultRect = result.getBoundingClientRect();
-    const actionsRect = actions.getBoundingClientRect();
-    const labelRect = label.getBoundingClientRect();
-    const excess = labelRect.right - resultRect.right;
-    if (excess > 0.5) {
-        const clearActions = Math.max(0, actionsRect.bottom + 6 - labelRect.top);
-        label.style.transform = `translate(${-excess}px, ${clearActions}px)`;
-        if (clearActions > 0) result.style.paddingBottom = `${clearActions}px`;
-    }
 }
 
 function appendPersistedPlayButton(resultSpan, rowKey, playRate) {

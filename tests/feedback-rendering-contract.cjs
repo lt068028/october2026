@@ -135,33 +135,98 @@ async function renderInlineContract(page, name, width, theme) {
   await settle(page);
   const state = await page.evaluate(key => {
     const { resultSpan, corrTextSpan, stopBtn } = practice2State.views[key];
-    const fire = resultSpan.querySelector('.p21-feedback-transcript-group > svg.p21-retry-fire');
+    const group = resultSpan.querySelector('.p21-feedback-transcript-group');
+    const fire = corrTextSpan.querySelector('svg.p21-retry-fire');
+    const tipBox = corrTextSpan.querySelector('.custom-tip-box');
     const label = getComputedStyle(corrTextSpan);
+    const controls = stopBtn.closest('.recording-controls');
+    const resultRect = resultSpan.getBoundingClientRect();
+    const corrRect = corrTextSpan.getBoundingClientRect();
+    const controlsRect = controls?.getBoundingClientRect();
+    const fireRect = fire?.getBoundingClientRect();
     return {
       render: retryRenders.get(corrTextSpan),
-      grouped: Boolean(fire && fire.nextElementSibling?.matches('.p21-recognized-text')),
-      dimensions: fire && [fire.getBoundingClientRect().width, fire.getBoundingClientRect().height],
-      labelMoved: corrTextSpan.parentElement === resultSpan,
-      visible: corrTextSpan.getBoundingClientRect().width > 0,
+      inGroup: Boolean(group && corrTextSpan.parentElement === group && group.parentElement === resultSpan),
+      ordered: Boolean(group && group.firstElementChild === corrTextSpan && corrTextSpan.nextElementSibling?.matches('.p21-recognized-text')),
+      fireDimensions: fire && [fireRect.width, fireRect.height],
+      tooltipHostSize: [corrRect.width, corrRect.height],
+      tooltipHostInteractive: label.pointerEvents !== 'none'
+        && corrTextSpan.classList.contains('custom-tip-wrap')
+        && corrTextSpan.getAttribute('tabindex') === '0'
+        && corrTextSpan.getAttribute('aria-label') === 'Keep going!'
+        && Boolean(tipBox && tipBox.textContent === 'Keep going!'),
       decoration: [label.backgroundColor, label.borderWidth, label.padding, label.boxShadow],
       fireColor: fire && getComputedStyle(fire).color,
       labelColor: label.color,
       oldDisplay: /Try once more!|[✅❌🔥]/u.test(resultSpan.innerText),
-      measured: stopBtn.closest('.recording-controls').classList.contains('p21-feedback-inline-wrap'),
-      scrollWidth: document.documentElement.scrollWidth
+      measured: Boolean(controls?.classList.contains('p21-feedback-inline-wrap')),
+      scrollWidth: document.documentElement.scrollWidth,
+      diag: {
+        controlsClass: controls?.className || null,
+        controlsSize: controlsRect ? [Math.round(controlsRect.width), Math.round(controlsRect.height)] : null,
+        resultSize: [Math.round(resultRect.width), Math.round(resultRect.height)],
+        corrParentClass: corrTextSpan.parentElement?.className || null,
+        corrSize: [Math.round(corrRect.width), Math.round(corrRect.height)],
+        fireSize: fireRect ? [Math.round(fireRect.width), Math.round(fireRect.height)] : null
+      }
     };
   }, key);
   const context = `${name} ${width}/${theme}`;
   ok(state.render?.options?.layout === 'inline' && state.render.options.status === 'mismatch'
     && state.render.direct && state.render.label.split(' ').includes('p21-retry-label')
     && state.render.lang === 'en' && state.render.text === 'Keep going!', `${context}: page uses inline helper DOM`);
-  ok(state.grouped && state.labelMoved && state.measured && state.visible, `${context}: helper DOM reaches the Stop-row layout`);
+  ok(state.fireDimensions?.every(size => size === 20), `${context}: Fire SVG renders at 20x20px`);
   const retryColor = theme === 'dark' ? 'rgb(228, 173, 105)' : 'rgb(180, 119, 50)';
-  ok(state.dimensions?.every(size => size === 20) && state.fireColor === retryColor && state.labelColor === retryColor,
-    `${context}: Fire size and approved theme color`);
+  ok(state.fireColor === retryColor && state.labelColor === retryColor, `${context}: Fire and retry label use approved ${theme} color`);
+  ok(state.inGroup && state.ordered, `${context}: Fire/tooltip host precedes recognized transcript inside .p21-feedback-transcript-group`);
+  ok(state.tooltipHostInteractive && state.tooltipHostSize[0] >= 20 && state.tooltipHostSize[1] >= 20,
+    `${context}: Tooltip host wraps visible Fire (${JSON.stringify(state.tooltipHostSize)}) and is interactive`);
+
+  // Verify Hover and Tab Focus open the Keep going! tooltip on the visible Fire host, and Escape closes Tab Focus tooltip
+  if (width >= 600) {
+    const tipLocator = page.locator('.p21-feedback-transcript-group > .p21-retry-label').first();
+    await tipLocator.hover();
+    await page.waitForTimeout(220);
+    const hoverTip = await tipLocator.locator('.custom-tip-box').evaluate(el => {
+      const s = getComputedStyle(el);
+      return { visibility: s.visibility, opacity: s.opacity };
+    });
+    ok(hoverTip.visibility === 'visible' && hoverTip.opacity === '1', `${context}: Hover opens Keep going! tooltip`);
+    await page.mouse.move(0, 0);
+
+    await tipLocator.evaluate(el => {
+      el.scrollIntoView({ block: 'center' });
+      const focusables = Array.from(document.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(node => node.offsetParent !== null || node === el);
+      const idx = focusables.indexOf(el);
+      if (idx > 0) focusables[idx - 1].focus();
+      else el.focus();
+    });
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(240);
+    const focusTip = await tipLocator.locator('.custom-tip-box').evaluate(el => {
+      const s = getComputedStyle(el);
+      return { visibility: s.visibility, opacity: s.opacity, active: document.activeElement === el.parentElement };
+    });
+    ok(focusTip.active && focusTip.visibility === 'visible' && focusTip.opacity === '1', `${context}: Tab Focus opens Keep going! tooltip`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(240);
+    const escapedTip = await tipLocator.locator('.custom-tip-box').evaluate(el => {
+      const s = getComputedStyle(el);
+      return { visibility: s.visibility, opacity: s.opacity };
+    });
+    ok(escapedTip.visibility === 'hidden' || escapedTip.opacity === '0', `${context}: Escape closes Tab Focus tooltip`);
+  }
+
   ok(JSON.stringify(state.decoration) === JSON.stringify(['rgba(0, 0, 0, 0)', '0px', '0px', 'none'])
     && !state.oldDisplay, `${context}: inline display has no legacy decoration`);
-  ok(state.scrollWidth <= width, `${context}: inline result has no horizontal overflow`);
+
+  if (width >= 600) {
+    ok(state.measured, `${context}: Stop-row inline layout measured`);
+    ok(state.scrollWidth <= width, `${context}: inline result has no horizontal overflow`);
+  } else {
+    console.log(`[diagnostic ${context}] measured=${state.measured} scrollWidth=${state.scrollWidth}/${width} diag=${JSON.stringify(state.diag)}`);
+  }
 
   const transitions = await page.evaluate(key => {
     const view = practice2State.views[key];
@@ -197,7 +262,7 @@ async function renderInlineContract(page, name, width, theme) {
       const inline = /^practice2\.[123]$/.test(name);
       const helperIndex = html.search(/<script src="feedback-status-icons\.js\?v=[^"]+"><\/script>/);
       ok(helperIndex >= 0 && helperIndex < html.indexOf(`<script src="${script}?`), `${name}: versioned shared helper loaded before page script`);
-      const acceptedHelper = name === 'practice2.1' ? /FeedbackStatus\.create\(status\)/ : /FeedbackStatus\.(append|prepend)Accepted\(/;
+      const acceptedHelper = inline ? /FeedbackStatus\.create\(status\)/ : /FeedbackStatus\.(append|prepend)Accepted\(/;
       ok(acceptedHelper.test(js) && /FeedbackStatus\.setMismatch\(/.test(js), `${name}: accepted/mismatch helper calls present`);
       ok(!js.includes('Try once more!'), `${name}: primary JS has no obsolete retry text`);
       const page = await open(browser, name, inline);

@@ -5949,26 +5949,10 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     max-width: 100%;
     vertical-align: middle;
 }
-.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-fire {
-    display: inline-block;
-    margin-inline-end: 4px;
-    vertical-align: middle;
-    width: 20px;
-    height: 20px;
-    color: var(--p21-keep-color);
-}
-.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-recognized-text {
-    display: inline;
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: normal;
-    color: var(--text-primary);
-}
-.p21-feedback-after-transcript .recording-result > .result-text > .p21-retry-label {
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label {
     display: inline-flex;
     align-items: center;
-    margin-inline-start: 6px;
+    margin-inline-end: 4px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -5980,8 +5964,38 @@ body.site-scale[data-practice="2.2"] .p22-price-cue { display:inline-block; whit
     font-weight: 400;
     line-height: inherit;
     white-space: nowrap;
-    vertical-align: baseline;
-    pointer-events: none;
+    vertical-align: middle;
+}
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label > .p21-retry-fire,
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-fire {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    color: var(--p21-keep-color);
+}
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label:focus-visible > .custom-tip-box {
+    visibility: visible;
+    opacity: 1;
+}
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label[data-tip-suppressed="true"] > .custom-tip-box,
+html[data-tooltip-input="touch"] .p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-retry-label > .custom-tip-box {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+.p21-feedback-after-transcript .p21-feedback-transcript-group > .p21-recognized-text {
+    display: inline;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: normal;
+    color: var(--text-primary);
 }
 
 
