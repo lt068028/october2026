@@ -129,8 +129,12 @@ function mockApis() {
                     const arrowSvg = arrowEl?.querySelector('svg');
                     const audioBtn = ex1?.querySelector('.ex-audio-btn');
                     const audioIconWrap = audioBtn?.querySelector('.ex-audio-icon');
+                    const leftJaEl = cueEl?.querySelector('.p74-ex1-cue-ja');
+                    const leftEnEl = cueEl?.querySelector('.p74-ex1-translation');
                     const modelEl = ex1?.querySelector('.p00-model-text');
+                    const modelEnEl = ex1?.querySelector('.p81-model .p74-ex1-translation');
                     const boxOf = el => el ? el.getBoundingClientRect().toJSON() : null;
+                    const styleOf = el => el ? { fontFamily: getComputedStyle(el).fontFamily, fontSize: parseFloat(getComputedStyle(el).fontSize), color: getComputedStyle(el).color } : null;
                     return {
                         title: document.title,
                         h1: document.querySelector('h1')?.textContent?.trim(),
@@ -148,21 +152,32 @@ function mockApis() {
                         drillButtonsHaveExampleClass: [...document.querySelectorAll('.drill-listen-btn, .drill-record-btn, .p82-copy-button')].every(b => b.classList.contains('example-button')),
                         leftNoteInsideEx1: Boolean(leftNote),
                         rightNoteInsideEx1: Boolean(rightNote),
+                        leftNoteLabel: leftNote?.querySelector('.p00-p53-note-label')?.textContent?.trim(),
                         leftNoteText: leftNote?.textContent || '',
                         noteLabel: rightNote?.querySelector('.p00-p53-note-label')?.textContent?.trim(),
                         rightNoteText: rightNote?.textContent || '',
                         ex1Box: boxOf(ex1),
                         cueBox: boxOf(cueEl),
+                        leftJaBox: boxOf(leftJaEl),
+                        leftEnBox: boxOf(leftEnEl),
                         arrowBox: boxOf(arrowEl),
                         audioBox: boxOf(audioBtn),
                         modelBox: boxOf(modelEl),
+                        modelEnBox: boxOf(modelEnEl),
                         leftNoteBox: boxOf(leftNote),
                         rightNoteBox: boxOf(rightNote),
+                        leftEnHasP82Class: Boolean(leftEnEl?.classList.contains('p82-translation-text') && leftEnEl?.classList.contains('vocab-inline')),
+                        modelEnHasP82Class: Boolean(modelEnEl?.classList.contains('p82-translation-text') && modelEnEl?.classList.contains('vocab-inline')),
+                        leftEnStyle: styleOf(leftEnEl),
+                        modelEnStyle: styleOf(modelEnEl),
+                        modelStyle: styleOf(modelEl),
                         dr1Desc: document.querySelector('#drill1 .info-panel-desc')?.textContent?.trim(),
                         dr2Desc: document.querySelector('#drill2 .info-panel-desc')?.textContent?.trim(),
                         dr3Desc: document.querySelector('#drill3 .info-panel-desc')?.textContent?.trim(),
-                        ex1Left: cueEl?.textContent?.trim(),
+                        ex1Left: leftJaEl?.textContent?.trim(),
+                        ex1LeftEn: leftEnEl?.textContent?.trim(),
                         ex1Model: modelEl?.textContent?.trim(),
+                        ex1ModelEn: modelEnEl?.textContent?.trim(),
                         ex2Left: document.querySelector('#p74Example2 .p81-example-cue')?.textContent?.trim(),
                         ex2Model: document.querySelector('#p74Example2 .p00-model-text')?.textContent?.trim(),
                         ex3Left: document.querySelector('#p74Example3 .p81-example-cue')?.textContent?.trim(),
@@ -190,15 +205,22 @@ function mockApis() {
                 assert.equal(state.exAudioHasExampleBtnClass, true, 'Ex audio button must have .example-button');
                 assert.equal(state.exAudioHasIconWrap, true, 'Ex audio button must wrap speaker SVG in .ex-audio-icon');
                 assert.equal(state.drillButtonsHaveExampleClass, true, 'Drill/Copy buttons must have .example-button');
-                assert.equal(state.leftNoteInsideEx1, true, 'Left explanation must be inside #p74Example');
+                assert.equal(state.leftNoteInsideEx1, true, 'Left NOTE must be inside #p74Example');
                 assert.equal(state.rightNoteInsideEx1, true, 'Right NOTE must be inside #p74Example');
-                assert.ok(state.leftNoteText.includes('N₁のN₂はAdj') && state.leftNoteText.includes('N₁はN₂がAdj'));
+                assert.equal(state.leftNoteLabel, 'NOTE');
+                assert.equal(state.leftNoteText, 'NOTEHere, N₁’s N₂ is the topic; the adjective describes that part.');
                 assert.equal(state.noteLabel, 'NOTE');
-                assert.ok(state.rightNoteText.includes('elephant') && state.rightNoteText.includes('trunk'));
+                assert.equal(state.rightNoteText, 'NOTEN₁ is the topic; が singles out N₂ as the feature being described.');
+                assert.equal(state.leftEnHasP82Class, true, 'Ex1 left translation must use P8.2 .p82-translation-text.vocab-inline');
+                assert.equal(state.modelEnHasP82Class, true, 'Ex1 right translation must use P8.2 .p82-translation-text.vocab-inline');
+                assert.ok(/Lato/i.test(state.leftEnStyle.fontFamily) && /Lato/i.test(state.modelEnStyle.fontFamily), 'Translations must use --font-latin (Lato)');
+                assert.ok(state.modelEnStyle.fontSize < state.modelStyle.fontSize, 'Translation font size (0.85em) must be smaller than Japanese model');
+                assert.ok(state.leftEnBox.top >= state.leftJaBox.bottom - 1, `${width}/${theme}: left English translation must sit below left Japanese`);
+                assert.ok(state.modelEnBox.top >= state.modelBox.bottom - 1, `${width}/${theme}: right English translation must sit below right Japanese`);
                 for (const noteBox of [state.leftNoteBox, state.rightNoteBox]) {
                     assert.ok(noteBox.left >= state.ex1Box.left - 1 && noteBox.right <= state.ex1Box.right + 1, `${width}/${theme}: note inside ex1 horizontally`);
                     assert.ok(noteBox.top >= state.ex1Box.top - 1 && noteBox.bottom <= state.ex1Box.bottom + 1, `${width}/${theme}: note inside ex1 vertically`);
-                    for (const elBox of [state.cueBox, state.arrowBox, state.audioBox, state.modelBox]) {
+                    for (const elBox of [state.cueBox, state.arrowBox, state.audioBox, state.modelBox, state.modelEnBox]) {
                         assert.equal(overlaps(noteBox, elBox), false, `${width}/${theme}: note must not overlap example row`);
                     }
                 }
@@ -207,7 +229,9 @@ function mockApis() {
                 assert.ok(state.dr2Desc.includes('N₁はN₂がAdjです') && state.dr2Desc.includes('N₂＋が'));
                 assert.ok(state.dr3Desc.includes('N₁はN₂がAdjです'));
                 assert.equal(state.ex1Left, 'ぞうのはなは、ながいです。');
+                assert.equal(state.ex1LeftEn, '“The elephant’s trunk is long.”');
                 assert.equal(state.ex1Model, 'ぞうは、はながながいです。');
+                assert.equal(state.ex1ModelEn, '“As for the elephant, its trunk is long.”');
                 assert.equal(state.ex2Left, 'たけしさん / せ / 高い');
                 assert.equal(state.ex2Model, 'たけしさんは、せが高いです。');
                 assert.equal(state.ex3Left, 'メアリーさん / 日本語 / すき');

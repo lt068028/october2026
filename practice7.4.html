@@ -749,19 +749,26 @@
             visibility: hidden;
             pointer-events: none;
         }
-        /* Example 1 in-box structural explanation (left) and P5.3-style NOTE (right under model). */
+        /* Example 1 two-line translations (P8.2 style) and left/right P5.3-style NOTE blocks. */
+        body.site-scale.practice82-page[data-practice="7.4"] #p74Example .p81-example-cue,
+        body.site-scale.practice82-page[data-practice="7.4"] #p74Example .p81-model {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
+        body[data-practice="7.4"] #p74Example .p74-ex1-translation {
+            display: block;
+            line-height: 1.4;
+            margin-left: 0;
+        }
         body[data-practice="7.4"] #p74Example .p74-ex1-left-note {
             grid-column: 1;
             margin: 0;
-            color: var(--text-secondary);
-            font-size: 0.85em;
-            font-weight: 400;
-            line-height: 1.45;
-            text-align: left;
-            white-space: normal;
+            padding: 2px 8px 2px 0;
             align-self: start;
         }
-        body[data-practice="7.4"] #p74Example .p00-p53-note {
+        body[data-practice="7.4"] #p74Example #p74Ex1Note {
             grid-column: 4;
             margin: 0;
             padding: 2px 0 2px 8px;
@@ -769,8 +776,9 @@
         }
         @media (max-width: 760px) {
             body[data-practice="7.4"] #p74Example .p74-ex1-left-note,
-            body[data-practice="7.4"] #p74Example .p00-p53-note {
+            body[data-practice="7.4"] #p74Example #p74Ex1Note {
                 grid-column: 1 / -1;
+                padding: 2px 0;
             }
         }
     </style>

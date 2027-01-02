@@ -41,7 +41,7 @@ const sections=[
   exampleRootId:'p74Example',
   copyHeader:'Practice 7.4 — Drill 1: Structural Shift',
   examples:[
-   {id:'p74-ex1',left:'ぞうのはなは、ながいです。',model:'ぞうは、はながながいです。',tts:'象は、鼻が長いです。'}
+   {id:'p74-ex1',left:'ぞうのはなは、ながいです。',leftEn:'“The elephant’s trunk is long.”',model:'ぞうは、はながながいです。',modelEn:'“As for the elephant, its trunk is long.”',tts:'象は、鼻が長いです。'}
   ],
   cards:[
    [{id:'p74-d1-1',num:1,left:'ぞうのみみは、大きいです。',model:'ぞうは、みみが大きいです。',tts:'象は、耳が大きいです。'}]
@@ -904,7 +904,13 @@ function addExample(root,si){
  ex.setAttribute('aria-label','Example '+(si+1));
  exSpecs.forEach(r=>{
   const row=node('div','p81-example-row p81-no-kind');
-  const cue=node('span','p81-example-cue',leftText(r));
+  const cue=node('span','p81-example-cue');
+  cue.append(node('span','p74-ex1-cue-ja',leftText(r)));
+  if(r.leftEn){
+   const en=node('span','p82-translation-text vocab-inline p74-ex1-translation',r.leftEn);
+   en.setAttribute('lang','en');
+   cue.append(en);
+  }
   const arrow=node('span','p81-arrow');arrow.append(createExampleArrowSvg());
   const icon=node('span','ex-audio-icon');if(window.FluentIcons)icon.append(window.FluentIcons.create('speaker2',20));
   const listen=button(icon,()=>{if(session||preparing)return;if(activeExButton===listen){stopPlayback();return;}speak(ttsText(r),listen);},'Listen to the example.');
@@ -912,16 +918,21 @@ function addExample(root,si){
   const model=node('span','p81-model');
   const modelTextEl=node('span','p00-model-text',modelText(r));
   model.append(modelTextEl);
+  if(r.modelEn){
+   const en=node('span','p82-translation-text vocab-inline p74-ex1-translation',r.modelEn);
+   en.setAttribute('lang','en');
+   model.append(en);
+  }
   row.append(cue,arrow,listen,model);ex.append(row);
  });
  if(si===0){
-  const leftNote=node('span','p74-ex1-left-note');
+  const leftNote=node('div','p00-p53-note p74-ex1-left-note');
   leftNote.setAttribute('lang','en');
-  leftNote.innerHTML='Left (<code>N₁のN₂はAdj</code>) treats “N₁’s N₂” as one unit; right (<code>N₁はN₂がAdj</code>) keeps N₁ as the topic with は and spotlights N₂ with が.';
+  leftNote.innerHTML='<span class="p00-p53-note-label">NOTE</span><span>Here, <strong>N₁’s N₂</strong> is the topic; the adjective describes that part.</span>';
   const rightNote=node('div','p00-p53-note');
   rightNote.id='p74Ex1Note';
   rightNote.setAttribute('lang','en');
-  rightNote.innerHTML='<span class="p00-p53-note-label">NOTE</span><span>Like “The elephant’s trunk is long” vs. “As for the elephant, its trunk is long,” you can keep the same topic and continue describing other features (ears, eyes, height, etc.) without repeating “N₁の”.</span>';
+  rightNote.innerHTML='<span class="p00-p53-note-label">NOTE</span><span><strong>N₁</strong> is the topic; <strong>が</strong> singles out <strong>N₂</strong> as the feature being described.</span>';
   ex.append(leftNote,rightNote);
  }
  root.append(ex);
