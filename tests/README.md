@@ -362,6 +362,14 @@ node tests/relay-zero-gap.cjs
   - **対象**: Practice 7.2（`practice7.2.html`）
   - **検証内容**: 600px／1440px × Light／OS Dark（`prefers-color-scheme: dark`）／アプリ Dark（`body.dark-mode`）で、`Past`（`.tense-badge--past`）および `ているPresent`（`.tense-badge--present-state`）バッジのクラス・ラベル・14×14px対応SVG（`aria-hidden="true"`）・`2px solid` 枠線・§15計算色・横はみ出し0・ページエラー0を確認。
   - **実行場面**: P7.2 の時制バッジや `.tense-badge--past` / `.tense-badge--present-state` CSS・テーマ処理を変更したとき。
+- **`node tests/p72-p73-incomplete.cjs`**
+  - **対象**: Practice 7.2（`practice7.2.html`）、Practice 7.3（`practice7.3.html`）
+  - **検証内容**: 600px／1440px × Light／Dark で実録音フローを通じ、Incomplete（25×25px Lucide Footprints SVG、`#8064B0` / `#B9A2E5`、`aria-label="Incomplete"`、Mismatch 遺物なし）と状態遷移（Incomplete ↔ Accepted ↔ Mismatch）を確認。
+  - **実行場面**: P7.2 / P7.3 の Incomplete 表示や `FeedbackStatus.appendIncomplete()` を変更したとき。
+- **`node tests/comp1-p2-classification.cjs`**
+  - **対象**: Composition 1（全8問）、Pronunciation 2（全5問）
+  - **検証内容**: `DrillAnswer.classifyThreeStage()` 統一について、各話法モデル・表記ゆれ・`は`/`が` 互換と補足表示・終助詞・フィラー・疑問符制約・Prefix Incomplete・Mismatch を検証。
+  - **実行場面**: `composition1.js` / `pronunciation2.js` の分類・正規化処理を変更したとき。
 - **`node tests/p73-past-badge.cjs`**
   - **対象**: Practice 7.3（`practice7.3.html`）
   - **検証内容**: 600px／1440px × Light／OS Dark（`prefers-color-scheme: dark`）／アプリ Dark（`body.dark-mode`）で、`Past` バッジ（`.tense-badge.tense-badge--past.p73-tense`）の `display: inline-flex`、14×14px SVG、`2px solid` 枠線と §15 計算色、および対象外ラベル（`◀️Past Ongoing` / `⏳Past State`）の保持を確認。

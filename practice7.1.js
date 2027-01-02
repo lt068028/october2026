@@ -1458,7 +1458,10 @@ function classifyPractice71Answer(raw, context) {
 
 function practice71SavedStatus(saved) {
     if (!saved || saved.audioOnly || saved.unrecognized) return null;
-    return saved.status ?? saved.judgment ?? FeedbackStatus.resolve(saved);
+    const status = saved.status ?? saved.judgment;
+    if (status === 'accepted' || status === 'incomplete' || status === 'mismatch') return status;
+    if (status === 'undetermined') return null;
+    return FeedbackStatus.resolve(saved);
 }
 
 function practice71DiffTokens(text, {style, question} = {}) {
@@ -1619,7 +1622,7 @@ function practice71ShowResult(view, saved, rowKey, playRate) {
         );
     }
 
-    if (!status || status === "undetermined") view.resultSpan.append(document.createTextNode(displayed));
+    if (!status) view.resultSpan.append(document.createTextNode(displayed));
 
     if (practice71State.audioUrls[rowKey]) {
         appendPersistedPlayButton(

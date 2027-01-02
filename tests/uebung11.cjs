@@ -648,9 +648,9 @@ assert.ok(js.includes('Listen to the model answer.'), 'Must include Listen to th
 assert.ok(js.includes('Record your answer.'), 'Must include Record your answer. for Drill 1 Item 1');
 assert.ok(js.includes('isFirstItemOfDrill1'), 'Must conditionally check first item of Drill 1');
 
-// 8.3 Undetermined (👣) tooltip
-assert.ok(feedbackJs.includes('Could not be evaluated reliably.'), 'Shared renderer must provide the undetermined tooltip');
-assert.ok(feedbackJs.includes("badge.className = 'feedback-status feedback-status-'"), 'Shared renderer must create the undetermined status class');
+// 8.3 Shared feedback status class (undetermined fourth state retired per §6.4.1)
+assert.ok(!feedbackJs.includes('Could not be evaluated reliably.'), 'Shared renderer must not provide the retired undetermined fourth-state tooltip');
+assert.ok(feedbackJs.includes("badge.className = 'feedback-status feedback-status-'"), 'Shared renderer must create the feedback-status class');
 
 // 8.4 CSS styling for multi-line and status tooltips
 assert.ok(css.includes('.uebung11-page .settings-onoff .custom-tip-box'), 'CSS must preserve D1.1 settings tooltip formatting');

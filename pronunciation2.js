@@ -927,23 +927,30 @@ function p2BestDiff(raw, references) {
     return best;
 }
 
-function p2Normalize(text) {
+function p2Normalize(text, style = p2SpeechStyle, question = false) {
     const withoutFillers = typeof DrillAnswer?.stripSpeechFillers === "function"
         ? DrillAnswer.stripSpeechFillers(String(text ?? "").trimStart(), "ja")
         : String(text ?? "").trimStart();
-    const { tokens } = p2Tokens(withoutFillers);
-    return tokens.map(token => p2Norm(token.char)).join("");
+    const cleaned = String(withoutFillers).normalize("NFKC").replace(/[\s、。,.!！「」『』・]/gu, "");
+    if (!cleaned.replace(/\?/g, "")) return "";
+    let value = convertToHiragana(cleaned + "\uE000")
+        .replace(/\uE000$/, "")
+        .toLowerCase()
+        .replace(/[ァ-ヶ]/g, char => String.fromCharCode(char.charCodeAt(0) - 96));
+    if (style !== "informal" && !question && !/[?？]\s*$/u.test(String(text ?? ""))) {
+        value = value.replace(/(?:よね|よ|ね)$/u, "");
+    }
+    return value;
 }
 
-function p2Classify(raw, references) {
-    if (p2BestDiff(raw, references).correct) return "accepted";
-    if (!DrillAnswer.formAllowed(raw, p2SpeechStyle)) return "mismatch";
-    const normalizedInput = p2Normalize(raw);
-    if (!normalizedInput) return "mismatch";
-    const candidates = references.map(p2Normalize).filter(Boolean);
-    return candidates.some(candidate => candidate.startsWith(normalizedInput))
-        ? "incomplete"
-        : "mismatch";
+function p2Classify(raw, references, { style = p2SpeechStyle, question = false } = {}) {
+    return DrillAnswer.classifyThreeStage(
+        raw,
+        references,
+        text => p2Normalize(text, style, question),
+        undefined,
+        { japanese: { style, question } }
+    )?.judgment || "mismatch";
 }
 
 function p2Show(view, notice = "") {
@@ -970,12 +977,15 @@ function p2Show(view, notice = "") {
         if (!saved.references) {
             saved.references = [...view.item.references];
             saved.modelKanji = view.item.kanji;
+            saved.style = p2SpeechStyle;
+            saved.question = Boolean(view.item.question);
         }
 
         if (saved.status !== "accepted" && saved.status !== "incomplete" && saved.status !== "mismatch") {
+            const opts = { style: saved.style || p2SpeechStyle, question: Boolean(saved.question ?? view.item.question) };
             saved.status = typeof saved.isCorrect === "boolean"
-                ? (saved.isCorrect ? "accepted" : p2Classify(saved.rawTranscript, saved.references))
-                : p2Classify(saved.rawTranscript, saved.references);
+                ? (saved.isCorrect ? "accepted" : p2Classify(saved.rawTranscript, saved.references, opts))
+                : p2Classify(saved.rawTranscript, saved.references, opts);
         }
         saved.isCorrect = saved.status === "accepted";
 

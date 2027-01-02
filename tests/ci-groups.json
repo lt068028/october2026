@@ -169,6 +169,8 @@
     "tests/p12-comp1-p2-three-state.cjs",
     "tests/practice74-stage1-unit.cjs",
     "tests/practice74-stage1.cjs",
-    "tests/p72-tense-badges.cjs"
+    "tests/p72-tense-badges.cjs",
+    "tests/p72-p73-incomplete.cjs",
+    "tests/comp1-p2-classification.cjs"
   ]
 }

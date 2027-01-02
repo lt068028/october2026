@@ -1921,15 +1921,7 @@ function practice7ShowResult(view, saved, rowKey, playRate) {
     if (status === 'accepted') {
         FeedbackStatus.appendAccepted(view.resultSpan, displayed);
     } else if (status === 'incomplete') {
-        const badge = document.createElement('span');
-        badge.className = 'p82-incomplete-mark';
-        badge.setAttribute('role', 'img');
-        badge.setAttribute('aria-label', 'Incomplete');
-        const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
-        icon.classList.remove('p82-trio-icon', 'p82-trio-incomplete');
-        icon.setAttribute('aria-hidden', 'true');
-        badge.append(icon);
-        view.resultSpan.append(badge, document.createTextNode(displayed));
+        FeedbackStatus.appendIncomplete(view.resultSpan, displayed);
     } else if (status === 'mismatch') {
         let best = practice72SavedDiff(displayed, saved);
         const appendRed = text => {
@@ -1984,8 +1976,9 @@ function practice7ShowResult(view, saved, rowKey, playRate) {
     view.correctionBox.style.display =
         status === "mismatch" ? "block" : "none";
 
+    FeedbackStatus.setMismatch(view.corrTextSpan, { status });
+
     if (status === "mismatch") {
-        FeedbackStatus.setMismatch(view.corrTextSpan);
 
         view.corrListenBtn.style.display = "inline-block";
 

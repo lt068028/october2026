@@ -876,18 +876,14 @@ function practice2ShowNotice(resultSpan, message) {
         view.resultSpan.style.color = "var(--text-primary)";
 
         const status = practice2SavedStatus(saved);
-        if (status === 'accepted' || status === 'undetermined') {
-            if (status === 'accepted') {
-                const group = document.createElement('span');
-                group.className = 'p21-accepted-result';
-                const text = document.createElement('span');
-                text.className = 'p21-accepted-text';
-                text.textContent = displayed;
-                group.append(FeedbackStatus.create(status), text);
-                view.resultSpan.append(group, document.createTextNode(' '));
-            } else {
-                view.resultSpan.append(document.createTextNode(displayed), FeedbackStatus.create(status), document.createTextNode(' '));
-            }
+        if (status === 'accepted') {
+            const group = document.createElement('span');
+            group.className = 'p21-accepted-result';
+            const text = document.createElement('span');
+            text.className = 'p21-accepted-text';
+            text.textContent = displayed;
+            group.append(FeedbackStatus.create(status), text);
+            view.resultSpan.append(group, document.createTextNode(' '));
         } else if (status === 'incomplete') {
             appendPractice2Incomplete(view.resultSpan, displayed);
         } else if (status === 'mismatch') {
@@ -2007,7 +2003,10 @@ function practice2DiffTokens(text, style, question) {
 
 function practice2SavedStatus(saved) {
     if (!saved || saved.audioOnly || saved.unrecognized) return null;
-    return saved.status ?? FeedbackStatus.resolve(saved);
+    const status = saved.status;
+    if (status === 'accepted' || status === 'incomplete' || status === 'mismatch') return status;
+    if (status === 'undetermined') return null;
+    return FeedbackStatus.resolve(saved);
 }
 
 function practice2SavedDiff(text, saved) {

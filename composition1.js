@@ -873,31 +873,51 @@ function compositionBestDiff(text, references) {
     return best;
 }
 
-function compositionNormalize(text) {
+function compositionNormalize(text, style = compositionSpeechStyle, question = false) {
     const withoutFillers = typeof DrillAnswer?.stripSpeechFillers === "function"
         ? DrillAnswer.stripSpeechFillers(String(text ?? "").trimStart(), "ja")
         : String(text ?? "").trimStart();
-    const { tokens } = compositionTokens(withoutFillers);
-    const joined = tokens.map(token => token.char).join("");
-    if (!joined) return "";
-    return convertToHiragana(joined + "\uE000")
+    const cleaned = String(withoutFillers).normalize("NFKC").replace(/[\s、。,.!！「」『』・]/gu, "");
+    if (!cleaned.replace(/\?/g, "")) return "";
+    let value = convertToHiragana(cleaned + "\uE000")
         .replace(/\uE000$/, "")
         .toLowerCase()
         .replace(/[ァ-ヶ]/g, char => String.fromCharCode(char.charCodeAt(0) - 96));
+    if (style !== "informal" && !question && !/[?？]\s*$/u.test(String(text ?? ""))) {
+        value = value.replace(/(?:よね|よ|ね)$/u, "");
+    }
+    return value;
 }
 
-function compositionClassify(raw, references) {
-    if (compositionBestDiff(raw, references).cost === 0) return "accepted";
-    if (!DrillAnswer.formAllowed(raw, compositionSpeechStyle)) return "mismatch";
-    const normalizedInput = compositionNormalize(raw);
-    if (!normalizedInput) return "mismatch";
-    const candidates = references
-        .flatMap(ref => [ref, convertToHiragana(ref)])
-        .map(compositionNormalize)
-        .filter(Boolean);
-    return candidates.some(candidate => candidate.startsWith(normalizedInput))
-        ? "incomplete"
-        : "mismatch";
+function compositionExpandCandidates(references, question = false) {
+    const expanded = [];
+    for (const ref of references || []) {
+        for (const base of [ref, convertToHiragana(ref)]) {
+            expanded.push(base);
+            if (/^([^がは]+)([がは])(.*)$/.test(base)) {
+                expanded.push(base.replace(/^([^がは]+)([がは])(.*)$/, "$1は$3"));
+                expanded.push(base.replace(/^([^がは]+)([がは])(.*)$/, "$1が$3"));
+            }
+        }
+    }
+    if (question) {
+        for (const candidate of [...expanded]) {
+            const withoutQ = candidate.replace(/[?？]+$/u, "");
+            if (withoutQ && withoutQ !== candidate) expanded.push(withoutQ);
+        }
+    }
+    return [...new Set(expanded)];
+}
+
+function compositionClassify(raw, references, { style = compositionSpeechStyle, question = false } = {}) {
+    const candidates = compositionExpandCandidates(references, question);
+    return DrillAnswer.classifyThreeStage(
+        raw,
+        candidates,
+        text => compositionNormalize(text, style, question),
+        undefined,
+        { japanese: { style, question } }
+    )?.judgment || "mismatch";
 }
 
 function compositionShow(view, message = "") {
@@ -931,12 +951,15 @@ function compositionShow(view, message = "") {
         if (!saved.references) {
             saved.references = [...item.references];
             saved.modelKanji = item.jaKanji;
+            saved.style = compositionSpeechStyle;
+            saved.question = Boolean(item.question);
         }
 
         if (saved.status !== "accepted" && saved.status !== "incomplete" && saved.status !== "mismatch") {
+            const opts = { style: saved.style || compositionSpeechStyle, question: Boolean(saved.question ?? item.question) };
             saved.status = typeof saved.isCorrect === "boolean"
-                ? (saved.isCorrect ? "accepted" : compositionClassify(saved.rawTranscript, saved.references))
-                : compositionClassify(saved.rawTranscript, saved.references);
+                ? (saved.isCorrect ? "accepted" : compositionClassify(saved.rawTranscript, saved.references, opts))
+                : compositionClassify(saved.rawTranscript, saved.references, opts);
         }
         saved.isCorrect = saved.status === "accepted";
 

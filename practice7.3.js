@@ -1093,15 +1093,7 @@ function showResult(key, notice = '') {
         if (status === 'accepted') {
             FeedbackStatus.appendAccepted(v.result, displayed);
         } else if (status === 'incomplete') {
-            const badge = document.createElement('span');
-            badge.className = 'p82-incomplete-mark';
-            badge.setAttribute('role', 'img');
-            badge.setAttribute('aria-label', 'Incomplete');
-            const icon = document.querySelector('.p82-trio-incomplete').cloneNode(true);
-            icon.classList.remove('p82-trio-icon', 'p82-trio-incomplete');
-            icon.setAttribute('aria-hidden', 'true');
-            badge.append(icon);
-            v.result.append(badge, document.createTextNode(displayed));
+            FeedbackStatus.appendIncomplete(v.result, displayed);
         } else if (status === 'mismatch') {
             const best = findSavedDiff(displayed, value);
             const red = text => {

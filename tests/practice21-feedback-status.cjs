@@ -30,14 +30,14 @@ async function answer(p,raw){return p.evaluate(raw=>{isAutoPlay=false;const key=
    }
    eq(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'page fits');
   }
-  // Explicit hold is a display fixture only, never a recognition classification.
+  // Legacy undetermined judgment renders as unjudged plain text with no fourth-state badge.
   const key=await p.evaluate(()=>{const k=Object.keys(practice2State.views)[0];practice2State.savedResults[k]={rawTranscript:'これはほんです',isCorrect:false,judgment:'undetermined',expectedText:'これはほんです'};renderAll();return k;});await settle(p);
-  const badge=p.locator('.feedback-status-undetermined');eq(await badge.count(),1,'explicit hold only');eq(await p.locator('.p21-retry-fire:visible,.feedback-status-accepted').count(),0,'exclusive hold');eq(await badge.evaluate(n=>getComputedStyle(n).color),theme==='light'?'rgb(128, 100, 176)':'rgb(185, 162, 229)','approved purple');eq(await badge.locator('svg').evaluate(n=>[n.getBoundingClientRect().width,n.getBoundingClientRect().height]),[22,22],'22px footprints');
-  await badge.hover();eq(await badge.locator('[role=tooltip]').isVisible(),true,'hover explanation');await p.mouse.move(0,0);await badge.focus();await p.keyboard.press('Shift+Tab');await p.keyboard.press('Tab');eq(await badge.evaluate(n=>n===document.activeElement),true,'Tab reaches hold');eq(await badge.locator('[role=tooltip]').isVisible(),true,'focus explanation');eq(await badge.getAttribute('aria-label'),'Could not be evaluated reliably.','accessible explanation');
-  const snapshot=await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key);for(const value of ['hiragana','kanji']){await p.locator('#scriptModeControl [data-value="'+value+'"]').click();eq(await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key),snapshot,'script retains hold');eq(await p.locator('.feedback-status-undetermined').count(),1,'no duplicate after redraw');}
-  const sets=p.locator('#drill1Container .p21-set-switcher button');await sets.nth(1).click();await sets.nth(0).click();eq(await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key),snapshot,'Set round trip retains explicit state');eq(await p.locator('.feedback-status-undetermined').count(),1,'Set round trip no duplicates');
-  eq(await p.evaluate(k=>practice2State.views[k].resultSpan.querySelectorAll('span[style*="--error-text"]').length,key),0,'hold has no red mismatch spans');
-  await p.screenshot({path:path.join(output,`${width}-${theme}-hold.png`),fullPage:true});await answer(p,'これはほんです。');eq(await p.locator('.feedback-status-undetermined').count(),0,'reanswer removes hold');await p.screenshot({path:path.join(output,`${width}-${theme}-accepted.png`),fullPage:true});
+  eq(await p.locator('.feedback-status-undetermined').count(),0,'no fourth-state undetermined badge');eq(await p.locator('.p21-retry-fire:visible,.feedback-status-accepted,.p21-incomplete-mark').count(),0,'no status badge on unjudged result');
+  eq(await p.evaluate(k=>practice2State.views[k].resultSpan.textContent.trim(),key),'これはほんです','unjudged renders plain transcript');
+  const snapshot=await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key);for(const value of ['hiragana','kanji']){await p.locator('#scriptModeControl [data-value="'+value+'"]').click();eq(await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key),snapshot,'script retains unjudged state');eq(await p.locator('.feedback-status-undetermined').count(),0,'no badge after redraw');}
+  const sets=p.locator('#drill1Container .p21-set-switcher button');await sets.nth(1).click();await sets.nth(0).click();eq(await p.evaluate(k=>JSON.stringify(practice2State.savedResults[k]),key),snapshot,'Set round trip retains unjudged state');eq(await p.locator('.feedback-status-undetermined').count(),0,'Set round trip no fourth state');
+  eq(await p.evaluate(k=>practice2State.views[k].resultSpan.querySelectorAll('span[style*="--error-text"]').length,key),0,'unjudged has no red mismatch spans');
+  await p.screenshot({path:path.join(output,`${width}-${theme}-hold.png`),fullPage:true});await answer(p,'これはほんです。');eq(await p.locator('.feedback-status-undetermined').count(),0,'reanswer keeps zero undetermined');await p.screenshot({path:path.join(output,`${width}-${theme}-accepted.png`),fullPage:true});
  }
  // The saved Informal context controls both status and red text after a Formal redraw.
  const savedStyle = await p.evaluate(()=>{
@@ -99,6 +99,6 @@ async function answer(p,raw){return p.evaluate(raw=>{isAutoPlay=false;const key=
  eq(Boolean(valid.url),true,'valid recording has audio');
  await recordTranscript('えーと、');
  eq(await snapshotRecording(),valid,'filler-only re-recording preserves the raw transcript, judgment and audio URL');
- eq(await p.evaluate(()=>[FeedbackStatus.resolve({isCorrect:true}),FeedbackStatus.resolve({isCorrect:false}),FeedbackStatus.resolve({judgment:'undetermined'}),FeedbackStatus.resolve({audioOnly:true,isCorrect:false}),FeedbackStatus.resolve({unrecognized:true,isCorrect:false}),FeedbackStatus.resolve({})]),['accepted','mismatch','undetermined',null,null,null],'legacy mapping/error distinction');
+ eq(await p.evaluate(()=>[FeedbackStatus.resolve({isCorrect:true}),FeedbackStatus.resolve({isCorrect:false}),FeedbackStatus.resolve({judgment:'undetermined'}),FeedbackStatus.resolve({judgment:'incomplete'}),FeedbackStatus.resolve({audioOnly:true,isCorrect:false}),FeedbackStatus.resolve({unrecognized:true,isCorrect:false}),FeedbackStatus.resolve({})]),['accepted','mismatch',null,'incomplete',null,null,null],'legacy mapping/error distinction');
  eq(p.errors,[],'no runtime errors');await p.close();console.log(`PASS ${count}; FAIL 0; audio mocked; artifacts ${output}`);
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1336,9 +1336,8 @@ let processResult, practice2ShowResult, preparePractice2Answer;
         view.resultSpan.style.color = "var(--text-primary)";
 
         const status = practice2SavedStatus(saved);
-        if (status === 'accepted' || status === 'undetermined') {
-            if (status === 'accepted') FeedbackStatus.appendAccepted(view.resultSpan, displayed);
-            else view.resultSpan.append(document.createTextNode(displayed), FeedbackStatus.create(status));
+        if (status === 'accepted') {
+            FeedbackStatus.appendAccepted(view.resultSpan, displayed);
         } else if (status === 'incomplete') {
             FeedbackStatus.appendIncomplete(view.resultSpan, displayed);
         } else if (status === 'mismatch') {
@@ -2398,7 +2397,10 @@ function practice2DiffTokens(text, style, question) {
 
 function practice2SavedStatus(saved) {
     if (!saved || saved.audioOnly || saved.unrecognized) return null;
-    return saved.status ?? saved.judgment ?? FeedbackStatus.resolve(saved);
+    const status = saved.status ?? saved.judgment;
+    if (status === 'accepted' || status === 'incomplete' || status === 'mismatch') return status;
+    if (status === 'undetermined') return null;
+    return FeedbackStatus.resolve(saved);
 }
 
 function practice2SavedDiff(text, saved) {
