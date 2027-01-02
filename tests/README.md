@@ -77,7 +77,7 @@ CIテストの所要時間は、依存導入とジョブ待ちを除いた各コ
 - **仕様改訂時の個別テスト・共通テスト同時整合確認**：仕様書の動作ルールを改訂した際は、対象ページの検証と、適用対象を含む現行の共通テストの期待値を同時に照合する。凍結レガシーは更新しない。
 - **合意した別回答・STT表記揺れの入力**：モデル文の自己照合に加え、承認された別回答・表記揺れを実際のページ判定関数へ入力する。人力で確認した raw STT は文字列を整形せず、設問IDと期待判定を対にして回帰ケースへ登録する。正答として通す例だけでなく、意味・文法等が異なる拒否例も登録する。全回答行、ページが提供する文体、回答選択など判定に影響する状態を対象とし、モデル／生成かなの自己照合と実STT表記の確認結果を別に報告する。表示・raw保存・Copyの確認は判定テストと区別する。実STT例のない候補を認識器の実機確認済みと扱わない。
 
-- **`node tests/stt-orthography-regression.cjs`**：P0.0／P5.1／P5.2／P8.2／P9.6の全回答行、およびP5.3 Drill 1について、モデル文と生成かな文を全提供文体で照合する。P5.2は全提供文体で登録済み許容候補とY/N反対選択時の拒否も確認し、P0.0／P5.2／P5.3 Drill 1の月表記受理・形容詞違いの拒否を検証する。人力で確認した raw STT の回帰ケースは設問ID・文体・選択状態・原文文字列を含めて追加する。手動・ページ横断の回帰確認であり、Push CIには登録しない。
+- **`node tests/stt-orthography-regression.cjs`**：P0.0／P5.1／P5.2／P7.6／P8.2／P9.6の全回答行、およびP5.3 Drill 1について、モデル文と生成かな文を全提供文体で照合する。P5.2は全提供文体で登録済み許容候補とY/N反対選択時の拒否も確認し、P0.0／P5.2／P5.3 Drill 1の月表記受理・形容詞違いの拒否を検証する。人力で確認した raw STT の回帰ケースは設問ID・文体・選択状態・原文文字列を含めて追加する。手動・ページ横断の回帰確認であり、Push CIには登録しない。
 
 ### 1.8 凍結 `legacy-test` の扱いと廃止手順
 
@@ -110,9 +110,9 @@ node tests/relay-zero-gap.cjs
 
 ## 3. テスト一覧（用途別の整理）
 
-- **マニフェスト登録状況（全 108 テスト、`tests/ci-groups.json`）**：
+- **マニフェスト登録状況（全 107 テスト、`tests/ci-groups.json`）**：
   - **Push 時 CI 必須（最小スモーク 1 件＋Node 単体 1 件）**：`tests/smoke-p00-d00.cjs`（`npm run test:smoke`）、`tests/unit-japanese-stt.cjs`（`npm run test:unit`）
-  - **手動・別枠（凍結 7 グループ 72 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
+  - **手動・別枠（凍結 7 グループ 73 件）**：Group 1, 2, 3A, 3B, 4A, 4B, 5（`workflow_dispatch` の `legacy-all` / `group`、または `scripts/run-ci-tests.cjs` で必要時に実行）
 - **CI 対象外（個別補助・ページ実機前チェック 42 件）**：`check-page.cjs`（`npm run test:page -- <page>`）, `practice00-dr7-note-select.cjs`, `p00-dr7-10-regression.cjs`, `copy11.cjs`, `copy12.cjs`, `copy21.cjs`, `copy22.cjs`, `copy23.cjs`, `copy71.cjs`, `copy73.cjs`, `copy81.cjs`, `eyeless-answer-icons.cjs`, `fluent-filled.cjs`, `recorded-play-icons.cjs`, `legacy-mic-icons.cjs`, `legacy-model-speaker-icons.cjs`, `practice21-checkmark-stroke.cjs`, `practice21-feedback-icons-preview.cjs`, `practice21-feedback-status.cjs`, `practice21-feedback-wrap.cjs`, `practice21-keep-going.cjs`, `qa-role-policy.cjs`, `recording-session-engine.cjs`, `stt-orthography-regression.cjs`, `yn-segmented-controls.cjs`, `practice53-stage1.cjs`, `practice53-informal.cjs`, `practice53-casual.cjs`, `practice53-stage2.cjs`, `practice53-stage3.cjs`, `practice84-stage1.cjs`, `practice84-stage3.cjs`, `practice84-informal.cjs`, `p72-tense-badges.cjs`, `p73-past-badge.cjs`, `practice85-stage1-unit.cjs`, `practice85-stage1.cjs`, `practice86-unit.cjs`, `practice86.cjs`, `practice91-unit.cjs`, `practice91.cjs`, `practice92-unit.cjs`
 - **対象ページ数・検証範囲の最新基準**：`fluid-width.cjs`（12 ページ）、`global-display.cjs`（12 ページ）、`example-vertical-spacing.cjs`（既定 14 ページ）、`section-spacing.cjs`（practice・pronunciation・composition の HTML 走査）、`tooltip-layout.cjs`（9 Practice ＋ Composition・Pronunciation 対象、Mouse Hover / Tab Focus / Escape 閉鎖 / Voice Dropdown 優先 Escape / Touch / Practice 8.2・Übung 1.1 契約検証）。
 

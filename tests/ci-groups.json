@@ -102,6 +102,7 @@
       "tests": [
         "tests/practice82.cjs",
         "tests/practice82-cues-accept.cjs",
+        "tests/practice76-destination-particle.cjs",
         "tests/practice82-example-layout.cjs",
         "tests/practice83-speech-style.cjs",
         "tests/answer-rules.cjs",
@@ -166,8 +167,6 @@
     "tests/practice92-unit.cjs",
     "tests/p81-p83-incomplete.cjs",
     "tests/p12-comp1-p2-three-state.cjs",
-    "tests/practice74-stage1-unit.cjs",
-    "tests/practice74-stage1.cjs",
     "tests/p72-tense-badges.cjs"
   ]
 }

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 const browserPath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
-const pages = ['practice0.0', 'practice5.1', 'practice5.2', 'practice5.3', 'practice8.2', 'practice9.6'];
+const pages = ['practice0.0', 'practice5.1', 'practice5.2', 'practice5.3', 'practice7.6', 'practice8.2', 'practice9.6'];
 const styleNames = ['formal', 'informal', 'casual'];
 const variants = {
   'practice0.0': [
@@ -16,6 +16,13 @@ const variants = {
     ['p00-dr9-2-q', 'それはどんなじてんしゃですか', 'それはどんなじどうしゃですか'],
     ['p00-dr9-2-1', 'くろいじてんしゃです', 'くろいじどうしゃです'],
     ['p00-dr9-2-2', 'かるいじてんしゃです', 'かるいじどうしゃです']
+  ],
+  'practice7.6': [
+    ['d1-5-1', '妹と街に行きます', '妹と学校に行きます'],
+    ['d1-5-3', '妹と街にご飯に行きます', '妹と学校にご飯に行きます'],
+    ['d2-1-3', '喫茶店に友達と話に行きます', '喫茶店に友達と花に行きます'],
+    ['d2-2-2', '映画館で映画を観ます', '映画館で映画を食べます'],
+    ['d4-7', '今朝家にスマホを取りに帰りました', '今夜家にスマホを取りに帰りました']
   ]
 };
 
