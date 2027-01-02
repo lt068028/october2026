@@ -110,10 +110,10 @@ assert.ok(p74.sections[2].instruction.startsWith('Make a sentence using N₁はN
 const expected = [
     ['p74-ex1', 'ぞうのはなは、ながいです。', 'ぞうは、はながながいです。', '象は、鼻が長いです。'],
     ['p74-d1-1', 'ぞうのみみは、大きいです。', 'ぞうは、みみが大きいです。', '象は、耳が大きいです。'],
-    ['p74-ex2', 'たけしさん／せ／高い', 'たけしさんは、せが高いです。', 'たけしさんは、背が高いです。'],
-    ['p74-d2-1', 'ともこさん／かみ／ながい', 'ともこさんは、かみがながいです。', 'ともこさんは、髪が長いです。'],
-    ['p74-ex3', 'メアリーさん／日本語／すき', 'メアリーさんは、日本語がすきです。', 'メアリーさんは、日本語が好きです。'],
-    ['p74-d3-1', 'たけしさん／コーヒー／すき', 'たけしさんは、コーヒーがすきです。', 'たけしさんは、コーヒーが好きです。']
+    ['p74-ex2', 'たけしさん / せ / 高い', 'たけしさんは、せが高いです。', 'たけしさんは、背が高いです。'],
+    ['p74-d2-1', 'ともこさん / かみ / ながい', 'ともこさんは、かみがながいです。', 'ともこさんは、髪が長いです。'],
+    ['p74-ex3', 'メアリーさん / 日本語 / すき', 'メアリーさんは、日本語がすきです。', 'メアリーさんは、日本語が好きです。'],
+    ['p74-d3-1', 'たけしさん / コーヒー / すき', 'たけしさんは、コーヒーがすきです。', 'たけしさんは、コーヒーが好きです。']
 ];
 
 expected.forEach(([id, left, model, tts], idx) => {
@@ -122,7 +122,7 @@ expected.forEach(([id, left, model, tts], idx) => {
     assert.equal(p74.leftText(row), left);
     assert.equal(p74.modelText(row), model);
     assert.equal(p74.ttsText(row), tts);
-    assert.ok(!left.includes(' '), `${id} left must not contain ASCII space`);
+    assert.ok(left.split(' / ').every(part => !part.includes(' ')), `${id} left segments must not contain ASCII space`);
     assert.ok(!model.includes(' '), `${id} model must not contain ASCII space`);
 });
 
@@ -132,7 +132,7 @@ p74.setScriptMode('hiragana');
 assert.equal(p74.leftText(allRows[1]), 'ぞうのみみは、おおきいです。');
 assert.equal(p74.modelText(allRows[1]), 'ぞうは、みみがおおきいです。');
 assert.equal(p74.ttsText(allRows[1]), '象は、耳が大きいです。');
-assert.equal(p74.leftText(allRows[2]), 'たけしさん／せ／たかい');
+assert.equal(p74.leftText(allRows[2]), 'たけしさん / せ / たかい');
 assert.equal(p74.modelText(allRows[4]), 'メアリーさんは、にほんごがすきです。');
 p74.setScriptMode('kanji');
 

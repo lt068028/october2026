@@ -54,10 +54,10 @@ const sections=[
   exampleRootId:'p74Example2',
   copyHeader:'Practice 7.4 — Drill 2: Common Collocations',
   examples:[
-   {id:'p74-ex2',left:'たけしさん／せ／高い',model:'たけしさんは、せが高いです。',tts:'たけしさんは、背が高いです。'}
+   {id:'p74-ex2',left:'たけしさん / せ / 高い',model:'たけしさんは、せが高いです。',tts:'たけしさんは、背が高いです。'}
   ],
   cards:[
-   [{id:'p74-d2-1',num:1,left:'ともこさん／かみ／ながい',model:'ともこさんは、かみがながいです。',tts:'ともこさんは、髪が長いです。'}]
+   [{id:'p74-d2-1',num:1,left:'ともこさん / かみ / ながい',model:'ともこさんは、かみがながいです。',tts:'ともこさんは、髪が長いです。'}]
   ]
  },
  {
@@ -67,10 +67,10 @@ const sections=[
   exampleRootId:'p74Example3',
   copyHeader:'Practice 7.4 — Drill 3: Target-Taking Adjectives',
   examples:[
-   {id:'p74-ex3',left:'メアリーさん／日本語／すき',model:'メアリーさんは、日本語がすきです。',tts:'メアリーさんは、日本語が好きです。'}
+   {id:'p74-ex3',left:'メアリーさん / 日本語 / すき',model:'メアリーさんは、日本語がすきです。',tts:'メアリーさんは、日本語が好きです。'}
   ],
   cards:[
-   [{id:'p74-d3-1',num:1,left:'たけしさん／コーヒー／すき',model:'たけしさんは、コーヒーがすきです。',tts:'たけしさんは、コーヒーが好きです。'}]
+   [{id:'p74-d3-1',num:1,left:'たけしさん / コーヒー / すき',model:'たけしさんは、コーヒーがすきです。',tts:'たけしさんは、コーヒーが好きです。'}]
   ]
  }
 ];

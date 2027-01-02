@@ -208,13 +208,13 @@ function mockApis() {
                 assert.ok(state.dr3Desc.includes('N₁はN₂がAdjです'));
                 assert.equal(state.ex1Left, 'ぞうのはなは、ながいです。');
                 assert.equal(state.ex1Model, 'ぞうは、はながながいです。');
-                assert.equal(state.ex2Left, 'たけしさん／せ／高い');
+                assert.equal(state.ex2Left, 'たけしさん / せ / 高い');
                 assert.equal(state.ex2Model, 'たけしさんは、せが高いです。');
-                assert.equal(state.ex3Left, 'メアリーさん／日本語／すき');
+                assert.equal(state.ex3Left, 'メアリーさん / 日本語 / すき');
                 assert.equal(state.ex3Model, 'メアリーさんは、日本語がすきです。');
                 assert.equal(state.dr1Left, 'ぞうのみみは、大きいです。');
-                assert.equal(state.dr2Left, 'ともこさん／かみ／ながい');
-                assert.equal(state.dr3Left, 'たけしさん／コーヒー／すき');
+                assert.equal(state.dr2Left, 'ともこさん / かみ / ながい');
+                assert.equal(state.dr3Left, 'たけしさん / コーヒー / すき');
                 assert.ok(state.overflow <= 0, `Horizontal overflow at ${width}/${theme}: ${state.overflow}`);
 
                 // Verify TTS uses specified kanji completion sentences
